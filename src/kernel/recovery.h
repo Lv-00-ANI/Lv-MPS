@@ -28,7 +28,8 @@ typedef enum {
     BOUNDARY__COUNT = 2
 } lv_boundary;
 
-/* 六元组（规格 S9.4）。reversible **不能声明**，只能由试跑证据承载。 */
+/* 六元组（规格 S9.4）+ R2 补偿槽 = 7 个载体。
+ * reversible **不能声明**，只能由试跑证据承载；补偿是界外的正向义务，故另有槽。 */
 typedef struct {
     lv_eff_kind  kind;
     bool         queryable;   /* 崩溃后能否查实际状态 */

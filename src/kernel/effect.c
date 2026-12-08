@@ -9,7 +9,7 @@
  * 规格判据：
  *   §9.4 六元组：kind / queryable / idempotent / impact / boundary / reversible。
  *        reversible 只能由试跑证明，不能声明；证明对象是内核登记表里的处置条目，
- *        不是插件自述 —— 未登记即视为不可逆，注册拒绝。
+ *        不是插件自述 —— 未登记即视为不可逆，注册拒绝（当前接口无登记表参数，见 G45）。
  *        边界规范 R1-R4（本层可执行化见 lv_effect_validate）。
  *   §9.5 决策表：queryable x idempotent 四格必须穷尽；右下角（不可查且非幂等）
  *        是待定清单的唯一来源。
@@ -20,12 +20,14 @@
  *   D-1 策略函数没有「无法判定」取值：lv_effect_policy(NULL) 返回闭集外哨兵 REC__COUNT，
  *       不冒充四策略之一。这是显式出口，调用方必须自行处理（不得用它索引策略表）。
  *       不返回 REC_PENDING：那会把「判不了」压成「已确定待定」，与 §13.0 同病。
- *   D-2 结构体没有 reversible 字段，「界内可逆」只能由 boundary==BOUNDARY_IN 承载；
- *       因此 R3 落到「界内必须带 has_undo_proof」。代价：无需撤销的界内效果
- *       （如 EFF_MEMORY）无法登记为界内 —— 已作为接口缺口上报，不在本层擅自加字段。
- *   D-3 R1 与 R2 在本结构体上共享同一谓词（界外 + has_undo_proof）：
- *       头文件没有「逆描述」字段，也没有 compensation 字段，可逆候选的唯一载体就是该 bool。
- *       两栏仍分别有负例（用不同 impact 区分），但无法拆成两条独立代码路径。
+ *   D-2 结构体没有 reversible 字段，可逆性只能由 boundary + 处置槽承载：
+ *       界内 -> 必须给 undo 证据（R3）；界外 -> 必须给补偿（R2 正向义务）。
+ *       代价：无需撤销的界内效果（如 EFF_MEMORY）无法登记为界内 —— 这是接口能力的
+ *       真实边界（G44/G48 已由协调者登记），不在本层擅自加字段。
+ *   D-3 两个处置槽（has_undo_proof / has_compensation）按 boundary 分区、不得混用：
+ *       合并成一个布尔会让「界外项」失去补偿载体，只能永远记 skipped —— 那是假绿方向。
+ *       R1/R2 仍共享同一个 undo 谓词（结构体没有「逆描述」字段），
+ *       R2 的正向义务现在由 has_compensation 承载。
  *
  * 热路径约束：无分配、无系统调用、无全局状态（规格 §1.2）；全部函数为纯函数，
  * 不写写入参（lv_effect_validate 由单测逐字节比对证明）。
@@ -71,7 +73,8 @@ static bool lv_boundary_in_closed_set(lv_boundary b)
  *   否          否           REC_PENDING    标记待定（待定清单的唯一来源）
  *
  * 四格穷尽且四策略互不相同（单测逐格 + 两两不等断言）。
- * 只依赖 queryable / idempotent 两列：kind / boundary / impact / has_undo_proof 不参与。
+ * 只依赖 queryable / idempotent 两列：kind / boundary / impact /
+ * has_undo_proof / has_compensation 不参与。
  * 规格 §9.5 的表头只有这两列；让其它字段影响策略属于投射增义。
  */
 lv_recovery_policy lv_effect_policy(const lv_effect *e)
@@ -89,19 +92,20 @@ lv_recovery_policy lv_effect_policy(const lv_effect *e)
 
 /* ---------- 边界规范校验（规格 §9.4 R1-R4；接口只要求校验 R1-R3） ----------
  *
- * 判据（把无 reversible 字段的结构体上的可逆性声明落到唯一载体 has_undo_proof）：
- *   R1 界外不得用「逆」描述   -> 界外不得携带 undo 证据
- *   R2 界外不得提供 undo     -> 同上（本结构体只有 has_undo_proof 一个载体）
- *   R3 界内以逆为处置方式     -> 界内必须带 has_undo_proof
- *                               （逐字节备份 + 试跑逆成功的登记证据）
- *   R4 反向提交不是逆         -> 本层无载体可判（规格未给区分机制；头注释里的
- *                               「由调用方在 impact 里区分」无规格依据，见报告缺口 D-4）
+ * 判据（两个处置槽按 boundary 分区，见 recovery.h L39-46）：
+ *   界内（BOUNDARY_IN）：处置方式是逆。
+ *     R3 -> 必须 has_undo_proof（逐字节备份 + 试跑逆成功的登记证据）；
+ *     且不得 has_compensation（补偿不是逆，两者不得混用）。
+ *   界外（BOUNDARY_OUT）：处置方式是补偿。
+ *     R1/R2 -> 不得 has_undo_proof（界外不得用「逆」描述、不得提供 undo 字段）；
+ *     R2 正向义务 -> 必须 has_compensation（只能提供 compensation 字段）。
+ *   R4 反向提交不是逆 —— 本层无载体可判（登记 G46）。
  *
  * 判定顺序：参数非法（NULL / 闭集外枚举）先于语义越界。
  * 于是「kind 非法 + 界外带证据」返回 E_INTERNAL 而不是 E_OUT_OF_SCOPE：
  * 码分离（§14.7）要求「参数错」与「明确越界」在账本上可分辨。
- * impact 不做值域校验：§9.4 / §9.7 未定义其编码，0 与 UINT32_MAX 都可能是合法 id；
- * 加额外约束属于投射增义（audit/spec-gaps.md 纪律）。
+ * impact 不做值域校验：§9.4 / §9.7 未定义其编码；D-017 的「0 = 未声明」在待定清单
+ * 消费点判（见 recovery.h L37），不在效果登记门判。
  */
 lv_err lv_effect_validate(const lv_effect *e)
 {
@@ -115,13 +119,26 @@ lv_err lv_effect_validate(const lv_effect *e)
         return E_INTERNAL; /* 闭集外的边界：参数非法 */
     }
 
-    /* R1 + R2：界外处置是补偿，不是逆；携带 undo 证据即把两种处置混用。 */
-    if (e->boundary == BOUNDARY_OUT && e->has_undo_proof) {
+    if (e->boundary == BOUNDARY_IN) {
+        /* R3：界内处置是逆；逆必须由证据承载。
+         * 规格 §9.4：「未登记即视为不可逆，注册拒绝」—— 注册门就是本函数
+         * （登记义务本身不可验，见 G45 / recovery.h L68-70）。 */
+        if (!e->has_undo_proof) {
+            return E_OUT_OF_SCOPE;
+        }
+        /* R2 的反面：补偿不是逆；界内不得混入补偿处置。 */
+        if (e->has_compensation) {
+            return E_OUT_OF_SCOPE;
+        }
+        return LV_OK;
+    }
+
+    /* 此处 boundary 必为 BOUNDARY_OUT（闭集检查已排除其它取值）。
+     * R1 + R2：界外处置是补偿；不得带 undo 证据（R1/R2），且必须提供补偿（R2 正向义务）。 */
+    if (e->has_undo_proof) {
         return E_OUT_OF_SCOPE;
     }
-    /* R3：界内处置是逆；逆必须由证据承载。
-     * 规格 §9.4：「未登记即视为不可逆，注册拒绝」—— 注册门就是本函数。 */
-    if (e->boundary == BOUNDARY_IN && !e->has_undo_proof) {
+    if (!e->has_compensation) {
         return E_OUT_OF_SCOPE;
     }
     return LV_OK;

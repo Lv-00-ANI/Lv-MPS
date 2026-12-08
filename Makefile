@@ -39,7 +39,7 @@ LOCK_SH := sh scripts/build-lock.sh
 # ---------------------------------------------------------------- entry points
 # every entry point: acquire lock -> build lib (recursive) -> do work -> release
 all:
-	$(LOCK_SH) acquire $$; \
+	$(LOCK_SH) acquire $$$$; \
 	trap '$(LOCK_SH) release' EXIT INT TERM; \
 	$(MAKE_SELF) lib-only
 
@@ -56,7 +56,7 @@ $(LIB): $(LIB_OBJ)
 	ar rcs $@ $(LIB_OBJ)
 
 unit:
-	$(LOCK_SH) acquire $$; \
+	$(LOCK_SH) acquire $$$$; \
 	trap '$(LOCK_SH) release' EXIT INT TERM; \
 	$(MAKE_SELF) lib-only || exit 1; \
 	fail=0; \
@@ -70,7 +70,7 @@ unit:
 	exit $$fail
 
 negative:
-	$(LOCK_SH) acquire $$; \
+	$(LOCK_SH) acquire $$$$; \
 	trap '$(LOCK_SH) release' EXIT INT TERM; \
 	$(MAKE_SELF) lib-only || exit 1; \
 	fail=0; \
@@ -85,7 +85,7 @@ negative:
 	exit $$fail
 
 adversarial:
-	$(LOCK_SH) acquire $$; \
+	$(LOCK_SH) acquire $$$$; \
 	trap '$(LOCK_SH) release' EXIT INT TERM; \
 	$(MAKE_SELF) lib-only || exit 1; \
 	fail=0; \
@@ -100,7 +100,7 @@ adversarial:
 
 # whole suite under ONE lock: no concurrent clean can land mid-way
 test:
-	$(LOCK_SH) acquire $$; \
+	$(LOCK_SH) acquire $$$$; \
 	trap '$(LOCK_SH) release' EXIT INT TERM; \
 	$(MAKE_SELF) lib-only || exit 1; \
 	fail=0; \
@@ -121,7 +121,7 @@ test:
 	exit $$fail
 
 clean:
-	$(LOCK_SH) acquire $$; \
+	$(LOCK_SH) acquire $$$$; \
 	trap '$(LOCK_SH) release' EXIT INT TERM; \
 	rm -rf $(BUILD)
 

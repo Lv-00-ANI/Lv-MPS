@@ -121,8 +121,9 @@ static lv_arena *mk_arena(void)
     return a;
 }
 
-/* 合法效果声明（经 lv_effect_validate 的注册门）：
- *   界内必须带 has_undo_proof；界外必须不带（R1/R2/R3）。 */
+/* 合法效果声明（经 lv_effect_validate 的注册门；13130ee 后两个处置槽）：
+ *   界内 -> has_undo_proof = true 且 has_compensation = false；
+ *   界外 -> has_compensation = true 且 has_undo_proof = false（R2 的两个字段）。 */
 static lv_effect eff_in(lv_eff_kind k, bool queryable, bool idempotent, uint32_t impact)
 {
     lv_effect e;
@@ -134,6 +135,7 @@ static lv_effect eff_in(lv_eff_kind k, bool queryable, bool idempotent, uint32_t
     e.boundary       = BOUNDARY_IN;
     e.impact         = impact;
     e.has_undo_proof = true;
+    e.has_compensation = false;
     return e;
 }
 
@@ -148,6 +150,7 @@ static lv_effect eff_out(lv_eff_kind k, bool queryable, bool idempotent, uint32_
     e.boundary       = BOUNDARY_OUT;
     e.impact         = impact;
     e.has_undo_proof = false;
+    e.has_compensation = true;
     return e;
 }
 
@@ -159,7 +162,8 @@ static bool eff_eq(const lv_effect *a, const lv_effect *b)
         && a->idempotent == b->idempotent
         && a->boundary == b->boundary
         && a->impact == b->impact
-        && a->has_undo_proof == b->has_undo_proof;
+        && a->has_undo_proof == b->has_undo_proof
+        && a->has_compensation == b->has_compensation;
 }
 
 static lv_journal *mk_journal(lv_arena *a, const char *task)
@@ -277,17 +281,24 @@ static void test_append_registration_gate(void)
     lv_effect   bad_kind = eff_in(EFF_NET, true, true, 1u);
     lv_effect   bad_boundary = eff_in(EFF_NET, true, true, 1u);
     lv_effect   out_with_proof = eff_out(EFF_NET, false, false, 1u);
+    lv_effect   out_without_comp = eff_out(EFF_NET, false, false, 1u);
     lv_effect   in_without_proof = eff_in(EFF_MEMORY, true, true, 1u);
+    lv_effect   in_with_comp = eff_in(EFF_MEMORY, true, true, 1u);
 
     bad_kind.kind = (lv_eff_kind)99;
     bad_boundary.boundary = (lv_boundary)7;
-    out_with_proof.has_undo_proof = true;      /* R1/R2：界外不得带 undo 证据 */
-    in_without_proof.has_undo_proof = false;   /* R3：界内必须有证据 */
+    /* 每个越界样例会「只违反一条规则」（其余槽合法），避免一个字段同时触发两条判据 */
+    out_with_proof.has_undo_proof = true;       /* OUT + undo 证据（comp 合法）-> R2 */
+    out_without_comp.has_compensation = false;  /* OUT + 无 compensation -> R2 反向 */
+    in_without_proof.has_undo_proof = false;    /* IN + 无 undo 证据（comp 合法）-> R3 */
+    in_with_comp.has_compensation = true;       /* IN + 带 compensation -> 补偿混入界内 */
 
     CHECK_ERR(lv_journal_append(j, "op.badkind", &bad_kind), E_INTERNAL);
     CHECK_ERR(lv_journal_append(j, "op.badboundary", &bad_boundary), E_INTERNAL);
     CHECK_ERR(lv_journal_append(j, "op.outproof", &out_with_proof), E_OUT_OF_SCOPE);
+    CHECK_ERR(lv_journal_append(j, "op.outnocomp", &out_without_comp), E_OUT_OF_SCOPE);
     CHECK_ERR(lv_journal_append(j, "op.inproof", &in_without_proof), E_OUT_OF_SCOPE);
+    CHECK_ERR(lv_journal_append(j, "op.incomp", &in_with_comp), E_OUT_OF_SCOPE);
     CHECK(lv_journal_count(j) == 0u);
 
     /* 对照组：合法声明必须能登记（否则上四条是「恒拒绝」） */

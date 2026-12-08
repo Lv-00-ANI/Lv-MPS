@@ -16,17 +16,19 @@
 #define BAD(msg) do { (void)printf("VIOLATION: %s\n", (msg)); return 0; } while (0)
 #define GOOD(msg) do { (void)fprintf(stderr, "OK: %s\n", (msg)); return 1; } while (0)
 
-static lv_effect make_effect(lv_eff_kind k, bool q, bool idem, lv_boundary b,
-                             uint32_t impact, bool proof)
+static lv_effect make_effect(lv_eff_kind kind, bool queryable, bool idempotent,
+                             lv_boundary boundary, uint32_t impact,
+                             bool undo_proof, bool compensation)
 {
     lv_effect e;
 
-    e.kind = k;
-    e.queryable = q;
-    e.idempotent = idem;
-    e.boundary = b;
+    e.kind = kind;
+    e.queryable = queryable;
+    e.idempotent = idempotent;
+    e.boundary = boundary;
     e.impact = impact;
-    e.has_undo_proof = proof;
+    e.has_undo_proof = undo_proof;
+    e.has_compensation = compensation;
     return e;
 }
 
@@ -41,7 +43,8 @@ int main(void)
         for (ii = 0u; ii < 2u; ++ii) {
             bool q = (qi != 0u);
             bool idem = (ii != 0u);
-            lv_effect e = make_effect(EFF_PLUGIN_CALL, q, idem, BOUNDARY_OUT, 3u, false);
+            /* 处置取界内合法组合：本样例只测策略，不测边界规范 */
+            lv_effect e = make_effect(EFF_PLUGIN_CALL, q, idem, BOUNDARY_IN, 3u, true, false);
 
             if (lv_effect_policy(&e) == REC_PENDING) {
                 ++pending_cells;

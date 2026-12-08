@@ -37,6 +37,7 @@ static lv_effect eff_in(uint32_t impact)
     e.boundary       = BOUNDARY_IN;
     e.impact         = impact;
     e.has_undo_proof = true;
+    e.has_compensation = false;
     return e;
 }
 
@@ -50,6 +51,7 @@ static lv_effect eff_out(uint32_t impact)
     e.boundary       = BOUNDARY_OUT;
     e.impact         = impact;
     e.has_undo_proof = false;
+    e.has_compensation = true;
     return e;
 }
 

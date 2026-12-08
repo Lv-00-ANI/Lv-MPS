@@ -35,6 +35,7 @@ static lv_effect eff_ok(void)
     e.boundary       = BOUNDARY_IN;
     e.impact         = 1u;
     e.has_undo_proof = true;
+    e.has_compensation = false;
     return e;
 }
 

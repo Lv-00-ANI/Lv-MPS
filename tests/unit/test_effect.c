@@ -6,8 +6,10 @@
  * 本文件只测 src/kernel/effect.c 实现的接口（recovery.h 的效果/决策表/四栏报告部分）。
  *
  * 覆盖的规格判据：
- *   §9.5 决策表：四格穷尽（单测逐格）+ 四个策略两两不相同 + 待定清单唯一来源
- *   §9.4 R1/R2/R3：boundary x has_undo_proof 四种组合穷举；
+ *   §9.5 决策表：四格穷尽（单测逐格）+ 四个策略两两不相同 + 待定清单唯一来源；
+ *        另穷举 kind × boundary × undo × comp × impact 证明策略只依赖两列（640 组）
+ *   §9.4 R1/R2/R3：boundary × has_undo_proof × has_compensation 三维穷举（8 种处置组合，
+ *        有效恰好 2 种：界内=有 undo 无 comp；界外=有 comp 无 undo）；
  *        参数非法（NULL / 闭集外枚举）与明确越界必须用不同错误码
  *   §9.8 四栏报告：四栏独立计数、不设总数；
  *        判据「残留为空 等价于 skipped 与 refused 皆为零」——含 skipped>0 且
@@ -82,7 +84,8 @@ static unsigned g_failures = 0u;
 /* ---------- 构造小工具 ---------- */
 
 static lv_effect make_effect(lv_eff_kind kind, bool queryable, bool idempotent,
-                             lv_boundary boundary, uint32_t impact, bool proof)
+                             lv_boundary boundary, uint32_t impact,
+                             bool undo_proof, bool compensation)
 {
     lv_effect e;
 
@@ -92,8 +95,32 @@ static lv_effect make_effect(lv_eff_kind kind, bool queryable, bool idempotent,
     e.idempotent = idempotent;
     e.boundary = boundary;
     e.impact = impact;
-    e.has_undo_proof = proof;
+    e.has_undo_proof = undo_proof;
+    e.has_compensation = compensation;
     return e;
+}
+
+/* 合法效果的两个形态（测试内独立写出，不复用实现分支）：
+ *   界内：必须带 undo 证据，且不得带补偿；
+ *   界外：必须带补偿，且不得带 undo 证据。 */
+static lv_effect valid_in(lv_eff_kind kind, uint32_t impact)
+{
+    return make_effect(kind, true, true, BOUNDARY_IN, impact, true, false);
+}
+
+static lv_effect valid_out(lv_eff_kind kind, uint32_t impact)
+{
+    return make_effect(kind, false, false, BOUNDARY_OUT, impact, false, true);
+}
+
+/* 期望的处置组合是否合法（测试内独立写出）：
+ *   界内合法 ⇔ 有 undo 且无 comp；界外合法 ⇔ 无 undo 且有 comp。 */
+static bool disposition_is_legal(lv_boundary b, bool undo, bool comp)
+{
+    if (b == BOUNDARY_IN) {
+        return undo && !comp;
+    }
+    return !undo && comp;
 }
 
 /* 保证四格策略两两不同：把 4 个策略放进数组逐对比 */
@@ -138,16 +165,24 @@ static void test_policy_four_cells(void)
     lv_effect e;
 
     /* 逐格钉死（规格 §9.5 表格逐字） */
-    e = make_effect(EFF_ATOMIC_REPLACE, true, true, BOUNDARY_IN, 1u, true);
+    e = valid_in(EFF_ATOMIC_REPLACE, 1u);
+    e.queryable = true;
+    e.idempotent = true;
     CHECK_POLICY(lv_effect_policy(&e), REC_ANY);
 
-    e = make_effect(EFF_ATOMIC_REPLACE, true, false, BOUNDARY_IN, 1u, true);
+    e = valid_in(EFF_ATOMIC_REPLACE, 1u);
+    e.queryable = true;
+    e.idempotent = false;
     CHECK_POLICY(lv_effect_policy(&e), REC_QUERY_FIX);
 
-    e = make_effect(EFF_NET, false, true, BOUNDARY_OUT, 1u, false);
+    e = valid_out(EFF_NET, 1u);
+    e.queryable = false;
+    e.idempotent = true;
     CHECK_POLICY(lv_effect_policy(&e), REC_REPLAY);
 
-    e = make_effect(EFF_NET, false, false, BOUNDARY_OUT, 1u, false);
+    e = valid_out(EFF_NET, 1u);
+    e.queryable = false;
+    e.idempotent = false;
     CHECK_POLICY(lv_effect_policy(&e), REC_PENDING);
 
     /* 四个策略两两不相同（否则「四格四策略」是假的：两格会被压成同一策略） */
@@ -165,7 +200,9 @@ static void test_policy_four_cells(void)
                 bool q = (qi != 0u);
                 bool idem = (idem_i != 0u);
 
-                e = make_effect(EFF_PLUGIN_CALL, q, idem, BOUNDARY_OUT, 9u, false);
+                e = valid_out(EFF_PLUGIN_CALL, 9u);
+                e.queryable = q;
+                e.idempotent = idem;
                 if (lv_effect_policy(&e) == REC_PENDING) {
                     ++pending_cells;
                     CHECK_TRUE(!q && !idem);
@@ -176,7 +213,7 @@ static void test_policy_four_cells(void)
     }
 }
 
-/* ---------- §9.5 决策表只依赖两列 ---------- */
+/* ---------- §9.5 决策表只依赖两列（新维度重算：kind × boundary × undo × comp × impact） ---------- */
 
 static void test_policy_independent_of_other_fields(void)
 {
@@ -184,28 +221,33 @@ static void test_policy_independent_of_other_fields(void)
                                    EFF_PLUGIN_CALL, EFF_MEMORY };
     const lv_boundary bounds[2] = { BOUNDARY_IN, BOUNDARY_OUT };
     const uint32_t impacts[4] = { 0u, 1u, 7u, UINT32_MAX };
-    bool proofs[2] = { false, true };
     unsigned ki;
     unsigned bi;
-    unsigned pi;
+    unsigned ui;
+    unsigned ci;
     unsigned ii;
     unsigned qi;
     unsigned idem_i;
 
+    /* 维度：5 kind × 2 boundary × 2 undo × 2 comp × 4 impact × 2 q × 2 idem = 640 组。
+     * 这四列（kind/boundary/undo/comp）与 impact 都不参与策略：
+     * 策略必须等于仅由 (queryable, idempotent) 决定的期望值。 */
     for (ki = 0u; ki < 5u; ++ki) {
         for (bi = 0u; bi < 2u; ++bi) {
-            for (pi = 0u; pi < 2u; ++pi) {
-                for (ii = 0u; ii < 4u; ++ii) {
-                    for (qi = 0u; qi < 2u; ++qi) {
-                        for (idem_i = 0u; idem_i < 2u; ++idem_i) {
-                            bool q = (qi != 0u);
-                            lv_effect e = make_effect(kinds[ki], q, idem_i != 0u,
-                                                      bounds[bi], impacts[ii],
-                                                      proofs[pi]);
-                            /* kind / boundary / impact / proof 都不参与策略：
-                             * 策略必须等于仅由 (queryable, idempotent) 决定的期望值 */
-                            CHECK_POLICY(lv_effect_policy(&e),
-                                         expected_policy(q, idem_i != 0u));
+            for (ui = 0u; ui < 2u; ++ui) {
+                for (ci = 0u; ci < 2u; ++ci) {
+                    for (ii = 0u; ii < 4u; ++ii) {
+                        for (qi = 0u; qi < 2u; ++qi) {
+                            for (idem_i = 0u; idem_i < 2u; ++idem_i) {
+                                bool q = (qi != 0u);
+                                bool idem = (idem_i != 0u);
+                                lv_effect e = make_effect(
+                                    kinds[ki], q, idem, bounds[bi], impacts[ii],
+                                    ui != 0u, ci != 0u);
+
+                                CHECK_POLICY(lv_effect_policy(&e),
+                                             expected_policy(q, idem));
+                            }
                         }
                     }
                 }
@@ -228,9 +270,9 @@ static void test_policy_null_does_not_pose_as_policy(void)
     CHECK_STR(lv_recovery_policy_name(p), "INVALID_RECOVERY_POLICY");
 }
 
-/* ---------- §9.4 R1/R2/R3：boundary x has_undo_proof 四格穷举 ---------- */
+/* ---------- §9.4 R1/R2/R3：boundary × undo × comp 三维穷举 ---------- */
 
-static void test_validate_boundary_matrix(void)
+static void test_validate_disposition_matrix(void)
 {
     const lv_eff_kind kinds[5] = { EFF_ATOMIC_REPLACE, EFF_FILE_WRITE, EFF_NET,
                                    EFF_PLUGIN_CALL, EFF_MEMORY };
@@ -238,42 +280,69 @@ static void test_validate_boundary_matrix(void)
     const uint32_t impacts[4] = { 0u, 1u, 7u, UINT32_MAX };
     unsigned ki;
     unsigned bi;
-    unsigned pi;
+    unsigned ui;
+    unsigned ci;
     unsigned ii;
 
+    /* 维度：5 kind × 2 boundary × 2 undo × 2 comp × 4 impact = 160 组。
+     * 8 种处置组合里只有 2 种合法：
+     *   界内 + undo + 无 comp   -> LV_OK        （R3）
+     *   界外 + 无 undo + comp   -> LV_OK        （R2 正向义务）
+     * 其余 6 种全部 E_OUT_OF_SCOPE：
+     *   界内 + 无 undo          -> 缺逆证据（R3）
+     *   界内 + comp             -> 补偿混入界内（R2 反面）
+     *   界内 + 无 undo + comp   -> 两条都违反
+     *   界外 + undo             -> 用逆描述界外（R1/R2）
+     *   界外 + 无 undo + 无 comp-> 缺补偿（R2 正向义务）
+     *   界外 + undo + comp      -> 用逆描述界外（R1/R2，即使补偿齐全）
+     */
     for (ki = 0u; ki < 5u; ++ki) {
         for (bi = 0u; bi < 2u; ++bi) {
-            for (pi = 0u; pi < 2u; ++pi) {
-                for (ii = 0u; ii < 4u; ++ii) {
-                    lv_effect e = make_effect(kinds[ki], true, false, bounds[bi],
-                                              impacts[ii], pi != 0u);
-                    /* 合法 ⇔ (boundary == IN) == has_undo_proof：
-                     *   界内 + 证据      -> LV_OK   （R3）
-                     *   界内 + 无证据    -> E_OUT_OF_SCOPE（R3）
-                     *   界外 + 证据      -> E_OUT_OF_SCOPE（R1/R2）
-                     *   界外 + 无证据    -> LV_OK   （补偿，不需要逆）
-                     */
-                    bool expect_ok = ((bounds[bi] == BOUNDARY_IN) == (pi != 0u));
+            for (ui = 0u; ui < 2u; ++ui) {
+                for (ci = 0u; ci < 2u; ++ci) {
+                    for (ii = 0u; ii < 4u; ++ii) {
+                        lv_effect e = make_effect(kinds[ki], true, false, bounds[bi],
+                                                  impacts[ii], ui != 0u, ci != 0u);
+                        bool expect_ok = disposition_is_legal(bounds[bi],
+                                                              ui != 0u, ci != 0u);
 
-                    if (expect_ok) {
-                        CHECK_ERR(lv_effect_validate(&e), LV_OK);
-                    } else {
-                        CHECK_ERR(lv_effect_validate(&e), E_OUT_OF_SCOPE);
+                        if (expect_ok) {
+                            CHECK_ERR(lv_effect_validate(&e), LV_OK);
+                        } else {
+                            CHECK_ERR(lv_effect_validate(&e), E_OUT_OF_SCOPE);
+                        }
                     }
                 }
             }
         }
     }
+}
 
-    /* R1 / R2 用不同 impact 区分：impact 不改变越界结论 */
-    {
-        lv_effect r1 = make_effect(EFF_NET, false, false, BOUNDARY_OUT, 7u, true);
-        lv_effect r2 = make_effect(EFF_NET, false, false, BOUNDARY_OUT, 9u, true);
+/* 两条新规则单独钉死（可读性：矩阵之外给出明确的具名用例） */
+static void test_validate_two_new_rules(void)
+{
+    lv_effect in_with_comp;
+    lv_effect out_without_comp;
+    lv_effect out_with_comp;
+    lv_effect in_valid;
 
-        CHECK_ERR(lv_effect_validate(&r1), E_OUT_OF_SCOPE);
-        CHECK_ERR(lv_effect_validate(&r2), E_OUT_OF_SCOPE);
-        CHECK_TRUE(r1.impact != r2.impact);
-    }
+    /* 界内不得带补偿（补偿不是逆，两者不得混用） */
+    in_with_comp = make_effect(EFF_ATOMIC_REPLACE, true, true, BOUNDARY_IN, 1u,
+                               true, true);
+    CHECK_ERR(lv_effect_validate(&in_with_comp), E_OUT_OF_SCOPE);
+
+    /* 界外必须带补偿（R2 明文：界外只能提供 compensation 字段） */
+    out_without_comp = make_effect(EFF_NET, false, false, BOUNDARY_OUT, 1u,
+                                   false, false);
+    CHECK_ERR(lv_effect_validate(&out_without_comp), E_OUT_OF_SCOPE);
+
+    /* 界外带补偿且不带 undo 证据 -> 合法 */
+    out_with_comp = make_effect(EFF_NET, false, false, BOUNDARY_OUT, 1u, false, true);
+    CHECK_ERR(lv_effect_validate(&out_with_comp), LV_OK);
+
+    /* 界内带 undo 证据且不带补偿 -> 合法 */
+    in_valid = make_effect(EFF_MEMORY, true, true, BOUNDARY_IN, 1u, true, false);
+    CHECK_ERR(lv_effect_validate(&in_valid), LV_OK);
 }
 
 /* ---------- 参数非法：NULL / 闭集外枚举 -> E_INTERNAL，且码与越界分开 ---------- */
@@ -284,27 +353,28 @@ static void test_validate_param_errors(void)
 
     CHECK_ERR(lv_effect_validate(NULL), E_INTERNAL);
 
-    /* 闭集外的 kind：计数哨兵与任意越界值 */
-    e = make_effect((lv_eff_kind)EFF__COUNT, true, true, BOUNDARY_IN, 1u, true);
+    /* 闭集外的 kind：计数哨兵与任意越界值（其余处置字段取合法组合，隔离出参数错） */
+    e = make_effect((lv_eff_kind)EFF__COUNT, true, true, BOUNDARY_IN, 1u, true, false);
     CHECK_ERR(lv_effect_validate(&e), E_INTERNAL);
-    e = make_effect((lv_eff_kind)99, true, true, BOUNDARY_IN, 1u, true);
+    e = make_effect((lv_eff_kind)99, true, true, BOUNDARY_IN, 1u, true, false);
     CHECK_ERR(lv_effect_validate(&e), E_INTERNAL);
-    e = make_effect((lv_eff_kind)-1, true, true, BOUNDARY_IN, 1u, true);
+    e = make_effect((lv_eff_kind)-1, true, true, BOUNDARY_IN, 1u, true, false);
     CHECK_ERR(lv_effect_validate(&e), E_INTERNAL);
 
-    /* 闭集外的 boundary：计数哨兵与任意越界值 */
-    e = make_effect(EFF_NET, true, true, (lv_boundary)BOUNDARY__COUNT, 1u, false);
+    /* 闭集外的 boundary：计数哨兵与任意越界值（处置字段取「若无 boundary 检查会被接受」的
+     * 形态：无 undo + 有 comp，隔离出参数错） */
+    e = make_effect(EFF_NET, true, true, (lv_boundary)BOUNDARY__COUNT, 1u, false, true);
     CHECK_ERR(lv_effect_validate(&e), E_INTERNAL);
-    e = make_effect(EFF_NET, true, true, (lv_boundary)99, 1u, false);
+    e = make_effect(EFF_NET, true, true, (lv_boundary)99, 1u, false, true);
     CHECK_ERR(lv_effect_validate(&e), E_INTERNAL);
 
     /* 码分离：参数错（E_INTERNAL）与明确越界（E_OUT_OF_SCOPE）不得是同一个码 */
     CHECK_TRUE(E_INTERNAL != E_OUT_OF_SCOPE);
 
-    /* 参数非法先于语义越界：非法枚举 + 界外带证据 仍是 E_INTERNAL */
-    e = make_effect((lv_eff_kind)99, false, false, BOUNDARY_OUT, 3u, true);
+    /* 参数非法先于语义越界：非法枚举 + 越界处置 仍是 E_INTERNAL */
+    e = make_effect((lv_eff_kind)99, false, false, BOUNDARY_OUT, 3u, true, false);
     CHECK_ERR(lv_effect_validate(&e), E_INTERNAL);
-    e = make_effect(EFF_NET, false, false, (lv_boundary)99, 3u, true);
+    e = make_effect(EFF_NET, false, false, (lv_boundary)99, 3u, true, false);
     CHECK_ERR(lv_effect_validate(&e), E_INTERNAL);
 }
 
@@ -312,8 +382,8 @@ static void test_validate_param_errors(void)
 
 static void test_validate_does_not_mutate(void)
 {
-    lv_effect ok = make_effect(EFF_ATOMIC_REPLACE, true, true, BOUNDARY_IN, 5u, true);
-    lv_effect bad = make_effect(EFF_NET, false, false, BOUNDARY_OUT, 5u, true);
+    lv_effect ok = valid_in(EFF_ATOMIC_REPLACE, 5u);
+    lv_effect bad = make_effect(EFF_NET, false, false, BOUNDARY_OUT, 5u, true, false);
     lv_effect ok_snap;
     lv_effect bad_snap;
 
@@ -506,7 +576,8 @@ int main(void)
     test_policy_four_cells();
     test_policy_independent_of_other_fields();
     test_policy_null_does_not_pose_as_policy();
-    test_validate_boundary_matrix();
+    test_validate_disposition_matrix();
+    test_validate_two_new_rules();
     test_validate_param_errors();
     test_validate_does_not_mutate();
     test_rollback_init_and_increments();

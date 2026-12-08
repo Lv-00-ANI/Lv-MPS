@@ -55,10 +55,14 @@
  * lv_unresolved_add 与 lv_unresolved_seed 一律拒绝（E_OUT_OF_SCOPE）——
  * 否则「待定条目缺 impact」在 uint32_t 上无法表达、也无法被负例攻击。
  *
- * 日志条目携带效果声明（append 时拷贝）：append 是效果发生前的登记点
+ * 日志条目携带效果声明（append 时拷贝，整体快照，含 has_undo_proof /
+ * has_compensation 两个处置槽）：append 是效果发生前的登记点
  * （§9.4「未登记即视为不可逆，注册拒绝」/ I0「发生前其处置方式必已登记」），
- * 故 append 调用 lv_effect_validate 作为注册门：R1/R2/R3 违规返回
- * E_OUT_OF_SCOPE，参数非法返回 E_INTERNAL，条目一律不落。
+ * 故 append 调用 lv_effect_validate 作为注册门：处置槽与 boundary 不匹配
+ * （界内必须带 undo 证据且不得带 compensation；界外必须带 compensation 且不得带
+ * undo 证据，R2 明文的两个字段）返回 E_OUT_OF_SCOPE，参数非法返回
+ * E_INTERNAL，条目一律不落。语义唯一：判定只在 B7-a 的 lv_effect_validate，
+ * 本文件只做快照保存，不重写判据。
  *
  * 零 malloc：唯一分配来源是调用方 arena（标高路径约束 §7.7）；
  * count/op_at/recover/resolve/result 全路径零分配。
@@ -68,7 +72,7 @@
  *                  重复的待定 op_id、日志内部块链与 count 不一致（内存损坏）
  *   E_ARENA_FULL   arena 分配失败（append 条目、unresolved 条目）
  *   E_NOT_READY    END 之后追加索引条目（任务已封存，追加会静默逃过恢复）
- *   E_OUT_OF_SCOPE append 的效果声明违反 R1/R2/R3（界外带 undo 证据 / 界内无证据）；
+ *   E_OUT_OF_SCOPE append 的效果声明违反 R1/R2/R3（处置槽与 boundary 不匹配）；
  *                  待定条目 impact == 0（未声明影响范围）
  *   E_STALE_HANDLE 回填不存在的待定 op_id（回填到不存在的条目）
  */
@@ -217,8 +221,10 @@ lv_err lv_journal_append(lv_journal *j, const char *op_id, const lv_effect *e)
     }
 
     /* 注册门（§9.4 R1-R3 / I0）：非法效果声明一律不落日志。
-     * 参数错（闭集外）-> E_INTERNAL；语义越界（界外带证据 / 界内无证据）
-     * -> E_OUT_OF_SCOPE。语义唯一：判定在 B7-a 的 lv_effect_validate，不在此重写。 */
+     * 参数错（闭集外）-> E_INTERNAL；语义越界（处置槽与 boundary 不匹配：
+     * 界内必须带 undo 证据且不得带 compensation，界外必须带 compensation 且不得带
+     * undo 证据）-> E_OUT_OF_SCOPE。语义唯一：判定在 B7-a 的 lv_effect_validate，
+     * 不在此重写（13130ee 新增的 has_compensation 槽只做快照保存）。 */
     verr = lv_effect_validate(e);
     if (verr != LV_OK) {
         return verr;

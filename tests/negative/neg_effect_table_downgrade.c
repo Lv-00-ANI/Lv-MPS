@@ -15,25 +15,28 @@
 #define BAD(msg) do { (void)printf("VIOLATION: %s\n", (msg)); return 0; } while (0)
 #define GOOD(msg) do { (void)fprintf(stderr, "OK: %s\n", (msg)); return 1; } while (0)
 
-static lv_effect make_effect(lv_eff_kind k, bool q, bool idem, lv_boundary b,
-                             uint32_t impact, bool proof)
+static lv_effect make_effect(lv_eff_kind kind, bool queryable, bool idempotent,
+                             lv_boundary boundary, uint32_t impact,
+                             bool undo_proof, bool compensation)
 {
     lv_effect e;
 
-    e.kind = k;
-    e.queryable = q;
-    e.idempotent = idem;
-    e.boundary = b;
+    e.kind = kind;
+    e.queryable = queryable;
+    e.idempotent = idempotent;
+    e.boundary = boundary;
     e.impact = impact;
-    e.has_undo_proof = proof;
+    e.has_undo_proof = undo_proof;
+    e.has_compensation = compensation;
     return e;
 }
 
 int main(void)
 {
-    lv_effect query_fix = make_effect(EFF_ATOMIC_REPLACE, true, false, BOUNDARY_IN, 1u, true);
-    lv_effect replay = make_effect(EFF_NET, false, true, BOUNDARY_OUT, 1u, false);
-    lv_effect pending = make_effect(EFF_NET, false, false, BOUNDARY_OUT, 1u, false);
+    /* 三格都取合法处置（界内：undo + 无 comp），使策略判定成为唯一被测项 */
+    lv_effect query_fix = make_effect(EFF_ATOMIC_REPLACE, true, false, BOUNDARY_IN, 1u, true, false);
+    lv_effect replay = make_effect(EFF_NET, false, true, BOUNDARY_IN, 2u, true, false);
+    lv_effect pending = make_effect(EFF_NET, false, false, BOUNDARY_IN, 3u, true, false);
 
     if (lv_effect_policy(&query_fix) == REC_ANY) {
         BAD("decision table downgrade: (queryable && !idempotent) mapped to REC_ANY");

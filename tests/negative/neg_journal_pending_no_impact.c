@@ -36,6 +36,7 @@ static lv_effect eff_pending(uint32_t impact)
     e.boundary       = BOUNDARY_OUT;
     e.impact         = impact;
     e.has_undo_proof = false;
+    e.has_compensation = true;
     return e;
 }
 
