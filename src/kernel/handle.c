@@ -31,6 +31,7 @@
  *   热路径上零 malloc/free。arena 不归句柄表所有（调用方给，调用方管生命周期）。
  */
 #include "lv_mps.h"
+#include "kernel/internal.h"
 
 #include <stdint.h>
 #include <string.h>

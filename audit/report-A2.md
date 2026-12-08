@@ -442,5 +442,91 @@ build/test_handle.exe 387493 B 00:13:12；build/neg_handle_epoch_collision.exe 2
 23. **near-overflow 白盒探针降级为辅助**：按协调者要求，溢出主证据改为单测直接调用纯函数；探针（`%TEMP%` 临时变体）仅作辅助，不再作为唯一证据。
 24. **计数器非原子**：第三轮 16 保持。
 
+---
+
+# 第五轮追加：内部符号收拢到 `src/kernel/internal.h`（协调者裁定，B1 冻结前收口）
+
+> 本轮追加，不重写前四轮。**行为零变化**：仅把「外部链接但无契约」的内部符号声明从测试里的裸 `extern` 收拢到
+> 协调者新建的 `src/kernel/internal.h`（非 ABI 面，可随时重命名/删除，不受接口冻结约束）。
+
+## package（本轮）
+
+`A2`（追加轮次；第一轮 package 字段不变）
+
+## 论域版本（本轮）
+
+`DOMAIN-1`（`audit/domain-registry.md`；规格 `LV-MPS-ENG-SPEC-001@v1.2`）
+
+## 可写文件（本轮实际改动）
+
+- `src/kernel/handle.c` —— 修改：仅新增 `#include "kernel/internal.h"`（`-Isrc` 路径形式），让 `lv_ht_next_epoch_from` 的定义有唯一声明点；不含任何逻辑改动。
+- `tests/unit/test_handle.c` —— 修改：删除文件内自带的 `extern lv_tri lv_ht_next_epoch_from(...)` 前置声明，改为 `#include "kernel/internal.h"`；断言/测试逻辑不变（6466 checks 不变）。
+- `audit/report-A2.md` —— 本追加节。
+- 说明：`src/kernel/internal.h` 由协调者创建（提交 `cf0f582`），**不是本包写的**；本包只消费它。公共头 `src/lv_mps.h`、`Makefile` 未改。
+
+## 命令（本轮，逐字，按实际执行顺序）
+
+```powershell
+# 1 协调者要求的全量验收：clean + test（同一把构建锁）
+mingw32-make clean
+# exit 0
+mingw32-make test
+# exit 0；[all tests passed]
+mingw32-make lock-check
+# exit 0；[lock] free
+
+# 2 变更期间的隔离验证（全量构建一度被 B2c 包在途文件 src/manifest/parse.c 阻塞时使用；
+#   只写 %TEMP%，不参与 make 目标——事后全量 clean test 已复跑通过，此组仅留痕）
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -Isrc src/kernel/arena.c src/kernel/handle.c tests/unit/test_handle.c -o %TEMP%\a2-r5\unit.exe
+# exit 0；test_handle: 6466 checks passed
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -Isrc src/kernel/arena.c src/kernel/handle.c tests/negative/neg_handle_epoch_collision.c -o %TEMP%\a2-r5\neg.exe
+# exit 1（设计预期）；"负例成立：显式 epoch(1/2) 与两张 legacy 表的跨池碰撞均返回 E_STALE..."
+```
+
+## 退出码（本轮）
+
+`0`
+
+（最后一条验收命令 `mingw32-make test` 退出 0；`mingw32-make clean` 与 `mingw32-make lock-check` 均退出 0。隔离验证中负例 exit 1 是设计预期。）
+
+## 产物证据（本轮）
+
+```
+[unit] tests/unit/test_handle.c -> test_handle: 6466 checks passed
+[negative] tests/negative/neg_handle_epoch_collision.c -> OK: failed as expected
+[adversarial] adv_handle_epoch_isolation.c -> ADV PASS；NOTE: bump_epoch 设置未来 epoch 后，自动分配未撞上（风险已闭合）
+[all tests passed]                       (mingw32-make clean && mingw32-make test，exit 0)
+[lock] free                              (mingw32-make lock-check，exit 0)
+build/liblvmps.a 138488 B 2026-12-09T00:25:38+08:00；build/kernel/handle.o 11867 B 00:25:37
+build/test_handle.exe 387493 B 00:25:58；build/neg_handle_epoch_collision.exe 297429 B 00:26:04；build/adv_handle_epoch_isolation.exe 349396 B 00:26:11
+源文件：handle.c 16890 B 00:20:01；internal.h 849 B 00:19:12（协调者）；test_handle.c 29659 B 00:20:01
+```
+
+## 不变量覆盖（本轮增量）
+
+- **内部接口面收敛（非行为项）**：`lv_ht_next_epoch_from` 的声明唯一在 `src/kernel/internal.h`（非 ABI、可随时删除/重命名），`handle.c` 定义处包含该头、测试包含该头；不再存在「外部链接符号 + 测试裸 `extern`」的无契约接口面。语义/不变量证据全部沿用第四轮（I2、字面 epoch 唯一、溢出显式拒绝、失败不推进、显式重复=同 epoch 两视图）。
+- **配额耗尽契约**：协调者已在公共头写明「自动分配域 `[1, UINT64_MAX)`；顶后 `lv_ht_create` 返回 NULL；显式 `create_epoch(UINT64_MAX-1)` 或 bump 到高位会永久耗尽进程级自动配额，需重启进程」。本包实现与该契约一致（单测覆盖 `UINT64_MAX` 拒绝、`UINT64_MAX-1` 可发放、bump 未来值推进；见第四轮）。
+- **bump 纳入推进**：协调者确认保留（`BUMPHAZARD verdict: FIXED`，已记台账）；第四轮实现与证据不变。
+
+## 违规样例（本轮）
+
+- **无新增/修改**：本轮是纯内部声明收拢，行为零变化。既有违规样例保持：`tests/negative/neg_handle_epoch_collision.c`（场景 A 显式跨池 / B 两张 legacy / C 显式后自动撞值 / D bump 后自动撞值），`mingw32-make test` 中仍 `OK: failed as expected`；隔离验证中同样如期非零退出。
+
+## 未完成（本轮）
+
+1. 前四轮「未完成」继续成立：B4 显式派生与级联、UBSan/ASan、Linux 复跑、线程模型待裁决、变异实验在构建锁之外执行。
+2. 本轮验收期间，全量构建曾短暂被 B2c 包的在途文件 `src/manifest/parse.c`（`-Werror unused-function`）阻塞；等待其完成后 `clean test` 已全绿。属跨包并发状态，非 A2 缺陷，仅留痕。
+
+## 降级说明（本轮增量；前序全部继续有效，除已注明被取代者）
+
+25. **内部符号的可见性**：`lv_ht_next_epoch_from` 仍是外部链接符号（定义在 `handle.c`），但唯一声明点在 `src/kernel/internal.h`；该头明确「非 ABI、可随时重命名/删除、测试可包含」。若未来要求「库内无任何非 static 测试入口」，可改为测试包含实现文件或 Makefile 测试专用宏（Makefile 属协调者写区）。
+26. **配额耗尽后果**：照协调者契约写入公共头；本包无代码变更。注意这是「显式值也推进计数器」的自然推论——显式 `create_epoch(UINT64_MAX-1)` 或 bump 到 `UINT64_MAX-1` 会把计数器推到顶，后续自动分配返回 NULL 直到进程重启；本包测试覆盖了该边界语义（`lv_ht_next_epoch_from` 纯函数 + MAX 不推进）。
+27. **行为零变化声明**：本轮的 `#include` 替换不改变任何运行时路径；第四轮的变异/探针证据、第三/二/一轮证据对本轮实现仍然有效（`make test` 全绿为最终复核）。
+
+## 状态
+
+- **A2 交付完成，B1 冻结就绪**：本轮无待办；等待 k-verify 若再证伪则按新缺陷重新打开。
+
+
 
 

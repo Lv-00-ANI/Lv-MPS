@@ -11,16 +11,14 @@
  *   - I2：空指针 / 伪造句柄 / 64 位超大 resource_id 只返回错误码，绝不崩溃。
  */
 #include "lv_mps.h"
+#include "kernel/internal.h"
 
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 
-/* 内部测试入口（不在 src/lv_mps.h；定义在 src/kernel/handle.c）：
- * 可注入计数器初值的纯函数，用于可执行覆盖 epoch 溢出边界。
- * 若该内部符号被重命名，本测试会在编译期响亮失败（而非静默失效）。 */
-lv_tri lv_ht_next_epoch_from(uint64_t cur, uint64_t *out);
-
+/* 内部测试入口的声明统一在 src/kernel/internal.h（非 ABI 面，不受接口冻结约束）；
+ * 该内部符号被重命名时，本测试会在编译期响亮失败（而非静默失效）。 */
 static int g_checks;
 static int g_failures;
 
