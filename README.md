@@ -69,6 +69,10 @@ lv-MPS/
       D09-archaeology.md        考古台账
       D10-methodology-audit.md  方法论审计
       extracts/                 旧设计与旧实现的全量提取
+    refs/                       上位方法论（不是我们的设计）
+      DESIGN-PHILOSOPHY.md      设计哲学原文
+      LAYERED-PRESENTATION.md   层化形态纲领
+      AGENT-DESIGN-RULES.md     Agent 必读摘要
     log/
       L01-discussion-log.md     决策流水（只追加）
   formal/                       形式化模型（Lean）

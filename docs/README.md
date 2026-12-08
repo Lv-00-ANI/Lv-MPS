@@ -34,6 +34,16 @@
 | [D-旧实现](design/extracts/D-旧实现.md) | 20 |
 | [99-汇总](design/extracts/99-汇总.md) | 分级去重 |
 
+## refs/ — 上位方法论（不是我们的设计，不可改写）
+
+| 文件 | 内容 | 规模 |
+|---|---|---|
+| [DESIGN-PHILOSOPHY](refs/DESIGN-PHILOSOPHY.md) | 设计哲学原文 | 136.7 KB |
+| [LAYERED-PRESENTATION](refs/LAYERED-PRESENTATION.md) | 层化形态纲领 | 127.4 KB |
+| [LAYERED-ABSTRACTION-BRIEF](refs/LAYERED-ABSTRACTION-BRIEF.md) | 纲领简版 | 12.1 KB |
+| **[AGENT-DESIGN-RULES](refs/AGENT-DESIGN-RULES.md)** | **Agent 必读摘要** | 9.4 KB |
+| [refs 说明](refs/README.md) | 读法与权威说明 | — |
+
 ## log/ — 决策流水（只追加）
 
 | 编号 | 文件 | 内容 |
