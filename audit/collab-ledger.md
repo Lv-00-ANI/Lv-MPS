@@ -40,3 +40,31 @@
 1. 每个包交报告后，协调者**复核产物本身**（不看自述）：`make` 重跑、负例重跑、文件时间戳。
 2. k-verify 的报告单独复核；它找到的反例派回原作者修，**不自己改**。
 3. 每批结束更新 `audit/debt.md` 三项计数。
+
+---
+
+## B1 阻塞与裁决（第 2 轮）
+
+**三个包独立报告同一个阻塞** —— 说明阻塞在共享文件而非各包代码。
+
+| 阻塞 | 报告者 | 根因 | 裁决 |
+|---|---|---|---|
+| 链接缺 `main`（`undefined reference to WinMain`） | k-arena / k-handle | 原 Makefile 有 selftest 可执行目标，但无人被分配写 main；且 unit 链接 `test.c + $(OBJ)` 会与测试的 main 冲突 | **改为静态库** `liblvmps.a`（库内无 main），测试各自带 main 链接库 |
+| negative 目标 `unexpected EOF while looking for matching` | k-arena / k-report | recipe 内中文按 GBK 写入，**尾字节可能落在 0x5C**，被 make/sh 当转义符吞掉续行 | **Makefile 全文强制 ASCII**（含注释），加 `scripts/check-ascii.sh` 机械检查 |
+
+### 一条方法论层面的教训
+
+**两个阻塞都是「单一写入者」制度的正常运作**：三个 Agent 都发现了问题、都给出了建议、**都没有直接改 Makefile**，
+由我裁决并落地。如果它们自己改了，就会出现三个版本的 Makefile —— 那才是真正的踩踏。
+
+**另一条**：k-arena 用 **变异测试**（去掉容量检查 → unit 8 failures + 阴性样例 exit 0）证明负例有判别力。
+这是「违规样例必须真能失败」的可执行证据，比「我写了负例」强得多。后续每个包都应做一次变异验证。
+
+### 待办
+
+| # | 事项 | 负责 |
+|---:|---|---|
+| 1 | 三包重新跑 `mingw32-make clean test` 确认全绿 | 各包 |
+| 2 | 三包按 schema 收尾报告 | 各包 |
+| 3 | k-verify 对 A1–A3 的八条主张逐条构造反例 | k-verify |
+| 4 | 变异测试纳入每个包的必做项 | 协调者（改派单模板） |
