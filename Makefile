@@ -1,9 +1,10 @@
 # lv-MPS build. Single writer: lead (coordinator). Agents: read-only.
-# NOTE: this file MUST stay ASCII-only. GBK-encoded Chinese can contain 0x5C
-#       as a trailing byte, which make/sh treats as an escape and breaks recipes.
+# ASCII-ONLY mandatory: GBK trailing byte 0x5C breaks make/sh continuation.
 #
-# Design: all of src/ compiles into a static library (liblvmps.a) with NO main;
-#         each test provides its own main and links the library.
+# src/ -> liblvmps.a (no main). Each test has its own main.
+#   tests/unit/        -> must PASS
+#   tests/negative/    -> neg_*.c only, must FAIL
+#   tests/adversarial/ -> adv_*.c only must PASS (verifier asserts correctness)
 
 CC      := cc
 SHELL   := sh
@@ -16,7 +17,28 @@ LIB_SRC := $(wildcard src/*.c) $(wildcard src/kernel/*.c)
 LIB_OBJ := $(patsubst src/%.c,$(BUILD)/%.o,$(LIB_SRC))
 LIB     := $(BUILD)/liblvmps.a
 
-.PHONY: all clean test unit negative
+# ---- build lock (invariant I1: expensive shared resources must be serialized)
+# Several agents share one build/ directory. Concurrent `clean` deletes it mid-run.
+# Acquisition is a plain mkdir (atomic on POSIX and on MSYS); failure => retry.
+LOCK := $(BUILD)/.buildlock
+LOCK_SECS ?= 180
+
+lock-acquire = @mkdir -p $(BUILD); \
+	if ! mkdir "$(LOCK)" 2>/dev/null; then \
+	  echo "[lock] waiting for $(LOCK)"; \
+	  i=0; \
+	  while ! mkdir "$(LOCK)" 2>/dev/null; do \
+	    i=$$((i+1)); \
+	    if [ $$i -gt $(LOCK_SECS) ]; then echo "[lock] timeout"; exit 1; fi; \
+	    sleep 1; \
+	  done; \
+	fi
+
+# each target releases with rmdir (lock dir is empty)
+lock-release = rmdir "$(LOCK)" 2>/dev/null || true
+
+
+.PHONY: all clean test unit negative adversarial lock-check
 
 all: $(LIB)
 	@echo "[ok] $(LIB)"
@@ -30,29 +52,71 @@ $(LIB): $(LIB_OBJ)
 	@rm -f $@
 	ar rcs $@ $(LIB_OBJ)
 
+# unit: every case must pass
 unit: $(LIB)
-	@fail=0; \
+	$(lock-acquire); \
+	trap '$(lock-release)' EXIT INT TERM; \
+	fail=0; \
 	for t in tests/unit/*.c; do \
 	  [ -e "$$t" ] || continue; \
+	  n=$$(basename "$$t" .c); \
 	  echo "[unit] $$t"; \
-	  $(CC) $(CFLAGS) $(INC) $$t $(LIB) -o $(BUILD)/unit-test || { fail=1; continue; }; \
-	  $(BUILD)/unit-test || fail=1; \
+	  $(CC) $(CFLAGS) $(INC) "$$t" $(LIB) -o "$(BUILD)/$$n" || { fail=1; continue; }; \
+	  "$(BUILD)/$$n" || fail=1; \
 	done; \
 	exit $$fail
 
+# negative: non-zero exit is success
 negative: $(LIB)
-	@fail=0; \
-	for t in tests/negative/*.c; do \
+	$(lock-acquire); \
+	trap '$(lock-release)' EXIT INT TERM; \
+	fail=0; \
+	for t in tests/negative/neg_*.c; do \
 	  [ -e "$$t" ] || continue; \
+	  n=$$(basename "$$t" .c); \
 	  echo "[negative] $$t"; \
-	  $(CC) $(CFLAGS) $(INC) $$t $(LIB) -o $(BUILD)/neg-test || { fail=1; continue; }; \
-	  if $(BUILD)/neg-test >/dev/null 2>&1; then fail=1; echo "  FAIL: test unexpectedly passed"; \
+	  $(CC) $(CFLAGS) $(INC) "$$t" $(LIB) -o "$(BUILD)/$$n" || { fail=1; continue; }; \
+	  if "$(BUILD)/$$n" >/dev/null 2>&1; then fail=1; echo "  FAIL: unexpectedly passed"; \
 	  else echo "  OK: failed as expected"; fi; \
 	done; \
 	exit $$fail
 
-test: unit negative
-	@echo "[all tests passed]"
+# adversarial: verifier cases must PASS; failure means a real bug
+adversarial: $(LIB)
+	$(lock-acquire); \
+	trap '$(lock-release)' EXIT INT TERM; \
+	fail=0; \
+	for t in tests/adversarial/adv_*.c; do \
+	  [ -e "$$t" ] || continue; \
+	  n=$$(basename "$$t" .c); \
+	  echo "[adversarial] $$t"; \
+	  $(CC) $(CFLAGS) $(INC) "$$t" $(LIB) -o "$(BUILD)/$$n" || { fail=1; continue; }; \
+	  "$(BUILD)/$$n" || { echo "  BUG FOUND by $$t"; fail=1; }; \
+	done; \
+	exit $$fail
+
+# build lock is held across all three phases so a concurrent clean cannot land mid-way
+test: $(LIB)
+	$(lock-acquire); \
+	trap '$(lock-release)' EXIT INT TERM; \
+	fail=0; \
+	for t in tests/unit/*.c tests/negative/neg_*.c tests/adversarial/adv_*.c; do \
+	  [ -e "$$t" ] || continue; \
+	  n=$$(basename "$$t" .c); case "$$t" in tests/unit/*) d=unit;; tests/negative/*) d=negative;; *) d=adversarial;; esac; \
+	  echo "[$$d] $$t"; \
+	  $(CC) $(CFLAGS) $(INC) "$$t" $(LIB) -o "$(BUILD)/$$n" || { fail=1; continue; }; \
+	  if [ "$$d" = "negative" ]; then \
+	    if "$(BUILD)/$$n" >/dev/null 2>&1; then fail=1; echo "  FAIL: unexpectedly passed"; \
+	    else echo "  OK: failed as expected"; fi; \
+	  else \
+	    "$(BUILD)/$$n" || { [ "$$d" = "adversarial" ] && echo "  BUG FOUND"; fail=1; }; \
+	  fi; \
+	done; \
+	if [ $$fail -eq 0 ]; then echo "[all tests passed]"; fi; \
+	exit $$fail
+
+lock-check:
+	@if [ -d "$(LOCK)" ]; then echo "[lock] held by another process" && ls -la "$(LOCK)"; else echo "[lock] free"; fi
 
 clean:
 	@rm -rf $(BUILD)

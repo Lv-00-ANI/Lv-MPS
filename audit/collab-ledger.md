@@ -68,3 +68,35 @@
 | 2 | 三包按 schema 收尾报告 | 各包 |
 | 3 | k-verify 对 A1–A3 的八条主张逐条构造反例 | k-verify |
 | 4 | 变异测试纳入每个包的必做项 | 协调者（改派单模板） |
+
+---
+
+## B1 第 3 轮：构建锁（我的失职）
+
+**症状**：\( clean test \) 偶发失败，报 \`cannot open output file build/test_handle.exe\` / \`cannot find build/liblvmps.a\`。
+
+**根因（我的）**：四个 Agent + 协调者共用同一个 \`build/\`，任何人跑 \`mingw32-make clean\` 都会删掉别人正在用的目录。
+
+> **我建了 I2（文件归属唯一），却漏了 I1（昂贵资源串行化）。**
+> 文件归属管的是「谁能改这个文件」，管不了「这个目录会不会被别人删掉」。
+
+**修复**：Makefile 加 \`build/.buildlock\`，四个目标先 \`mkdir\` 抢锁、\`rmdir\` 释放，抢不到等 180 秒。
+\`test\` 目标把三阶段包在同一把锁里。
+
+**同轮另修两处**：
+
+| 问题 | 修复 |
+|---|---|
+| \`adv_*.c\` 被写进 \`tests/negative/\`，被当成「应当失败」 | 全部移入 \`tests/adversarial/\`；新建 \`adversarial\` 目标（**必须 PASS**） |
+| negative 复用同一输出名 \`build/neg-test.exe\`，Windows 文件锁报 Permission denied | 每用例输出到 \`build/<用例名>\` |
+
+**当前产出**：\`make test\` exit 0 —— unit 3 个（12113 checks 合计）、negative 4 个、adversarial 4 个。
+
+### 一条可复用的教训
+
+| 层 | 管什么 | 漏了会怎样 |
+|---|---|---|
+| 文件归属（I2） | 谁可以**改**这个文件 | 内容被覆盖 |
+| **资源串行化（I1）** | 谁可以**占用/删除**这个目录 | **整个构建目录消失** |
+
+两者都要有。只做 I2 会在多 Agent 共享构建目录时翻车。

@@ -1,0 +1,111 @@
+/* lv-MPS 公共头 —— 论域类型的唯一声明点
+ *
+ * 纪律：任何一个类型只能在这里声明一次；其他文件只消费（规格 §15.9 定义权）。
+ * 论域版本：DOMAIN-1（见 audit/domain-registry.md）
+ */
+#ifndef LV_MPS_H
+#define LV_MPS_H
+
+#include <stddef.h>
+#include <stdint.h>
+#include <stdbool.h>
+
+/* ---------- 三态（规格 §13.0） ---------- */
+typedef enum {
+    TRI_LEGAL = 0,        /* 合法：全部判据通过 */
+    TRI_PROBLEM = 1,      /* 有问题：有一条明确违反 */
+    TRI_UNDECIDABLE = 2,  /* 无法判定：输入缺失 / 解释不唯一 / 外部不可得 / 递归不收敛 */
+    TRI_PROBE_ONLY = 3
+} lv_tri;
+
+/* ---------- 错误码（规格 §14.7，闭集） ---------- */
+typedef enum {
+    LV_OK = 0,
+
+    /* 句柄 / 对象 */
+    E_STALE_HANDLE   = 10,
+    E_TYPE_MISMATCH  = 11,
+    E_OWNER_MISMATCH = 12,
+
+    /* 约束 */
+    E_OUT_OF_SCOPE       = 20,
+    E_UNJUDGED           = 21,
+    E_CONSTRAINT_CHANGED = 22,
+    E_LEASE_EXPIRED      = 23,
+
+    /* 生命周期 */
+    E_NOT_READY = 30,
+    E_DRAINING  = 31,
+    E_DESTROYED = 32,
+
+    /* 资源池 */
+    E_POOL_GONE    = 40,
+    E_POOL_EPOCH   = 41,
+    E_POOL_FULL    = 42,
+    E_NOT_POOLABLE = 43,
+
+    /* 判定 */
+    E_DEPTH_EXCEEDED = 50,
+    E_ARENA_FULL     = 51,
+    E_INTERNAL       = 255
+} lv_err;
+
+/* ---------- 句柄（规格 §7.3，跨进程） ---------- */
+typedef struct {
+    uint64_t pool_epoch;
+    uint64_t resource_id;
+    uint32_t gen;
+    uint32_t type;
+} lv_handle;
+
+/* ---------- 资源种类（闭集六值，规格 §3.7.1） ---------- */
+typedef enum {
+    KIND_READ = 0, KIND_WRITE = 1, KIND_EXEC = 2,
+    KIND_NET  = 3, KIND_META  = 4, KIND_PERM = 5,
+    KIND__COUNT = 6
+} lv_kind;
+
+/* ---------- 生命周期八态（规格 §7.6） ---------- */
+typedef enum {
+    ST_CREATED=0, ST_LOADING=1, ST_READY=2, ST_RUNNING=3,
+    ST_DRAINING=4, ST_DRAINED=5, ST_FAILED=6, ST_DESTROYED=7,
+    ST__COUNT=8
+} lv_state;
+
+/* ---------- 作业区（per-call arena，规格 §7.7） ---------- */
+typedef struct lv_arena lv_arena;
+
+lv_arena *lv_arena_create(size_t capacity);
+void      lv_arena_destroy(lv_arena *a);
+void     *lv_arena_alloc(lv_arena *a, size_t n, size_t align);
+void      lv_arena_reset(lv_arena *a);
+size_t    lv_arena_used(const lv_arena *a);
+
+/* ---------- 句柄表（规格 §7.3 代际级联） ---------- */
+typedef struct lv_handletab lv_handletab;
+
+lv_handletab *lv_ht_create(lv_arena *a, uint32_t capacity);
+lv_err lv_ht_insert(lv_handletab *ht, uint32_t type, lv_handle *out);
+lv_err lv_ht_get(lv_handletab *ht, const lv_handle *h, uint32_t *type_out);
+lv_err lv_ht_remove(lv_handletab *ht, const lv_handle *h);
+lv_err lv_ht_bump_epoch(lv_handletab *ht, uint64_t new_epoch);
+
+/* ---------- 三态报告（规格 §13.1 expected 基数） ---------- */
+typedef struct {
+    uint32_t checked;
+    uint32_t expected;
+    uint32_t failures;
+    uint32_t unknowns;
+    uint32_t warnings;
+} lv_report;
+
+void   lv_report_init(lv_report *r, uint32_t expected);
+void   lv_report_fail(lv_report *r);
+void   lv_report_unknown(lv_report *r);
+void   lv_report_warn(lv_report *r);
+lv_tri lv_report_project(const lv_report *r);  /* 只允许调用一次，由调用方保证 */
+
+const char *lv_err_name(lv_err e);
+const char *lv_tri_name(lv_tri t);
+
+#endif /* LV_MPS_H */

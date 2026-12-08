@@ -4,15 +4,11 @@
  * 主张者：A1（k-arena），依据规格 §7.7 判据 2（alloc 无法满足时返回 NULL ——
  * 不崩溃、不静默截断、不消耗容量）。论域版本：DOMAIN-1。
  *
- * 【注意：本文件与 tests/negative/ 的常规约定相反】
- *   tests/negative/ 的约定是「程序必须失败才算通过」（见 Makefile 的 negative 目标）。
- *   本文件是**正面断言攻击用例**：
- *     - 实现正确 → 全部断言成立 → 退出码 0（本程序视为 PASS：未找到反例）
- *     - 实现有 bug → 断言失败 → 退出码非 0（本程序视为 PASS：检测到反例）
- *   Makefile 目前用 tests/negative 目录的通配 *.c，会把本文件误判为「应当失败但通过了」；
- *   报告 audit/report-A5.md 提议 negative 目标改为只匹配 neg_*.c，并为 adv_*.c 另设 attack 目标。
+ * 【目录语义】tests/adversarial/ 的约定：本文件**必须 PASS**（退出码 0 = 断言全部成立）。
+ *   实现正确 → 退出码 0（make adversarial 报 PASS）；实现有 bug → 退出码非 0（make adversarial 报 BUG FOUND）。
+ *   依据：audit/report-A5.md（证伪包报告）与 Makefile 的 adversarial 目标。
  *
- * 攻击方向：极端对齐（3/5/7/SIZE_MAX）、容量恰好用尽、n=0、巨型 n、
+* 攻击方向：极端对齐（3/5/7/SIZE_MAX）、容量恰好用尽、n=0、巨型 n、
  *            失败不消耗容量、失败不破坏既有块、成功块互不重叠、随机序列不崩溃。
  */
 #include "lv_mps.h"

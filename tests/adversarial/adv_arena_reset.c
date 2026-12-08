@@ -4,11 +4,11 @@
  * 主张者：A1（k-arena），依据规格 §7.7（arena 常数时间回收、O(1) 回绕 bump 指针）。
  * 论域版本：DOMAIN-1。
  *
- * 【注意：本文件与 tests/negative/ 的常规约定相反】
- *   本文件是**正面断言攻击用例**：实现正确 → 退出码 0；实现有 bug → 退出码非 0。
- *   详见 audit/report-A5.md 与文件头注释同源的 Makefile 提议。
+ * 【目录语义】tests/adversarial/ 的约定：本文件**必须 PASS**（退出码 0 = 断言全部成立）。
+ *   实现正确 → 退出码 0（make adversarial 报 PASS）；实现有 bug → 退出码非 0（make adversarial 报 BUG FOUND）。
+ *   依据：audit/report-A5.md（证伪包报告）与 Makefile 的 adversarial 目标。
  *
- * 攻击方向：reset 后 used 归零、旧容量语义不变、可重新分配至满、
+* 攻击方向：reset 后 used 归零、旧容量语义不变、可重新分配至满、
  *            空 arena reset、重复 reset、失败请求后 reset、reset(NULL) 不崩溃。
  *            旧指针在 reset 后继续使用属于调用方错误，不在本用例断言范围内。
  */
