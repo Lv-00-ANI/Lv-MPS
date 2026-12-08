@@ -59,7 +59,8 @@ lv_err lv_ho_drain(lv_ho *h);
  *   规格 S14.3 I-G 的原文也是「声明『排空完成』后不得再发起任何写」。
  *
  *   INIT / DRAINING        -> LV_OK
- *   DRAINED 及之后          -> E_DRAINING
+ *   DRAINED / FENCED       -> E_DRAINING
+ *   COMMITTED 起（旧实例可销毁） -> E_DESTROYED
  */
 lv_err lv_ho_old_write(lv_ho *h);
 
@@ -110,5 +111,12 @@ lv_ho_phase lv_ho_phase_of(const lv_ho *h);
 lv_ho_class lv_ho_class_of(const lv_ho *h);   /* 观测：本交接声明的策略 */
 const char *lv_ho_phase_name(lv_ho_phase p);
 const char *lv_ho_class_name(lv_ho_class c);
+
+/* 所有修改入口的统一前置约定（v-b5 F1 反例的接口层依据）：
+ * `lv_ho` 内部状态若落在闭集之外（内存被破坏），任何入口都必须返回 E_INTERNAL，
+ * **不得把它当成某个合法相位处理、更不得静默改写它** ——
+ * 改写损坏证据等于把一次可诊断的损坏变成一次成功的假回滚。
+ * 判据：对 phase 取闭集外的值，每个修改入口都返回 E_INTERNAL 且对象字节不变。
+ */
 
 #endif /* LV_MPS_HANDOVER_H */
