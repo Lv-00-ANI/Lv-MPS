@@ -157,13 +157,29 @@ void lv_rollback_report_init(lv_rollback_report *r)
     r->residual = 0u;
 }
 
+/* 饱和递增（协调者裁定 D-021）：计数到 UINT32_MAX 后保持，不回绕。
+ *
+ * 为什么必须饱和：回绕的后果是「非空看起来是空」——四栏判定会把已经发生的
+ * 残留 / 跳过 / 拒绝投影成 LEGAL，正是本项目要防的假绿方向（§13.10 同族）。
+ * 规格 §9.8 没有规定回绕，但「不得把非空报成空」是更上位的要求；
+ * 四栏全零无法区分「无需撤销」与「撤销未执行」是 §9.8「不设总数」的固有代价
+ * （G49 已登记），不能靠回绕补救，也不能因此放弃饱和。
+ *
+ * 单一实现点：四个计数函数都走这里，避免四条路径各自回绕（与「闭集检查只写一次」同纪律）。 */
+static void lv_rollback_bump(uint32_t *n)
+{
+    if (*n < UINT32_MAX) {
+        *n += 1u;
+    }
+}
+
 /* 真的撤销了。不改变判定：撤销成功不是问题。 */
 void lv_rollback_undone(lv_rollback_report *r)
 {
     if (r == NULL) {
         return;
     }
-    ++r->undone;
+    lv_rollback_bump(&r->undone);
 }
 
 /* 本来就不需要撤。与 refused 是两件事（规格 §9.8「为什么不分总数」），但都能掩盖残留。 */
@@ -172,7 +188,7 @@ void lv_rollback_skipped(lv_rollback_report *r)
     if (r == NULL) {
         return;
     }
-    ++r->skipped;
+    lv_rollback_bump(&r->skipped);
 }
 
 /* 该撤但撤不了。 */
@@ -181,7 +197,7 @@ void lv_rollback_refused(lv_rollback_report *r)
     if (r == NULL) {
         return;
     }
-    ++r->refused;
+    lv_rollback_bump(&r->refused);
 }
 
 /* 撤了但有残留。 */
@@ -190,7 +206,7 @@ void lv_rollback_residual(lv_rollback_report *r)
     if (r == NULL) {
         return;
     }
-    ++r->residual;
+    lv_rollback_bump(&r->residual);
 }
 
 /* 判据（规格 §9.8 逐字）：「残留为空 等价于 skipped 与 refused 皆为零」。

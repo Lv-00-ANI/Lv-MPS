@@ -180,8 +180,9 @@ int main(void)
         ADV_CHECK(err == E_INTERNAL,
                   "count 与块链不一致必须 E_INTERNAL（不得以 LV_OK 放行漂移报告），实际 %s",
                   lv_err_name(err));
-        ADV_CHECK(r.expected == 3u && r.checked == 1u,
-                  "损坏 A：expected=%u/checked=%u（期望 3/1）", r.expected, r.checked);
+        /* D-019：漂移路径记 failures，checked = 实际探测 1 + 漂移记录 1 = 2 */
+        ADV_CHECK(r.expected == 3u && r.checked == 2u,
+                  "损坏 A：expected=%u/checked=%u（期望 3/2）", r.expected, r.checked);
         ADV_CHECK(r.checked != r.expected, "损坏 A：checked != expected 应可观测");
         ADV_CHECK(g_calls == 1u, "损坏 A：实际只可探测 1 条，calls=%u", g_calls);
         ADV_CHECK(lv_journal_op_at(j, 2u) == NULL, "损坏 A：越界观测应返回 NULL，不崩溃");
@@ -201,8 +202,9 @@ int main(void)
         lv_report_init(&r, 0u);
         err = lv_recover(a, j, probe_done, NULL, &r);
         ADV_CHECK(err == E_INTERNAL, "count=0/链=1 必须 E_INTERNAL，实际 %s", lv_err_name(err));
-        ADV_CHECK(r.expected == 0u && r.checked == 1u,
-                  "损坏 B：expected=0/checked=1，实际 %u/%u", r.expected, r.checked);
+        /* D-019：漂移路径记 failures，checked = 实际探测 1 + 漂移记录 1 = 2 */
+        ADV_CHECK(r.expected == 0u && r.checked == 2u,
+                  "损坏 B：expected=0/checked=2，实际 %u/%u", r.expected, r.checked);
         {
             lv_tri t = lv_report_project(&r);
 
@@ -221,8 +223,9 @@ int main(void)
         lv_report_init(&r, 0u);
         err = lv_recover(a, j, probe_done, NULL, &r);
         ADV_CHECK(err == E_INTERNAL, "head=NULL/count=1 必须 E_INTERNAL，实际 %s", lv_err_name(err));
-        ADV_CHECK(r.expected == 1u && r.checked == 0u,
-                  "损坏 C：expected=1/checked=0，实际 %u/%u", r.expected, r.checked);
+        /* D-019：head=NULL 无可遍历条目，漂移记录 failure 后 checked=0+1=1 */
+        ADV_CHECK(r.expected == 1u && r.checked == 1u,
+                  "损坏 C：expected=1/checked=1（含漂移记录），实际 %u/%u", r.expected, r.checked);
         ADV_CHECK(lv_report_project(&r) == TRI_PROBLEM,
                   "损坏 C：expected>0 且 checked=0 必须 PROBLEM（不得 LEGAL）");
 

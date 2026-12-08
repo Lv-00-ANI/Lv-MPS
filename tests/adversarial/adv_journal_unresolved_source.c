@@ -13,7 +13,7 @@
  *   3) impact==0：seed/add 必须 E_OUT_OF_SCOPE，不得静默跳过；fail-fast 前缀语义；
  *   4) 容量不足 -> E_ARENA_FULL，已注入前缀保留；
  *   5) 日志里重复 op_id -> seed E_INTERNAL（规格未定义重复语义，NOTE）；
- *   6) END 日志：recover 说工作集为空（D-016），seed 却注入 -> 同一日志两个口径（NOTE，U 项）；
+ *   6) END 日志：D-022 后 recover 与 seed 给出同一事实（工作集为空 / 不注入）；原 U 项关闭；
  *   7) resolve/result 三值闭集、未知回填/查询的哨兵语义。
  * 独立工具：独立期望表 + 前缀/容量/失败码断言；不复用单测辅助。 */
 
@@ -215,7 +215,7 @@ int main(void)
                      "规格未定义重复条目语义（U 项，非假绿：显式报错不静默跳过）\n");
     }
 
-    /* ---------- 6. END 日志：recover 判工作集为空（D-016），seed 却注入（口径不一致，NOTE） ---------- */
+    /* ---------- 6. END 日志：D-022 后 recover 与 seed 给出同一事实（工作集为空 / 不注入） ---------- */
     {
         lv_journal *j = lv_journal_open(a, "task.seed.end");
         lv_unresolved *u = lv_unresolved_create(a, 4u);
@@ -232,12 +232,12 @@ int main(void)
                   "END 日志 recover expected=checked=0（工作集为空）");
         ADV_CHECK(lv_report_project(&r) == TRI_LEGAL, "END 日志 recover 投影 LEGAL");
         ADV_CHECK(lv_unresolved_seed(u, j) == LV_OK,
-                  "seed 对 END 日志当前仍返回 LV_OK（接口未规定 END 语义）");
-        ADV_CHECK(lv_unresolved_count(u) == 1u,
-                  "seed 对 END 日志注入了 1 条（与 recover 的空工作集口径不同）");
-        (void)printf("NOTE: 同一份 END 日志：recover 判「工作集为空、expected=0、LEGAL」；"
-                     "seed 却注入 1 条待定。END 是否应阻止重建待定清单，规格未定义（U 项，"
-                     "过度上报方向，不是假绿）\n");
+                  "seed 对 END 日志必须 LV_OK（D-022 短路，不是错误）");
+        ADV_CHECK(lv_unresolved_count(u) == 0u,
+                  "D-022：END 日志 seed 必须短路不注入（与 recover 的空工作集一致），实际 %u",
+                  lv_unresolved_count(u));
+        (void)printf("NOTE: D-022 已裁定：END 日志 seed 短路、不注入；recover 与 seed 对同一份"
+                     " END 日志给出同一事实（原 U 项关闭）\n");
     }
 
     /* ---------- 7. resolve/result：三值闭集、未知回填/查询的哨兵语义 ---------- */

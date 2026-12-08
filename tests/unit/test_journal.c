@@ -13,7 +13,12 @@
  *   B. 每条索引都调一次 probe：调用数 == 条目数 == expected == checked，
  *      顺序与 op_id 一一对应，user 指针原样传递；
  *   C. 恢复只读：恢复前后条数 / END 标记 / op_id 指针 / 效果快照 / arena 用量
- *      全部不变；连续两次恢复读数完全相同。
+ *      全部不变；连续两次恢复读数完全相同。裁定 D-020 把「只读」从承诺升级为
+ *      校验：恢复结束重读 lv_journal_count，与 expected 不一致 -> E_INTERNAL。
+ *
+ * 裁定 D-019：错误码与报告是两条信息通路，任何 return E_* 的分支都不得让报告
+ *   投影为 LEGAL（空日志 + probe==NULL 记一条 unknown -> UNDECIDABLE；漂移记
+ *   failures -> PROBLEM）。
  *
  * 四态分派与三态投影（§9.2 / §13.0 / §13.1 / I-R1 / I-R3 / 裁定 D-018）：
  *   DONE / NOT_STARTED -> passes；HALF -> failures（还有收尾工作没做，
@@ -707,6 +712,131 @@ static void test_recover_readonly(void)
     lv_arena_destroy(a);
 }
 
+/* 裁定 D-019：错误返回不得留下投影为 LEGAL 的报告（U-2 / U-3）。
+ * 错误码与报告是两条信息通路；任何 return E_* 的分支都必须让报告投影非 LEGAL。 */
+static void test_recover_error_never_legal(void)
+{
+    lv_arena   *a = mk_arena();
+    lv_journal *empty = mk_journal(a, "task.err-empty");
+    lv_journal *two = mk_journal(a, "task.err-two");
+    lv_journal *bad = mk_journal(a, "task.err-bad");
+    lv_effect   e = eff_in(EFF_ATOMIC_REPLACE, true, true, 1u);
+    lv_op_state illegal[1];
+    probe_ctx   ctx;
+    lv_report   r;
+    lv_tri      v;
+
+    add_eff(two, "op.0", e);
+    add_eff(two, "op.1", e);
+    add_eff(bad, "op.x", e);
+
+    /* U-2：空日志 + probe==NULL：E_INTERNAL 且报告不得是 LEGAL（输入缺失 -> UNDECIDABLE） */
+    report_reset(&r);
+    CHECK_ERR(lv_recover(a, empty, NULL, NULL, &r), E_INTERNAL);
+    v = lv_report_project(&r);
+    CHECK(v != TRI_LEGAL);
+    CHECK(v == TRI_UNDECIDABLE);
+    CHECK(r.expected == 0u);
+    CHECK(r.unknowns == 1u); /* 输入缺失记一条 unknown */
+    CHECK(report_consistent(&r));
+
+    /* 非空日志 + probe==NULL：expected=索引数、checked=0 -> PROBLEM（仍非 LEGAL） */
+    report_reset(&r);
+    CHECK_ERR(lv_recover(a, two, NULL, NULL, &r), E_INTERNAL);
+    v = lv_report_project(&r);
+    CHECK(v != TRI_LEGAL);
+    CHECK(v == TRI_PROBLEM);
+    CHECK(r.expected == 2u);
+    CHECK(r.checked == 0u);
+
+    /* 日志不可用 + 合法 probe：输入缺失 -> UNDECIDABLE（不得 LEGAL） */
+    probe_init(&ctx, NULL);
+    report_reset(&r);
+    CHECK_ERR(lv_recover(a, NULL, probe_run, &ctx, &r), E_INTERNAL);
+    CHECK(lv_report_project(&r) == TRI_UNDECIDABLE);
+
+    /* probe 返回闭集外造型：E_INTERNAL 且 unknown 非空 -> 不得 LEGAL */
+    illegal[0] = (lv_op_state)7;
+    probe_plan(&ctx, illegal, 1u);
+    report_reset(&r);
+    CHECK_ERR(lv_recover(a, bad, probe_run, &ctx, &r), E_INTERNAL);
+    CHECK(lv_report_project(&r) != TRI_LEGAL);
+    CHECK(r.unknowns == 1u);
+
+    /* 对照组：空日志 + 合法 probe 是成功路径，expected=0 -> LEGAL 合法
+     * （不得为了满足 D-019 而把「无事可做」也判成非 LEGAL） */
+    probe_init(&ctx, NULL);
+    report_reset(&r);
+    CHECK_ERR(lv_recover(a, empty, probe_run, &ctx, &r), LV_OK);
+    CHECK(lv_report_project(&r) == TRI_LEGAL);
+    CHECK(r.expected == 0u);
+    CHECK(r.checked == 0u);
+
+    lv_arena_destroy(a);
+}
+
+/* -------- 裁定 D-020：恢复结束校验日志条目数（probe 期间改日志必须被检出） -------- */
+
+typedef struct {
+    lv_journal *j;
+    lv_effect   e;
+    uint32_t    calls;
+    bool        mutate;
+} mut_probe_ctx;
+
+static lv_op_state probe_mutating(const char *op_id, void *user)
+{
+    mut_probe_ctx *c = (mut_probe_ctx *)user;
+
+    (void)op_id;
+    if (c->mutate && c->calls == 0u) {
+        (void)lv_journal_append(c->j, "op.late", &c->e); /* 恢复期间改日志（U-4） */
+    }
+    ++c->calls;
+    return OP_DONE;
+}
+
+static void test_recover_detects_probe_mutation(void)
+{
+    lv_arena     *a = mk_arena();
+    lv_journal   *j = mk_journal(a, "task.mut");
+    lv_journal   *k = mk_journal(a, "task.mut-control");
+    lv_effect     e = eff_in(EFF_ATOMIC_REPLACE, true, true, 1u);
+    mut_probe_ctx mc;
+    lv_report     r;
+
+    add_eff(j, "op.0", e);
+    add_eff(k, "op.0", e);
+
+    /* U-4：probe 回调里 append 一条 -> 恢复后 count != expected -> E_INTERNAL，
+     * 且报告不得投影 LEGAL（D-019 与 D-020 合起来堵住「被污染的恢复报成功」）。 */
+    mc.j = j;
+    mc.e = e;
+    mc.calls = 0u;
+    mc.mutate = true;
+    report_reset(&r);
+    CHECK_ERR(lv_recover(a, j, probe_mutating, &mc, &r), E_INTERNAL);
+    CHECK(lv_journal_count(j) == 2u); /* 改动确实发生（构造有效，不是空转） */
+    CHECK(r.expected == 1u);
+    CHECK(r.failures >= 1u);
+    CHECK(lv_report_project(&r) != TRI_LEGAL);
+    CHECK(lv_report_project(&r) == TRI_PROBLEM);
+
+    /* 对照组：不改日志的 probe -> LV_OK，报告 LEGAL */
+    mc.j = k;
+    mc.e = e;
+    mc.calls = 0u;
+    mc.mutate = false;
+    report_reset(&r);
+    CHECK_ERR(lv_recover(a, k, probe_mutating, &mc, &r), LV_OK);
+    CHECK(r.expected == 1u);
+    CHECK(r.checked == 1u);
+    CHECK(lv_report_project(&r) == TRI_LEGAL);
+    CHECK(lv_journal_count(k) == 1u);
+
+    lv_arena_destroy(a);
+}
+
 /* ------------------------------------------------------------------ 待定清单 */
 
 static void test_unresolved_create_validation(void)
@@ -852,6 +982,38 @@ static void test_pending_only_from_recovery_pending(void)
     lv_arena_destroy(a);
 }
 
+/* 裁定 D-022：END 日志与 recover 给出同一事实 —— seed 不注入任何条目。
+ * 反例：同一份 END 日志 recover 说「工作集为空」而 seed 注入待定条目，
+ * 外部处理者会看到「无待定」与「有待定」两种互相矛盾的结论。 */
+static void test_seed_end_short_circuit(void)
+{
+    lv_arena      *a = mk_arena();
+    lv_journal    *ended = mk_journal(a, "task.seed.end");
+    lv_journal    *live = mk_journal(a, "task.seed.live");
+    lv_unresolved *u = lv_unresolved_create(a, 4u);
+    lv_unresolved *u2 = lv_unresolved_create(a, 4u);
+    lv_effect      pending = eff_out(EFF_NET, false, false, 41u);
+
+    add_eff(ended, "op.pending", pending);
+    CHECK_ERR(lv_journal_end(ended), LV_OK);
+    add_eff(live, "op.pending", pending);
+
+    CHECK(u != NULL);
+    CHECK(u2 != NULL);
+
+    /* END 日志：LV_OK 且不注入（与 recover 的「工作集为空」同一事实） */
+    CHECK_ERR(lv_unresolved_seed(u, ended), LV_OK);
+    CHECK(lv_unresolved_count(u) == 0u);
+    CHECK(lv_unresolved_result(u, "op.pending") == RES__COUNT);
+
+    /* 对照组：同样的条目在非 END 日志上必须被注入（不得把一切 seed 都判空） */
+    CHECK_ERR(lv_unresolved_seed(u2, live), LV_OK);
+    CHECK(lv_unresolved_count(u2) == 1u);
+    CHECK(strcmp(lv_unresolved_op_at(u2, 0u), "op.pending") == 0);
+    CHECK(lv_unresolved_impact_at(u2, 0u) == 41u);
+    lv_arena_destroy(a);
+}
+
 /* 缺 impact（0）：E_OUT_OF_SCOPE，且 seed 遇错立即返回、不静默跳过继续注入。 */
 static void test_pending_rejects_missing_impact(void)
 {
@@ -947,17 +1109,20 @@ int main(void)
     test_append_many_chunks();
     test_arena_exhaustion_atomic();
     test_recover_requires_probe();
+    test_recover_error_never_legal();
     test_recover_zero_entry_and_end();
     test_recover_four_state_dispatch();
     test_recover_half_is_failure();
     test_recover_illegal_probe_state();
     test_recover_pending_warning();
     test_recover_readonly();
+    test_recover_detects_probe_mutation();
     test_unresolved_create_validation();
     test_unresolved_add_and_observers();
     test_unresolved_resolve_semantics();
     test_pending_only_from_recovery_pending();
     test_pending_rejects_missing_impact();
+    test_seed_end_short_circuit();
     test_op_state_names();
     test_zero_alloc_observers();
 

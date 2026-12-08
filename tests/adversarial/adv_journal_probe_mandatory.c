@@ -140,14 +140,15 @@ int main(void)
     ADV_CHECK(lv_report_project(&r) == TRI_PROBLEM,
               "arena 非法但日志可用，报告必须 PROBLEM");
 
-    /* ---------- 6. 空日志 + probe NULL：观察「错误返回 + 合法读数」的公开边界 ---------- */
+    /* ---------- 6. 空日志 + probe NULL：D-019 后错误返回必须记 unknown（不得留 LEGAL 读数） ---------- */
     empty = mk_journal(a, "task.empty.noprobe");
     ADV_CHECK(empty != NULL, "空日志打开失败");
     ADV_CHECK(lv_journal_count(empty) == 0u, "空日志应 0 条");
     ADV_CHECK(lv_recover(a, empty, NULL, NULL, &r) == E_INTERNAL,
               "空日志 + probe==NULL 仍必须 E_INTERNAL（probe 必填是「一律」）");
-    ADV_CHECK(r.expected == 0u && r.checked == 0u,
-              "空日志参数错报告的 expected/checked 应为 0/0，实际 %u/%u", r.expected, r.checked);
+    ADV_CHECK(r.expected == 0u && r.checked == 1u,
+              "空日志参数错报告应为 expected=0/checked=1（D-019 记一条 unknown），实际 %u/%u",
+              r.expected, r.checked);
     {
         lv_tri t = lv_report_project(&r);
 

@@ -14,6 +14,8 @@
  *   §9.8 四栏报告：四栏独立计数、不设总数；
  *        判据「残留为空 等价于 skipped 与 refused 皆为零」——含 skipped>0 且
  *        residual==0 必须 PROBLEM 的用例（只测 residual 会漏掉这一栏）
+ *   裁定 D-021：四个计数器饱和到 UINT32_MAX，不回绕 —— 回绕会把「非空」投影成 LEGAL，
+ *        是本项目要防的假绿方向；含「UINT32_MAX 再递增仍非 LEGAL」的用例
  *   §13.0：NULL 输入不得降格（策略返回闭集外哨兵；判定返回 UNDECIDABLE）
  *   纯函数：validate 不改写入参（逐字节比对）；全部函数无分配、无全局状态
  */
@@ -543,6 +545,77 @@ static void test_verdict_equivalence_exhaustive(void)
     CHECK_TRUE(legal == 3u);
 }
 
+/* ---------- 裁定 D-021：四栏计数饱和，回绕不得把非空投影成 LEGAL ---------- */
+
+static void test_rollback_saturation(void)
+{
+    lv_rollback_report r;
+
+    /* 四个计数器各自到 UINT32_MAX 后再递增：必须保持 UINT32_MAX（不回绕） */
+    lv_rollback_report_init(&r);
+    r.undone = UINT32_MAX;
+    lv_rollback_undone(&r);
+    CHECK_TRUE(r.undone == UINT32_MAX);
+
+    lv_rollback_report_init(&r);
+    r.skipped = UINT32_MAX;
+    lv_rollback_skipped(&r);
+    CHECK_TRUE(r.skipped == UINT32_MAX);
+
+    lv_rollback_report_init(&r);
+    r.refused = UINT32_MAX;
+    lv_rollback_refused(&r);
+    CHECK_TRUE(r.refused == UINT32_MAX);
+
+    lv_rollback_report_init(&r);
+    r.residual = UINT32_MAX;
+    lv_rollback_residual(&r);
+    CHECK_TRUE(r.residual == UINT32_MAX);
+
+    /* 边界：MAX-1 再递增 -> MAX（正常自增），再递增 -> MAX（饱和） */
+    lv_rollback_report_init(&r);
+    r.residual = UINT32_MAX - 1u;
+    lv_rollback_residual(&r);
+    CHECK_TRUE(r.residual == UINT32_MAX);
+    lv_rollback_residual(&r);
+    CHECK_TRUE(r.residual == UINT32_MAX);
+
+    /* 关键判据：饱和后投影不得变成 LEGAL（非空不得报成空） */
+    lv_rollback_report_init(&r);
+    r.skipped = UINT32_MAX;
+    lv_rollback_skipped(&r);
+    CHECK_TRI(lv_rollback_verdict(&r), TRI_PROBLEM);
+
+    lv_rollback_report_init(&r);
+    r.refused = UINT32_MAX;
+    lv_rollback_refused(&r);
+    CHECK_TRI(lv_rollback_verdict(&r), TRI_PROBLEM);
+
+    lv_rollback_report_init(&r);
+    r.residual = UINT32_MAX;
+    lv_rollback_residual(&r);
+    CHECK_TRI(lv_rollback_verdict(&r), TRI_PROBLEM);
+
+    /* 三栏同时饱和：判定仍 PROBLEM（不能因为加起来「溢出」而变 LEGAL） */
+    lv_rollback_report_init(&r);
+    r.skipped = UINT32_MAX;
+    r.refused = UINT32_MAX;
+    r.residual = UINT32_MAX;
+    lv_rollback_skipped(&r);
+    lv_rollback_refused(&r);
+    lv_rollback_residual(&r);
+    CHECK_TRUE(r.skipped == UINT32_MAX && r.refused == UINT32_MAX &&
+               r.residual == UINT32_MAX);
+    CHECK_TRI(lv_rollback_verdict(&r), TRI_PROBLEM);
+
+    /* undone 饱和不改变判定（撤销成功不是问题），但计数本身也不得回绕 */
+    lv_rollback_report_init(&r);
+    r.undone = UINT32_MAX;
+    lv_rollback_undone(&r);
+    CHECK_TRUE(r.undone == UINT32_MAX);
+    CHECK_TRI(lv_rollback_verdict(&r), TRI_LEGAL);
+}
+
 /* ---------- 名称表 ---------- */
 
 static void test_names(void)
@@ -583,6 +656,7 @@ int main(void)
     test_rollback_init_and_increments();
     test_verdict_cases();
     test_verdict_equivalence_exhaustive();
+    test_rollback_saturation();
     test_names();
 
     (void)printf("unit test_effect: %u checks, %u failed\n", g_checks, g_failures);

@@ -172,11 +172,22 @@ static void model_recover(rec_model *m, const lv_journal *j, const lv_effect eff
 
     (void)memset(m, 0, sizeof *m);
     if (probe_null) {
-        /* 参数错路径：probe 必填先于 END 豁免；日志可用 -> expected=count / checked=0 */
-        m->expected = n;
-        m->checked = 0u;
+        /* 参数错路径：probe 必填先于 END 豁免。
+         * D-019（裁定后同步 Expected 值）：错误返回不得让报告投影 LEGAL。
+         *   日志可用且非空 -> expected=count / checked=0 -> PROBLEM；
+         *   日志为空       -> 记 1 条 unknown（输入缺失）-> expected=0/checked=1/unknowns=1
+         *                     -> UNDECIDABLE。（本分支只同步期望值，攻击构造不变） */
+        if (n > 0u) {
+            m->expected = n;
+            m->checked  = 0u;
+            m->project  = TRI_PROBLEM;
+        } else {
+            m->expected = 0u;
+            m->checked  = 1u;
+            m->unknowns = 1u;
+            m->project  = TRI_UNDECIDABLE;
+        }
         m->err = E_INTERNAL;
-        m->project = (n > 0u) ? TRI_PROBLEM : TRI_LEGAL;
         (void)j;
         (void)eff;
         (void)plan;

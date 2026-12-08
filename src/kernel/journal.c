@@ -18,6 +18,15 @@
  *      不跳过、不缓存、不假设；probe 的返回值是唯一分派依据。
  *   3. 恢复是只读 —— lv_recover 全程 const 读日志：不移动/不删除/不追加条目、
  *      不写日志任何字节、不分配（arena 用量不变）；返回后 lv_journal_count 不变。
+ *      裁定 D-020 把这条从「承诺」升级为「校验」：恢复结束后重新读 lv_journal_count，
+ *      与开始时的工作集基数 expected 不一致 -> E_INTERNAL（probe 回调改日志必被检出）。
+ *
+ * 错误返回纪律（裁定 D-019）：错误码与报告是两条信息通路，调用方可能只看其中一条。
+ * 因此**任何 return E_* 的分支都不得留下投影为 LEGAL 的报告**：
+ *   参数错（日志非空）-> expected=索引数、checked=0 -> PROBLEM（§13.1）；
+ *   参数错（日志为空或不可用）-> 记一条 unknown（输入缺失=无法判定）-> UNDECIDABLE；
+ *   记账漂移/日志被改 -> 记 failures 后返回 E_INTERNAL -> PROBLEM。
+ * 不存在「E_INTERNAL + LEGAL」的组合。
  *
  * 四态分派（§9.2 第 3 步；probe 返回值 -> 报告记账；裁定 D-018）：
  *   OP_DONE        -> passes  （已完成；不动作）
@@ -52,6 +61,10 @@
  *   补上了这个结构缺口（只注入 policy==REC_PENDING 的条目，按 effect.impact 记），
  *   配套的 lv_journal_effect_at 让「从日志重建」成为可机械执行的操作
  *   （协调者裁决，见 recovery.h 注释与 audit/report-B7b.md）。
+ *   END 日志（裁定 D-022）：lv_unresolved_seed 与 lv_recover 必须给出**同一事实** ——
+ *   §10.4「有 END 的任务不需要恢复」意味着待定清单也不应重建，故 seed 对 has_end
+ *   日志直接返回 LV_OK 且不注入。两个函数对同一份输入给出相反结论（一个说无事可做、
+ *   一个注入待定条目）等于制造「同一系统两个真相」。
  *
  * impact 的「缺失」表示：规格未定义取值域。协调者裁定把 0 定为「未声明」哨兵，
  * lv_unresolved_add 与 lv_unresolved_seed 一律拒绝（E_OUT_OF_SCOPE）——
@@ -318,12 +331,14 @@ lv_err lv_recover(lv_arena *a, const lv_journal *j, lv_probe_fn probe,
     uint32_t          processed = 0u;
 
     /* 参数校验。日志不能判事实：没有 probe 就无法完成恢复，一律拒绝。
-     * 报告仍要落到一个可判的读数上，避免「错误返回 + 残留合法读数」的假绿；
-     *   日志可用 -> expected = 索引数、checked = 0 -> 投影 PROBLEM（§13.1）；
-     *   日志不可用 -> 记一条 unknown（输入缺失 = 无法判定，§13.0）。 */
+     * 裁定 D-019：错误返回不得让报告投影为 LEGAL（两条信息通路不得互相矛盾）；
+     *   日志可用且非空 -> expected = 索引数、checked = 0 -> 投影 PROBLEM（§13.1）；
+     *   日志可用但为空 / 日志不可用 -> 记一条 unknown（输入缺失 = 无法判定，
+     *     §13.0 第一条判据）-> 投影 UNDECIDABLE。空日志 + probe==NULL 不再留下
+     *     expected=0/checked=0 的 LEGAL 读数（U-2）。 */
     if (a == NULL || !journal_valid(j) || probe == NULL || rpt == NULL) {
         if (rpt != NULL) {
-            if (journal_valid(j)) {
+            if (journal_valid(j) && j->count != 0u) {
                 lv_report_init(rpt, j->count);
             } else {
                 lv_report_init(rpt, 0u);
@@ -387,9 +402,15 @@ lv_err lv_recover(lv_arena *a, const lv_journal *j, lv_probe_fn probe,
     }
 
     /* 结构不变量：每条索引恰记一次 -> checked == expected（I-R1/I-R3 的载体）。
-     * 正常路径恒成立；只有块链与 count 不一致（内存损坏）才不成立，此时显式报错，
-     * 绝不把 checked 漂移的报告以 LV_OK 放出去。 */
-    if (rpt->checked != j->count || processed != j->count) {
+     * 正常路径恒成立；块链与 count 不一致（内存损坏，U-3）或 probe 回调改了日志
+     * （D-020/U-4）时不成立，此时显式报错，绝不把漂移的报告以 LV_OK 放出去。
+     * 判据用**开始时的工作集基数 expected**，不是恢复结束时的 j->count —— 否则
+     * 「probe 里 append 一条」会让 checked 与当前 count 同时变大而互相抵消。 */
+    if (rpt->checked != rpt->expected || processed != rpt->expected
+        || lv_journal_count(j) != rpt->expected) {
+        /* D-019：错误返回前把漂移记成 failures，保证报告投影为 PROBLEM 而不是
+         * LEGAL（否则「恢复出错」与「恢复通过」在报告上不可分辨）。 */
+        lv_report_fail(rpt);
         err = E_INTERNAL;
     }
     return err;
@@ -554,6 +575,12 @@ lv_err lv_unresolved_seed(lv_unresolved *u, const lv_journal *j)
 
     if (!unresolved_valid(u) || !journal_valid(j)) {
         return E_INTERNAL;
+    }
+    /* 裁定 D-022：END 日志不需要恢复（§10.4），因此也不应重建待定清单。
+     * 必须与 lv_recover 的 END 短路给出**同一事实**：同一份 END 日志，recover 说
+     * 「工作集为空」，seed 却注入待定条目，会让外部处理者看到两种互相矛盾的结论。 */
+    if (j->ended != 0u) {
+        return LV_OK;
     }
     for (b = j->head; b != NULL; b = b->next) {
         uint32_t k;
