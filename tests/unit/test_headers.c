@@ -17,6 +17,7 @@
 #include "meta/blocks.h"
 #include "meta/handover.h"
 #include "meta/boot.h"
+#include "plugin/plugin.h"
 
 #include <stdio.h>
 
@@ -38,9 +39,10 @@ int main(void)
     lv_kind          k = KIND_READ;
     lv_state         st = ST_CREATED;
     lv_node_kind     nk = NODE_MAP;
+    lv_plugin_state  ps = PLUGIN_REGISTERED;
 
     (void)c; (void)p; (void)s; (void)e; (void)o; (void)t;
-    (void)r; (void)h; (void)k; (void)st; (void)nk;
+    (void)r; (void)h; (void)k; (void)st; (void)nk; (void)ps;
 
     ok("all headers includable and types visible");
 
@@ -51,6 +53,7 @@ int main(void)
     if (END__COUNT != 3)      { printf("FAIL: END__COUNT\n"); failures++; }
     if (LEASE__COUNT != 2)    { printf("FAIL: LEASE__COUNT\n"); failures++; }
     if (KIND__COUNT != 6)     { printf("FAIL: KIND__COUNT\n"); failures++; }
+    if (PLUGIN__COUNT != 3)   { printf("FAIL: PLUGIN__COUNT\n"); failures++; }
     if (ST__COUNT != 8)       { printf("FAIL: ST__COUNT\n"); failures++; }
 
     printf("test_headers: %d failures\n", failures);
