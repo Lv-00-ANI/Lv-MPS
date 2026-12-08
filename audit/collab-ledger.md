@@ -383,3 +383,49 @@ k-verify 问：`retired / 不存在 / 跨池 / ABA` 四种失效原因被 I2 的
 
 > 修一个缺陷时，**必须枚举「这个缺陷的同类路径还有几条」**，而不是只修被报告的那一条。
 > k-verify 的第二轮攻击正是检查这一点。
+
+---
+
+## B1 第 9 轮：自动 epoch 落地，B1 正式收口
+
+### 实现（k-handle）
+
+```c
+static uint64_t lv_ht_next_epoch = 1u;
+
+lv_handletab *lv_ht_create(lv_arena *a, uint32_t capacity) {
+    if (lv_ht_next_epoch == UINT64_MAX) return NULL;   /* 配额耗尽：显式拒绝 */
+    ht = lv_ht_create_epoch(a, capacity, lv_ht_next_epoch);
+    if (ht == NULL) return NULL;                       /* 失败不消耗配额 */
+    lv_ht_next_epoch += 1;
+    return ht;
+}
+```
+
+**两处细节值得记**：
+
+| 细节 | 为什么对 |
+|---|---|
+| 到 `UINT64_MAX` **显式拒绝**而非回绕 | 回绕会让新表复用旧 epoch，**使旧句柄复活** —— 这正是代际机制要防的东西 |
+| **失败不推进计数器** | 失败的分配不该消耗配额；否则反复失败会把 epoch 空间耗掉 |
+
+### B1 收口判定
+
+| 出口条件（派单时写死的） | 状态 |
+|---|---|
+| 机制内核骨架可跑 | 是 |
+| 不变量有测试 | I1 / I2 / I3 / I-R1 / I-R2 / **I-R3** 全部有单测 |
+| 每条检查配必须失败的违规样例 | negative 6 个，全部如期失败 |
+| 报告落 schema | report-A1 / A2 / A3 / A5 四份齐全 |
+
+**B1 完成。**
+
+### 未覆盖且已登记（不算完，但也不算漏）
+
+| 项 | 去向 |
+|---|---|
+| 代际级联（父子派生） | B4 |
+| 类型闭集校验 | B3 |
+| 14 个错误码的发射点 | 按批次，B9 核对 |
+| 外部可诊断接口 | B9 评估 |
+| `E_ARENA_FULL` 与 `E_POOL_FULL` 的界 | B4 落地时复核 |

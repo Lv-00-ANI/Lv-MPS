@@ -472,19 +472,85 @@ static void test_epoch_create_and_query(void)
         CHECK_ERR(lv_ht_get(ht, &h, &type), E_STALE_HANDLE);
     }
 
-    /* 兼容接口：lv_ht_create 等价 create_epoch(..., 默认 epoch 1) */
+    /* 兼容接口：lv_ht_create 自动分配进程内唯一 epoch（第三轮裁定 ②） */
     legacy = lv_ht_create(a, 2u);
     CHECK(legacy != NULL);
     if (legacy != NULL) {
-        CHECK(lv_ht_epoch(legacy) == 1u);
+        uint64_t legacy_epoch = lv_ht_epoch(legacy);
+
+        CHECK(legacy_epoch != 0u);
         CHECK_OK(lv_ht_insert(legacy, KIND_READ, &h));
-        CHECK(h.pool_epoch == 1u);
+        CHECK(h.pool_epoch == legacy_epoch); /* 句柄 epoch = 本表 epoch */
     }
 
     /* create_epoch 的入参校验与 create 一致 */
     CHECK(lv_ht_create_epoch(NULL, 4u, 9u) == NULL);
     CHECK(lv_ht_create_epoch(a, 0u, 9u) == NULL);
     CHECK(lv_ht_create_epoch(a, TEST_MAX_CAPACITY + 1u, 9u) == NULL);
+    lv_arena_destroy(a);
+}
+
+/* ---------- 第三轮：legacy 接口自动唯一 epoch（裁定 ②，本轮核心） ---------- */
+
+static void test_legacy_epoch_autounique(void)
+{
+    enum { N = 64 };
+    lv_arena *a = make_arena(256u * 1024u);
+    lv_handletab *tabs[N];
+    uint64_t prev = 0u;
+    int i;
+
+    if (a == NULL) {
+        return;
+    }
+    /* 连续建 N 张 legacy 表：epoch 非零、单调递增（因而互不相同） */
+    for (i = 0; i < N; ++i) {
+        uint64_t e;
+
+        tabs[i] = lv_ht_create(a, 2u);
+        CHECK(tabs[i] != NULL);
+        if (tabs[i] == NULL) {
+            lv_arena_destroy(a);
+            return;
+        }
+        e = lv_ht_epoch(tabs[i]);
+        CHECK(e != 0u);
+        CHECK(e > prev); /* 单调递增 => 进程内唯一 */
+        prev = e;
+    }
+
+    /* 核心修复：任意两张 legacy 表互不接受对方句柄（同 rid/gen 布局） */
+    {
+        lv_handle h0;
+        lv_handle h1;
+        uint32_t type = 0u;
+
+        CHECK_OK(lv_ht_insert(tabs[0], KIND_READ, &h0));
+        CHECK_OK(lv_ht_insert(tabs[1], KIND_WRITE, &h1));
+        CHECK(h0.resource_id == h1.resource_id);
+        CHECK(h0.gen == h1.gen);
+        CHECK(h0.pool_epoch != h1.pool_epoch); /* 自动 epoch 必须互异 */
+        CHECK_ERR(lv_ht_get(tabs[1], &h0, &type), E_STALE_HANDLE);
+        CHECK_ERR(lv_ht_get(tabs[0], &h1, &type), E_STALE_HANDLE);
+        CHECK_ERR(lv_ht_remove(tabs[1], &h0), E_STALE_HANDLE);
+        CHECK_OK(lv_ht_get(tabs[0], &h0, &type));
+        CHECK_OK(lv_ht_get(tabs[1], &h1, &type));
+
+        /* 一张表 bump 不得影响另一张 */
+        CHECK_OK(lv_ht_bump_epoch(tabs[0], lv_ht_epoch(tabs[0]) + 1u));
+        CHECK_ERR(lv_ht_get(tabs[0], &h0, NULL), E_STALE_HANDLE);
+        CHECK_OK(lv_ht_get(tabs[1], &h1, &type));
+    }
+
+    /* create_epoch 显式指定仍生效（与自动计数器互不干扰） */
+    {
+        lv_handletab *explicit_tab = lv_ht_create_epoch(a, 2u, 7777777u);
+
+        CHECK(explicit_tab != NULL);
+        if (explicit_tab != NULL) {
+            CHECK(lv_ht_epoch(explicit_tab) == 7777777u);
+        }
+    }
     lv_arena_destroy(a);
 }
 
@@ -616,6 +682,7 @@ int main(void)
     test_bump_epoch();
     test_cascade_derived();
     test_epoch_create_and_query();
+    test_legacy_epoch_autounique();
     test_cross_table_isolation();
     test_same_epoch_views();
     test_null_and_corrupt_robustness();

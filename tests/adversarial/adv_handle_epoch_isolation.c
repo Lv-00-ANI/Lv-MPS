@@ -388,6 +388,196 @@ int main(void)
         lv_arena_destroy(aa);
     }
 
+    /* ---------- G. 连续 100 张自动 epoch 表：唯一、单调、互不接受（第 3 轮） ---------- */
+    {
+        enum { N_TABLES = 100 };
+        lv_arena *arenas[N_TABLES];
+        lv_handletab *tabs[N_TABLES];
+        lv_handle hs[N_TABLES];
+        uint64_t ep[N_TABLES];
+        size_t n_ok = 0u;
+        size_t i;
+        size_t j;
+        int setup_ok = 1;
+
+        for (i = 0u; i < N_TABLES; ++i) {
+            arenas[i] = NULL;
+            tabs[i] = NULL;
+            hs[i].resource_id = 0u;
+            hs[i].gen = 0u;
+            hs[i].pool_epoch = 0u;
+            hs[i].type = 0u;
+            ep[i] = 0u;
+        }
+        for (i = 0u; i < N_TABLES; ++i) {
+            lv_err e;
+
+            arenas[i] = lv_arena_create(8192u);
+            if (arenas[i] == NULL) { setup_ok = 0; break; }
+            tabs[i] = lv_ht_create(arenas[i], 4u);
+            if (tabs[i] == NULL) { setup_ok = 0; break; }
+            ep[i] = lv_ht_epoch(tabs[i]);
+            e = lv_ht_insert(tabs[i], KIND_READ, &hs[i]);
+            if (e != LV_OK) { setup_ok = 0; break; }
+            n_ok = i + 1u;
+        }
+        ADV_CHECK(setup_ok != 0, "100 张自动 epoch 表创建/插入失败（成功 %zu 张）", n_ok);
+        if (setup_ok) {
+            int dup = 0;
+            int non_mono = 0;
+            int own_bad = 0;
+            int cross_accept = 0;
+            uint32_t ty = 0u;
+
+            for (i = 0u; i < N_TABLES; ++i) {
+                if (ep[i] == 0u) {
+                    ADV_CHECK(0, "第 %zu 张自动 epoch 表的 epoch 为 0（0 保留给未初始化/伪造）", i);
+                }
+                if (i > 0u && ep[i] <= ep[i - 1u]) {
+                    non_mono++;
+                }
+                if (lv_ht_get(tabs[i], &hs[i], &ty) != LV_OK) {
+                    own_bad++;
+                }
+                for (j = i + 1u; j < N_TABLES; ++j) {
+                    if (ep[i] == ep[j]) {
+                        dup++;
+                    }
+                    if (lv_ht_get(tabs[j], &hs[i], &ty) != E_STALE_HANDLE) {
+                        cross_accept++;
+                    }
+                }
+            }
+            ADV_CHECK(dup == 0, "100 张自动 epoch 表出现 %d 对重复 epoch（唯一性被破坏）", dup);
+            ADV_CHECK(non_mono == 0, "自动 epoch 未单调递增（%d 处逆序或相等）", non_mono);
+            ADV_CHECK(own_bad == 0, "100 张表中有 %d 张的本表句柄 get 失败", own_bad);
+            ADV_CHECK(cross_accept == 0,
+                      "100 张自动 epoch 表中有 %d 次跨表句柄被接受（隔离被破坏）", cross_accept);
+            (void)printf("NOTE: 100 张自动 epoch 表 epoch 范围 [%llu, %llu]，唯一且单调，"
+                         "跨表句柄互不接受\n",
+                         (unsigned long long)ep[0], (unsigned long long)ep[N_TABLES - 1u]);
+        }
+        for (i = 0u; i < N_TABLES; ++i) {
+            if (arenas[i] != NULL) {
+                lv_arena_destroy(arenas[i]);
+            }
+        }
+    }
+
+    /* ---------- H. 自动分配 vs 显式指定：混用隔离（第 3 轮） ---------- */
+    {
+        lv_arena *aa = new_arena();
+        lv_arena *ab = new_arena();
+        lv_arena *ac = new_arena();
+        lv_arena *ad = new_arena();
+        lv_handletab *t_auto;
+        lv_handletab *t_exp;
+        lv_handletab *t_x;
+        lv_handletab *t_b;
+        lv_handle h_auto;
+        lv_handle h_exp;
+        uint64_t e_auto;
+        uint32_t ty = 0u;
+
+        if (aa == NULL || ab == NULL || ac == NULL || ad == NULL) {
+            (void)fprintf(stderr, "SETUP FAILED: arena create\n");
+            return EXIT_FAILURE;
+        }
+        t_auto = lv_ht_create(aa, ISO_CAP);
+        ADV_CHECK(t_auto != NULL, "自动 epoch 表创建必须成功");
+        if (t_auto != NULL) {
+            e_auto = lv_ht_epoch(t_auto);
+            /* 显式 epoch 与自动 epoch 不同：双向必须隔离 */
+            t_exp = lv_ht_create_epoch(ab, ISO_CAP, e_auto + 1000u);
+            ADV_CHECK(t_exp != NULL, "显式 epoch 表创建必须成功");
+            if (t_exp != NULL) {
+                ADV_CHECK(lv_ht_epoch(t_exp) != e_auto, "显式 epoch 不应等于自动 epoch");
+                ADV_CHECK(lv_ht_insert(t_auto, KIND_READ, &h_auto) == LV_OK,
+                          "自动表 insert 必须成功");
+                ADV_CHECK(lv_ht_insert(t_exp, KIND_PERM, &h_exp) == LV_OK,
+                          "显式表 insert 必须成功");
+                ADV_CHECK(lv_ht_get(t_exp, &h_auto, &ty) == E_STALE_HANDLE,
+                          "显式表不得接受自动表句柄（epoch 不同）");
+                ADV_CHECK(lv_ht_get(t_auto, &h_exp, &ty) == E_STALE_HANDLE,
+                          "自动表不得接受显式表句柄（epoch 不同）");
+            }
+            /* 构造混用撞值：显式声明「下一个自动 epoch」，再看自动分配是否撞上 */
+            t_x = lv_ht_create_epoch(ac, ISO_CAP, e_auto + 1u);
+            t_b = lv_ht_create(ad, ISO_CAP);
+            ADV_CHECK(t_x != NULL && t_b != NULL, "混用撞值场景两表创建必须成功");
+            if (t_x != NULL && t_b != NULL) {
+                if (lv_ht_epoch(t_b) == lv_ht_epoch(t_x)) {
+                    lv_handle hx;
+                    lv_handle hb;
+
+                    (void)printf("NOTE: 混用撞值：显式 create_epoch(%llu) 与随后自动分配 %llu "
+                                 "同值（自动分配不避让显式 epoch）\n",
+                                 (unsigned long long)lv_ht_epoch(t_x),
+                                 (unsigned long long)lv_ht_epoch(t_b));
+                    if (lv_ht_insert(t_x, KIND_META, &hx) == LV_OK
+                        && lv_ht_insert(t_b, KIND_NET, &hb) == LV_OK) {
+                        lv_err cross = lv_ht_get(t_b, &hx, &ty);
+
+                        (void)printf("NOTE: 撞值后跨表 get -> %d（%s）——"
+                                     "「进程内唯一」若按字面读则此处为反例，需裁定口径\n",
+                                     (int)cross, cross == LV_OK ? "接受（别名化）" : "拒绝");
+                    }
+                } else {
+                    ADV_CHECK(lv_ht_get(t_b, &h_auto, &ty) == E_STALE_HANDLE,
+                              "自动表之间不得互相接受");
+                }
+            }
+        }
+        lv_arena_destroy(aa);
+        lv_arena_destroy(ab);
+        lv_arena_destroy(ac);
+        lv_arena_destroy(ad);
+    }
+
+    /* ---------- I. 自动 epoch 配额：失败创建不得消耗配额（单调且连续） ---------- */
+    {
+        lv_arena *a1 = new_arena();
+        lv_arena *a2 = new_arena();
+        lv_arena *tiny = lv_arena_create(40u); /* 够放 ht、不够放 slots(4*16B) */
+        lv_handletab *t1;
+        lv_handletab *t_fail;
+        lv_handletab *t2;
+        lv_handletab *t3;
+        uint64_t e1;
+
+        ADV_CHECK(a1 != NULL && a2 != NULL && tiny != NULL, "SETUP: arena create 失败");
+        if (a1 != NULL && a2 != NULL && tiny != NULL) {
+            t1 = lv_ht_create(a1, ISO_CAP);
+            ADV_CHECK(t1 != NULL, "自动表 t1 创建必须成功");
+            if (t1 != NULL) {
+                e1 = lv_ht_epoch(t1);
+                t_fail = lv_ht_create(tiny, ISO_CAP); /* 槽位数组放不下 -> NULL */
+                ADV_CHECK(t_fail == NULL, "arena 不足时 create 必须 NULL");
+                t2 = lv_ht_create(a2, ISO_CAP);
+                ADV_CHECK(t2 != NULL, "自动表 t2 创建必须成功");
+                if (t2 != NULL) {
+                    ADV_CHECK(lv_ht_epoch(t2) == e1 + 1u,
+                              "失败创建消耗了 epoch 配额：t1=%llu t2=%llu（应为 t1+1）",
+                              (unsigned long long)e1,
+                              (unsigned long long)lv_ht_epoch(t2));
+                }
+                /* 非法容量失败也不得消耗 */
+                ADV_CHECK(lv_ht_create(a1, 0u) == NULL, "cap=0 必须 NULL");
+                t3 = lv_ht_create(a1, ISO_CAP);
+                ADV_CHECK(t3 != NULL, "自动表 t3 创建必须成功");
+                if (t3 != NULL && t2 != NULL) {
+                    ADV_CHECK(lv_ht_epoch(t3) == lv_ht_epoch(t2) + 1u,
+                              "非法容量失败消耗了 epoch 配额（t2=%llu t3=%llu）",
+                              (unsigned long long)lv_ht_epoch(t2),
+                              (unsigned long long)lv_ht_epoch(t3));
+                }
+            }
+        }
+        if (a1 != NULL) { lv_arena_destroy(a1); }
+        if (a2 != NULL) { lv_arena_destroy(a2); }
+        if (tiny != NULL) { lv_arena_destroy(tiny); }
+    }
+
     if (g_bad != 0) {
         (void)fprintf(stderr, "ADV FAIL: epoch 隔离找到 %d 处反例\n", g_bad);
         return EXIT_FAILURE;

@@ -13,7 +13,8 @@
  * 跨池隔离（第二轮修复，协调者裁决）：
  *   pool_epoch 的唯一意义是区分“池的启动代际”，硬编码成常量等于让该字段失效，
  *   两张表 (resource_id, gen) 相同的句柄会互相接受。因此：
- *     - lv_ht_create_epoch 显式接收 pool_epoch（lv_ht_create 是其 epoch=默认值 1 的等价形式）；
+ *     - lv_ht_create 自动分配进程内唯一 epoch（单调计数器，绝不回绕）；
+ *     - lv_ht_create_epoch 显式接收 pool_epoch（需要指定值时使用）；
  *     - insert 用【本表】epoch 盖戳，get/remove 必须同时匹配 rid + gen + epoch；
  *     - 两张不同 epoch 的表互不接受对方句柄（跨池碰撞被拒）。
  *   注意：句柄结构里没有“表身份”，所以 epoch 相同的表在字段层面不可区分——
@@ -37,9 +38,16 @@
 /* 20 位索引上限：resource_id 最大 0xFFFFF（1-based） */
 #define LV_HT_MAX_CAPACITY 0xFFFFFu
 
-/* 默认池代际：仅供兼容接口 lv_ht_create 使用；新代码应显式给 epoch。
- * 0 保留给“未初始化/伪造”句柄，默认值取 1。 */
-#define LV_HT_DEFAULT_EPOCH 1u
+/* 进程级单调计数器：lv_ht_create 自动分配进程内唯一的 pool_epoch。
+ * 纪律：计数器一旦推进绝不回退、绝不回绕（回绕会让新表复用旧 epoch，
+ *      使旧表句柄复活，直接破坏 I2 的跨池隔离载体）。
+ * 线程假设：当前库按“单次调用作用域串行”实现（线程模型是 collab-ledger
+ *      待 Owner 裁决项 ③）。若将来要求并发创建表，应把本计数器改为
+ *      _Atomic uint64_t + CAS 循环（仅改本文件一处，接口不变）；
+ *      现在不引入原子操作，避免制造“库已线程安全”的错觉。
+ * epoch 取值域：自动分配 [1, UINT64_MAX)，0 保留给“未初始化/伪造”句柄
+ *      （显式 create_epoch 仍可指定任意值，含 0 与 UINT64_MAX）。 */
+static uint64_t lv_ht_next_epoch = 1u;
 
 /* 新槽位初始代际：0 保留给“从未分配”的槽位，便于诊断 */
 #define LV_HT_GEN_INIT 1u
@@ -116,11 +124,25 @@ static lv_ht_lookup_result lv_ht_lookup(lv_handletab *ht, const lv_handle *h,
     return LV_HT_LOOKUP_OK;
 }
 
-/* 兼容接口：等价于 lv_ht_create_epoch(a, capacity, 1)。
- * 新代码应使用 lv_ht_create_epoch 显式给 epoch，避免不同池默认同 epoch。 */
+/* 自动 epoch 接口：从进程级单调计数器取一个未被本接口用过的 epoch。
+ * 失败不消耗配额（只有创建成功才推进计数器），避免 arena 失败等场景留下空洞。
+ * 计数器到 UINT64_MAX 时显式拒绝（返回 NULL）：继续发包会逼迫计数器回绕，
+ * 使新表复用旧 epoch、旧表句柄复活 —— 宁可拒绝，绝不回绕。 */
 lv_handletab *lv_ht_create(lv_arena *a, uint32_t capacity)
 {
-    return lv_ht_create_epoch(a, capacity, LV_HT_DEFAULT_EPOCH);
+    uint64_t epoch;
+    lv_handletab *ht;
+
+    if (lv_ht_next_epoch == UINT64_MAX) {
+        return NULL; /* 进程级 epoch 配额耗尽（需 2^64-2 张表才会到达） */
+    }
+    epoch = lv_ht_next_epoch;
+    ht = lv_ht_create_epoch(a, capacity, epoch);
+    if (ht == NULL) {
+        return NULL; /* 不推进计数器：失败请求不消耗配额 */
+    }
+    lv_ht_next_epoch = epoch + 1u;
+    return ht;
 }
 
 lv_handletab *lv_ht_create_epoch(lv_arena *a, uint32_t capacity, uint64_t pool_epoch)
@@ -160,7 +182,8 @@ lv_handletab *lv_ht_create_epoch(lv_arena *a, uint32_t capacity, uint64_t pool_e
 
 uint64_t lv_ht_epoch(const lv_handletab *ht)
 {
-    /* 空指针按 0 返回（0 不分配给真实池，见 LV_HT_DEFAULT_EPOCH 注释），
+    /* 空指针按 0 返回（0 不分配给自动 epoch；显式 create_epoch 可指定 0，
+     * 故 0 只是“未初始化/伪造”的常用值，不承诺一定是非法 epoch），
      * 与 arena_used(NULL)==0 的空入参约定一致。 */
     return (ht == NULL) ? 0u : ht->pool_epoch;
 }

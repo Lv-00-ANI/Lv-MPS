@@ -104,7 +104,7 @@ void *lv_arena_alloc(lv_arena *a, size_t n, size_t align)
         return NULL;
     }
 
-    /* 零长度请求永远可满足：不推进 bump 指针 */
+    /* 零长度请求不推进 bump 指针；但上面的对齐填充检查仍可能让它失败（返回 NULL） */
     if (n == 0u) {
         return a->base + aligned;
     }
