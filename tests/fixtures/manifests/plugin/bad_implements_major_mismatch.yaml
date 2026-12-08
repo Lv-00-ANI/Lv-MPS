@@ -1,0 +1,9 @@
+# VIOLATION: spec 11.5 -- major version mismatch means incompatible; context provides demo.storage@1.0, reference asks 2.0.
+# EXPECTED: PROBLEM, code bad_ref.
+id: hello_plugin
+version: 1.0
+interface_hash: c377370924b12c044fb2d205cbe99eef7025cd6c82de982827552bf9ca373b92
+handover_class: stateless
+implements:
+  - id: demo.storage@2.0
+    content: content:8cf68503737b9ea51c8606a34df48ab1e255702054c7c0fc20afd239616fcc54

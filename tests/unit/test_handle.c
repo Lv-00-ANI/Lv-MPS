@@ -16,6 +16,11 @@
 #include <stdio.h>
 #include <string.h>
 
+/* 内部测试入口（不在 src/lv_mps.h；定义在 src/kernel/handle.c）：
+ * 可注入计数器初值的纯函数，用于可执行覆盖 epoch 溢出边界。
+ * 若该内部符号被重命名，本测试会在编译期响亮失败（而非静默失效）。 */
+lv_tri lv_ht_next_epoch_from(uint64_t cur, uint64_t *out);
+
 static int g_checks;
 static int g_failures;
 
@@ -554,6 +559,179 @@ static void test_legacy_epoch_autounique(void)
     lv_arena_destroy(a);
 }
 
+/* ---------- 第四轮：显式 epoch 也推进计数器（字面全局唯一，裁定 ④） ---------- */
+
+static void test_epoch_counter_advance_on_explicit(void)
+{
+    lv_arena *a = make_arena(256u * 1024u);
+    lv_handletab *probe;
+    lv_handletab *explicit_tab;
+    lv_handletab *auto_tab;
+    lv_handletab *max_tab;
+    lv_handletab *v1;
+    lv_handletab *v2;
+    uint64_t e0;
+    uint64_t e;
+
+    if (a == NULL) {
+        return;
+    }
+    /* 1. 字面要求：create_epoch(104) 后自动分配不得得到 104。
+     * 不假设计数器当前值：持续自动分配直到越过 104，任一 epoch==104 即失败。
+     * （修复前计数器未推进，自动分配会依次经过 104 -> 撞值别名化。） */
+    {
+        lv_handletab *e104 = lv_ht_create_epoch(a, 2u, 104u);
+        int hit104 = 0;
+        int i;
+
+        CHECK(e104 != NULL);
+        if (e104 != NULL) {
+            CHECK(lv_ht_epoch(e104) == 104u);
+            for (i = 0; i < 200; ++i) {
+                lv_handletab *t = lv_ht_create(a, 2u);
+
+                CHECK(t != NULL);
+                if (t == NULL) {
+                    break;
+                }
+                if (lv_ht_epoch(t) == 104u) {
+                    hit104 = 1;
+                    break;
+                }
+                if (lv_ht_epoch(t) > 104u) {
+                    break; /* 自动分配已越过显式 epoch：不会再撞值 */
+                }
+            }
+            CHECK(hit104 == 0);
+        }
+    }
+
+    probe = lv_ht_create(a, 2u);
+    CHECK(probe != NULL);
+    if (probe == NULL) {
+        lv_arena_destroy(a);
+        return;
+    }
+    e0 = lv_ht_epoch(probe);
+
+    /* 2. 显式 epoch 成功后计数器必须推进：自动分配不得撞上它 */
+    e = e0 + 10u;
+    explicit_tab = lv_ht_create_epoch(a, 2u, e);
+    CHECK(explicit_tab != NULL);
+    if (explicit_tab != NULL) {
+        CHECK(lv_ht_epoch(explicit_tab) == e);
+        auto_tab = lv_ht_create(a, 2u);
+        CHECK(auto_tab != NULL);
+        if (auto_tab != NULL) {
+            CHECK(lv_ht_epoch(auto_tab) != e);     /* 不得撞值 */
+            CHECK(lv_ht_epoch(auto_tab) == e + 1u); /* 精确：计数器跳到 E+1 */
+        }
+    }
+
+    /* 3. create_epoch(UINT64_MAX)：不推进（防 E+1 溢出），后续自动分配必须正常 */
+    max_tab = lv_ht_create_epoch(a, 2u, UINT64_MAX);
+    CHECK(max_tab != NULL);
+    if (max_tab != NULL) {
+        CHECK(lv_ht_epoch(max_tab) == UINT64_MAX);
+        auto_tab = lv_ht_create(a, 2u);
+        CHECK(auto_tab != NULL); /* 不得因 UINT64_MAX 溢出而卡死 */
+        if (auto_tab != NULL) {
+            CHECK(lv_ht_epoch(auto_tab) != UINT64_MAX);
+        }
+    }
+
+    /* 4. 失败不推进：非法 create_epoch 不消耗自动配额 */
+    {
+        lv_handletab *before = lv_ht_create(a, 2u);
+
+        CHECK(before != NULL);
+        if (before != NULL) {
+            uint64_t pe = lv_ht_epoch(before);
+
+            CHECK(lv_ht_create_epoch(a, 0u, pe + 100u) == NULL);
+            CHECK(lv_ht_create_epoch(NULL, 2u, pe + 100u) == NULL);
+            auto_tab = lv_ht_create(a, 2u);
+            CHECK(auto_tab != NULL);
+            if (auto_tab != NULL) {
+                CHECK(lv_ht_epoch(auto_tab) == pe + 1u); /* 未被失败请求推进 */
+            }
+        }
+    }
+
+    /* 5. 两次显式同一 epoch 允许（同 epoch 两视图语义），且不推进计数器 */
+    v1 = lv_ht_create_epoch(a, 2u, 7u);
+    v2 = lv_ht_create_epoch(a, 2u, 7u);
+    CHECK(v1 != NULL && v2 != NULL);
+    if (v1 != NULL && v2 != NULL) {
+        lv_handle h1;
+        lv_handle h2;
+        uint32_t type = 0u;
+
+        CHECK(lv_ht_epoch(v1) == 7u);
+        CHECK(lv_ht_epoch(v2) == 7u);
+        CHECK_OK(lv_ht_insert(v1, KIND_READ, &h1));
+        CHECK_OK(lv_ht_insert(v2, KIND_READ, &h2));
+        CHECK_OK(lv_ht_get(v2, &h1, &type)); /* 同 epoch 两视图：互相接受 */
+        CHECK_OK(lv_ht_get(v1, &h2, &type));
+        auto_tab = lv_ht_create(a, 2u);
+        CHECK(auto_tab != NULL);
+        if (auto_tab != NULL) {
+            CHECK(lv_ht_epoch(auto_tab) > 7u); /* 显式回退值不阻挡自动分配 */
+        }
+    }
+
+    /* 6. bump 到未来 epoch 同样推进计数器（A5 NOTE 同源补齐，裁定 ④ 原则） */
+    {
+        lv_handletab *t = lv_ht_create(a, 2u);
+
+        CHECK(t != NULL);
+        if (t != NULL) {
+            uint64_t cur = lv_ht_epoch(t);
+            uint64_t future = cur + 10u;
+
+            CHECK_OK(lv_ht_bump_epoch(t, future));
+            auto_tab = lv_ht_create(a, 2u);
+            CHECK(auto_tab != NULL);
+            if (auto_tab != NULL) {
+                CHECK(lv_ht_epoch(auto_tab) != future); /* 不得撞上 bump 的未来 epoch */
+                CHECK(lv_ht_epoch(auto_tab) == future + 1u);
+            }
+        }
+    }
+    lv_arena_destroy(a);
+}
+
+/* ---------- 第四轮：epoch 分配纯函数的溢出边界（可执行覆盖） ---------- */
+
+static void test_next_epoch_from_boundaries(void)
+{
+    uint64_t out = 0u;
+
+    /* 正常值：原样发放 */
+    CHECK(lv_ht_next_epoch_from(1u, &out) == TRI_LEGAL);
+    CHECK(out == 1u);
+    out = 0u;
+    CHECK(lv_ht_next_epoch_from(42u, &out) == TRI_LEGAL);
+    CHECK(out == 42u);
+
+    /* 上界前一个值：仍可发放 */
+    out = 0u;
+    CHECK(lv_ht_next_epoch_from(UINT64_MAX - 1u, &out) == TRI_LEGAL);
+    CHECK(out == UINT64_MAX - 1u);
+
+    /* 上界：显式拒绝（TRI_PROBLEM），且不写 *out（无副作用） */
+    out = 0x123456789ABCDEFull;
+    CHECK(lv_ht_next_epoch_from(UINT64_MAX, &out) == TRI_PROBLEM);
+    CHECK(out == 0x123456789ABCDEFull);
+
+    /* NULL out 不崩溃：语义仍是「可发放」 */
+    CHECK(lv_ht_next_epoch_from(7u, NULL) == TRI_LEGAL);
+
+    /* 耗尽判定只发生在 UINT64_MAX：MAX 与 MAX-1 结果必须不同 */
+    CHECK(lv_ht_next_epoch_from(UINT64_MAX, &out) == TRI_PROBLEM);
+    CHECK(lv_ht_next_epoch_from(UINT64_MAX - 1u, &out) == TRI_LEGAL);
+}
+
 /* 跨池隔离（第二轮缺陷的最小复现）：两张表 rid/gen 完全相同、仅 epoch 不同，
  * 互相的句柄必须 E_STALE，且不得误删对方资源。 */
 static void test_cross_table_isolation(void)
@@ -681,6 +859,8 @@ int main(void)
     test_capacity_full_and_reclaim();
     test_bump_epoch();
     test_cascade_derived();
+    test_epoch_counter_advance_on_explicit();
+    test_next_epoch_from_boundaries();
     test_epoch_create_and_query();
     test_legacy_epoch_autounique();
     test_cross_table_isolation();

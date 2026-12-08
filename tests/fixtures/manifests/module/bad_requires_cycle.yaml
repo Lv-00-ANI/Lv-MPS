@@ -1,0 +1,5 @@
+# VIOLATION: spec 11.3 -- requires_modules must be acyclic; a module requiring itself forms a cycle.
+# EXPECTED: PROBLEM, code dep_cycle.
+module: demo_cycle
+requires_modules:
+  - demo_cycle

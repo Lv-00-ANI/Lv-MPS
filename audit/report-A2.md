@@ -324,4 +324,123 @@ build/test_handle.exe 371952 B 00:01:55；build/neg_handle_epoch_collision.exe 2
 17. **失败不推进计数器**：非法参数（NULL arena / capacity==0 / >0xFFFFF / arena 不足）导致 `create_epoch` 返回 NULL 时，`lv_ht_create` 不消耗配额；因此「第 N 张成功表的 epoch」与调用次数不等，只保证成功建表序列严格递增。测试只断言单调/唯一，不断言绝对数值（避免对测试执行顺序的依赖）。
 18. **自动 epoch 起点 1、不发放 `UINT64_MAX`**：自动域为 `[1, UINT64_MAX)`，到 `UINT64_MAX` 之前拒绝再分配；`UINT64_MAX` 仍可由 `create_epoch` 显式指定（A5 已覆盖）。0 不自动发放，保留给「未初始化/伪造」与显式 `create_epoch(...,0)`。
 
+---
+
+# 第四轮追加：显式 epoch 推进计数器 + 溢出分支可执行覆盖（裁定 ④ + 协调者补充要求）
+
+> 本轮追加，不重写前三轮。本轮**闭合**第三轮「未完成 1 / 降级说明 15」的口径问题：
+> epoch 唯一性现在是**字面的**（自动分配不与任何曾显式设置的 epoch 撞值，无需注册表）。
+> 另按协调者补充要求，把 epoch 溢出分支从「白盒探针唯一证据」升级为「纯函数直接可执行覆盖」。
+
+## package（本轮）
+
+`A2`（追加轮次；第一轮 package 字段不变）
+
+## 论域版本（本轮）
+
+`DOMAIN-1`（`audit/domain-registry.md`；规格 `LV-MPS-ENG-SPEC-001@v1.2`）
+
+## 可写文件（本轮实际改动）
+
+- `src/kernel/handle.c` —— 修改：
+  - `lv_ht_create_epoch(E)` **成功后**按裁定公式推进计数器：`E != UINT64_MAX && next <= E` 时 `next = E+1`；失败路径不推进（失败不消耗配额保持不变）。
+  - `lv_ht_create` 改为经纯函数取号后转交 `lv_ht_create_epoch`（推进逻辑唯一位置在 create_epoch 末尾，消除双重推进）。
+  - **A5 NOTE 同源补齐**：`bump_epoch(E)` 成功设置未来 epoch 时同样推进计数器（bump 也是「向系统引入 epoch 值」的显式路径；A5 白盒 NOTE 实测过「bump 设置未来 epoch 后自动分配撞上」）；同值 bump 仍 `E_INTERNAL`，`E==UINT64_MAX` 不推进。
+  - 新增内部纯函数 `lv_tri lv_ht_next_epoch_from(uint64_t cur, uint64_t *out)`：`cur==UINT64_MAX` → `TRI_PROBLEM` 且不写 `*out`；否则 `TRI_LEGAL` 且 `*out=cur`。**未进公共头**（`src/lv_mps.h` 是协调者写区，未改）；测试在 `test_handle.c` 前置 `extern` 声明，因此该内部入口被重命名时单测会在编译期响亮失败（而非静默失效）。
+- `tests/unit/test_handle.c` —— 修改：新增 `test_epoch_counter_advance_on_explicit`（字面 104 场景 / 相对精确 E+1 / `UINT64_MAX` 不推进且后续自动正常 / 失败不推进 / 两次显式 7 允许且同 epoch 视图互接受 / bump 未来 epoch 推进）与 `test_next_epoch_from_boundaries`（正常值、`UINT64_MAX-1`、`UINT64_MAX`、NULL `out`、唯一拒绝点）；总检查 6461 → **6466**。
+- `tests/negative/neg_handle_epoch_collision.c` —— 修改：新增**场景 C**（显式 epoch 后自动分配不得撞值）与**场景 D**（bump 到未来 epoch 后自动分配不得撞值）；四段累计违规判定（A 显式跨池、B 两张 legacy、C 显式后自动、D bump 后自动）。
+- `audit/report-A2.md` —— 本追加节。
+- 生成物（`build/` 已 gitignore，非交付物）：`build/kernel/handle.o`、`build/liblvmps.a`、`build/test_handle.exe`、`build/neg_handle_epoch_collision.exe`、`build/adv_handle_epoch_isolation.exe`。变异实验在仓库外 `%TEMP%\a2-mut4\`（`handle_m6b.c` 显式不推进 / `handle_m7.c` 溢出回绕 / `handle_m8.c` bump 不推进，及临时可执行），未写入项目 `src/`、`build/`。
+
+## 命令（本轮，逐字，按实际执行顺序）
+
+```powershell
+# 1 单测 + 负例（含场景 C/D）
+mingw32-make unit negative
+# exit 0；[unit] test_handle: 6466 checks passed；[negative] neg_handle_epoch_collision.c -> OK: failed as expected
+
+# 2 协调者要求的全量验收：clean + test（同一把构建锁）
+mingw32-make clean
+# exit 0
+mingw32-make test
+# exit 0；[all tests passed]
+
+# 3 锁状态收尾
+mingw32-make lock-check
+# exit 0；[lock] free
+
+# 4 判别力证据：变异体（仓库外 %TEMP%a2-mut4，独立目录，不写项目 build/、不参与 make 目标）
+$T = "$env:TEMP\a2-mut4"    # 实际：C:\Users\xingg\AppData\Local\Temp\a2-mut4
+$common = @('-std=c17','-O2','-g','-Wall','-Wextra','-Werror','-Wswitch-enum','-Wno-unused-parameter','-D_POSIX_C_SOURCE=200809L','-I','src')
+& cc @common src/kernel/arena.c "$T\handle_m6b.c" tests/unit/test_handle.c -o "$T\m6b-unit.exe"
+& "$T\m6b-unit.exe"      # exit 1；test_handle: 2/6560 checks FAILED（FAIL: hit104==0；FAIL: auto==e+1）
+& cc @common src/kernel/arena.c "$T\handle_m6b.c" tests/negative/neg_handle_epoch_collision.c -o "$T\m6b-neg.exe"
+& "$T\m6b-neg.exe"       # exit 0；VIOLATION line 179: 自动分配撞上先前的显式 epoch(104)（计数器未推进）
+& cc @common src/kernel/arena.c "$T\handle_m7.c" tests/unit/test_handle.c -o "$T\m7-unit.exe"
+& "$T\m7-unit.exe"       # exit 1；test_handle: 3/6466 checks FAILED（纯函数 MAX 边界 3 条断言）
+& cc @common src/kernel/arena.c "$T\handle_m8.c" tests/unit/test_handle.c -o "$T\m8-unit.exe"
+& "$T\m8-unit.exe"       # exit 1；test_handle: 1/6466 checks FAILED（auto == future+1）
+& cc @common src/kernel/arena.c "$T\handle_m8.c" tests/negative/neg_handle_epoch_collision.c -o "$T\m8-neg.exe"
+& "$T\m8-neg.exe"        # exit 0；VIOLATION line 220: 自动分配撞上 bump 设置的未来 epoch（bump 未推进计数器）
+```
+
+（M6b = 只有自动路径推进计数器、显式 epoch 不推进；M7 = 纯函数在 `UINT64_MAX` 时返回可发放（回绕）；M8 = bump_epoch 不推进计数器。三者均由当前 `src/kernel/handle.c` 机械替换生成，未改 `src/`。）
+
+## 退出码（本轮）
+
+`0`
+
+（最后一条命令 `mingw32-make lock-check` 退出 0；协调者要求的 `mingw32-make clean` / `mingw32-make test` 均退出 0。变异实验的 exit 1/0 是**设计预期的判别力证据**，见「违规样例（本轮）」。）
+
+## 产物证据（本轮）
+
+```
+[unit] tests/unit/test_handle.c -> test_handle: 6466 checks passed
+[negative] tests/negative/neg_handle_epoch_collision.c -> OK: failed as expected
+[adversarial] adv_handle_epoch_isolation.c -> ADV PASS；NOTE: 100 张自动 epoch 表唯一且单调、跨表句柄互不接受
+[adversarial] adv_handle_epoch_isolation.c -> NOTE: bump_epoch 设置未来 epoch 后，自动分配未撞上（若 bump 已推进计数器，则本条风险已闭合）
+[all tests passed]                       (mingw32-make test，exit 0)
+[lock] free                              (mingw32-make lock-check，exit 0)
+build/liblvmps.a 27438 B 2026-12-09T00:13:10+08:00；build/kernel/handle.o 11867 B 00:13:10
+build/test_handle.exe 387493 B 00:13:12；build/neg_handle_epoch_collision.exe 297429 B 00:13:18；build/adv_handle_epoch_isolation.exe 349396 B 00:13:25
+源文件：handle.c 16861 B 00:12:02；test_handle.c 29749 B 00:12:02；neg_handle_epoch_collision.c 10023 B 00:12:02
+```
+
+## 不变量覆盖（本轮增量）
+
+- **字面全局唯一（裁定 ④）**：自动分配的 epoch 与**任何曾显式设置过的 epoch**（`create_epoch` 或 `bump_epoch`）不相交——只需一个标量推进，无需已发放 epoch 注册表（无界状态被否决）。载体形态：`lv_ht_create_epoch` / `lv_ht_bump_epoch` 末尾的条件推进 + `lv_ht_next_epoch_from` 纯函数。判法：单测 `test_epoch_counter_advance_on_explicit`（字面 104、相对 E+1、bump 未来值），负例场景 C/D，A5 100 表与 bump 未来 epoch NOTE 已闭合。
+- **溢出分支可执行覆盖（补充要求）**：`lv_ht_next_epoch_from` 作为可注入初值的纯函数，单测直接调用覆盖 `UINT64_MAX`（`TRI_PROBLEM`、不写 out）、`UINT64_MAX-1`（`TRI_LEGAL`）、正常值、NULL out；不再依赖内部静态计数器符号名。判法：`test_next_epoch_from_boundaries`；M7 变异（溢出回绕）被该测试 3 条断言杀死。near-overflow 白盒探针按协调者要求**降为辅助证据**（仍保留 PASS：`create#1=MAX-1`、`create#2=NULL`、`create_epoch(...,0) OK`）。
+- **失败不推进 / 显式重复允许 / 同 epoch 两视图**：失败请求不消耗配额；两次 `create_epoch(7)` 允许且互相接受（裁定 ④ 明示）；同值 bump 仍 `E_INTERNAL`（第三轮语义保持）。判法：单测第 3–5 组断言。
+
+## 违规样例（本轮）
+
+- **文件**：`tests/negative/neg_handle_epoch_collision.c`（四段累计违规判定）：
+  - 场景 A（第二轮）：显式 epoch 1/2 跨池碰撞；
+  - 场景 B（第三轮核心）：两张 legacy 表跨表碰撞；
+  - **场景 C（本轮）**：`create_epoch(104)` 后持续自动分配直到越过 104，任一 epoch==104 即违规（含撞值表接受显式表句柄的别名化检查）；
+  - **场景 D（本轮）**：`bump_epoch(未来 epoch)` 后自动分配不得撞上该值。
+  - 正确实现 violations==0 → 打印「负例成立」→ 非零退出；任一缺陷 → `VIOLATION ACCEPTED` → exit 0，`make negative` 判 FAIL。
+- **判别力证据（变异测试）**：
+  - **M6b「显式 epoch 不推进」**：单测 `2/6560 failures`（`hit104==0`、`auto==E+1`）；负例 exit 0，`VIOLATION line 179: 自动分配撞上先前的显式 epoch(104)（计数器未推进）`。
+  - **M7「溢出允许回绕」**：单测 `3/6466 failures`（`lv_ht_next_epoch_from(UINT64_MAX)` 三条边界断言）——证明溢出分支已有**不依赖符号名**的可执行覆盖，白盒探针不再是唯一证据。
+  - **M8「bump 不推进计数器」**：单测 `1/6466 failure`（`auto == future+1`）；负例 exit 0，`VIOLATION line 220: 自动分配撞上 bump 设置的未来 epoch（bump 未推进计数器）`。
+- **证伪侧（k-verify，非本包文件）**：`adv_handle_epoch_isolation.c` → `ADV PASS`；本轮其 NOTE 已变为「bump 设置未来 epoch 后自动分配**未撞上**」。
+
+## 未完成（本轮）
+
+1. **显式重复/回退 epoch 仍允许**（裁定 ④ 明示「两次 `create_epoch(7)` 允许」，语义是同 epoch 两视图）：因此「字面唯一」的精确承诺是**自动分配不与曾显式设置过的 epoch 撞值**，而不是禁止调用方显式重复。A5 中「同 epoch 两表互相接受」「bump 到另一表已有 epoch 后别名化」的 NOTE 属该显式意图语义，不是自动分配缺陷。
+2. 前几轮「未完成」继续成立：B4 显式派生与级联、UBSan/ASan、Linux 复跑、线程模型、变异实验在构建锁之外。
+3. **计数器非原子**（第三轮 16 保持）：单线程假设；若线程模型要求并发建表，改为 `_Atomic uint64_t` + CAS 循环即可（仅 `lv_ht_create`/`lv_ht_create_epoch`/`lv_ht_bump_epoch` 三处推进点，接口不变）。
+
+## 降级说明（本轮增量；前序除被取代条目外继续有效）
+
+- **第三轮「降级说明 15 / 未完成 1」已被本轮取代**：字面全局唯一已达成（`create_epoch` 与 `bump_epoch` 都推进计数器），不再需要口径说明。
+19. **bump 路径推进是裁定 ④ 的同源扩展（请协调者确认）**：裁定原文只点名 `create_epoch`；A5 白盒 NOTE 实测「bump 设置未来 epoch 后自动分配撞上」，故按同一原则在 `bump_epoch` 末尾补齐推进。若协调者认为 bump 不应影响自动配额（要求「bump 只改本表」严格局部化），删掉 `bump_epoch` 末尾的推进块并同步删除负例场景 D / 单测第 6 组即可，其余语义不受影响。
+20. **纯函数是非 static 内部符号**：`lv_ht_next_epoch_from` 未进公共头（`src/lv_mps.h` 未改），测试以 `extern` 前置声明调用。若要求「完全不导出符号」，需 Makefile 增加测试专用编译宏（Makefile 属协调者写区）或改用包含实现文件的测试方式；当前选择保证覆盖可执行、重命名会在编译期响亮失败（优于依赖内部变量名的白盒探针）。
+21. **显式重复/回退语义**：见「未完成 1」；「字面唯一」约束自动分配，显式重复是调用方意图。
+22. **自动域 `[1, UINT64_MAX)`、`UINT64_MAX` 仅显式可用**：第三轮 18 保持；本轮 `bump_epoch(UINT64_MAX)` 同样不推进。
+23. **near-overflow 白盒探针降级为辅助**：按协调者要求，溢出主证据改为单测直接调用纯函数；探针（`%TEMP%` 临时变体）仅作辅助，不再作为唯一证据。
+24. **计数器非原子**：第三轮 16 保持。
+
+
 

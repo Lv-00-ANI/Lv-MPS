@@ -1,0 +1,7 @@
+# VIOLATION: spec 11.4 key 19 -- capabilities is an integer bit field, not a string.
+# EXPECTED: PROBLEM, code capability_bits.
+id: hello_plugin
+version: 1.0
+interface_hash: c377370924b12c044fb2d205cbe99eef7025cd6c82de982827552bf9ca373b92
+handover_class: stateless
+capabilities: high

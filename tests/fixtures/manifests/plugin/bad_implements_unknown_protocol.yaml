@@ -1,0 +1,9 @@
+# VIOLATION: spec 11.4 key 3 -- implements references demo.ghost@1.0, which is not in the context.
+# EXPECTED: PROBLEM, code bad_ref.
+id: hello_plugin
+version: 1.0
+interface_hash: c377370924b12c044fb2d205cbe99eef7025cd6c82de982827552bf9ca373b92
+handover_class: stateless
+implements:
+  - id: demo.ghost@1.0
+    content: content:9b4a6f3d5fd233879407b0cd9448fc72224d9f4484c6fb7cce1db5d8533791cc

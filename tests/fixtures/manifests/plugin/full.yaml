@@ -1,0 +1,27 @@
+id: demo_plugin
+version: 1.2.3
+implements:
+  - id: demo.storage@1.0
+    content: content:9aca03fc5ecc5b51ed456f0808b49b7ef39e8a215727b55cc59072d8dc66837a
+  - id: demo.audit@1.0
+    content: content:e49a8f55bebaa92613ed202697d1743f431863e2b606abd1f85b4f0222597dac
+requires:
+  - id: demo.runtime@1.0
+    content: content:2a1e7ef9f5525386626a6e14348ce67a1c35f64807d200d16fd44678cf4a5b2c
+conflicts: []
+params: {}
+files:
+  - src/plugin_full.c
+entry: demo_plugin_full_entry
+realm: mainline
+priority: 0
+scope: project
+provides: []
+description: Demo plugin that exercises all twenty manifest keys.
+depends_on: []
+slots: {}
+integration: unlinked
+integration_note: ""
+interface_hash: b07bde97a8effbdc6bef467fc06f81e2ab08507509916e03ddd1909bac9faf66
+capabilities: 0
+handover_class: stateless

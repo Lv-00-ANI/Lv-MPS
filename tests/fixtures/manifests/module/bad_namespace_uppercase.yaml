@@ -1,0 +1,4 @@
+# VIOLATION: spec 11.3 -- namespace must be lowercase (defaults to module).
+# EXPECTED: PROBLEM, code ns_form.
+module: demo_ns_case
+namespace: Demo

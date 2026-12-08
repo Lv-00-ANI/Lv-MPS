@@ -146,6 +146,86 @@ int main(void)
         }
     }
 
+    /* ========== 场景 C：显式 epoch 后自动分配不得撞值（第四轮裁定 ④） ========== */
+    {
+        lv_handletab *explicit_tab = lv_ht_create_epoch(a, 2u, 104u);
+        lv_handle hx;
+        int i;
+
+        if (explicit_tab == NULL) {
+            fprintf(stderr, "negative: 显式 epoch 表创建失败\n");
+            lv_arena_destroy(a);
+            return 1;
+        }
+        if (lv_ht_epoch(explicit_tab) != 104u) {
+            note_violation("create_epoch(104) 未按入参设置 epoch", __LINE__);
+        }
+        if (lv_ht_insert(explicit_tab, KIND_META, &hx) != LV_OK) {
+            fprintf(stderr, "negative: 显式 epoch 表 insert 失败\n");
+            lv_arena_destroy(a);
+            return 1;
+        }
+        /* 若计数器未推进，自动分配会依次经过 104；任一撞上即违规（别名化）。
+         * 修复后计数器跳到 105，第一张自动表就 > 104，循环立即结束。 */
+        for (i = 0; i < 200; ++i) {
+            lv_handletab *t = lv_ht_create(a, 2u);
+
+            if (t == NULL) {
+                fprintf(stderr, "negative: 自动分配失败\n");
+                lv_arena_destroy(a);
+                return 1;
+            }
+            if (lv_ht_epoch(t) == 104u) {
+                note_violation("自动分配撞上先前的显式 epoch(104)（计数器未推进）", __LINE__);
+                if (lv_ht_get(t, &hx, &type) == LV_OK) {
+                    note_violation("撞值表接受了显式表句柄（跨池别名化）", __LINE__);
+                }
+                break;
+            }
+            if (lv_ht_epoch(t) > 104u) {
+                break; /* 自动分配已越过 104：后续不会撞值 */
+            }
+        }
+    }
+
+    /* ===== 场景 D：bump 到未来 epoch 后自动分配不得撞值（同源补齐） ===== */
+    {
+        lv_handletab *t = lv_ht_create(a, 2u);
+        uint64_t tb;
+        uint64_t future;
+        int i;
+
+        if (t == NULL) {
+            fprintf(stderr, "negative: bump 场景表创建失败\n");
+            lv_arena_destroy(a);
+            return 1;
+        }
+        tb = lv_ht_epoch(t);
+        future = tb + 10u;
+        if (lv_ht_bump_epoch(t, future) != LV_OK) {
+            fprintf(stderr, "negative: bump_epoch(未来值) 失败\n");
+            lv_arena_destroy(a);
+            return 1;
+        }
+        /* 若 bump 未推进计数器，自动分配会依次经过 future；任一撞上即违规。 */
+        for (i = 0; i < 200; ++i) {
+            lv_handletab *auto_t = lv_ht_create(a, 2u);
+
+            if (auto_t == NULL) {
+                fprintf(stderr, "negative: 自动分配失败\n");
+                lv_arena_destroy(a);
+                return 1;
+            }
+            if (lv_ht_epoch(auto_t) == future) {
+                note_violation("自动分配撞上 bump 设置的未来 epoch（bump 未推进计数器）", __LINE__);
+                break;
+            }
+            if (lv_ht_epoch(auto_t) > future) {
+                break; /* 自动分配已越过 future：后续不会撞值 */
+            }
+        }
+    }
+
     lv_arena_destroy(a);
 
     if (g_violations != 0) {

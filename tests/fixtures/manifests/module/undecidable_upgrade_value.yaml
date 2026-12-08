@@ -1,0 +1,4 @@
+# BOUNDARY: D-007 -- upgrade is neither a semantic version nor a confirmable lock form; unknown value must not be downgraded to PROBLEM.
+# EXPECTED: UNDECIDABLE, no violation code.
+module: demo_upgrade_unknown
+upgrade: nightly

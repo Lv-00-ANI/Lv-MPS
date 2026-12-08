@@ -1,0 +1,7 @@
+# VIOLATION: spec 11.5 -- protocol version has at most 3 numeric segments; this one has 4.
+# EXPECTED: PROBLEM, code undefined by spec (see report).
+module: demo_proto_ver
+protocols:
+  - id: demo_proto_ver.item
+    version: 1.2.3.4
+    interface_hash: 54489344a69cb28e77cabb504a2506895c8629f1ee0e917153397841927a3db6

@@ -1,0 +1,199 @@
+# VIOLATION: spec 11.3 -- protocols cardinality is 0..64; this list has 65 elements.
+# EXPECTED: PROBLEM, code undefined by spec (see report).
+module: proto_overflow
+protocols:
+  - id: proto_overflow.p00
+    version: 1.0
+    interface_hash: 57debe43a8189701cf4cf57be4240c8c3f0da3baab308c68076a0d4d289d6d69
+  - id: proto_overflow.p01
+    version: 1.0
+    interface_hash: f522e9be67b9412595d7d624a58669967d5144c175889c86fb1ee4635ccf3761
+  - id: proto_overflow.p02
+    version: 1.0
+    interface_hash: 5a2a8e1dda0d21c3d1d59fe1b5715dceddaa3db4abff2627bb8119895eb5d277
+  - id: proto_overflow.p03
+    version: 1.0
+    interface_hash: 5f72d67decfe6a2b3139edfdac318fb29f4b21a8e13c96b6ac2e2a9e724ad110
+  - id: proto_overflow.p04
+    version: 1.0
+    interface_hash: 695bb02b6b1ee99471530cc408b71df44092ededc197cc05420f415c8b1d84b8
+  - id: proto_overflow.p05
+    version: 1.0
+    interface_hash: 754f56c9ed5e41bfe5ebf981863526ae77ebaa0f4d5c560fea472469047b80fa
+  - id: proto_overflow.p06
+    version: 1.0
+    interface_hash: 27c55a40be3206483da94ba9960e29db3b082e3fa7615655c7d717c078774460
+  - id: proto_overflow.p07
+    version: 1.0
+    interface_hash: c808d4cf9785a8145fc04a8493f27e562bc89aa44c8751e53744db060c03eb46
+  - id: proto_overflow.p08
+    version: 1.0
+    interface_hash: 627d1c0e0ad6ea653677456ccaa3bb679092efb7bd4be627f74e9db5826c94e6
+  - id: proto_overflow.p09
+    version: 1.0
+    interface_hash: 3b967adc387dd3a8c00f83612d61d5f2bc016c40bbbea45b24ba09c9da6de481
+  - id: proto_overflow.p10
+    version: 1.0
+    interface_hash: d5847568e4742fb27ea7ee115e6eba1b02bc28301a743393c0309d5f5a92a4b7
+  - id: proto_overflow.p11
+    version: 1.0
+    interface_hash: b3ad96ddeef16b505d500dc5070ce21bff1270e413fc56af92af2814cc5232bc
+  - id: proto_overflow.p12
+    version: 1.0
+    interface_hash: 4065cd89ed40b1a2c3c62b85856bfc37d6bf8e5a4a37b35a0f1187def05ffbe8
+  - id: proto_overflow.p13
+    version: 1.0
+    interface_hash: 84f0d6a324277de5ed3cdecea78b1c2a42dd37f82986a14026e223ef04763d89
+  - id: proto_overflow.p14
+    version: 1.0
+    interface_hash: 6d223f61ac189aaabfa4ddf6e75645180c4bd3c6821db7ce4d95f740d4e0e5e2
+  - id: proto_overflow.p15
+    version: 1.0
+    interface_hash: 369136bf6288331ba5ea354ab9dafe38b189c8c883e489c0a2b0852647a0a52b
+  - id: proto_overflow.p16
+    version: 1.0
+    interface_hash: b660cfb19dfa00af40f847d44c72128368e16c6829503226852d343b6b69974e
+  - id: proto_overflow.p17
+    version: 1.0
+    interface_hash: 72decaf96ce41eed34f6b31c5a813833d4b9827d5a40293c83c991818bca80c5
+  - id: proto_overflow.p18
+    version: 1.0
+    interface_hash: bb68099dbcdea75dea4f1630dd0dda361f543514ef3132947861a3d4b514546b
+  - id: proto_overflow.p19
+    version: 1.0
+    interface_hash: e767db93c6ee8f6b07c6c0a99e2a1c60dfab960e5c51ea67fd67aef846e3b63d
+  - id: proto_overflow.p20
+    version: 1.0
+    interface_hash: e9d715b6edc2ba5c38719ef3a821ec332d8ebd90ccd0cc3c420268396381f446
+  - id: proto_overflow.p21
+    version: 1.0
+    interface_hash: 887000c0cd9241005ab2824b68a7644f9721b519b1d71484f9a94d203ab569ff
+  - id: proto_overflow.p22
+    version: 1.0
+    interface_hash: 6309b6c2d0d28ec5abbe4af27dcd5da918bd96d71b0db32b8aeabff541b60aad
+  - id: proto_overflow.p23
+    version: 1.0
+    interface_hash: cc3b9d41010282b8af7ce3856d82a0e2b680e3bed8a378e5acd2745659759f6e
+  - id: proto_overflow.p24
+    version: 1.0
+    interface_hash: eefa99ab92e6e7e9d498a5b486a4d59a9c7e210c5d7a7c58ffa2fa5a2b0290a5
+  - id: proto_overflow.p25
+    version: 1.0
+    interface_hash: 5a5e383d5d922c149bc001d517352a8e13ae08b4591a95f54e9ec8fe2ca7a26d
+  - id: proto_overflow.p26
+    version: 1.0
+    interface_hash: 82f3498db3d1f41c4876c53b650d38a9b0252c71aa1718af4a1a1dee4db4e3ee
+  - id: proto_overflow.p27
+    version: 1.0
+    interface_hash: 479daf6aad0e0192a853b20b716dfa25d97fa10c4a1aa7cbc75217180e569510
+  - id: proto_overflow.p28
+    version: 1.0
+    interface_hash: badec0477f367d1aa15a752e22d98c8a35b9e67dc14c4b0aa079a583f557e6e4
+  - id: proto_overflow.p29
+    version: 1.0
+    interface_hash: 7a7403f3f92725a682da3d61db12e67a42aebb2dabf55bb9703482259661849a
+  - id: proto_overflow.p30
+    version: 1.0
+    interface_hash: 8b38039a7ed2de58ddd4c3d2f651f2277c16f5caf971a1b7eac8c3c00c6c83ae
+  - id: proto_overflow.p31
+    version: 1.0
+    interface_hash: 58d4293cd9472930dfec10dce1ebb22e532a44687e04b7c00046ddc72ce0cace
+  - id: proto_overflow.p32
+    version: 1.0
+    interface_hash: 7ef6bba2ecb1e3416b5bce8459909db2488d5caeee4eaa699b3a4d4842f2d876
+  - id: proto_overflow.p33
+    version: 1.0
+    interface_hash: 3d4b69c3f57ef3ace260ea2efea1ea6d8bdaad01488b67abbe1ad25ef919d26c
+  - id: proto_overflow.p34
+    version: 1.0
+    interface_hash: 6cc48e1de964130f1811bce645847c18d0f2014011e96fa33461b9d226e2c7d6
+  - id: proto_overflow.p35
+    version: 1.0
+    interface_hash: 6ff0c09b4b8f48d57f71feb352859322ab9ae6a6bdbeb2060e15abe5c9191a4e
+  - id: proto_overflow.p36
+    version: 1.0
+    interface_hash: 03371e37de9dd085faf61d46bc8962de69dcac5a101d8eb88294458f60c6ad6e
+  - id: proto_overflow.p37
+    version: 1.0
+    interface_hash: affa0f4cba61b26c295c9da79fac26a039d5b9f0b15ca02946a502b06aa18bfa
+  - id: proto_overflow.p38
+    version: 1.0
+    interface_hash: f3ceecabf12687220fc84cc46989f8ea70d2da5917a1548a2bce136f889a5fa0
+  - id: proto_overflow.p39
+    version: 1.0
+    interface_hash: dbced4e0a64893ce106b32a0d63099438a0959560ffd1a4c97ea50dd73cc1c09
+  - id: proto_overflow.p40
+    version: 1.0
+    interface_hash: 4316629d40808dc15e519f0de6e3daa5d1b8101d0be75aa00cce933dc6938edb
+  - id: proto_overflow.p41
+    version: 1.0
+    interface_hash: 9b728d54fcdf9d3ccba477a2f92f120d6d71699a943c0ff3897d838026ba0d96
+  - id: proto_overflow.p42
+    version: 1.0
+    interface_hash: 45c0f2d9c7d7b53010f014c58e1c652da152b8583c7a6c105303b67633588dbc
+  - id: proto_overflow.p43
+    version: 1.0
+    interface_hash: 303820296af215107df9b4c7fe50e28686c970199a9e1defdc6de1eda94a495d
+  - id: proto_overflow.p44
+    version: 1.0
+    interface_hash: 3fd4e2269e4327137ae82c0d2d4dc76f5b6e8f7cc9aeda7212925de2550d9061
+  - id: proto_overflow.p45
+    version: 1.0
+    interface_hash: 8fcd724727eae1fea75a3daf386aa75988557f4832479b65170253e72bf11ad6
+  - id: proto_overflow.p46
+    version: 1.0
+    interface_hash: ee591eaf98e741ea432fe214813136bf7e7ab0d9479be7e2905d856122d6c1d9
+  - id: proto_overflow.p47
+    version: 1.0
+    interface_hash: 7026675d9987d76543f00caa12a7035b70f494a7ce31288f3127f0dfc4b0c1ce
+  - id: proto_overflow.p48
+    version: 1.0
+    interface_hash: a264b2f54254248f2c70e99293b3a07167222ed4e4f34fc9de85971a9033f9b3
+  - id: proto_overflow.p49
+    version: 1.0
+    interface_hash: 8a1d2f057ede0c497d025bc97da3e5ff362827f143ee2ab745ec6a5278a7aec4
+  - id: proto_overflow.p50
+    version: 1.0
+    interface_hash: 856f27215c0a1d804410f8add33438c3f7857169279bba752ae858eed2b6dabd
+  - id: proto_overflow.p51
+    version: 1.0
+    interface_hash: 4351630e7b08284ac08a67145493b167c2eeb10434e19ff90cc41022949bf885
+  - id: proto_overflow.p52
+    version: 1.0
+    interface_hash: e90e61ebbfaf9f985ce59e989aa2b79a49d50831a1f18053dc35fa16a2302360
+  - id: proto_overflow.p53
+    version: 1.0
+    interface_hash: 46a57be3246478cf84fe14c99824f1129930543fe6e13e86ed97c89adae8ebb3
+  - id: proto_overflow.p54
+    version: 1.0
+    interface_hash: b6d56acab6da775c03ccb20ef95d3d20a0b12ae39f1f5b8c47b385cfb3bcba0e
+  - id: proto_overflow.p55
+    version: 1.0
+    interface_hash: 634993ddacc714f69a33265132b7eadb87c6babf7c9a5393c83706d8c1dea42a
+  - id: proto_overflow.p56
+    version: 1.0
+    interface_hash: 96e172e58031b4a64c5ca4c361fe4a44f7ea10d16412f91876cb23626d2b4c6f
+  - id: proto_overflow.p57
+    version: 1.0
+    interface_hash: bb4df35c2cc544601255e42476c038839df4c0933b39bb1ad6448d7129bec439
+  - id: proto_overflow.p58
+    version: 1.0
+    interface_hash: 9ca6e4a1f0a04911ace6bc8b5071a8edead71c6a429bee4bda209d364bb85445
+  - id: proto_overflow.p59
+    version: 1.0
+    interface_hash: 9bdda22ab456df7420c9675cc47d4462c7cba342bf494aae8bd52f38f9410293
+  - id: proto_overflow.p60
+    version: 1.0
+    interface_hash: ea6afe5379bcb725ebfa38237b6eaf5c913645e8adc8ae9d775f19076e02182c
+  - id: proto_overflow.p61
+    version: 1.0
+    interface_hash: 16d7b21bffc729aab8de2546548defeb52f6e67bd8005e97109bceb5004059b9
+  - id: proto_overflow.p62
+    version: 1.0
+    interface_hash: 64c3d3fe211cdab14727d017a3d13014c86106e52659c9bf889fa46d7d6dc23a
+  - id: proto_overflow.p63
+    version: 1.0
+    interface_hash: 35f50fb6c6ee9b80468b1a4735a8dffcba6b8740194a6b785efb2bd490c753b9
+  - id: proto_overflow.p64
+    version: 1.0
+    interface_hash: 1755b28601748359225c080ebdf06c58da7fd290410ecad91fe1ba9257b4d1d0

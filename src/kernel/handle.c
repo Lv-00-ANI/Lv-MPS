@@ -128,6 +128,25 @@ static lv_ht_lookup_result lv_ht_lookup(lv_handletab *ht, const lv_handle *h,
     return LV_HT_LOOKUP_OK;
 }
 
+/* 内部纯函数（不是公共接口，未在 src/lv_mps.h 声明）：给定自动计数器的当前值，
+ * 产生本次自动分配可用的 epoch。
+ *   - cur < UINT64_MAX：可发放，*out = cur（调用方成功后把计数器置 cur+1）；
+ *   - cur == UINT64_MAX：配额耗尽，返回 TRI_PROBLEM 且不写 *out —— 显式拒绝，
+ *     绝不回绕（回绕会让新表复用旧 epoch，使旧表句柄复活）。
+ * 拆成可注入初值的纯函数，是为了让溢出边界在单测里可直接覆盖：无需构造 2^64 张表，
+ * 也不依赖静态计数器符号（该入口被重命名时单测会在编译期响亮失败，而不是静默失效）。
+ * 仅测试与 handle.c 内部使用；不属于 ABI/语义接口。 */
+lv_tri lv_ht_next_epoch_from(uint64_t cur, uint64_t *out)
+{
+    if (cur == UINT64_MAX) {
+        return TRI_PROBLEM; /* 耗尽：显式拒绝，绝不回绕 */
+    }
+    if (out != NULL) {
+        *out = cur;
+    }
+    return TRI_LEGAL;
+}
+
 /* 自动 epoch 接口：从进程级单调计数器取号，转交 create_epoch。
  * 计数器推进的唯一位置在 lv_ht_create_epoch 末尾（成功才推进）：
  *   - 自动路径传入的 epoch == 当前计数器，成功后计数器 = epoch+1；
@@ -136,10 +155,13 @@ static lv_ht_lookup_result lv_ht_lookup(lv_handletab *ht, const lv_handle *h,
  * 使新表复用旧 epoch、旧表句柄复活 —— 宁可拒绝，绝不回绕。 */
 lv_handletab *lv_ht_create(lv_arena *a, uint32_t capacity)
 {
-    if (lv_ht_next_epoch == UINT64_MAX) {
+    uint64_t epoch = 0u;
+
+    if (lv_ht_next_epoch_from(lv_ht_next_epoch, &epoch) != TRI_LEGAL) {
         return NULL; /* 进程级 epoch 配额耗尽（需 2^64-2 张表才会到达） */
     }
-    return lv_ht_create_epoch(a, capacity, lv_ht_next_epoch);
+    /* create_epoch 成功后会把计数器推进到 epoch+1；失败不推进。 */
+    return lv_ht_create_epoch(a, capacity, epoch);
 }
 
 lv_handletab *lv_ht_create_epoch(lv_arena *a, uint32_t capacity, uint64_t pool_epoch)
@@ -330,5 +352,14 @@ lv_err lv_ht_bump_epoch(lv_handletab *ht, uint64_t new_epoch)
     }
 
     ht->pool_epoch = new_epoch;
+
+    /* 裁定 ④ 的同源补齐（A5 NOTE：bump 也是“向系统引入 epoch 值”的显式路径）：
+     * bump 到未来值时同样推进自动计数器，保证后续自动分配不与本表新 epoch 撞值。
+     *   - new_epoch == UINT64_MAX：不推进（防 E+1 溢出），自动域仍为 [1, MAX)；
+     *   - new_epoch <= 当前计数器：不推进（回退是调用方意图；未来自动分配已越过它）。
+     * 同值 bump 在函数入口已被显式拒绝（E_INTERNAL），不会产生“无效推进”。 */
+    if (new_epoch != UINT64_MAX && lv_ht_next_epoch <= new_epoch) {
+        lv_ht_next_epoch = new_epoch + 1u;
+    }
     return LV_OK;
 }

@@ -1,0 +1,5 @@
+# VIOLATION: spec 11.3 -- requires_modules must name a defined module group; ghost_core is not in the context.
+# EXPECTED: PROBLEM, code dep_unknown.
+module: demo_dep
+requires_modules:
+  - ghost_core

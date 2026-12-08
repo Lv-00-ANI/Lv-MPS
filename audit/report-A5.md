@@ -611,3 +611,118 @@ REPRO51 verdict: FIXED (legacy tables no longer cross-accept)
 | 2 | 以公开 API 运行验证溢出分支 | 2^64-2 次创建不可执行；已用白盒探针执行该分支（§11.3），黑盒路径仍然不可达 |
 | 3 | 已用 epoch 注册表实现冲突规避 | 属业务代码（k-handle 写区），A5 只报缺陷候选与三方案 |
 | 4 | 对 k-handle 新增 unit 测试的独立复算 | 属协调者复核范围；A5 只对公开行为做黑盒攻击 |
+
+---
+
+# 附录 · 第 4 轮证伪（裁定 ④ 验收：显式指定也推进 epoch 计数器；**追加，不重写第 1–3 轮结论**）
+
+> 第 1–3 轮结论原样保留。本附录只登记 lead 裁定 ④（`lv_ht_create_epoch(E)` 成功后推进计数器）落地后的验收。
+> 本包仍只写 `tests/adversarial/adv_*.c` 与本报告；未修改任何业务代码/共享文件。
+
+| 项 | 值 |
+|---|---|
+| 轮次触发 | lead 裁定 ④：`create_epoch` 成功后若 `E != UINT64_MAX` 且计数器 `<= E`，则计数器置 `E+1`（k-handle 落地，工作区 00:12:02） |
+| 论域版本 | **DOMAIN-1** |
+| 源文件钉扎 | `src/lv_mps.h` `47041035944F6A61`（23:56:30，4294 B）；`src/kernel/arena.c` `4B247D9F329DE240`（23:57:14）；`src/kernel/handle.c` **`3D01749E7E30EBC1`**（00:12:02，16861 B）；`report.c`/`errors.c` 未变（`6DEF75BC…`/`B1C59527…`） |
+| 用例变更 | 扩展 `tests/adversarial/adv_handle_epoch_isolation.c`（**`EEA626F1FF4859A2`**，42485 B）：新增 J（撞值修复）、K（MAX 边界）、L（显式重复）、N（bump 同源补齐探针）、M（配额耗尽收尾） |
+| 命令 | `mingw32-make clean test`（等其它 agent 构建空闲后执行） |
+| 退出码 | **0**（`[all tests passed]`） |
+| 结论 | **三个验收目标全部「未找到反例」**：① 混用撞值已修（§12.2）；② `create_epoch(UINT64_MAX)` 后自动分配不卡死（§12.3）；③ 显式重复仍允许且同 epoch 两视图互相接受（§12.4）。另验证 k-handle 的同源补齐（bump 也推进计数器，§12.5）与内部纯函数溢出覆盖（§12.5）。**无新缺陷**；2 条观察/待确认见 §12.6（内部符号外链、bump 扩展是否获准） |
+
+## 12.1 `mingw32-make clean test` 证据（本轮最终状态，源文件稳定后重跑）
+
+```text
+[unit] test_arena: 4708 checks, 0 failures
+[unit] test_handle: 6466 checks passed
+[unit] test_report: 2933 checks, 0 failed      RESULT: PASS
+[negative] 6 个用例（含更新后的 neg_handle_epoch_collision）-> 全部 OK: failed as expected
+[adversarial] 11/11 ADV PASS
+[all tests passed]
+```
+
+> 证据卫生：首轮 clean test 在 k-handle **仍在改文件**时执行，出现过一次 neg_handle_epoch_collision.c 的 FAIL: unexpectedly passed（负例源码比库新，场景 D 尚未生效）。等源文件稳定（`handle.c` 哈希 25 s 不变、无编译进程）后重跑，得到上表**全绿**结果；该瞬时失败不是实现缺陷。
+
+## 12.2 目标 1：§11.4 混用撞值最小复现原样重跑 -> FIXED
+
+独立进程探针（与 §11.4 同一段代码）：
+
+```text
+MIXCOLLIDE explicit_epoch=1 auto_epoch=2 ins=0/0 cross_x=10 cross_a=10 (0=accepted/alias)
+MIXCOLLIDE verdict: FIXED (auto skips explicit epoch; no alias)
+```
+
+- 显式 `create_epoch(1)` 后，首张自动表拿到 **2**（旧实现会拿 1）；双向跨表 `get == E_STALE_HANDLE(10)`，别名化消失。
+- 进程内构造（用例 J 硬断言）：观测自动 epoch `e` -> 显式 `create_epoch(e+1)` -> 下一张自动表 == `e+2`（**跳过 e+1**），两表跨表 `get` 均 stale；显式回退到旧值 `e` 后计数器不回退（下一张自动表 == `e+3`）。全部通过。
+
+## 12.3 目标 2：`create_epoch(UINT64_MAX)` 后自动分配不卡死
+
+独立进程探针：
+
+```text
+MAX-then-auto: explicit=18446744073709551615 (OK=1) ; auto_epoch=1 (OK=1)
+MAX-again: explicit=18446744073709551615 (OK=1) ; auto_epoch=2 (期望 2)
+DUP-7: both_ok=1 epochs=7/7 cross=0/0 (0=accepted/views)
+AUTO-after-DUP7: epoch=8 (期望 8)
+ADVANCE-PROBE verdict: PASS
+
+after-failed-explicit: auto_epoch=1 (期望 1：失败不推进)
+exhausted: auto1=NULL auto2=NULL (期望 NULL/NULL)
+explicit-MAX-after-exhaust: OK
+EXHAUST-PROBE verdict: PASS
+```
+
+- `create_epoch(UINT64_MAX)` 成功且**不推进**计数器；后续自动分配照常（1、2…），不卡死、不溢出。
+- 显式 MAX 重复创建仍允许；失败创建（cap=0 / arena 不足）不推进计数器。
+- 边界：显式 `UINT64_MAX-1` 会把计数器推到顶，此后自动分配 **显式拒绝 NULL/NULL（不回绕）**；显式 `create_epoch(UINT64_MAX)` 在自动配额耗尽后仍允许。用例 K/M 以硬断言覆盖。
+
+## 12.4 目标 3：显式重复仍允许（同 epoch 两视图语义未被唯一性误伤）
+
+- `create_epoch(7)` **两次都成功**、两表 epoch 均为 7、句柄互相接受（`cross=0/0`）——「唯一性」没有修成「禁止重复」。
+- 显式 7 低于当前计数器 -> 计数器不回退，后续自动分配继续向前（用例 L 硬断言 `auto == e_obs+1`）。
+- 显式重复/回退属 lead 明确允许的调用方意图（“可能就是想做同 epoch 两视图”），不是缺陷。
+
+## 12.5 附加验证：同源补齐（bump 路径）与溢出分支可执行覆盖
+
+**(a) `bump_epoch` 也推进计数器（k-handle 在裁定 ④ 之外的“同源补齐”，A5 §11.7 残留风险）**
+
+```text
+BUMPHAZARD eA=1 eB=2 bump->5 bump_err=0 auto=[6,7,8,9]
+BUMPHAZARD verdict: FIXED (bump 推进计数器，自动分配跳过未来值)
+```
+
+用例 N（NOTE）同步显示：`bump_epoch` 设置未来 epoch 后，自动分配未撞上。§11.4 的 bump 同族风险已闭合。
+**待确认**：lead 裁定原文只写了 `create_epoch`；bump 推进计数器是 k-handle 的同源扩展，请 lead 确认采纳（我按“同源、不违裁定”验收通过，不判缺陷）。
+
+**(b) 溢出分支的可执行覆盖（回应 lead 对 k-handle 的要求）**
+
+k-handle 新增内部纯函数 `lv_ht_next_epoch_from(cur, out)`，把溢出边界变成可注入初值的单测点。A5 独立手写原型调用（**非公共头声明**，不进入黑盒回归）：
+
+```text
+PUREOVF cur=MAX   -> tri=1(TRI_PROBLEM) out_still_sentinel=1
+PUREOVF cur=MAX-1 -> tri=0(TRI_LEGAL)  out=18446744073709551614
+PUREOVF cur=0     -> tri=0(TRI_LEGAL)  out=0
+PUREOVF cur=42,out=NULL -> tri=0(TRI_LEGAL)
+PUREOVF verdict: PASS
+```
+
+- `cur==UINT64_MAX` -> `TRI_PROBLEM` 且**不写 out**（显式拒绝、不回绕）；`cur<MAX` -> `TRI_LEGAL` 且 `out=cur`；`out==NULL` 不崩溃。
+- 这满足 lead 第 3 轮要求「溢出分支必须有可执行覆盖」；A5 第 3 轮白盒探针仍保留为独立第二证据。
+
+## 12.6 第 4 轮观察 / 待确认（不降低任何「未找到反例」结论）
+
+| # | 项 | 现状 | 建议 |
+|---:|---|---|---|
+| ① | `lv_ht_next_epoch_from` 是**外部链接**符号但未在 `src/lv_mps.h` 声明（头文件声称唯一声明点） | 库内多一个未声明导出符号；单测靠手写原型调用 | 放入内部头（如 `src/kernel/handle_internal.h`）或加内部前缀；避免成为事实 ABI 面。非本批主张反例，登记观察 |
+| ② | bump 推进计数器是否为裁定 ④ 的一部分 | k-handle 主动同源补齐；lead 裁定原文只提 `create_epoch` | 请 lead 确认；确认后 §11.7-① 可关闭 |
+| ③ | 显式/回填到 `UINT64_MAX-1` 会永久耗尽自动配额 | 自动域 `[1, UINT64_MAX)` 被“显式指定过的值及以下不再自动分配”推出；之后 `lv_ht_create` 永久 NULL | **未判定**：属裁定 ④ 的自然推论；建议 header 注释写明该后果 |
+| ④ | 线程安全 | `handle.c:48-51` 仍书面假设单线程（线程模型待 Owner 裁决 ③） | 维持；裁决后再评估原子化 |
+| ⑤ | 显式值主动撞上**已自动分配**的 epoch | 显式重复 = 调用方意图（同 epoch 两视图），lead 已允许 | 不算缺陷；维持 |
+
+## 12.7 第 4 轮未完成
+
+| # | 未做项 | 原因 |
+|---:|---|---|
+| 1 | 32 位/ARM/Linux 原生执行、并发/多线程 | 同前几轮（平台限制、线程模型待 Owner 裁决） |
+| 2 | 以公开 API 运行验证自动配额耗尽（2^64-2 次创建） | 不可执行；本轮以内部纯函数独立验证 + 第 3 轮白盒探针双证 |
+| 3 | 对 k-handle 新增 unit 测试的独立复算 | 属协调者复核范围；A5 只对公开行为做黑盒攻击 + 对内部纯函数做一次独立探针 |
+| 4 | 显式/ bump 到 `UINT64_MAX-1` 的配额耗尽是否需设计变更 | 属裁定事项（§12.6-③），非缺陷 |

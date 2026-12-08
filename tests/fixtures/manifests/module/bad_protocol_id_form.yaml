@@ -1,0 +1,7 @@
+# VIOLATION: spec 11.3 -- protocols[].id must have the form namespace.member.
+# EXPECTED: PROBLEM, code proto_id.
+module: demo_proto_id
+protocols:
+  - id: no_member
+    version: 1.0
+    interface_hash: 458b6a2b45e53f6539ef8ccc38af2e5c6d04c75bc10541c17edf83dbf6bf13ed

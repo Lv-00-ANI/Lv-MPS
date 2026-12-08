@@ -1,0 +1,195 @@
+module: proto_zoo
+namespace: proto_zoo
+protocols:
+  - id: proto_zoo.p00
+    version: 1.0
+    interface_hash: 9f598c2d91a9a24a0361e43e990f9c41d1b446a4f7d43535ed149b13e4d3fc19
+  - id: proto_zoo.p01
+    version: 1.0
+    interface_hash: edf3d2ac753ff03da5b46e687e33517d5199f3705889cc18b885dfa12ab03fa7
+  - id: proto_zoo.p02
+    version: 1.0
+    interface_hash: a36cf3529e0d7b13653549c34d814f169cbd10d090959970140aee8e647023f8
+  - id: proto_zoo.p03
+    version: 1.0
+    interface_hash: b4f2d87a3d11e35f5eef6d6d2e6f0d92d62242064624373565149adc6aded0ac
+  - id: proto_zoo.p04
+    version: 1.0
+    interface_hash: 49e2c55a1a8bb23ec6b41c82bf7fefb6eb0cb3bd48eef9f841f0fd326b438388
+  - id: proto_zoo.p05
+    version: 1.0
+    interface_hash: 1405d7ed98a7623a8d6dcd4c2d52111b042bde250c5ea089ac679bbe279c4110
+  - id: proto_zoo.p06
+    version: 1.0
+    interface_hash: c081ac6d8e6091c144478fdd8e681ed31f6f3e0f4ed7142f98a802db936dfa17
+  - id: proto_zoo.p07
+    version: 1.0
+    interface_hash: 3f450f0645c7d32b8bb8af17132c5be21c969270fe894d9e02941b4de4630b6f
+  - id: proto_zoo.p08
+    version: 1.0
+    interface_hash: 6352a117e6e9d2367dc20d235701e68d2827eed811a505e7ec17165bed71b7bf
+  - id: proto_zoo.p09
+    version: 1.0
+    interface_hash: d3ebd72e4041a2b0f3009c55c3aff5715f144b4123b3b28e4e4088212c8cc555
+  - id: proto_zoo.p10
+    version: 1.0
+    interface_hash: 4dcd691ef53234f112628b7d641b88dfb54ff01339fe4394ce49e66899a86d45
+  - id: proto_zoo.p11
+    version: 1.0
+    interface_hash: 9fea3960f801c15f6f00e4ae3b2eae67a429ab74d43ff06c8d3429e2c2852d09
+  - id: proto_zoo.p12
+    version: 1.0
+    interface_hash: 2989310cbceb2ac729b3669ce6309c3d11e15b04c80825bc3501e0c43b1232ec
+  - id: proto_zoo.p13
+    version: 1.0
+    interface_hash: 84b38ab42f853ab5a6d225847adda149ab45e5458952972a6dd8f849356d247d
+  - id: proto_zoo.p14
+    version: 1.0
+    interface_hash: 3e57208cd76c34298788e230f6ce4332030d2c40537ad2b91d1c022a6bb84d9f
+  - id: proto_zoo.p15
+    version: 1.0
+    interface_hash: 9f91c92c6a2668d9024d2c69f871195bef7ee37b6cc2a3dd1a1c27084ffabf4b
+  - id: proto_zoo.p16
+    version: 1.0
+    interface_hash: ba7243168717d55a9969d81b70ba8a06d3bbf1d102588a79fefac73aa416c7d1
+  - id: proto_zoo.p17
+    version: 1.0
+    interface_hash: 5127aaf0ee792e2f41201fc44fa71e4f56769225aa0a3cbe7a43a59e9fcadcc3
+  - id: proto_zoo.p18
+    version: 1.0
+    interface_hash: 3cfee50750712cd52f0081735ece1c1dd7a198ec6962bf7d4a5413da46f067d6
+  - id: proto_zoo.p19
+    version: 1.0
+    interface_hash: 55efdbc4143e8bc070bb8bc86e7ce6cfcd5baeb208f9fedecdf1eb8a1c7a8a42
+  - id: proto_zoo.p20
+    version: 1.0
+    interface_hash: 77244ec2b6fcb8a31760d0e1b0b633e93936e5091fed98f1b2232d89e6feae63
+  - id: proto_zoo.p21
+    version: 1.0
+    interface_hash: 036494fe88de7f56f5796e8fb9d697665cbf59442f81db6d1ddef3af93a86050
+  - id: proto_zoo.p22
+    version: 1.0
+    interface_hash: 6a8be695c028c54aa2a0c9c0b77f29122feb0985265c0d22c9d31cfcd4b7ce67
+  - id: proto_zoo.p23
+    version: 1.0
+    interface_hash: f6c0f126dbfdf6609ad8a8d2d661f5c7a199a1f08de3a684e69c52f29457c920
+  - id: proto_zoo.p24
+    version: 1.0
+    interface_hash: dc6212a22ec96e5dfd5c96a2191a6d1f887829dbcad13fa4d4f5e2a097de2b2c
+  - id: proto_zoo.p25
+    version: 1.0
+    interface_hash: 761c86ded4e0d61f58d1cbf200a174081bd870f90c5cb74436078f63e89729cc
+  - id: proto_zoo.p26
+    version: 1.0
+    interface_hash: 964e45a2ccfc0f81cdf99905a290d7323eb08a0e4b783d1117cd0d474d75249c
+  - id: proto_zoo.p27
+    version: 1.0
+    interface_hash: d9cb16581c15d16ca6b079912f17955d5ec84b24641e806a6e73d71fb4f08ea6
+  - id: proto_zoo.p28
+    version: 1.0
+    interface_hash: 091eb2fc27a6249a406ae948217bb6d6f6e33e3ea643109023d79b40787572e6
+  - id: proto_zoo.p29
+    version: 1.0
+    interface_hash: 345e44deeae018678016ebe991f1dc99899c05dd18fe46ff65c0c2221d5f63a1
+  - id: proto_zoo.p30
+    version: 1.0
+    interface_hash: 95488ba94a131ce84c7fa6ca8523196a12636b189f0b22d642c0aa71ce07e7d7
+  - id: proto_zoo.p31
+    version: 1.0
+    interface_hash: cd18777e4e73f8bc812bce544bec3f2cdaf711e45f7235b29526e565f856c1ab
+  - id: proto_zoo.p32
+    version: 1.0
+    interface_hash: b0efc23cfaffcfaad19ef041ceb769fcb6c509c155d4b335cd9ed8614a4ec43a
+  - id: proto_zoo.p33
+    version: 1.0
+    interface_hash: 7e4c56613f06ccc26e147428b6082886c7439ab3ec0092e106a6a5f1c5311318
+  - id: proto_zoo.p34
+    version: 1.0
+    interface_hash: e5bc502c35d511617c029a6332f71c9cdcebcc168f2876c3ddc1304304fa83e1
+  - id: proto_zoo.p35
+    version: 1.0
+    interface_hash: f9ec1682dd29ca66b7ca786e0f990961ef6f47c163c82cfed62041b91138f9e8
+  - id: proto_zoo.p36
+    version: 1.0
+    interface_hash: 1ee5bdb50845191c2ba27c24acfd5b653ccf4eb9a398e1d9977928ceaa3bb4f8
+  - id: proto_zoo.p37
+    version: 1.0
+    interface_hash: 3fae2acd0cbe0f079063688c4a6b69bf2a01744663b5f40220e84e3b583ab7d5
+  - id: proto_zoo.p38
+    version: 1.0
+    interface_hash: 76fdd7ee1ca349fbce9993982b1cd66b1c32ecff016ccdfc2199b8525f507fae
+  - id: proto_zoo.p39
+    version: 1.0
+    interface_hash: 105295772649072ff6ba2560ed8d7be970a670e2e378235a06265213126dc9aa
+  - id: proto_zoo.p40
+    version: 1.0
+    interface_hash: 86db00b768dc0527f00e5725dcd9d0a2b1c4f85d5cd6e4a6044fa9c21f4b7c8e
+  - id: proto_zoo.p41
+    version: 1.0
+    interface_hash: 9b84d25b8cde2fb6f72e64bda3b3bc169945118ac22d8b9e4da5b1719ebf0992
+  - id: proto_zoo.p42
+    version: 1.0
+    interface_hash: 18babd6efd950492f68b09e2b4f539cfb6cde8e10f87f3f8dd859ef40e9a224f
+  - id: proto_zoo.p43
+    version: 1.0
+    interface_hash: cec20ca4280856c5d816c47cd0a287a44de48ef66df6bfb8c41a756f07b864d9
+  - id: proto_zoo.p44
+    version: 1.0
+    interface_hash: 307e2b4fee7359d0dab5dad26cacd40bf3229eebae8078711debd900bfb8976b
+  - id: proto_zoo.p45
+    version: 1.0
+    interface_hash: f0ad4ef7178101602f30b2fe3b04209ef356c8ba496062bbe384655acb2783cf
+  - id: proto_zoo.p46
+    version: 1.0
+    interface_hash: c06ca2d8b0cd031ff6c30992c121673c7af79b4eee6bd915407ecf757edb0b61
+  - id: proto_zoo.p47
+    version: 1.0
+    interface_hash: 9422c31990865e1f1f155701c88f9258a0c21c3dd4e812b3853d46252cf38501
+  - id: proto_zoo.p48
+    version: 1.0
+    interface_hash: 5e6142748bb1b68e232854dec230434f41ccd74f7e3a41d211d8fa814105a5af
+  - id: proto_zoo.p49
+    version: 1.0
+    interface_hash: 20f040ac7494f283e0bca10211b2e060f001b6f93355364c01de5fc335ab335e
+  - id: proto_zoo.p50
+    version: 1.0
+    interface_hash: cfe9c208af3213aab1d1f9f2dccbe6b9a2cbfac6f68c9abcb471272a5530795f
+  - id: proto_zoo.p51
+    version: 1.0
+    interface_hash: 00a49b545ab4030f4d0369d8776836eaae0160e12dfdd14efecb46df5d8629e1
+  - id: proto_zoo.p52
+    version: 1.0
+    interface_hash: 08d7b07b51e3417b9bdc356438b5b8bf9810d2c7374d92e9079c3301a6f417cf
+  - id: proto_zoo.p53
+    version: 1.0
+    interface_hash: 7069cca4560473b502961ba4db9b672905ae94bce994baddb76525cc086d0bb2
+  - id: proto_zoo.p54
+    version: 1.0
+    interface_hash: e30f741a7cdea311bb64cc6e717987b6e208cb7489d1c009dc2be4ef4eaa2850
+  - id: proto_zoo.p55
+    version: 1.0
+    interface_hash: cbee9c6c49eb47f014a7bb4c7471ce774604df1ed36f2f4ee60f293ffc5420a3
+  - id: proto_zoo.p56
+    version: 1.0
+    interface_hash: a5cd507f01ed0d77a869470f834696d0fa4068cb9635502e4a04a74905ebdae2
+  - id: proto_zoo.p57
+    version: 1.0
+    interface_hash: e5b5d92ea354de0cd32b1aee5f09c5e51ff94181625e9c27edf82d0554c9a0e0
+  - id: proto_zoo.p58
+    version: 1.0
+    interface_hash: c503ac2a060063505c843b0dafbe1a86fbb7278f16b856638a6c5af37fd7c51d
+  - id: proto_zoo.p59
+    version: 1.0
+    interface_hash: 63c9fc1d1a9dbfd97e99f76173a003cd125ec903f2609d92544d141a63f88a56
+  - id: proto_zoo.p60
+    version: 1.0
+    interface_hash: 5600d41c61fcc666db8e4fd9d78bede6ef976fce8180cd5d445850509655dcbe
+  - id: proto_zoo.p61
+    version: 1.0
+    interface_hash: f054e1088e35d60c0629a1ac5e3a7ab835abf7121c2c493fb9d50c0cea471e76
+  - id: proto_zoo.p62
+    version: 1.0
+    interface_hash: aa9c939123966d1d353fd40db41674e20369499c9c95c04cf0350d3ee0b87072
+  - id: proto_zoo.p63
+    version: 1.0
+    interface_hash: 2e9dbe307e36217cc3252c1775e606276cb8932fcdafde498019114e72460663

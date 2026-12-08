@@ -1,0 +1,17 @@
+module: demo_core
+namespace: demo
+title: Demo core module group
+description: Demo module group declaring the protocols referenced by plugin fixtures.
+protocols:
+  - id: demo.storage
+    version: 1.0
+    interface_hash: 9aca03fc5ecc5b51ed456f0808b49b7ef39e8a215727b55cc59072d8dc66837a
+  - id: demo.audit
+    version: 1.0
+    interface_hash: e49a8f55bebaa92613ed202697d1743f431863e2b606abd1f85b4f0222597dac
+  - id: demo.runtime
+    version: 1.0
+    interface_hash: 2a1e7ef9f5525386626a6e14348ce67a1c35f64807d200d16fd44678cf4a5b2c
+upgrade: 1.2.3
+requires_modules:
+  - basic_core

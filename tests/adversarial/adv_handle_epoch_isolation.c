@@ -578,6 +578,286 @@ int main(void)
         if (tiny != NULL) { lv_arena_destroy(tiny); }
     }
 
+    /* ---------- J. 裁定 ④：显式 epoch 成功后推进计数器，自动分配不撞值（第 4 轮） ---------- */
+    {
+        lv_arena *a1 = new_arena();
+        lv_arena *a2 = new_arena();
+        lv_arena *a3 = new_arena();
+        lv_arena *a4 = new_arena();
+        lv_handletab *t_obs = NULL;
+        lv_handletab *t_exp = NULL;
+        lv_handletab *t_next = NULL;
+        lv_handletab *t_dup = NULL;
+        lv_handletab *t_after = NULL;
+        lv_handle h_exp;
+        lv_handle h_next;
+        uint64_t e_obs = 0u;
+        uint64_t e_next = 0u;
+        uint32_t ty = 0u;
+
+        ADV_CHECK(a1 != NULL && a2 != NULL && a3 != NULL && a4 != NULL,
+                  "SETUP: arena create 失败");
+        if (a1 != NULL && a2 != NULL && a3 != NULL && a4 != NULL) {
+            t_obs = lv_ht_create(a1, ISO_CAP); /* 观察当前自动 epoch e */
+            if (t_obs != NULL) {
+                e_obs = lv_ht_epoch(t_obs);
+            }
+            /* 显式抢占「旧实现下下一个自动值」 e+1；裁定 ④ 要求计数器跳到 e+2 */
+            t_exp = lv_ht_create_epoch(a2, ISO_CAP, e_obs + 1u);
+            t_next = lv_ht_create(a3, ISO_CAP);
+            ADV_CHECK(t_obs != NULL && t_exp != NULL && t_next != NULL,
+                      "J: 三表创建必须成功（obs=%llu）", (unsigned long long)e_obs);
+            if (t_obs != NULL && t_exp != NULL && t_next != NULL) {
+                e_next = lv_ht_epoch(t_next);
+                ADV_CHECK(lv_ht_epoch(t_exp) == e_obs + 1u,
+                          "J: 显式表 epoch 应为 %llu，实际 %llu",
+                          (unsigned long long)(e_obs + 1u),
+                          (unsigned long long)lv_ht_epoch(t_exp));
+                ADV_CHECK(e_next != e_obs + 1u,
+                          "混用撞值未修：显式 epoch %llu 仍被自动分配撞上",
+                          (unsigned long long)(e_obs + 1u));
+                ADV_CHECK(e_next == e_obs + 2u,
+                          "显式推进后自动分配应为 %llu，实际 %llu",
+                          (unsigned long long)(e_obs + 2u), (unsigned long long)e_next);
+                ADV_CHECK(lv_ht_insert(t_exp, KIND_READ, &h_exp) == LV_OK,
+                          "J: 显式表 insert 必须成功");
+                ADV_CHECK(lv_ht_insert(t_next, KIND_PERM, &h_next) == LV_OK,
+                          "J: 自动表 insert 必须成功");
+                ADV_CHECK(lv_ht_get(t_next, &h_exp, &ty) == E_STALE_HANDLE,
+                          "J: 自动表不得接受显式表句柄（epoch 不同）");
+                ADV_CHECK(lv_ht_get(t_exp, &h_next, &ty) == E_STALE_HANDLE,
+                          "J: 显式表不得接受自动表句柄（epoch 不同）");
+            }
+            /* 显式回退到更小的旧值：不得让计数器回退；自动分配继续向前 */
+            t_dup = lv_ht_create_epoch(a4, ISO_CAP, e_obs);
+            ADV_CHECK(t_dup != NULL, "J: 显式重复旧值（e_obs）必须仍允许");
+            t_after = lv_ht_create(a4, ISO_CAP);
+            ADV_CHECK(t_after != NULL, "J: 显式旧值后自动分配必须成功");
+            if (t_after != NULL) {
+                ADV_CHECK(lv_ht_epoch(t_after) == e_obs + 3u,
+                          "J: 显式旧值不得让计数器回退（期望 %llu，实际 %llu）",
+                          (unsigned long long)(e_obs + 3u),
+                          (unsigned long long)lv_ht_epoch(t_after));
+            }
+        }
+        lv_arena_destroy(a1);
+        lv_arena_destroy(a2);
+        lv_arena_destroy(a3);
+        lv_arena_destroy(a4);
+    }
+
+    /* ---------- K. 边界：create_epoch(UINT64_MAX) 不推进，自动分配不卡死 ---------- */
+    {
+        lv_arena *a1 = new_arena();
+        lv_arena *a2 = new_arena();
+        lv_arena *a3 = new_arena();
+        lv_arena *a4 = new_arena();
+        lv_arena *a5 = new_arena();
+        lv_handletab *t_obs = NULL;
+        lv_handletab *t_max1 = NULL;
+        lv_handletab *t_auto1 = NULL;
+        lv_handletab *t_max2 = NULL;
+        uint64_t e_obs = 0u;
+        uint64_t e_auto1 = 0u;
+
+        ADV_CHECK(a1 != NULL && a2 != NULL && a3 != NULL && a4 != NULL && a5 != NULL,
+                  "SETUP: arena create 失败");
+        if (a1 != NULL && a2 != NULL && a3 != NULL && a4 != NULL && a5 != NULL) {
+            t_obs = lv_ht_create(a1, ISO_CAP);
+            if (t_obs != NULL) {
+                e_obs = lv_ht_epoch(t_obs);
+            }
+            /* 失败创建不得推进：容量非法 */
+            ADV_CHECK(lv_ht_create_epoch(a2, 0u, 900000u) == NULL,
+                      "K: cap=0 显式创建必须 NULL");
+            t_max1 = lv_ht_create_epoch(a3, ISO_CAP, UINT64_MAX);
+            t_auto1 = lv_ht_create(a4, ISO_CAP);
+            t_max2 = lv_ht_create_epoch(a5, ISO_CAP, UINT64_MAX);
+            ADV_CHECK(t_max1 != NULL && lv_ht_epoch(t_max1) == UINT64_MAX,
+                      "K: create_epoch(UINT64_MAX) 必须成功且 epoch=MAX");
+            ADV_CHECK(t_max2 != NULL, "K: 重复 create_epoch(UINT64_MAX) 必须允许");
+            ADV_CHECK(t_auto1 != NULL, "K: MAX 显式后自动分配不得卡死");
+            if (t_auto1 != NULL) {
+                e_auto1 = lv_ht_epoch(t_auto1);
+                ADV_CHECK(e_auto1 == e_obs + 1u,
+                          "K: MAX 不得推进计数器（失败显式也不得推进）：期望 %llu，实际 %llu",
+                          (unsigned long long)(e_obs + 1u), (unsigned long long)e_auto1);
+                ADV_CHECK(e_auto1 != UINT64_MAX, "K: 自动分配不得拿到 UINT64_MAX");
+            }
+        }
+        lv_arena_destroy(a1);
+        lv_arena_destroy(a2);
+        lv_arena_destroy(a3);
+        lv_arena_destroy(a4);
+        lv_arena_destroy(a5);
+    }
+
+    /* ---------- L. 显式重复仍允许：create_epoch(7) 两次成功且互相接受（同池两视图） ---------- */
+    {
+        lv_arena *a1 = new_arena();
+        lv_arena *a2 = new_arena();
+        lv_arena *a3 = new_arena();
+        lv_arena *a4 = new_arena();
+        lv_arena *a5 = new_arena();
+        lv_handletab *t_obs = NULL;
+        lv_handletab *t7a = NULL;
+        lv_handletab *t7b = NULL;
+        lv_handletab *t_after = NULL;
+        lv_handle h7a;
+        lv_handle h7b;
+        uint64_t e_obs = 0u;
+        uint32_t ty = 0u;
+
+        ADV_CHECK(a1 != NULL && a2 != NULL && a3 != NULL && a4 != NULL && a5 != NULL,
+                  "SETUP: arena create 失败");
+        if (a1 != NULL && a2 != NULL && a3 != NULL && a4 != NULL && a5 != NULL) {
+            t_obs = lv_ht_create(a1, ISO_CAP);
+            if (t_obs != NULL) {
+                e_obs = lv_ht_epoch(t_obs);
+            }
+            t7a = lv_ht_create_epoch(a2, ISO_CAP, 7u);
+            t7b = lv_ht_create_epoch(a3, ISO_CAP, 7u);
+            ADV_CHECK(t7a != NULL && t7b != NULL,
+                      "L: 显式重复 create_epoch(7) 必须都成功（不得把唯一性修成禁止重复）");
+            if (t7a != NULL && t7b != NULL) {
+                ADV_CHECK(lv_ht_epoch(t7a) == 7u && lv_ht_epoch(t7b) == 7u,
+                          "L: 两表 epoch 必须都是 7");
+                ADV_CHECK(lv_ht_insert(t7a, KIND_READ, &h7a) == LV_OK, "L: t7a insert 必须成功");
+                ADV_CHECK(lv_ht_insert(t7b, KIND_PERM, &h7b) == LV_OK, "L: t7b insert 必须成功");
+                ADV_CHECK(lv_ht_get(t7b, &h7a, &ty) == LV_OK,
+                          "L: 同 epoch 两视图必须互相接受（不得被唯一性误伤）");
+                ADV_CHECK(lv_ht_get(t7a, &h7b, &ty) == LV_OK,
+                          "L: 同 epoch 两视图必须互相接受（反向）");
+            }
+            /* 7 远低于当前计数器：不得让计数器回退；自动分配继续向前 */
+            t_after = lv_ht_create(a4, ISO_CAP);
+            ADV_CHECK(t_after != NULL, "L: 显式 7 后自动分配必须成功");
+            if (t_after != NULL) {
+                ADV_CHECK(lv_ht_epoch(t_after) == e_obs + 1u,
+                          "L: 显式低值不得让计数器回退（期望 %llu，实际 %llu）",
+                          (unsigned long long)(e_obs + 1u),
+                          (unsigned long long)lv_ht_epoch(t_after));
+            }
+        }
+        lv_arena_destroy(a1);
+        lv_arena_destroy(a2);
+        lv_arena_destroy(a3);
+        lv_arena_destroy(a4);
+        lv_arena_destroy(a5);
+    }
+
+    /* ---------- N. 残留风险探针（NOTE only）：bump_epoch 设置的未来 epoch 会否被自动分配撞上 ----------
+     * 裁定 ④ 只规定「create_epoch 成功后推进计数器」；bump_epoch 同属显式设置 epoch，
+     * 但不推进计数器。本段构造「bump 到未来自动值」并观察后续自动分配是否撞上。
+     * 不硬判缺陷：口径需 lead 裁定（若 bump 也应推进，则本段应转为硬断言；若维持，
+     * 则需在契约里登记「bump 的值不得落入自动分配未来区间」的调用方义务）。
+     */
+    {
+        lv_arena *a_obs = new_arena();
+        lv_arena *a_b = new_arena();
+        lv_arena *a_auto[4];
+        lv_handletab *t_obs = NULL;
+        lv_handletab *t_b = NULL;
+        lv_handletab *t_auto[4];
+        lv_handle h_b;
+        lv_handle h_hit;
+        uint64_t e_bump = 0u;
+        size_t i;
+        int hit_index = -1;
+        int saw_collision = 0;
+        uint32_t ty = 0u;
+
+        for (i = 0u; i < 4u; ++i) {
+            a_auto[i] = new_arena();
+            t_auto[i] = NULL;
+        }
+        ADV_CHECK(a_obs != NULL && a_b != NULL
+                  && a_auto[0] != NULL && a_auto[1] != NULL
+                  && a_auto[2] != NULL && a_auto[3] != NULL,
+                  "SETUP: arena create 失败");
+        if (a_obs != NULL && a_b != NULL
+            && a_auto[0] != NULL && a_auto[1] != NULL
+            && a_auto[2] != NULL && a_auto[3] != NULL) {
+            t_obs = lv_ht_create(a_obs, ISO_CAP);
+            if (t_obs != NULL) {
+                e_bump = lv_ht_epoch(t_obs) + 5u; /* 瞄准「若干次自动分配之后」的未来值 */
+            }
+            t_b = lv_ht_create(a_b, ISO_CAP);
+            ADV_CHECK(t_obs != NULL && t_b != NULL, "N: 观察表与 bump 表创建必须成功");
+            if (t_obs != NULL && t_b != NULL) {
+                ADV_CHECK(lv_ht_bump_epoch(t_b, e_bump) == LV_OK,
+                          "N: bump 到未来 epoch 必须成功");
+                for (i = 0u; i < 4u; ++i) {
+                    t_auto[i] = lv_ht_create(a_auto[i], ISO_CAP);
+                    ADV_CHECK(t_auto[i] != NULL, "N: 第 %zu 张自动表创建必须成功", i);
+                }
+                for (i = 0u; i < 4u; ++i) {
+                    if (t_auto[i] != NULL && lv_ht_epoch(t_auto[i]) == e_bump) {
+                        hit_index = (int)i;
+                    }
+                }
+                if (hit_index >= 0) {
+                    ADV_CHECK(lv_ht_insert(t_b, KIND_READ, &h_b) == LV_OK,
+                              "N: bump 表 insert 必须成功");
+                    ADV_CHECK(lv_ht_insert(t_auto[(size_t)hit_index], KIND_PERM, &h_hit) == LV_OK,
+                              "N: 撞值自动表 insert 必须成功");
+                    saw_collision = (lv_ht_get(t_b, &h_hit, &ty) == LV_OK);
+                    (void)printf("NOTE: bump_epoch 设置未来 epoch %llu 后，被自动分配撞上"
+                                 "（第 %d 张自动表）；跨表 get -> %d（%s）——裁定 ④ 未覆盖 bump 路径\n",
+                                 (unsigned long long)e_bump, hit_index,
+                                 (int)lv_ht_get(t_b, &h_hit, &ty),
+                                 saw_collision ? "接受/别名化" : "拒绝");
+                } else {
+                    (void)printf("NOTE: bump_epoch 设置未来 epoch %llu 后，自动分配未撞上"
+                                 "（若 bump 已推进计数器，则本条风险已闭合）\n",
+                                 (unsigned long long)e_bump);
+                }
+            }
+        }
+        for (i = 0u; i < 4u; ++i) {
+            if (a_auto[i] != NULL) {
+                lv_arena_destroy(a_auto[i]);
+            }
+        }
+        if (a_obs != NULL) { lv_arena_destroy(a_obs); }
+        if (a_b != NULL) { lv_arena_destroy(a_b); }
+    }
+
+    /* ---------- M. 边界收尾（必须最后）：显式 MAX-1 推进到顶 -> 自动显式拒绝且不回绕 ---------- */
+    {
+        lv_arena *a1 = new_arena();
+        lv_arena *a2 = new_arena();
+        lv_arena *a3 = new_arena();
+        lv_handletab *t_top;
+
+        ADV_CHECK(a1 != NULL && a2 != NULL && a3 != NULL, "SETUP: arena create 失败");
+        if (a1 != NULL && a2 != NULL && a3 != NULL) {
+            t_top = lv_ht_create_epoch(a1, ISO_CAP, UINT64_MAX - 1u);
+            ADV_CHECK(t_top != NULL, "M: create_epoch(UINT64_MAX-1) 必须成功");
+            if (t_top != NULL) {
+                ADV_CHECK(lv_ht_epoch(t_top) == UINT64_MAX - 1u,
+                          "M: 显式 MAX-1 的 epoch 必须正确");
+            }
+            ADV_CHECK(lv_ht_create(a2, ISO_CAP) == NULL,
+                      "M: 显式 MAX-1 后自动配额耗尽，必须显式拒绝（不得回绕）");
+            ADV_CHECK(lv_ht_create(a2, ISO_CAP) == NULL,
+                      "M: 配额耗尽必须持续拒绝（不得回绕）");
+            {
+                lv_handletab *t_ex = lv_ht_create_epoch(a3, ISO_CAP, UINT64_MAX);
+
+                ADV_CHECK(t_ex != NULL,
+                          "M: 自动配额耗尽后显式 create_epoch(UINT64_MAX) 仍必须允许");
+                if (t_ex != NULL) {
+                    ADV_CHECK(lv_ht_epoch(t_ex) == UINT64_MAX,
+                              "M: 显式 MAX 表的 epoch 必须为 UINT64_MAX");
+                }
+            }
+        }
+        lv_arena_destroy(a1);
+        lv_arena_destroy(a2);
+        lv_arena_destroy(a3);
+    }
+
     if (g_bad != 0) {
         (void)fprintf(stderr, "ADV FAIL: epoch 隔离找到 %d 处反例\n", g_bad);
         return EXIT_FAILURE;

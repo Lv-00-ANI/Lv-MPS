@@ -1,0 +1,10 @@
+# VIOLATION: spec 11.3 -- protocols list declares the same protocol twice (id+version).
+# EXPECTED: PROBLEM, code proto_dup.
+module: demo_proto_dup
+protocols:
+  - id: demo_proto_dup.thing
+    version: 1.0
+    interface_hash: b7c37a0cef936fee1825093db7a54ede2e9b3ed6e438e3b17f8c458e800733c7
+  - id: demo_proto_dup.thing
+    version: 1.0
+    interface_hash: b7c37a0cef936fee1825093db7a54ede2e9b3ed6e438e3b17f8c458e800733c7

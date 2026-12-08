@@ -1,0 +1,7 @@
+# VIOLATION: spec 11.4 key 9 -- realm is at most 32 characters; this one is 33.
+# EXPECTED: PROBLEM, code realm_form.
+id: hello_plugin
+version: 1.0
+interface_hash: c377370924b12c044fb2d205cbe99eef7025cd6c82de982827552bf9ca373b92
+handover_class: stateless
+realm: rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr

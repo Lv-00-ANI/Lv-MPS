@@ -1,0 +1,6 @@
+id: standalone_plugin
+version: 1.0
+interface_hash: af91e8c5b9f2840b7163b3d8b05ec0f0bef1f988914c2277c0b01a879b441ece
+handover_class: stateless
+integration: standalone
+integration_note: Standalone plugin with an explicit human review note.

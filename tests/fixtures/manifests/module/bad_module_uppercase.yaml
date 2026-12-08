@@ -1,0 +1,3 @@
+# VIOLATION: spec 11.3 -- module must be a lowercase identifier.
+# EXPECTED: PROBLEM, code mod_name.
+module: Demo_Core

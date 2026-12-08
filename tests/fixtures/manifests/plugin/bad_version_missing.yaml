@@ -1,0 +1,5 @@
+# VIOLATION: spec 11.4 key 2 -- version is a required key and is absent.
+# EXPECTED: PROBLEM, code req_version.
+id: hello_plugin
+interface_hash: c377370924b12c044fb2d205cbe99eef7025cd6c82de982827552bf9ca373b92
+handover_class: stateless
