@@ -21,10 +21,10 @@
 | `E_OWNER_MISMATCH` | 12 | 待定：所有权校验 | **B4** | 未发射（已排期） |
 | `E_OUT_OF_SCOPE` | 20 | constraint.c `lv_cs_judge`（键存在但掩码不足） | B4 | **已发射** |
 | `E_UNJUDGED` | 21 | constraint.c `lv_cs_judge`（键不存在 = 未覆盖） | B4 | **已发射** |
-| `E_CONSTRAINT_CHANGED` | 22 | 需变更事件载体；约束集不可变、无变更通知通道 | **B5** | 未发射（已排期） |
+| `E_CONSTRAINT_CHANGED` | 22 | handover/boot 均不涉及约束集变更 | **B7** | 未发射（已排期） |
 | `E_LEASE_EXPIRED` | 23 | constraint.c `lv_lease_issue`（拒绝签发过期租约） | B4 | **已发射** |
 | `E_NOT_READY` | 30 | `registry.c` transition（合法闭集之外的转移） | **B3** | **已发射** |
-| `E_DRAINING` | 31 | 待定：状态机 | **B5** | 未发射（已排期） |
+| `E_DRAINING` | 31 | handover.c 排空完成后的 old_write 写屏障 | B5 | **已发射** |
 | `E_DESTROYED` | 32 | `registry.c` transition（终止态 DESTROYED / FAILED 出发的非法转移） | **B3** | **已发射** |
 | `E_POOL_GONE` | 40 | pool.c 四项操作的池可达判定 | B4 | **已发射** |
 | `E_POOL_EPOCH` | 41 | pool.c lookup 的 epoch 分支 | B4 | **已发射** |

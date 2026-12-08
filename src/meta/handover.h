@@ -15,7 +15,7 @@
 
 /* 交接策略声明（清单 handover_class 的运行时形态，规格 S8.4） */
 typedef enum {
-    HO_STATELESS    = 0,  /* 无持久运行时状态：直接切换，不排空 */
+    HO_STATELESS    = 0,  /* 无持久运行时状态：drain 不等待（三条记账恒为 0），但仍走同一转移点 */
     HO_SERIALIZABLE = 1,  /* 状态可序列化：排空后序列化交接 */
     HO_REINIT_ONLY  = 2,  /* 不可序列化：排空后重新初始化 */
     HO_CLASS__COUNT = 3
@@ -33,7 +33,13 @@ typedef enum {
 
 typedef struct lv_ho lv_ho;
 
-/* 阶段 1：新实例创建。slot 是槽位名（同一槽位只能有一个服务者）。 */
+/* 阶段 1：新实例创建。slot 是槽位名。
+ *
+ * 调用方义务（本层无载体，同 G9 一族的「同 epoch 只对应一个池实例」）：
+ *   **同一槽位在任一时刻只能存在一个 handover 对象。**
+ * 本对象只能在自身内部保证 I-D（serving 恰好 1），无法观测别的对象；
+ * 两个对象用同一 slot 名会各自 serving==1、各自 fence 成功，而全局违反 I-D。
+ * 经桥/注册表层持有槽位表才能强制，属 B8 范围。 */
 lv_err lv_ho_begin(lv_arena *a, const char *slot, lv_ho_class cls, lv_ho **out);
 
 /* 服务者记账：进入/离开一个请求。who 只能是 "old" 或 "new"。
@@ -95,8 +101,13 @@ lv_err lv_ho_destroy_old(lv_ho *h);
 
 /* 观测 */
 uint32_t    lv_ho_inflight(const lv_ho *h);
-uint32_t    lv_ho_serving(const lv_ho *h);   /* 不变式：恒为 0 或 1，永不为 2 */
+/* 服务者计数。I-D 要求合法对象**恰好为 1**（不是「0 或 1」）。
+ * 实现契约：损坏时**如实返回实际值、不做夹逼** ——
+ * 夹逼会让 I-D 的违反者看起来合法，等于让检查失效。
+ * 因此返回值 0 或 2 都是 I-D 被违反的证据，调用方应当报警而不是修正。 */
+uint32_t    lv_ho_serving(const lv_ho *h);
 lv_ho_phase lv_ho_phase_of(const lv_ho *h);
+lv_ho_class lv_ho_class_of(const lv_ho *h);   /* 观测：本交接声明的策略 */
 const char *lv_ho_phase_name(lv_ho_phase p);
 const char *lv_ho_class_name(lv_ho_class c);
 

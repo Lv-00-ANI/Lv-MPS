@@ -3,7 +3,7 @@
  * 论域版本：DOMAIN-1（audit/domain-registry.md）
  * 规格版本：LV-MPS-ENG-SPEC-001@v1.2
  *
- * 覆盖（src/meta/boot.h 全部 12 个函数）：
+ * 覆盖（src/meta/boot.h 全部 14 个函数）：
  *   六步     begin / advance / step_of / step_name   —— §8.9 顺序推进、F 是登记点
  *   状态 S   note_state / state_key                  —— §8.11 细节一（进受治理域）
  *   逆       abort                                   —— §8.11 细节二（回到旧值不是删除）

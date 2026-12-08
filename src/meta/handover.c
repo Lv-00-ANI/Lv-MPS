@@ -3,57 +3,69 @@
  * 论域版本：DOMAIN-1（audit/domain-registry.md）
  * 规格版本：LV-MPS-ENG-SPEC-001@v1.2
  *
- * 阶段机（规格三阶段的排空细化）：
+ * 阶段机（规格三阶段的排空细化；裁定 D-014 引入 DRAINED）：
  *
- *   INIT --drain--> DRAINING --fence(safe_point==LEGAL)--> FENCED --commit--> COMMITTED
- *     \                \                                      \               (终态)
- *      \                \--abort--> ABORTED <-----------------/                (终态)
- *       \--abort--> ABORTED
+ *   INIT --drain--> DRAINING --三条记账全为 0--> DRAINED --fence--> FENCED --commit--> COMMITTED
+ *     \               \                            \                 \                 (终态)
+ *      \               \--abort--> ABORTED <-------\------------------/
+ *       \--abort--> ABORTED                       (终态)
  *
  *   INIT    : 新实例已创建（new_alive=1），旧实例仍服务；尚未声明排空。
- *   DRAINING: 旧实例停止接新请求；等在途归零 + 待写缓冲归零（§8.5）。
+ *   DRAINING: 旧实例停止接新请求；在途请求可继续，**包括写**（§8.2：旧实例继续
+ *             服务已绑定的任务，直到排空）。I-G 的触发点还不是这里。
+ *   DRAINED : 排空完成：在途归零 + 待写缓冲归零 + 后台任务归零（§8.5）。
+ *             从这一刻起 I-G 生效：旧实例不得再发起任何写。
  *   FENCED  : 安全移交点已过；新实例服务，旧实例只读（§8.2 / A.6 #5）。
  *   COMMITTED: 旧实例可销毁（I-F 的解除点）。
  *   ABORTED : 回滚完成；旧实例重新服务，新实例被丢弃（§8.9 B 的逆「卸载 v1」）。
+ *
+ * DRAINING -> DRAINED 的进入点（本实现的选择，接口没有「声明排空完成」的独立
+ * 入口，裁定 D-014 只给条件）：三条记账各自归零时立即进入。触发点恰是能改变
+ * 计数的四个入口：drain（声明时若本已归零）、leave（在途减少）、
+ * note_pending_write / note_background（缓冲/后台减少到 0）。这不是「一段时间
+ * 没写」的猜测 —— 每次转移都由一次显式记账归零触发（§8.5）。
  *
  * 四条不变量与载体（§14.3）：
  *   I-D 服务者恰好一个：用两个显式标志 old_serving / new_serving 表示，禁用单值
  *       "server" 字段 —— 单值表示会让「serving 变 2」在结构上不可能发生，使 I-D
  *       成为恒真空断言；两个标志让 fence 的「只取不放」错误暴露为 serving==2。
- *       fence 是唯一的向前转移点：在同一函数体内先旧后新（或先新后旧）都会在中间
- *       出现 0/2，故交换写死为两条相邻赋值，中间态不跨越任何可观察 API 调用。
- *       abort 是 fence 的逆（§8.9 E 步「切回原服务者」），不是第二个向前转移点。
+ *       fence 是唯一的向前转移点：交换写死为两条相邻赋值，中间态不跨越任何可
+ *       观察 API 调用。abort 是 fence 的逆（§8.9 E 步「切回原服务者」），不是
+ *       第二个向前转移点。
  *   I-E 中止后任务状态与开始前一致：受治理状态面 = {old_serving, new_serving,
  *       old_alive}（3 x u32，规范小端字节）。begin 时快照（字节 + FNV-1a 64 摘要 +
  *       序列化版本 + 摘要版本）；abort 先 LIFO 执行逆记录（绝不从快照回写 —— 回写
  *       会让比对恒真，违反 D 块教训），再以「当前字节 vs 快照字节」逐字节 + 摘要
  *       双重比对；不一致返回 E_INTERNAL，绝不把失败报成成功。
- *       为什么不含 inflight / pending_writes：它们是「真实存在的在途请求与未刷盘
- *       写入」的记账量，不是任务归属状态。abort 把它们抹回 0 是「清空」反模式：
- *       会隐藏真实工作，且之后 leave() 必然失配。故 abort 不改变它们（见报告 I-E
- *       边界说明与「会破坏的三种情况」）。
+ *       为什么不含 inflight / pending / background：它们是「真实存在的在途请求、
+ *       未刷盘写入、未结束后台执行体」的记账量，不是任务归属状态。abort 把它们
+ *       抹回 0 是「清空」反模式：会隐藏真实工作，且之后 leave() 必然失配。
  *       为什么不含 phase：phase 是交接编排状态，abort 的终态就是 ABORTED，本来
  *       就不等于「开始前」。
  *   I-F 提交前旧实例状态不可销毁：destroy_old 只在 COMMITTED 之后允许；其余相位
  *       一律 E_NOT_READY；已销毁再销毁返回 E_DESTROYED。
- *   I-G 旧实例声明排空后不得再写：old_write 在 DRAINING / FENCED / COMMITTED 返回
- *       E_DRAINING；COMMITTED 且旧实例已销毁返回 E_DESTROYED；INIT / ABORTED 为
- *       LV_OK（旧实例仍是服务者）。注意：接口函数注释把触发点定在「排空声明之后」，
- *       规格 I-G 字面是「排空完成之后」，实现按接口（更严），该不一致已上报。
+ *   I-G 旧实例声明排空完成后不得再写：old_write 在 DRAINED / FENCED 返回
+ *       E_DRAINING；COMMITTED 未销毁返回 E_DRAINING、已销毁返回 E_DESTROYED；
+ *       INIT / DRAINING / ABORTED 为 LV_OK（排空完成之前旧实例仍是服务者，在途
+ *       任务必须能写完才能让排空完成 —— D-014 的裁定）。
  *
- * 安全移交点（§8.5）：safe_point = 在途归零 且 无待写缓冲。「无后台任务」这一条
- * 在本接口没有载体（只有 note_pending_write），实现只判两条可判条件；接口缺口
- * 已上报，不得把「判不了」伪装成「已判过」。
+ * 安全移交点（§8.5）：三条条件各有自己的记账载体，缺一条不可判：
+ *   在途归零   <- lv_ho_enter / lv_ho_leave
+ *   无待写缓冲 <- lv_ho_note_pending_write
+ *   无后台任务 <- lv_ho_note_background（裁定 D-013）
+ * 「后台任务」口径由接口头钉死：计入「可能写受治理状态的异步执行体」，不计入
+ * 纯只读后台任务；判据是「是否可能写状态」，不是「是不是异步」。
  *
- * 三态纪律：能确定时必须确定。DRAINING 下在途或缓冲非零 -> TRI_PROBLEM（明确
- * 不安全，不降格成 UNDECIDABLE）；只有相位不对（INIT/FENCED/COMMITTED/ABORTED）
- * 或对象不可用才判 TRI_UNDECIDABLE。
+ * 三态纪律：能确定时必须确定。DRAINING 下任一条记账非零 -> TRI_PROBLEM
+ * （明确不安全，不降格成 UNDECIDABLE）；只有相位不对（INIT/FENCED/COMMITTED/
+ * ABORTED）或对象不可用才判 TRI_UNDECIDABLE。
  *
  * 零 malloc：唯一分配在 begin（对象从调用方 arena 取）；此后所有路径零分配。
  *
  * 错误码：非法入参（NULL 指针 / 非法 class / 槽位名非法）-> E_INTERNAL（与 B3
- * 登记表一致）；阶段不符 / 非法 who -> E_NOT_READY（接口注释明确）；排空后写 ->
- * E_DRAINING；旧实例已销毁 -> E_DESTROYED；arena 不足 -> E_ARENA_FULL。
+ * 登记表一致）；阶段不符 / 非法 who -> E_NOT_READY（接口注释明确）；排空完成后
+ * 的写与记账 -> E_DRAINING；旧实例已销毁 -> E_DESTROYED；arena 不足 ->
+ * E_ARENA_FULL。
  */
 
 #include "meta/handover.h"
@@ -95,6 +107,7 @@ struct lv_ho {
     uint32_t old_inflight;
     uint32_t new_inflight;
     uint32_t pending_writes;         /* 待写缓冲数（绝对值，非增量） */
+    uint32_t background_tasks;       /* 可能写状态的后台执行体数（绝对值） */
 
     /* I0 逆记录：fence 的唯一受治理效果（服务者转移）的逆。
      * 每个交接对象最多 fence 一次，故单槽足够；写不进逆则效果不发生。 */
@@ -154,8 +167,7 @@ static void ho_state_canon(const lv_ho *h, unsigned char out[LV_HO_STATE_BYTES])
 
 static bool ho_state_consistent(const lv_ho *h)
 {
-    /* I-D 的内部自检：恰有一个服务者。允许 abort 后 old_alive=1 等组合，
-     * 但服务者计数必须是 1。 */
+    /* I-D 的内部自检：恰有一个服务者。 */
     return h->old_serving + h->new_serving == 1u;
 }
 
@@ -178,6 +190,22 @@ static lv_err ho_verify_snapshot(const lv_ho *h)
     return LV_OK;
 }
 
+/* 三条记账是否全为零（DRAINED 的进入条件，§8.5）。 */
+static bool ho_drain_complete(const lv_ho *h)
+{
+    return h->old_inflight == 0u && h->new_inflight == 0u
+        && h->pending_writes == 0u && h->background_tasks == 0u;
+}
+
+/* DRAINING -> DRAINED：三条记账全为 0 时进入。只在能改变计数的入口之后调用
+ * （drain / leave / note_pending_write / note_background），不靠时间推断。 */
+static void ho_try_finish_drain(lv_ho *h)
+{
+    if (h->phase == (uint32_t)HO_PHASE_DRAINING && ho_drain_complete(h)) {
+        h->phase = (uint32_t)HO_PHASE_DRAINED;
+    }
+}
+
 /* ------------------------------------------------------------------ 名称表 */
 
 const char *lv_ho_phase_name(lv_ho_phase p)
@@ -185,10 +213,11 @@ const char *lv_ho_phase_name(lv_ho_phase p)
     switch (p) {
     case HO_PHASE_INIT:      return "INIT";
     case HO_PHASE_DRAINING:  return "DRAINING";
+    case HO_PHASE_DRAINED:   return "DRAINED";
     case HO_PHASE_FENCED:    return "FENCED";
     case HO_PHASE_COMMITTED: return "COMMITTED";
     case HO_PHASE_ABORTED:   return "ABORTED";
-    case HO_PHASE__COUNT:          break;
+    case HO_PHASE__COUNT:    break;
     }
     return "INVALID_PHASE";
 }
@@ -274,21 +303,19 @@ lv_err lv_ho_enter(lv_ho *h, const char *who)
     if (strcmp(who, "old") == 0) {
         switch (h->phase) {
         case HO_PHASE_INIT:
-        case HO_PHASE_DRAINING:
         case HO_PHASE_ABORTED:
-            /* 旧实例是服务者；DRAINING 中仍可完成已绑定的任务，但不接新请求 ——
-             * 故 DRAINING 拒绝 enter（「进入一个请求」= 新请求）。 */
-            if (h->phase == HO_PHASE_DRAINING) {
-                return E_NOT_READY;
-            }
+            /* 旧实例是服务者，可接请求。DRAINING 起不再接受新请求（drain 契约：
+             * 「此后旧实例新请求被拒」）；在途请求用 leave 结算，不需要 enter。 */
             if (h->old_serving != 1u) {
                 return E_INTERNAL; /* I-D 内部状态损坏 */
             }
             h->old_inflight += 1u;
             return LV_OK;
+        case HO_PHASE_DRAINING:
+        case HO_PHASE_DRAINED:
         case HO_PHASE_FENCED:
         case HO_PHASE_COMMITTED:
-            return E_NOT_READY; /* fence 后旧实例只读，不再接请求 */
+            return E_NOT_READY;
         case HO_PHASE__COUNT:
             break;
         }
@@ -306,6 +333,7 @@ lv_err lv_ho_enter(lv_ho *h, const char *who)
             return LV_OK;
         case HO_PHASE_INIT:
         case HO_PHASE_DRAINING:
+        case HO_PHASE_DRAINED:
             /* fence 是唯一向前转移点：fence 前新实例不得接请求（I-D）。 */
             return E_NOT_READY;
         case HO_PHASE_ABORTED:
@@ -338,10 +366,13 @@ lv_err lv_ho_leave(lv_ho *h, const char *who)
                 return E_NOT_READY; /* 无对应的 enter：不静默下溢 */
             }
             h->old_inflight -= 1u;
+            /* 最后一个在途请求离开可能就是「排空完成」的时刻 */
+            ho_try_finish_drain(h);
             return LV_OK;
+        case HO_PHASE_DRAINED:
         case HO_PHASE_FENCED:
         case HO_PHASE_COMMITTED:
-            return E_NOT_READY; /* 旧实例已不服务；fence 已要求旧实例在途为 0 */
+            return E_NOT_READY; /* DRAINED 起旧实例在途必为 0 */
         case HO_PHASE__COUNT:
             break;
         }
@@ -362,6 +393,7 @@ lv_err lv_ho_leave(lv_ho *h, const char *who)
             return LV_OK;
         case HO_PHASE_INIT:
         case HO_PHASE_DRAINING:
+        case HO_PHASE_DRAINED:
             return E_NOT_READY; /* 新实例还没有接过请求 */
         case HO_PHASE__COUNT:
             break;
@@ -386,6 +418,8 @@ lv_err lv_ho_drain(lv_ho *h)
         return E_INTERNAL;
     }
     h->phase = (uint32_t)HO_PHASE_DRAINING;
+    /* 声明时若三条记账本已归零，排空立即完成（DRAINED）。 */
+    ho_try_finish_drain(h);
     return LV_OK;
 }
 
@@ -396,16 +430,20 @@ lv_err lv_ho_old_write(lv_ho *h)
     }
     switch (h->phase) {
     case HO_PHASE_INIT:
-    case HO_PHASE_ABORTED:
-        return LV_OK; /* 旧实例仍是服务者，可写 */
     case HO_PHASE_DRAINING:
+        /* I-G 的触发点是「排空完成」，不是「开始排空」：在途任务可能必须在
+         * DRAINING 期间写，否则排空永远无法完成（D-014 / §8.2）。 */
+        return LV_OK;
+    case HO_PHASE_DRAINED:
     case HO_PHASE_FENCED:
-        return E_DRAINING; /* I-G：排空声明后不得再写；fence 后只读 */
+        return E_DRAINING; /* I-G：排空完成后不得再写；fence 后只读 */
     case HO_PHASE_COMMITTED:
         if (h->old_alive == 0u) {
             return E_DESTROYED; /* 旧实例已销毁 */
         }
         return E_DRAINING; /* 未销毁时仍只读 */
+    case HO_PHASE_ABORTED:
+        return LV_OK; /* 回滚后旧实例重新服务，写恢复 */
     case HO_PHASE__COUNT:
         break;
     }
@@ -422,11 +460,17 @@ lv_tri lv_ho_safe_point(const lv_ho *h)
     }
     switch (h->phase) {
     case HO_PHASE_DRAINING:
+    case HO_PHASE_DRAINED:
+        /* 三条条件各有载体（§8.5）：在途 / 待写缓冲 / 后台任务。任一条非零
+         * 就是明确不安全 -> PROBLEM（不降格为 UNDECIDABLE）。 */
         if (h->old_inflight != 0u || h->new_inflight != 0u) {
-            return TRI_PROBLEM; /* 有在途请求：明确不安全 */
+            return TRI_PROBLEM;
         }
         if (h->pending_writes != 0u) {
-            return TRI_PROBLEM; /* 有延迟写入：明确不安全（§8.5 延迟写入陷阱） */
+            return TRI_PROBLEM; /* 延迟写入陷阱 */
+        }
+        if (h->background_tasks != 0u) {
+            return TRI_PROBLEM; /* 后台写回陷阱（D-013 第三条） */
         }
         return TRI_LEGAL;
     case HO_PHASE_INIT:
@@ -452,14 +496,44 @@ lv_err lv_ho_note_pending_write(lv_ho *h, uint32_t n)
         /* 记账 = 当前未完成的待写缓冲数（绝对值）。接口没有「递减/消费」入口，
          * 若解释为增量则「无待写缓冲」不可达，安全移交点将永远判不安全。 */
         h->pending_writes = n;
+        ho_try_finish_drain(h);
         return LV_OK;
+    case HO_PHASE_DRAINED:
     case HO_PHASE_FENCED:
-        /* 安全点已过才报告待写缓冲 = 延迟写入陷阱；拒绝记账，让调用方看见违规。 */
-        return E_NOT_READY;
+        /* 已声明排空完成后再报告待写缓冲 = 延迟写入陷阱；拒绝记账，让调用方
+         * 看见违规（I-G：排空完成后不得再发起任何写）。 */
+        return E_DRAINING;
     case HO_PHASE_COMMITTED:
-        return (h->old_alive == 0u) ? E_DESTROYED : E_NOT_READY;
+        return (h->old_alive == 0u) ? E_DESTROYED : E_DRAINING;
     case HO_PHASE_ABORTED:
         return E_NOT_READY; /* 交接已中止，不再做安全点判定 */
+    case HO_PHASE__COUNT:
+        break;
+    }
+    return E_INTERNAL;
+}
+
+lv_err lv_ho_note_background(lv_ho *h, uint32_t n)
+{
+    if (!ho_valid(h)) {
+        return E_INTERNAL;
+    }
+    switch (h->phase) {
+    case HO_PHASE_INIT:
+    case HO_PHASE_DRAINING:
+        /* 与待写缓冲分开记账（D-013）：两者是不同性质的延迟写危险，合并后
+         * 审计无法分辨是哪种。口径见 handover.h 的「后台任务」边界。 */
+        h->background_tasks = n;
+        ho_try_finish_drain(h);
+        return LV_OK;
+    case HO_PHASE_DRAINED:
+    case HO_PHASE_FENCED:
+        /* 排空完成后仍有后台任务 = 安全声明被推翻；拒绝并暴露。 */
+        return E_DRAINING;
+    case HO_PHASE_COMMITTED:
+        return (h->old_alive == 0u) ? E_DESTROYED : E_DRAINING;
+    case HO_PHASE_ABORTED:
+        return E_NOT_READY;
     case HO_PHASE__COUNT:
         break;
     }
@@ -473,11 +547,15 @@ lv_err lv_ho_fence(lv_ho *h)
     if (!ho_valid(h)) {
         return E_INTERNAL;
     }
-    if (h->phase != (uint32_t)HO_PHASE_DRAINING) {
-        return E_NOT_READY; /* fence 只能从 DRAINING 进入（唯一向前转移点） */
+    /* fence 只能从「已声明排空、未 fence」进入（DRAINING/DRAINED）。正常路径
+     * 上三条记账归零时已自动进入 DRAINED；这里仍接受 DRAINING + LEGAL，
+     * 以免记账归零与相位推进之间的边角让交接卡死。 */
+    if (h->phase != (uint32_t)HO_PHASE_DRAINING
+        && h->phase != (uint32_t)HO_PHASE_DRAINED) {
+        return E_NOT_READY;
     }
     if (lv_ho_safe_point(h) != TRI_LEGAL) {
-        return E_NOT_READY; /* 在途未归零 / 有待写缓冲：明确不安全，拒绝 */
+        return E_NOT_READY; /* 任一条记账非零：明确不安全，拒绝 */
     }
     if (!ho_state_consistent(h) || h->old_serving != 1u) {
         return E_INTERNAL;
@@ -527,6 +605,7 @@ lv_err lv_ho_abort(lv_ho *h)
     switch (h->phase) {
     case HO_PHASE_INIT:
     case HO_PHASE_DRAINING:
+    case HO_PHASE_DRAINED:
     case HO_PHASE_FENCED:
         break; /* 未提交阶段均可中止 */
     case HO_PHASE_COMMITTED:
@@ -535,8 +614,6 @@ lv_err lv_ho_abort(lv_ho *h)
         return E_NOT_READY; /* 已中止，不再重复执行逆 */
     case HO_PHASE__COUNT:
         return E_INTERNAL;
-    default:
-        return E_INTERNAL; /* phase 字段损坏 */
     }
 
     /* 1) LIFO 执行逆记录：把服务者切回原服务者（§8.9 E 步的逆）。
@@ -547,7 +624,7 @@ lv_err lv_ho_abort(lv_ho *h)
         h->inv_valid   = 0u;
     }
     /* 2) 丢弃新实例（§8.9 B 的逆「卸载 v1」）；旧实例状态保持不变（I-F）。
-     *    在途/待写记账不在此清除：它们描述真实存在的请求与缓冲。 */
+     *    在途/待写/后台记账不在此清除：它们描述真实存在的请求与执行体。 */
     h->new_alive = 0u;
     h->phase     = (uint32_t)HO_PHASE_ABORTED;
 
@@ -567,6 +644,7 @@ lv_err lv_ho_destroy_old(lv_ho *h)
     switch (h->phase) {
     case HO_PHASE_INIT:
     case HO_PHASE_DRAINING:
+    case HO_PHASE_DRAINED:
     case HO_PHASE_FENCED:
     case HO_PHASE_ABORTED:
         /* I-F：提交前旧实例的状态不可被销毁（含中止后：旧实例重新服务）。 */
@@ -612,6 +690,7 @@ lv_ho_phase lv_ho_phase_of(const lv_ho *h)
     switch (h->phase) {
     case (uint32_t)HO_PHASE_INIT:
     case (uint32_t)HO_PHASE_DRAINING:
+    case (uint32_t)HO_PHASE_DRAINED:
     case (uint32_t)HO_PHASE_FENCED:
     case (uint32_t)HO_PHASE_COMMITTED:
     case (uint32_t)HO_PHASE_ABORTED:
@@ -622,11 +701,21 @@ lv_ho_phase lv_ho_phase_of(const lv_ho *h)
     return HO_PHASE__COUNT; /* 内部状态损坏 */
 }
 
+lv_ho_class lv_ho_class_of(const lv_ho *h)
+{
+    if (!ho_valid(h) || h->cls >= (uint32_t)HO_CLASS__COUNT) {
+        return (lv_ho_class)HO_CLASS__COUNT; /* 非法对象：闭集外哨兵，不冒名某策略 */
+    }
+    return (lv_ho_class)h->cls;
+}
+
 /* ------------------------------------------------------------------ 内部诊断面
  *
- * 不进 handover.h（接口冻结）；B1 先例：非 static 内部符号，测试以 extern 声明
+ * 除 lv_ho_class_of（已进 handover.h 的观测面）外，以下 7 个符号不进
+ * handover.h（接口冻结）；B1 先例：非 static 内部符号，测试以 extern 声明
  * 使用，不是 ABI 面，可随时重命名/删除。用于把 I-E 的「规范字节等价」变成
- * 可执行判据（对比 begin 快照 vs abort 后状态），以及验证快照覆盖与版本记录。
+ * 可执行判据（对比 begin 快照 vs abort 后状态），以及验证快照覆盖与版本记录、
+ * 三条记账的可观测性。
  */
 
 size_t lv_ho_state_bytes(const lv_ho *h, unsigned char *buf, size_t cap)
@@ -674,10 +763,8 @@ uint32_t lv_ho_pending_writes(const lv_ho *h)
     return ho_valid(h) ? h->pending_writes : 0u;
 }
 
-lv_ho_class lv_ho_class_of(const lv_ho *h)
+uint32_t lv_ho_background_tasks(const lv_ho *h)
 {
-    if (!ho_valid(h) || h->cls >= (uint32_t)HO_CLASS__COUNT) {
-        return (lv_ho_class)HO_CLASS__COUNT; /* 非法对象：闭集外哨兵 */
-    }
-    return (lv_ho_class)h->cls;
+    return ho_valid(h) ? h->background_tasks : 0u;
 }
+

@@ -42,7 +42,12 @@ lv_boot_step lv_boot_step_of(const lv_boot *b);
 lv_err lv_boot_note_state(lv_boot *b, const char *state_key);
 const char *lv_boot_state_key(const lv_boot *b);
 
-/* 逆：任一步失败可回滚到起始状态；逆要回到旧值不是删除（S8.11 细节二） */
+/* 逆：回滚到起始状态；逆要回到旧值不是删除（S8.11 细节二）。
+ *
+ * **committed 之后不可 abort**：规格 S8.9 里 F 步的逆是「反向提交」，
+ * 而反向提交**不在上下文内**（它是界外补偿，不是逆）。
+ * 所以 committed 后调用 abort 返回 E_NOT_READY —— 不假装可逆。
+ * 这是「界内叫逆、界外叫补偿，两者不得混用」的直接应用。 */
 lv_err lv_boot_abort(lv_boot *b);
 
 /* A0-A3 四判据。每条返回三态：
