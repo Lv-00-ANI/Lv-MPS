@@ -1,0 +1,25 @@
+# 构建产物
+build/
+out/
+*.o
+*.a
+*.so
+
+# Lean
+.lake/
+*.olean
+*.ilean
+
+# 临时
+.tmp/
+.gocache/
+_toolchain/
+*.log.tmp
+
+# 本地数据（不进版本库）
+data/
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
