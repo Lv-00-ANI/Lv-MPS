@@ -85,6 +85,10 @@ typedef struct lv_handletab lv_handletab;
 
 /* 每张句柄表携带自己的 pool_epoch；insert 时写入句柄，get 时必须匹配。
  * 两张不同 epoch 的表互不接受对方的句柄（防止跨池碰撞）。 */
+/* lv_ht_create 自动分配一个进程内唯一的 pool_epoch（单调递增计数器）。
+ * 理由：硬编码常量会让两张表互相接受对方句柄（跨池碰撞）。
+ *       把「调用方须保证 epoch 互不相同」从约定变成机制。
+ * 需要指定 epoch 时用 lv_ht_create_epoch。 */
 lv_handletab *lv_ht_create(lv_arena *a, uint32_t capacity);
 lv_handletab *lv_ht_create_epoch(lv_arena *a, uint32_t capacity, uint64_t pool_epoch);
 uint64_t      lv_ht_epoch(const lv_handletab *ht);

@@ -381,3 +381,104 @@ B3C5BD8C12578BF1 adv_report_err_name.c      D8DE608DBA5D5AAA adv_report_projecti
 | 2 | gen 回绕用一次性深度探针（75.4 s）而非纳入 `make test` | `make test` 需保持可重复且快速；2^32 次调用不适合常规回归 | **否**：证据可复现（命令与输出见 §8.5），常规用例保留 200 000 次循环 |
 | 3 | 主张 4 的「全部」按单表语义判定，多池读法单列 §5.1/§6.3 | 主张原文未限定作用域，存在两种合法读法 | **否**：两种读法都写明；未判定项不降格为「通过」或「违规」 |
 | 4 | 测试实现从 `tests/negative/` 迁至 `tests/adversarial/` | lead 裁决的目录语义分离（`tests/negative/` 必须 FAIL，`tests/adversarial/` 必须 PASS） | **否**：仅目录归属变化，断言内容不变 |
+
+---
+
+# 附录 · 第 2 轮证伪（2026-12-08T23:44–23:55，lead 第 2 轮派单；**追加，不重写第 1 轮结论**）
+
+> 第 1 轮 §1–§9 的 **9/9 未找到反例**结论原样保留。本附录只登记第 2 轮「对修复的证伪」。
+> 本包仍只写 `tests/adversarial/adv_*.c` 与本报告；未修改任何业务代码/共享文件。
+
+| 项 | 值 |
+|---|---|
+| 轮次触发 | lead 裁决 1（跨池 epoch 真缺陷→扩接口）、裁决 4（A1 注释）、裁决 5（retired 只写不读）落地后 |
+| 论域版本 | **DOMAIN-1** |
+| 源文件钉扎 | `src/lv_mps.h` `AD5DD479149A7EB3`（23:39:19）；`src/kernel/arena.c` `444BD67CBD09D041`（23:44:18）；`src/kernel/handle.c` `EE983767B60AA4E6`（23:44:54）；`report.c`/`errors.c` 未变（`6DEF75BC…`/`B1C59527…`） |
+| 新增用例 | `tests/adversarial/adv_handle_epoch_isolation.c`（`312F6E6906C3AA90`）、`tests/adversarial/adv_arena_zero_len.c`（`4CC214899721AF9A`） |
+| 命令 | `mingw32-make clean test`（等其它 agent 构建空闲后执行，避免抢 build/） |
+| 退出码 | **0**（`[all tests passed]`） |
+| 结论 | epoch 隔离契约**未找到反例**；零长度边界**未找到反例**；retired 修复**验收通过**；**残余风险 2 条**（legacy 默认 epoch、同 epoch 复用/别名化，均属合同「调用方保证 epoch 唯一」范围内）与 **1 条文档残留**（`arena.c:107` 行内注释），见 §10.5 |
+
+## 10.1 `mingw32-make clean test` 证据（本轮最终状态）
+
+```text
+[unit] test_arena: 4708 checks, 0 failures
+[unit] test_handle: 6213 checks passed
+[unit] test_report: 2933 checks, 0 failed      RESULT: PASS
+[negative] neg_arena_overrun / neg_handle_aba / neg_handle_epoch_collision /
+           neg_report_checked_drift / neg_report_downgrade / neg_report_zero_checked
+           -> 全部 OK: failed as expected
+[adversarial] adv_arena_alloc_fail / adv_arena_reset / adv_arena_zero_len /
+              adv_handle_capacity / adv_handle_epoch / adv_handle_epoch_isolation /
+              adv_handle_stale_reuse / adv_report_checked_drift / adv_report_err_name /
+              adv_report_projection / adv_report_warnings
+              -> 11/11 ADV PASS（主张 1–8 + I-R3 + epoch 隔离 + 零长度边界）
+[all tests passed]
+```
+
+## 10.2 裁决 1（跨表 epoch 隔离）—— 修复证伪结果
+
+新增契约（`src/lv_mps.h:86-94`）：每张表携带自己的 `pool_epoch`，`insert` 用本表 epoch 盖戳，
+`get/remove` 必须同时匹配 rid + gen + **epoch**；`lv_ht_create_epoch(a, cap, epoch)` 显式给定，
+`lv_ht_create` 是 `epoch=1` 的兼容等价形式。攻击文件：`adv_handle_epoch_isolation.c`。
+
+| 攻击面 | 实测 | 结论 |
+|---|---|---|
+| 不同 epoch 两表互不接受（`0` vs `UINT64_MAX`、`0x100000007` vs `0x100000009`） | 交叉 `get == E_STALE_HANDLE`；本表 get OK | **契约成立** |
+| 高位 epoch 防 32 位截断 | 句柄 `pool_epoch == 0x100000007`；forge 低 32 位值 `7` → `E_STALE_HANDLE` | **契约成立** |
+| 句柄 epoch 盖戳 == `lv_ht_epoch(ht)`（create_epoch 与 legacy 均验） | 一致 | **契约成立** |
+| `bump_epoch` 只影响本表 | A bump(7→11)：A 旧句柄 stale；B `lv_ht_epoch==9` 不变、B 句柄仍 OK、B 拒绝 A 新句柄 | **契约成立** |
+| epoch / resource_id / gen 混淆伪造 | `epoch=rid`、`rid=epoch`、`epoch±1`、`epoch=0/UINT64_MAX`、`gen+1` → 全 `E_STALE_HANDLE`；异表 remove 不误删 | **契约成立** |
+| create_epoch 容量上限与 NULL 入参 | cap=0 / 0x100000 → NULL；arena=NULL → NULL；`lv_ht_epoch(NULL)==0` 不崩溃 | **契约成立** |
+| 同值 bump | 拒绝（`E_INTERNAL=255`）且状态不变（条件分支断言） | 与第 1 轮一致 |
+| **两表同 epoch**（lead 点名） | 实测**互相接受**（`get -> LV_OK`）——与 k-handle 定义「同一池的两个视图」一致；**不判缺陷**，但见 §10.5-① | **按设计** |
+| **epoch 复用别名化**（极限演示） | A `bump` 到 B 的 epoch(9) 且 rid/gen 对齐后，A 新句柄被 B 接受（`get -> LV_OK`） | 合同要求「一 epoch 一池实例」；见 §10.5-① |
+| **legacy 默认 epoch** | 两张 `lv_ht_create` 表 epoch 同为 1，实测互相接受（`get -> LV_OK`）——第 1 轮 §5.1 的残余路径仍在，只有改用 `create_epoch`（或 create 后立即 bump）才隔离 | **残余风险**，见 §10.5-② |
+
+**结论：在 lead 裁决的契约下未找到反例。** 另两条为「调用方必须保证 epoch 唯一」这一前提未成立时的残余风险（已由 k-handle 在 `handle.c:21-27` 注释中书面登记），不降格为缺陷也不降格为通过 —— 登记为 §10.5 待裁定项。
+
+## 10.3 裁决 4（A1 零长度边界）—— 修复证伪结果
+
+攻击文件 `adv_arena_zero_len.c`（A1 只改了注释与自述，行为未变）：
+
+| 攻击面 | 实测 | 结论 |
+|---|---|---|
+| `cap ∈ [0,40]` × `used ∈ [0,cap]` 全格子 + `align ∈ {1,2,4,8,16}` | `align_up(used,align) > cap` ⇒ **必须 NULL 且 used 不变**；否则 ⇒ 非 NULL、对齐成立、used 不变 | **未找到反例** |
+| lead 点名格子 `cap=100, used=97, alloc(0,16)` | `NULL`，`used==97` 不变 | 符合要求 |
+| 边界等号 `cap=112, used=97, alloc(0,16)` | 非 NULL、16 对齐、`used==97` 不变 | 符合自述 |
+| 1000 次 `alloc(0,1)` | `used` 不累积 | 符合自述 |
+| 失败/成功后状态可继续用 | 普通 `alloc(1,1)` 仍成功且 used 正确 | 未损坏 |
+| **残留**：`arena.c:107` 行内注释 | 仍写「零长度请求永远可满足」，与同函数 4 行前的 `aligned > capacity → NULL` 矛盾（文件头注释 16-17 已改对） | **仅文档残留**（见 §10.5-③） |
+
+## 10.4 裁决 5（retired）—— 修复验收
+
+k-handle 选择「让 `retired` 参与校验 + 区分失效原因」，验收方式：静态 + 2^32 实测。
+
+| 项 | 证据 |
+|---|---|
+| 字段定义 | `handle.c:55` |
+| 写入点 | `handle.c:260`（remove 到 `gen==UINT32_MAX` 时退役）、`handle.c:294`（bump_epoch 同条件） |
+| 读取点（参与校验） | `handle.c:104`（lookup：退役槽 → `LV_HT_LOOKUP_STALE_RETIRED`，否则 `…_ABSENT`）；`handle.c:181`（insert 空闲链不变式守卫：退役槽出现在空闲链 → `E_INTERNAL`） |
+| 失效原因枚举可诊断 | `handle.c:71-78` 六值：ARG / BOUNDS / ABSENT / RETIRED / EPOCH / GEN；`get/remove` 对外统一映射 `E_STALE_HANDLE`（I2 要求对外码唯一） |
+| 2^32 退役路径实测（重跑，新 handle.c） | `GENWRAP cycles=4294967294 last_err=51 h0_get=10 cur_gen=4294967295 elapsed=81.43s` → 退役槽不复用（insert `E_ARENA_FULL(51)`）、首代句柄 `E_STALE_HANDLE(10)`、无 ABA 复活 |
+| 「已退役 vs 从未分配」可诊断性 | **内部分列** RETIRED / ABSENT 两条路径；**外部不可区分**（都返回 `E_STALE_HANDLE`）——这是 I2 的强制要求（调用方不得依赖失效种类）。若需要外部诊断，只能另加显式诊断接口（见 §10.5-④） |
+
+**验收结论：修复通过；未找到反例。** 注：`retired` 状态无法通过公开 API 在有限步内构造（需 2^32 次复用），故「可诊断」以静态分支 + 2^32 深度探针双证，未做成 `make test` 内的常规用例（理由同第 1 轮 §9.2-2）。
+
+## 10.5 第 2 轮待裁定项与提议（不降低任何「未找到反例」结论）
+
+| # | 项 | 现状/原因 | 建议 |
+|---:|---|---|---|
+| ① | 同 epoch 两表互接受：是否可接受为设计语义？ | 句柄无表身份，同 epoch 在同一 (rid,gen) 上不可区分；k-handle 定义「同一池的两个视图」。实测接受 | **建议维持**，但在规格/报告写死「一 epoch 一池实例」的调用方义务；若要求更强隔离，需在句柄加表身份（DOMAIN 升版） |
+| ② | legacy `lv_ht_create` 默认 epoch=1 的残余风险 | 两张 legacy 表默认同 epoch，实测仍互相接受（第 1 轮 §5.1 路径仍可复现） | 在新代码调用规约中标注：**跨池隔离必须用 `lv_ht_create_epoch`**，或 create 后立即 bump；是否给 legacy 唯一 epoch（需全局计数器，可能破坏确定性测试）待裁定 |
+| ③ | `arena.c:107` 行内注释残留 | 文件头注释已改对，函数内注释仍写「永远可满足」 | 派回 A1 **只改注释** |
+| ④ | 「已退役/不存在/跨池/ABA」外部可诊断需求 | 现被 I2 统一为 `E_STALE_HANDLE`（内部枚举已分列） | 若运维/测试需要区分，另加显式诊断接口（如 `lv_ht_why` 返回枚举）；属 B 批次接口决策，本轮未做 |
+
+## 10.6 第 2 轮未完成（不影响本轮结论）
+
+| # | 未做项 | 原因 |
+|---:|---|---|
+| 1 | 32 位/ARM/Linux 原生执行、并发/多线程 | 同第 1 轮 §9.1（平台限制、线程模型待 Owner 裁决） |
+| 2 | 对 k-handle/k-arena 新增 unit 测试的独立复算 | 属协调者复核范围；A5 只对公开行为做黑盒攻击 |
+| 3 | 同 epoch 隔离的更强语义（表身份） | 需 DOMAIN 升版与共享头变更，A5 不得单方改；已列入 §10.5-① |
+| 4 | `retired` 的常规回归用例 | 公开 API 有限步不可达（需 2^32 次复用）；以一次性深度探针 + 静态分支验收（§10.4） |
