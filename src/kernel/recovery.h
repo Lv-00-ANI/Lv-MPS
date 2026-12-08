@@ -112,6 +112,18 @@ typedef enum {
 typedef lv_op_state (*lv_probe_fn)(const char *op_id, void *user);
 
 /* 恢复一次：对每条索引条目调 probe，按结果分派并汇总进 report（三态）。
+ *
+ * 四态 -> 报告三栏的映射（已裁定 D-018）：
+ *   OP_DONE        -> 计入 checked（完成，不动作）
+ *   OP_NOT_STARTED -> 计入 checked（可执行，不动作）
+ *   OP_HALF        -> **计入 failures**，不是 passes。
+ *     理由：HALF 意味着「还有收尾工作没做」。若记 passes，则一份有 5 条 HALF、
+ *     零 unknowns 的日志会投影成 LEGAL —— 那等于宣布「恢复完成」，而实际有 5 个半成品。
+ *     这是 S13.10 第 2 类假绿（把非空当空）。
+ *   OP_UNKNOWN     -> 计入 unknowns（不降格）
+ *   闭集外         -> 计入 unknowns 且返回 E_INTERNAL
+ *
+ * 恢复只编排，不执行收尾；收尾策略由调用方按四态分派。
  * 不移动、不删除日志条目；恢复是只读 + 记账。
  */
 lv_err lv_recover(lv_arena *a, const lv_journal *j, lv_probe_fn probe,

@@ -22,7 +22,17 @@ case "${1:-status}" in
         i=$((i+1))
         if [ -f "$LOCK/pid" ]; then
           owner=$(cat "$LOCK/pid" 2>/dev/null || true)
-          if [ -n "$owner" ] && ! kill -0 "$owner" 2>/dev/null; then
+          case "$owner" in
+            ''|*[!0-9]*)
+              # Empty or non-numeric owner: the previous holder never recorded a
+              # usable pid (e.g. a killed shell, or a caller that passed a literal $).
+              # Treat it as stale instead of waiting for the timeout.
+              echo "[lock] stale lock (bad owner '$owner'), taking over"
+              rm -rf "$LOCK" 2>/dev/null || true
+              continue
+              ;;
+          esac
+          if ! kill -0 "$owner" 2>/dev/null; then
             echo "[lock] stale lock from dead pid $owner, taking over"
             rm -rf "$LOCK" 2>/dev/null || true
             continue
