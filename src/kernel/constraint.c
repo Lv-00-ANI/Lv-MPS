@@ -414,6 +414,7 @@ lv_err lv_cs_merge(lv_arena *a, const lv_cs *const *layers, uint32_t n_layers, l
 lv_tri lv_cs_subset(const lv_cs *a, const lv_cs *b)
 {
     uint32_t i;
+    bool uncovered = false;
 
     /* 输入缺失：无从判定（§13.0「输入缺失」），不得降格为 PROBLEM。 */
     if (a == NULL || b == NULL) {
@@ -428,19 +429,23 @@ lv_tri lv_cs_subset(const lv_cs *a, const lv_cs *b)
         const lv_cs_entry *e = &a->entries[i];
         uint32_t j = lv_cs_find(b, e->key);
 
-        /* 键不在 b 中 = b 没有覆盖 a 声明的这个键。
-         * 在「A 属于 B」这个命题上它是明确不成立（有反例键），判 PROBLEM；
-         * 「键没被规则覆盖」的工程语义属于 lv_cs_judge 的 E_UNJUDGED，
-         * 两者不是同一个问题（见报告 D-1）。 */
+        /* 键不在 b 中 = b 没有覆盖 a 声明的这个键：未覆盖 -> 待定（§6.3 字面 /
+         * 协调者裁定 D-012）。注册期还不知道是不是违规，人还能补规则，
+         * 所以这里不是拒绝（拒绝是运行时 lv_cs_judge 的 E_UNJUDGED —— 同一件事
+         * 在两个阶段的两种表达）。
+         * 不立即返回：其余键里可能有「有规则且明确违反」的键，那会让
+         * 「A 属于 B」确定地假（Kleene 三值逻辑：false 支配 unknown）。 */
         if (j == LV_CS_NIL) {
-            return TRI_PROBLEM;
+            uncovered = true;
+            continue;
         }
-        /* 位图子集：A[k] 的每个位都必须在 B[k] 里，即 A[k] & ~B[k] == 0。 */
+        /* 位图子集：A[k] 的每个位都必须在 B[k] 里，即 A[k] & ~B[k] == 0。
+         * 有规则且值不满足 = 明确违反 -> 确定地不成立，优先于「未覆盖」。 */
         if ((e->mask & ~b->entries[j].mask) != 0u) {
             return TRI_PROBLEM;
         }
     }
-    return TRI_LEGAL;
+    return uncovered ? TRI_UNDECIDABLE : TRI_LEGAL;
 }
 
 /* ---------- 查询：来源 / 枚举 / 取值 ---------- */

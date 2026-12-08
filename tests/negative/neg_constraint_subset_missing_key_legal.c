@@ -1,6 +1,8 @@
-/* neg_constraint_subset_missing_key_legal.c —— 必须失败的违规样例（§6.3 / I-C1）
+/* neg_constraint_subset_missing_key_legal.c —— 必须失败的违规样例（§6.3 字面 / 裁定 D-012）
  *
- * 违规主张：a 有键不在 b 中，子集判定仍返回 TRI_LEGAL（漏键被当成「未覆盖」放过）。
+ * 违规主张：a 有键不在 b 中（未覆盖），子集判定却返回 TRI_LEGAL（把「规则没覆盖」
+ * 当成「包含成立」放过了）。
+ * 正确结论：TRI_UNDECIDABLE（注册期待定 —— 人还能补规则），既不是 LEGAL 也不是 PROBLEM。
  */
 #include <stdio.h>
 
@@ -23,14 +25,11 @@ int main(void)
     if (lv_cs_set(sub, "y", 0x2u, "ct") != LV_OK) { OK_GOOD("setup failed"); }
     if (lv_cs_set(sup, "x", 0x7u, "cp") != LV_OK) { OK_GOOD("setup failed"); }
 
+    /* y 在 sup 中不存在 = 未覆盖 -> 必须 UNDECIDABLE；判 LEGAL 就是违规 */
     if (lv_cs_subset(sub, sup) == TRI_LEGAL) {
         lv_arena_destroy(a);
-        OK_BAD("subset with missing key judged LEGAL");
-    }
-    if (lv_cs_subset(sub, sup) != TRI_PROBLEM) {
-        lv_arena_destroy(a);
-        OK_BAD("subset with missing key not judged PROBLEM (downgraded)");
+        OK_BAD("subset with missing key judged LEGAL (uncovered treated as pass)");
     }
     lv_arena_destroy(a);
-    OK_GOOD("subset with missing key is TRI_PROBLEM");
+    OK_GOOD("subset with missing key is not LEGAL");
 }

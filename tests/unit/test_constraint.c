@@ -1348,12 +1348,14 @@ static void test_subset_legal(void)
     CHECK_TRI_EQ(lv_cs_subset(sub, sup), TRI_LEGAL);
     /* 自身属于自身 */
     CHECK_TRI_EQ(lv_cs_subset(sup, sup), TRI_LEGAL);
-    /* 超集不属于子集（方向性） */
+    /* 超集不属于子集（方向性）：sup.x = 0x7 在 sub.x = 0x3 里越界 = 明确违反 -> PROBLEM */
     CHECK_TRI_EQ(lv_cs_subset(sup, sub), TRI_PROBLEM);
 }
 
-static void test_subset_problem_missing_key(void)
+static void test_subset_missing_key_undecidable(void)
 {
+    /* 裁定 D-012 / 规格 §6.3 字面：键不在 B 中 = 未覆盖 -> 待定（不是拒绝）。
+     * 注册期还能补规则，所以这里不是 PROBLEM；也不是 LEGAL（零判据不得通过）。 */
     static const seg_item a_items[] = { { "x", 0x1u, "ct" }, { "y", 0x2u, "ct" } };
     static const seg_item b_items[] = { { "x", 0x1u, "cp" } };
     lv_cs *a;
@@ -1366,8 +1368,40 @@ static void test_subset_problem_missing_key(void)
     if (a == NULL || b == NULL) {
         return;
     }
-    /* 有键不在 b 中：明确违反 -> PROBLEM（不得降格为 UNDECIDABLE） */
-    CHECK_TRI_EQ(lv_cs_subset(a, b), TRI_PROBLEM);
+    /* 有键不在 b 中：未覆盖 -> UNDECIDABLE（不是 PROBLEM、不是 LEGAL） */
+    CHECK_TRI_EQ(lv_cs_subset(a, b), TRI_UNDECIDABLE);
+    CHECK_TRUE(lv_cs_subset(a, b) != TRI_PROBLEM);
+    CHECK_TRUE(lv_cs_subset(a, b) != TRI_LEGAL);
+
+    /* 与「键都在但值更宽」的区别：那才是 PROBLEM */
+    {
+        static const seg_item wide_items[] = { { "x", 0x3u, "ct" } };
+        static const seg_item narrow_items[] = { { "x", 0x1u, "cp" } };
+        lv_cs *wide = make_cs(wide_items, 1u);
+        lv_cs *narrow = make_cs(narrow_items, 1u);
+
+        CHECK_TRUE(wide != NULL && narrow != NULL);
+        if (wide != NULL && narrow != NULL) {
+            CHECK_TRI_EQ(lv_cs_subset(wide, narrow), TRI_PROBLEM);
+        }
+    }
+
+    /* 缺键与明确违反同时出现：确定地假（有反例键）优先于待定，
+     * Kleene 三值逻辑 false 支配 unknown —— 见报告 D-15。 */
+    {
+        static const seg_item mixed_items[] = {
+            { "x", 0x5u, "ct" },      /* x 在 b 中存在但值越界 = 明确违反 */
+            { "missing", 0x1u, "ct" } /* missing 在 b 中不存在 = 未覆盖 */
+        };
+        static const seg_item only_x_items[] = { { "x", 0x1u, "cp" } };
+        lv_cs *mixed = make_cs(mixed_items, 2u);
+        lv_cs *only_x = make_cs(only_x_items, 1u);
+
+        CHECK_TRUE(mixed != NULL && only_x != NULL);
+        if (mixed != NULL && only_x != NULL) {
+            CHECK_TRI_EQ(lv_cs_subset(mixed, only_x), TRI_PROBLEM);
+        }
+    }
 }
 
 static void test_subset_problem_mask_escape(void)
@@ -1423,8 +1457,8 @@ static void test_subset_empty_rules(void)
     CHECK_TRI_EQ(lv_cs_subset(empty1, empty2), TRI_UNDECIDABLE);
     /* a 空 b 非空：a 的每个键（没有）都在 b 中 -> 真空成立 LEGAL */
     CHECK_TRI_EQ(lv_cs_subset(empty1, nonempty), TRI_LEGAL);
-    /* a 非空 b 空：a 的键都不在 b 中 -> PROBLEM */
-    CHECK_TRI_EQ(lv_cs_subset(nonempty, empty1), TRI_PROBLEM);
+    /* a 非空 b 空：a 的键都不在 b 中 -> 未覆盖（无明确违反）-> UNDECIDABLE（D-012） */
+    CHECK_TRI_EQ(lv_cs_subset(nonempty, empty1), TRI_UNDECIDABLE);
     /* 同一个空对象上判两次也不得变成 LEGAL */
     CHECK_TRI_EQ(lv_cs_subset(empty1, empty1), TRI_UNDECIDABLE);
 }
@@ -1468,7 +1502,18 @@ static void test_subset_transitivity(void)
     CHECK_TRI_EQ(lv_cs_subset(a, b), TRI_LEGAL);
     CHECK_TRI_EQ(lv_cs_subset(b, c), TRI_LEGAL);
     CHECK_TRI_EQ(lv_cs_subset(a, c), TRI_LEGAL); /* 传递性 */
+    /* 反向：c.r = 0x7 在 a.r = 0x1 里越界 -> 明确违反 -> PROBLEM */
     CHECK_TRI_EQ(lv_cs_subset(c, a), TRI_PROBLEM);
+    /* 另一条反向：值合法但键 t 不在 b 中 -> 未覆盖 -> UNDECIDABLE（D-012） */
+    {
+        static const seg_item d_items[] = { { "r", 0x1u, "d" }, { "t", 0x1u, "d" } };
+        lv_cs *d = make_cs(d_items, 2u);
+
+        CHECK_TRUE(d != NULL);
+        if (d != NULL) {
+            CHECK_TRI_EQ(lv_cs_subset(d, b), TRI_UNDECIDABLE);
+        }
+    }
 }
 
 /* ---------- judge：未覆盖不等于越界 ---------- */
@@ -1912,31 +1957,27 @@ static void test_required_negative_expectations_are_false(void)
         CHECK_TRUE(lv_cs_subset(empty, empty) != TRI_LEGAL);
     }
 
-    /* neg_constraint_subset_missing_key_legal / mask_escape_legal */
+    /* neg_constraint_subset_missing_key_legal / ..._missing_key_problem /
+     * neg_constraint_subset_mask_escape_legal（裁定 D-012 后的抗体） */
     {
-        static const seg_item a_items[] = { { "x", 0x5u, "a" },
-                                            { "missing", 0x1u, "a" } };
-        static const seg_item b_items[] = { { "x", 0x1u, "b" } };
-        lv_cs *sa = make_cs(a_items, 2u);
-        lv_cs *sb = make_cs(b_items, 1u);
+        static const seg_item mixed_items[] = { { "x", 0x5u, "a" },
+                                                { "missing", 0x1u, "a" } };
+        static const seg_item covered_items[] = { { "x", 0x1u, "a" },
+                                                  { "missing", 0x1u, "a" } };
+        static const seg_item narrow_items[] = { { "x", 0x1u, "b" } };
+        lv_cs *mixed = make_cs(mixed_items, 2u);
+        lv_cs *covered = make_cs(covered_items, 2u);
+        lv_cs *narrow = make_cs(narrow_items, 1u);
 
-        CHECK_TRUE(sa != NULL && sb != NULL);
-        if (sa != NULL && sb != NULL) {
-            CHECK_TRI_EQ(lv_cs_subset(sa, sb), TRI_PROBLEM);
-            CHECK_TRUE(lv_cs_subset(sa, sb) != TRI_LEGAL);
-            /* 只缺键（值合法）：仍必须 PROBLEM */
-            {
-                static const seg_item only_x_items[] = { { "x", 0x5u, "a" },
-                                                         { "missing", 0x1u, "a" } };
-                static const seg_item wide_items[] = { { "x", 0x7u, "b" } };
-                lv_cs *only_x = make_cs(only_x_items, 2u);
-                lv_cs *wide = make_cs(wide_items, 1u);
-
-                CHECK_TRUE(only_x != NULL && wide != NULL);
-                if (only_x != NULL && wide != NULL) {
-                    CHECK_TRI_EQ(lv_cs_subset(only_x, wide), TRI_PROBLEM);
-                }
-            }
+        CHECK_TRUE(mixed != NULL && covered != NULL && narrow != NULL);
+        if (mixed != NULL && covered != NULL && narrow != NULL) {
+            /* 有明确违反（x 越界）+ 另有缺键：PROBLEM 优先（false 支配 unknown） */
+            CHECK_TRI_EQ(lv_cs_subset(mixed, narrow), TRI_PROBLEM);
+            CHECK_TRUE(lv_cs_subset(mixed, narrow) != TRI_LEGAL);
+            /* 只有缺键（值都合法）：UNDECIDABLE，既不得判 LEGAL 也不得判 PROBLEM */
+            CHECK_TRI_EQ(lv_cs_subset(covered, narrow), TRI_UNDECIDABLE);
+            CHECK_TRUE(lv_cs_subset(covered, narrow) != TRI_LEGAL);
+            CHECK_TRUE(lv_cs_subset(covered, narrow) != TRI_PROBLEM);
         }
     }
 
@@ -2071,7 +2112,7 @@ int main(void)
     test_merge_m3_associativity();
     test_merge_m3_idempotence_and_absorption();
     test_subset_legal();
-    test_subset_problem_missing_key();
+    test_subset_missing_key_undecidable();
     test_subset_problem_mask_escape();
     test_subset_empty_rules();
     test_subset_null_undecidable();
