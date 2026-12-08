@@ -23,11 +23,12 @@ typedef enum {
 
 typedef enum {
     HO_PHASE_INIT      = 0,  /* 新实例已创建，静态部分已加载 */
-    HO_PHASE_DRAINING  = 1,  /* 旧实例停止接新任务，等在途归零 */
-    HO_PHASE_FENCED    = 2,  /* 已 fence：新实例服务，旧实例只读 */
-    HO_PHASE_COMMITTED = 3,  /* 已提交：旧实例可销毁 */
-    HO_PHASE_ABORTED   = 4,  /* 已中止：状态回到开始前 */
-    HO_PHASE__COUNT    = 5
+    HO_PHASE_DRAINING  = 1,  /* 旧实例停止接新任务，在途仍可继续（含写） */
+    HO_PHASE_DRAINED   = 2,  /* 排空完成：在途 0 且缓冲 0 且无后台任务 */
+    HO_PHASE_FENCED    = 3,  /* 已 fence：新实例服务，旧实例只读 */
+    HO_PHASE_COMMITTED = 4,  /* 已提交：旧实例可销毁 */
+    HO_PHASE_ABORTED   = 5,  /* 已中止：状态回到开始前 */
+    HO_PHASE__COUNT    = 6
 } lv_ho_phase;
 
 typedef struct lv_ho lv_ho;
@@ -43,18 +44,43 @@ lv_err lv_ho_leave(lv_ho *h, const char *who);
 /* 声明旧实例开始排空（进入 DRAINING）。此后旧实例新请求被拒。 */
 lv_err lv_ho_drain(lv_ho *h);
 
-/* 旧实例发起写：排空声中之后必须返回 E_DRAINING（I-G）；否则 LV_OK。 */
+/* 旧实例发起写。
+ *
+ * I-G 的触发点是「排空完成」（HO_PHASE_DRAINED 起），不是「开始排空」：
+ *   规格 S8.2「旧实例继续服务已绑定给它的任务，直到排空」——
+ *   这些在途任务在 DRAINING 期间可能必须写，若在 DRAINING 起点就拒写，
+ *   等于让排空永远无法完成。
+ *   规格 S14.3 I-G 的原文也是「声明『排空完成』后不得再发起任何写」。
+ *
+ *   INIT / DRAINING        -> LV_OK
+ *   DRAINED 及之后          -> E_DRAINING
+ */
 lv_err lv_ho_old_write(lv_ho *h);
 
-/* 安全移交点：在途归零 且 无待写缓冲 且 无后台任务。
+/* 安全移交点：三条**各有自己的记账载体**，缺一条不可判：
+ *   在途归零      <- lv_ho_enter / lv_ho_leave
+ *   无待写缓冲    <- lv_ho_note_pending_write
+ *   无后台任务    <- lv_ho_note_background
+ * 规格 S8.5 点名的「延迟写入陷阱」正是第三条缺失时的后果。
  *   TRI_LEGAL       可以 fence
  *   TRI_PROBLEM     有在途请求或待写缓冲（明确不安全）
  *   TRI_UNDECIDABLE 阶段不对（还没开始排空）
  */
 lv_tri lv_ho_safe_point(const lv_ho *h);
 
-/* 待写缓冲记账：排空判定需要它，不能靠「一段时间没写」猜。 */
+/* 待写缓冲记账（绝对值，不是增量）：排空判定需要它，不能靠「一段时间没写」猜。 */
 lv_err lv_ho_note_pending_write(lv_ho *h, uint32_t n);
+
+/* 后台任务记账（绝对值，不是增量）。与待写缓冲**分开记账**，不合并：
+ * 两者是不同性质的延迟写危险，合并后审计无法分辨是哪种。
+ *
+ * 「后台任务」的边界（判定口径，避免实现层发明概念）：
+ *   计入：在实例生命周期内**可能写受治理状态**的异步执行体
+ *         （后台线程 / 作业 / 定时器回调 / 仍会 flush 的 IO 泵）
+ *   不计入：纯只读后台任务（它不可能造成交接后的写覆盖）
+ * 判据是「是否可能写状态」，不是「是不是异步」。
+ */
+lv_err lv_ho_note_background(lv_ho *h, uint32_t n);
 
 /* fence：唯一转移点。要求 safe_point == TRI_LEGAL，且此刻恰有一个服务者。
  * 完成前后都必须满足 I-D（服务者数恒为 1）。 */

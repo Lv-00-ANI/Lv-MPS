@@ -46,7 +46,7 @@ int main(void)
 
     /* 枚举上界必须互不相同且可用于计数（本测试存在的原因） */
     if (HO_CLASS__COUNT != 3) { printf("FAIL: HO_CLASS__COUNT\n"); failures++; }
-    if (HO_PHASE__COUNT != 5) { printf("FAIL: HO_PHASE__COUNT\n"); failures++; }
+    if (HO_PHASE__COUNT != 6) { printf("FAIL: HO_PHASE__COUNT\n"); failures++; }
     if (BOOT__COUNT != 5)     { printf("FAIL: BOOT__COUNT\n"); failures++; }
     if (END__COUNT != 3)      { printf("FAIL: END__COUNT\n"); failures++; }
     if (LEASE__COUNT != 2)    { printf("FAIL: LEASE__COUNT\n"); failures++; }
