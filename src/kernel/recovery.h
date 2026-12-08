@@ -1,0 +1,137 @@
+/* lv-MPS 恢复层 -- 效果声明六元组、2x2 决策表、日志即索引、待定清单
+ *
+ * 纪律：类型只在此声明一次（S15.9）。论域版本 DOMAIN-1。
+ *
+ * 三条不可动摇的前提（规格 S9.1 / S9.4 / S9.8）：
+ *   1. 日志是索引，不是事实。日志只能缩小检查范围，不能作为判定依据。
+ *   2. 界内处置叫逆，界外处置叫补偿，两者不得混用（R1-R4）。
+ *   3. 撤销只撤整栈，报告分四栏，不设总数。
+ */
+#ifndef LV_MPS_RECOVERY_H
+#define LV_MPS_RECOVERY_H
+
+#include "lv_mps.h"
+
+/* ---------- 效果种类（闭集，与 S3.7.1 的资源种类对齐） ---------- */
+typedef enum {
+    EFF_ATOMIC_REPLACE = 0,  /* 原子文件替换：要么旧要么新 */
+    EFF_FILE_WRITE     = 1,  /* 非原子文件写入：可能写一半 */
+    EFF_NET            = 2,  /* 网络请求：可能到达也可能没到 */
+    EFF_PLUGIN_CALL    = 3,  /* 插件调用（有副作用） */
+    EFF_MEMORY         = 4,  /* 内存状态修改：内存没了无所谓 */
+    EFF__COUNT         = 5
+} lv_eff_kind;
+
+typedef enum {
+    BOUNDARY_IN  = 0,   /* 界内：可逆性来源是逆 */
+    BOUNDARY_OUT = 1,   /* 界外：可逆性来源是补偿 */
+    BOUNDARY__COUNT = 2
+} lv_boundary;
+
+/* 六元组（规格 S9.4）。reversible **不能声明**，只能由试跑证据承载。 */
+typedef struct {
+    lv_eff_kind  kind;
+    bool         queryable;   /* 崩溃后能否查实际状态 */
+    bool         idempotent;  /* 重放是否安全 */
+    lv_boundary  boundary;
+    uint32_t     impact;      /* 影响范围 id（外部处理时需要） */
+    bool         has_undo_proof;  /* 界内：逐字节备份 + 试跑逆成功的证据 */
+} lv_effect;
+
+/* ---------- 2x2 决策表（规格 S9.5） ---------- */
+typedef enum {
+    REC_ANY         = 0,  /* queryable 且 idempotent：任意处理 */
+    REC_QUERY_FIX   = 1,  /* queryable 且非幂等：查状态后前滚/回滚 */
+    REC_REPLAY      = 2,  /* 不可查但幂等：重放 */
+    REC_PENDING     = 3,  /* 不可查且非幂等：标记待定 */
+    REC__COUNT      = 4
+} lv_recovery_policy;
+
+lv_recovery_policy lv_effect_policy(const lv_effect *e);
+
+/* 边界规范校验（R1-R4）：
+ *   R1 界外不得标 reversible（不得用「逆」描述）
+ *   R2 界外不得有 undo 证据
+ *   R3 界内标可逆必须有 has_undo_proof
+ *   R4 反向提交不算逆 —— 由调用方在 impact 里区分，本层只校验前三条
+ * 违反返回 E_OUT_OF_SCOPE（明确越界），参数非法返回 E_INTERNAL。
+ */
+lv_err lv_effect_validate(const lv_effect *e);
+
+/* ---------- 日志（索引，不是事实） ---------- */
+typedef struct lv_journal lv_journal;
+
+lv_journal *lv_journal_open(lv_arena *a, const char *task_id);
+
+/* 追加一条「操作可能未完成」记录。不是状态，是索引条目。 */
+lv_err lv_journal_append(lv_journal *j, const char *op_id, const lv_effect *e);
+
+/* 追加 END 标记：有 END 的任务不需要恢复。 */
+lv_err lv_journal_end(lv_journal *j);
+
+bool lv_journal_has_end(const lv_journal *j);
+uint32_t lv_journal_count(const lv_journal *j);
+const char *lv_journal_op_at(const lv_journal *j, uint32_t i);
+
+/* ---------- 恢复：必须调用方提供探测函数 ----------
+ * 为什么必须是回调：日志不能判事实，「实际状态」只有业务知道。
+ * 本层只做编排（读索引 -> 调探测 -> 按状态分派），不猜状态。
+ */
+typedef enum {
+    OP_DONE        = 0,  /* 已完成 */
+    OP_NOT_STARTED = 1,  /* 未开始，可以执行 */
+    OP_HALF        = 2,  /* 执行一半，需要收尾 */
+    OP_UNKNOWN     = 3,  /* 状态不明，上报 */
+    OP_STATE__COUNT = 4
+} lv_op_state;
+
+typedef lv_op_state (*lv_probe_fn)(const char *op_id, void *user);
+
+/* 恢复一次：对每条索引条目调 probe，按结果分派并汇总进 report（三态）。
+ * 不移动、不删除日志条目；恢复是只读 + 记账。
+ */
+lv_err lv_recover(lv_arena *a, const lv_journal *j, lv_probe_fn probe,
+                  void *user, lv_report *rpt);
+
+/* ---------- 待定清单（唯一来源：不可查且非幂等） ---------- */
+typedef struct lv_unresolved lv_unresolved;
+
+lv_unresolved *lv_unresolved_create(lv_arena *a, uint32_t capacity);
+lv_err lv_unresolved_add(lv_unresolved *u, const char *op_id, uint32_t impact);
+uint32_t lv_unresolved_count(const lv_unresolved *u);
+const char *lv_unresolved_op_at(const lv_unresolved *u, uint32_t i);
+uint32_t lv_unresolved_impact_at(const lv_unresolved *u, uint32_t i);
+
+/* 外部处理结果回填。只允许三种取值（规格 S9.7 的 resolution）。 */
+typedef enum {
+    RES_UNKNOWN      = 0,
+    RES_ROLLED_BACK  = 1,
+    RES_COMMITTED    = 2,
+    RES__COUNT       = 3
+} lv_resolution;
+
+lv_err lv_unresolved_resolve(lv_unresolved *u, const char *op_id, lv_resolution r);
+lv_resolution lv_unresolved_result(const lv_unresolved *u, const char *op_id);
+
+/* 撤销整栈的四栏报告（规格 S9.8）。不设总数 —— 四栏统计口径不同。 */
+typedef struct {
+    uint32_t undone;    /* 真的撤销了 */
+    uint32_t skipped;   /* 本来就不需要撤 */
+    uint32_t refused;   /* 该撤但撤不了 */
+    uint32_t residual;  /* 撤了但有残留 */
+} lv_rollback_report;
+
+void lv_rollback_report_init(lv_rollback_report *r);
+void lv_rollback_undone(lv_rollback_report *r);
+void lv_rollback_skipped(lv_rollback_report *r);
+void lv_rollback_refused(lv_rollback_report *r);
+void lv_rollback_residual(lv_rollback_report *r);
+
+/* 判据：残留为空 等价于 skipped 与 refused 皆为零。 */
+lv_tri lv_rollback_verdict(const lv_rollback_report *r);
+
+const char *lv_eff_kind_name(lv_eff_kind k);
+const char *lv_recovery_policy_name(lv_recovery_policy p);
+const char *lv_op_state_name(lv_op_state s);
+
+#endif /* LV_MPS_RECOVERY_H */

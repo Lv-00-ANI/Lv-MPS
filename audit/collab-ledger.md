@@ -1309,3 +1309,49 @@ v-b5 提出一个精确的边界问题：
 | 对抗 | 18 个 |
 | 变异 | handover 13/13 DETECTED，boot 8/8 DETECTED |
 | 证伪 | 1 个真缺陷（F1），已修并回归 |
+
+---
+
+## B7 开工：崩溃恢复 + 存储
+
+### 接口 src/kernel/recovery.h
+
+| 组 | 内容 |
+|---|---|
+| 效果声明 | 六元组（kind / queryable / idempotent / boundary / impact / has_undo_proof） |
+| 决策表 | 2x2 四格 -> 四种恢复策略 |
+| 日志 | 索引条目 + END 标记 |
+| 恢复 | lv_recover + probe 回调 + 四态分派 |
+| 待定清单 | 唯一来源 REC_PENDING + resolution 三值回填 |
+| 四栏报告 | undone / skipped / refused / residual |
+
+### 三个「用结构保证，不用注释保证」的设计
+
+| 规格要求 | 结构怎么保证 |
+|---|---|
+| reversible 只能由试跑证明，不能声明 | **结构体里没有 reversible 字段**，可逆性只能由 has_undo_proof 承载 |
+| 日志不能判事实 | **lv_recover 必须接 probe 回调**，没有回调就无法完成恢复 |
+| 恢复是只读 | lv_recover 返回后 lv_journal_count 必须不变（可测） |
+
+**第一条最彻底**：不是「写了注释说别声明」，而是**字段不存在所以声明不了**。
+
+### 四栏报告的关键判据
+
+> 残留为空 等价于 skipped 与 refused 皆为零。
+
+所以 verdict 不能只看 residual：
+
+| 情形 | 判 |
+|---|---|
+| residual > 0 | PROBLEM |
+| skipped > 0 或 refused > 0 | **也是 PROBLEM**（它们都可能掩盖残留） |
+| 全零 | LEGAL |
+
+负例必须是「skipped>0 但 residual==0 却判 LEGAL」—— 只测 residual 会漏掉这一栏。
+
+### 派单
+
+| 包 | 负责 | 交付 |
+|---|---|---|
+| **B7-a** | j-effect | 效果声明 + 决策表 + 四栏报告 |
+| **B7-b** | j-journal | 日志 + 恢复编排 + 待定清单 |
