@@ -1,10 +1,11 @@
-/* test_report.c —— A3 单元测试：三态报告（规格 §13.0 / §13.1）与名称表（§14.7）
+/* test_report.c —— A3 单元测试：三态报告（§13.0 / §13.1 / I-R3）与名称表（§14.7）
  *
  * 论域版本：DOMAIN-1
- * 覆盖：lv_report_init / lv_report_fail / lv_report_unknown / lv_report_warn /
- *       lv_report_project / lv_err_name / lv_tri_name（每条函数至少一个用例）。
- * 三层：等价类（三类原始项组合、闭集/闭集外）、边界（expected=0/1、UINT32_MAX、非法造型）、
- *       性质（I-R1、I-R2、警告中性、失败吸收未知只发生在投影时）。
+ * 覆盖：lv_report_init / lv_report_pass / lv_report_fail / lv_report_unknown /
+ *       lv_report_warn / lv_report_project / lv_err_name / lv_tri_name
+ *       （每条函数至少一个用例）。
+ * 三层：等价类（原始项组合、闭集/闭集外）、边界（expected=0/1、UINT32_MAX、非法造型）、
+ *       性质（I-R1、I-R2、I-R3、警告中性、失败吸收未知只发生在投影时）。
  */
 #include <limits.h>
 #include <stdint.h>
@@ -37,18 +38,47 @@ static unsigned g_failures = 0u;
         }                                                                      \
     } while (0)
 
-/* 构造报告：used 于等价类；checked 按 §13.1 由调用方管理（头文件无 check 计数函数）。 */
-static lv_report make_report(uint32_t expected, uint32_t checked,
-                             uint32_t failures, uint32_t unknowns,
-                             uint32_t warnings)
+/* I-R3：checked == passes + failures + unknowns（uint32 模 2^32，与 API 自增一致） */
+#define CHECK_IR3(r)                                                           \
+    CHECK_TRUE((r).checked == (r).passes + (r).failures + (r).unknowns)
+
+/* 用 API 构造报告：每个被检查项恰好调用 pass / fail / unknown 三者之一。 */
+static lv_report make_report(uint32_t expected,
+                             uint32_t n_pass, uint32_t n_fail,
+                             uint32_t n_unk, uint32_t n_warn)
+{
+    lv_report r;
+    uint32_t i;
+
+    lv_report_init(&r, expected);
+    for (i = 0u; i < n_pass; ++i) {
+        lv_report_pass(&r);
+    }
+    for (i = 0u; i < n_fail; ++i) {
+        lv_report_fail(&r);
+    }
+    for (i = 0u; i < n_unk; ++i) {
+        lv_report_unknown(&r);
+    }
+    for (i = 0u; i < n_warn; ++i) {
+        lv_report_warn(&r);
+    }
+    return r;
+}
+
+/* 直接写字段构造「大数一致态」：仅用于无法用循环到达的边界，
+ * checked 由分量按 I-R3 导出（与 API 自增等价）。 */
+static lv_report make_raw(uint32_t expected, uint32_t passes, uint32_t failures,
+                          uint32_t unknowns, uint32_t warnings)
 {
     lv_report r;
 
     lv_report_init(&r, expected);
-    r.checked = checked;
+    r.passes = passes;
     r.failures = failures;
     r.unknowns = unknowns;
     r.warnings = warnings;
+    r.checked = passes + failures + unknowns;
     return r;
 }
 
@@ -60,9 +90,11 @@ static void test_lv_report_init_zeroes_all_fields(void)
     lv_report_init(&r, 7u);
     CHECK_TRUE(r.checked == 0u);
     CHECK_TRUE(r.expected == 7u);
+    CHECK_TRUE(r.passes == 0u);
     CHECK_TRUE(r.failures == 0u);
     CHECK_TRUE(r.unknowns == 0u);
     CHECK_TRUE(r.warnings == 0u);
+    CHECK_IR3(r);
 }
 
 static void test_lv_report_init_boundaries(void)
@@ -76,10 +108,25 @@ static void test_lv_report_init_boundaries(void)
 
     lv_report_init(&b, UINT32_MAX);  /* 上界不得截断 */
     CHECK_TRUE(b.expected == UINT32_MAX);
+    CHECK_TRUE(b.passes == 0u);
     CHECK_TRUE(b.failures == 0u);
 }
 
- /* ---------- lv_report_fail / unknown / warn ---------- */
+ /* ---------- lv_report_pass / fail / unknown / warn ---------- */
+
+static void test_lv_report_pass_counts(void)
+{
+    lv_report r;
+    lv_report_init(&r, 3u);
+    lv_report_pass(&r);
+    lv_report_pass(&r);
+    CHECK_TRUE(r.passes == 2u);
+    CHECK_TRUE(r.checked == 2u);        /* checked 是导出量，随记录函数自增 */
+    CHECK_TRUE(r.failures == 0u);
+    CHECK_TRUE(r.unknowns == 0u);
+    CHECK_TRUE(r.warnings == 0u);
+    CHECK_IR3(r);
+}
 
 static void test_lv_report_fail_counts(void)
 {
@@ -88,9 +135,10 @@ static void test_lv_report_fail_counts(void)
     lv_report_fail(&r);
     lv_report_fail(&r);
     CHECK_TRUE(r.failures == 2u);
+    CHECK_TRUE(r.checked == 2u);
+    CHECK_TRUE(r.passes == 0u);
     CHECK_TRUE(r.unknowns == 0u);
-    CHECK_TRUE(r.warnings == 0u);
-    CHECK_TRUE(r.expected == 2u);
+    CHECK_IR3(r);
 }
 
 static void test_lv_report_unknown_counts(void)
@@ -99,32 +147,105 @@ static void test_lv_report_unknown_counts(void)
     lv_report_init(&r, 1u);
     lv_report_unknown(&r);
     CHECK_TRUE(r.unknowns == 1u);
+    CHECK_TRUE(r.checked == 1u);
+    CHECK_TRUE(r.passes == 0u);
     CHECK_TRUE(r.failures == 0u);
-    CHECK_TRUE(r.warnings == 0u);
+    CHECK_IR3(r);
 }
 
-static void test_lv_report_warn_counts(void)
+static void test_lv_report_warn_counts_and_stays_out_of_checked(void)
 {
     lv_report r;
-    lv_report_init(&r, 1u);
+    lv_report_init(&r, 2u);
     lv_report_warn(&r);
     lv_report_warn(&r);
     lv_report_warn(&r);
     CHECK_TRUE(r.warnings == 3u);
+    CHECK_TRUE(r.checked == 0u);        /* 警告不计入 checked（I-R3） */
+    CHECK_TRUE(r.passes == 0u);
     CHECK_TRUE(r.failures == 0u);
     CHECK_TRUE(r.unknowns == 0u);
+    CHECK_IR3(r);
 }
 
 static void test_setters_keep_counters_independent(void)
 {
     lv_report r;
     lv_report_init(&r, 3u);
+    lv_report_pass(&r);
     lv_report_fail(&r);
     lv_report_unknown(&r);
     lv_report_warn(&r);
+    CHECK_TRUE(r.passes == 1u);
     CHECK_TRUE(r.failures == 1u);
     CHECK_TRUE(r.unknowns == 1u);
     CHECK_TRUE(r.warnings == 1u);
+    CHECK_TRUE(r.checked == 3u);        /* 警告不参与 */
+    CHECK_IR3(r);
+}
+
+ /* ---------- 不变量 I-R3：记账一致性 ---------- */
+
+static void test_invariant_r3_mixed_sequence(void)
+{
+    lv_report r;
+    lv_report_init(&r, 10u);
+    CHECK_IR3(r);
+    lv_report_pass(&r);
+    CHECK_IR3(r);
+    lv_report_pass(&r);
+    CHECK_IR3(r);
+    lv_report_fail(&r);
+    CHECK_IR3(r);
+    lv_report_pass(&r);
+    CHECK_IR3(r);
+    lv_report_unknown(&r);
+    CHECK_IR3(r);
+    lv_report_warn(&r);                 /* 警告不改变任何分量与 checked */
+    CHECK_IR3(r);
+    lv_report_pass(&r);
+    CHECK_IR3(r);
+
+    CHECK_TRUE(r.passes == 4u);
+    CHECK_TRUE(r.failures == 1u);
+    CHECK_TRUE(r.unknowns == 1u);
+    CHECK_TRUE(r.warnings == 1u);
+    CHECK_TRUE(r.checked == 6u);
+}
+
+static void test_invariant_r3_large_and_wrap(void)
+{
+    lv_report big = make_raw(0u, UINT32_MAX, 0u, 0u, 0u);
+    CHECK_TRUE(big.checked == UINT32_MAX);
+    CHECK_IR3(big);
+    CHECK_TRUE(lv_report_project(&big) == TRI_LEGAL);   /* 全过且无预期基数 */
+
+    lv_report wrapped = make_raw(0u, UINT32_MAX, 1u, 0u, 0u);
+    CHECK_IR3(wrapped);                 /* 模 2^32：UINT32_MAX + 1 == 0 */
+    CHECK_TRUE(wrapped.checked == 0u);
+    CHECK_TRUE(lv_report_project(&wrapped) == TRI_PROBLEM);  /* 失败吸收一切 */
+
+    lv_report many = make_raw(UINT32_MAX, UINT32_MAX - 2u, 1u, 1u, 5u);
+    CHECK_IR3(many);
+    CHECK_TRUE(lv_report_project(&many) == TRI_PROBLEM);
+}
+
+static void test_invariant_r3_every_api_step_holds(void)
+{
+    /* 对可枚举的调用序列，逐步校验 I-R3 成立 */
+    for (uint32_t expected = 0u; expected <= 5u; ++expected) {
+        for (uint32_t np = 0u; np <= 3u; ++np) {
+            for (uint32_t nf = 0u; nf <= 2u; ++nf) {
+                for (uint32_t nu = 0u; nu <= 2u; ++nu) {
+                    for (uint32_t nw = 0u; nw <= 2u; ++nw) {
+                        lv_report r = make_report(expected, np, nf, nu, nw);
+                        CHECK_IR3(r);
+                        CHECK_TRUE(r.checked == np + nf + nu);
+                    }
+                }
+            }
+        }
+    }
 }
 
  /* ---------- lv_report_project：三类原始项（等价类） ---------- */
@@ -143,19 +264,19 @@ static void test_lv_report_project_all_checked_legal(void)
 
 static void test_lv_report_project_failure_is_problem(void)
 {
-    lv_report r = make_report(2u, 2u, 1u, 0u, 0u);
+    lv_report r = make_report(2u, 1u, 1u, 0u, 0u);
     CHECK_TRUE(lv_report_project(&r) == TRI_PROBLEM);
 }
 
 static void test_lv_report_project_unknown_is_undecidable(void)
 {
-    lv_report r = make_report(2u, 2u, 0u, 1u, 0u);
+    lv_report r = make_report(2u, 1u, 0u, 1u, 0u);
     CHECK_TRUE(lv_report_project(&r) == TRI_UNDECIDABLE);
 }
 
 static void test_lv_report_project_failure_absorbs_unknown(void)
 {
-    lv_report r = make_report(2u, 2u, 1u, 1u, 0u);
+    lv_report r = make_report(2u, 0u, 1u, 1u, 0u);
     CHECK_TRUE(lv_report_project(&r) == TRI_PROBLEM);
 
     /* 投影纪律 1：吸收只发生在投影时，报告对象中的明细必须保留 */
@@ -166,8 +287,8 @@ static void test_lv_report_project_failure_absorbs_unknown(void)
 static void test_lv_report_project_warning_never_changes_state(void)
 {
     lv_report legal = make_report(2u, 2u, 0u, 0u, 5u);
-    lv_report unknown = make_report(2u, 2u, 0u, 1u, 5u);
-    lv_report problem = make_report(2u, 2u, 1u, 0u, 5u);
+    lv_report unknown = make_report(2u, 1u, 0u, 1u, 5u);
+    lv_report problem = make_report(2u, 1u, 1u, 0u, 5u);
 
     CHECK_TRUE(lv_report_project(&legal) == TRI_LEGAL);
     CHECK_TRUE(lv_report_project(&unknown) == TRI_UNDECIDABLE);
@@ -188,6 +309,13 @@ static void test_lv_report_project_zero_checked_nonzero_expected(void)
     CHECK_TRUE(lv_report_project(&unk) == TRI_UNDECIDABLE);
 }
 
+static void test_lv_report_project_expected_zero_with_checks(void)
+{
+    /* 预期为零但确有检查：无失败/未知/记账矛盾 -> 投影按规则返回 LEGAL */
+    lv_report r = make_report(0u, 3u, 0u, 0u, 0u);
+    CHECK_TRUE(lv_report_project(&r) == TRI_LEGAL);
+}
+
 static void test_lv_report_project_null_report(void)
 {
     /* 输入缺失 -> 无法判定；绝不返回 LEGAL、绝不崩溃 */
@@ -198,6 +326,7 @@ static void test_setters_tolerate_null_report(void)
 {
     /* void 接口无法回传错误码：无效指针记为零变更，绝不崩溃（规格 §14.2 I2 精神） */
     lv_report_init(NULL, 3u);
+    lv_report_pass(NULL);
     lv_report_fail(NULL);
     lv_report_unknown(NULL);
     lv_report_warn(NULL);
@@ -206,9 +335,39 @@ static void test_setters_tolerate_null_report(void)
 
 static void test_lv_report_project_is_deterministic(void)
 {
-    lv_report a = make_report(3u, 3u, 0u, 1u, 2u);
-    lv_report b = make_report(3u, 3u, 0u, 1u, 2u);
+    lv_report a = make_report(3u, 2u, 0u, 1u, 2u);
+    lv_report b = make_report(3u, 2u, 0u, 1u, 2u);
     CHECK_TRUE(lv_report_project(&a) == lv_report_project(&b));
+}
+
+ /* ---------- 记账漂移（I-R3 被破坏）必须被检测 ---------- */
+
+static void test_drift_checked_too_high_is_not_legal(void)
+{
+    lv_report r;
+    lv_report_init(&r, 2u);
+    lv_report_pass(&r);                 /* checked=1, passes=1 */
+    r.checked = 7u;                     /* 人为破坏 I-R3 */
+    CHECK_TRUE(lv_report_project(&r) != TRI_LEGAL);
+    CHECK_TRUE(lv_report_project(&r) == TRI_PROBLEM);
+}
+
+static void test_drift_checked_too_low_is_not_legal(void)
+{
+    lv_report r;
+    lv_report_init(&r, 2u);
+    lv_report_pass(&r);                 /* checked=1, passes=1 */
+    r.checked = 0u;                     /* 人为破坏 I-R3 */
+    CHECK_TRUE(lv_report_project(&r) != TRI_LEGAL);
+}
+
+static void test_drift_with_failure_still_problem(void)
+{
+    lv_report r;
+    lv_report_init(&r, 2u);
+    lv_report_fail(&r);
+    r.passes = 3u;                      /* 人为破坏 I-R3；失败吸收优先 */
+    CHECK_TRUE(lv_report_project(&r) == TRI_PROBLEM);
 }
 
  /* ---------- 不变量 I-R1 / I-R2（性质层） ---------- */
@@ -217,10 +376,10 @@ static void test_invariant_r1_zero_checked_never_legal(void)
 {
     /* 规格 §14.5 I-R1：expected 非零、checked 为零，必为无法判定或失败；逐组合穷举 */
     for (uint32_t expected = 1u; expected <= 64u; ++expected) {
-        for (uint32_t f = 0u; f <= 1u; ++f) {
-            for (uint32_t u = 0u; u <= 1u; ++u) {
-                for (uint32_t w = 0u; w <= 1u; ++w) {
-                    lv_report r = make_report(expected, 0u, f, u, w);
+        for (uint32_t nf = 0u; nf <= 1u; ++nf) {
+            for (uint32_t nu = 0u; nu <= 1u; ++nu) {
+                for (uint32_t nw = 0u; nw <= 1u; ++nw) {
+                    lv_report r = make_report(expected, 0u, nf, nu, nw);
                     CHECK_TRUE(lv_report_project(&r) != TRI_LEGAL);
                 }
             }
@@ -237,12 +396,13 @@ static void test_invariant_r2_no_zero_criteria_pass(void)
     /* 不存在「零判据返回通过」的路径：
      * LEGAL 蕴含 (failures==0 且 unknowns==0 且 (expected==0 或 checked>0)) */
     for (uint32_t expected = 0u; expected <= 5u; ++expected) {
-        for (uint32_t checked = 0u; checked <= 6u; ++checked) {
-            for (uint32_t f = 0u; f <= 1u; ++f) {
-                for (uint32_t u = 0u; u <= 1u; ++u) {
-                    for (uint32_t w = 0u; w <= 1u; ++w) {
-                        lv_report r = make_report(expected, checked, f, u, w);
+        for (uint32_t np = 0u; np <= 6u; ++np) {
+            for (uint32_t nf = 0u; nf <= 1u; ++nf) {
+                for (uint32_t nu = 0u; nu <= 1u; ++nu) {
+                    for (uint32_t nw = 0u; nw <= 1u; ++nw) {
+                        lv_report r = make_report(expected, np, nf, nu, nw);
                         lv_tri v = lv_report_project(&r);
+                        CHECK_IR3(r);
                         if (v == TRI_LEGAL) {
                             CHECK_TRUE(r.failures == 0u);
                             CHECK_TRUE(r.unknowns == 0u);
@@ -383,7 +543,7 @@ static void test_lv_tri_name_invalid_value(void)
     }
 }
 
- /* ---------- 违规样例的反向自检（证明两个 negative 样例真的会失败） ---------- */
+ /* ---------- 违规样例的反向自检（证明负例真的会失败） ---------- */
 
 static void test_required_negative_expectations_are_false(void)
 {
@@ -392,18 +552,27 @@ static void test_required_negative_expectations_are_false(void)
     CHECK_TRUE(lv_report_project(&zero) != TRI_LEGAL);
 
     /* neg_report_downgrade.c 的违规断言：仅 unknowns -> PROBLEM */
-    lv_report unknown = make_report(3u, 3u, 0u, 1u, 0u);
+    lv_report unknown = make_report(3u, 2u, 0u, 1u, 0u);
     CHECK_TRUE(lv_report_project(&unknown) != TRI_PROBLEM);
+
+    /* neg_report_checked_drift.c 的违规断言：记账漂移 -> LEGAL */
+    lv_report drift = make_report(2u, 1u, 0u, 0u, 0u);
+    drift.checked = 9u;
+    CHECK_TRUE(lv_report_project(&drift) != TRI_LEGAL);
 }
 
 int main(void)
 {
     test_lv_report_init_zeroes_all_fields();
     test_lv_report_init_boundaries();
+    test_lv_report_pass_counts();
     test_lv_report_fail_counts();
     test_lv_report_unknown_counts();
-    test_lv_report_warn_counts();
+    test_lv_report_warn_counts_and_stays_out_of_checked();
     test_setters_keep_counters_independent();
+    test_invariant_r3_mixed_sequence();
+    test_invariant_r3_large_and_wrap();
+    test_invariant_r3_every_api_step_holds();
     test_lv_report_project_empty_scope_legal();
     test_lv_report_project_all_checked_legal();
     test_lv_report_project_failure_is_problem();
@@ -411,9 +580,13 @@ int main(void)
     test_lv_report_project_failure_absorbs_unknown();
     test_lv_report_project_warning_never_changes_state();
     test_lv_report_project_zero_checked_nonzero_expected();
+    test_lv_report_project_expected_zero_with_checks();
     test_lv_report_project_null_report();
     test_setters_tolerate_null_report();
     test_lv_report_project_is_deterministic();
+    test_drift_checked_too_high_is_not_legal();
+    test_drift_checked_too_low_is_not_legal();
+    test_drift_with_failure_still_problem();
     test_invariant_r1_zero_checked_never_legal();
     test_invariant_r2_no_zero_criteria_pass();
     test_lv_err_name_closed_set();

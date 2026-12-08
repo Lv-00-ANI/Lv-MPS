@@ -1,4 +1,4 @@
-/* report.c —— 三态报告：规格 §13.0 三态契约 + §13.1 预期基数
+/* report.c —— 三态报告：规格 §13.0 三态契约 + §13.1 预期基数 + lv_mps.h 不变量 I-R3
  *
  * 论域版本：DOMAIN-1（audit/domain-registry.md）
  * 规格版本：LV-MPS-ENG-SPEC-001@v1.2
@@ -17,8 +17,10 @@
  * §13.1 空结果：
  *   expected 非零 且 checked 为零 -> TRI_PROBLEM（I-R1 的「失败」支）
  *   expected 为零 且 checked 为零 -> TRI_LEGAL（预期就是零条）
- *   checked 由调用方在每条检查后自增：头文件未提供 check 计数函数（接口缺口，
- *   见 audit/report-A3.md 的「降级说明」与提议）；投影端不依赖调用方正确性。
+ *
+ * I-R3（lv_mps.h）：checked == passes + failures + unknowns，且
+ * 每个被检查项恰好调用 pass / fail / unknown 三者之一。
+ * checked 是导出量：只由本文件的三个记录函数自增，调用方不得直接写。
  *
  * 热路径约束：无分配、无系统调用、无全局状态（规格 §1.2）。
  */
@@ -33,9 +35,20 @@ void lv_report_init(lv_report *r, uint32_t expected)
     }
     r->checked  = 0u;
     r->expected = expected;
+    r->passes   = 0u;
     r->failures = 0u;
     r->unknowns = 0u;
     r->warnings = 0u;
+}
+
+/* 记一项通过。checked 是导出量，随三个记录函数同步自增（I-R3）。 */
+void lv_report_pass(lv_report *r)
+{
+    if (r == NULL) {
+        return;
+    }
+    ++r->passes;
+    ++r->checked;
 }
 
 /* 记一条明确违反。不吸收 unknowns：失败吸收未知只发生在投影时。 */
@@ -45,6 +58,7 @@ void lv_report_fail(lv_report *r)
         return;
     }
     ++r->failures;
+    ++r->checked;
 }
 
 /* 记一条无法判定。不因存在失败而丢弃：明细必须保留（投影纪律 1）。 */
@@ -54,9 +68,10 @@ void lv_report_unknown(lv_report *r)
         return;
     }
     ++r->unknowns;
+    ++r->checked;
 }
 
-/* 记一条警告。警告永不改变状态。 */
+/* 记一条警告。警告永不改变状态，也不计入 checked（I-R3）。 */
 void lv_report_warn(lv_report *r)
 {
     if (r == NULL) {
@@ -80,6 +95,13 @@ lv_tri lv_report_project(const lv_report *r)
     /* 投影规则第 2 行：未知非空 -> 无法判定。不得降格为有问题。 */
     if (r->unknowns != 0u) {
         return TRI_UNDECIDABLE;
+    }
+
+    /* I-R3 记账一致性：checked 与三个分量对不上，说明调用方绕过 API 直接写了字段，
+     * 报告不可信。这是可判定的「明确违反」，判为有问题，绝不因读数矛盾而返回通过。
+     * 用 uint32_t 模 2^32 加法比较，与三个记录函数的自增方式一致（含回绕情形）。 */
+    if (r->checked != r->passes + r->failures + r->unknowns) {
+        return TRI_PROBLEM;
     }
 
     /* 投影规则第 3 行之前，先落实 §13.1 空结果与 I-R1：

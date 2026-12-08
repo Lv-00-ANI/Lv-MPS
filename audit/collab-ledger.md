@@ -145,3 +145,49 @@ k-verify 在 `adv_report_warnings.c` 中发现：
 | I-R3 | 新增；k-report 实现、k-verify 攻击 |
 | `neg_report_checked_drift.c` | 已指派 k-report 补 |
 | `adv_report_checked_drift.c` | 已指派 k-verify 补 |
+
+---
+
+## B1 第 5 轮：构建系统缺陷（头文件依赖缺失）
+
+**症状**：k-verify 报告 `ADV FAIL: 主张 6 找到 32 处反例`、`主张 7 找到 1 处反例`，
+但直接用当前源码编译同样用例却全部 `ADV PASS`。
+
+**根因（我的 Makefile）**：
+
+```
+$(BUILD)/%.o: src/%.c        <- 只依赖 .c，不依赖 .h
+```
+
+改了 `src/lv_mps.h`（`lv_report` 插入 `passes` 字段，**布局变了**）后，对象文件不重编；
+于是测试按**新结构布局**读**旧库**的内存 → 读到垃圾计数（`warnings=32758`）→ 假阳性。
+
+**最阴险的地方**：这类失败看起来像「被测代码有 bug」，会把责任错误地推给 k-report。
+而 k-verify 自己用「直接用当前源码编译」做了对照 —— 才定位到是构建问题。**这是对的证伪方法。**
+
+**修复**：
+
+| 改动 | 作用 |
+|---|---|
+| `CFLAGS += -MMD -MP` | 编译时生成 `.d` 依赖文件 |
+| `$(BUILD)/%.o: src/%.c src/lv_mps.h` | 显式依赖公共头（`.d` 缺失时也安全） |
+| `-include $(LIB_OBJ:.o=.d)` | 把 `.d` 纳入 make 图 |
+
+**验证**：`touch src/lv_mps.h && make` → 四个 `.o` 全部重编；`make test` exit 0。
+
+### 三条可复用的教训
+
+| # | 教训 | 后果 |
+|---:|---|---|
+| 1 | **对象规则必须依赖头文件** | 否则改了头不重编，产生 ABI 不一致的假阳性 |
+| 2 | **假阳性比假阴性更贵** | 它把责任推给无辜的包，浪费整轮排查 |
+| 3 | **证伪者要会做对照实验** | k-verify「直接用源码编译」的对照，是定位构建问题的关键手段 |
+
+### 当前状态
+
+| 项 | 状态 |
+|---|---|
+| `make test` | **exit 0**，全绿 |
+| I-R3 | 已实现（k-report）且已攻击通过（k-verify） |
+| `adv_report_checked_drift.c` | 新增，`ADV PASS: I-R3 未找到反例` |
+| `lv_report_pass` | 已实现，接口缺口闭合 |

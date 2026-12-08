@@ -10,6 +10,9 @@ CC      := cc
 SHELL   := sh
 CFLAGS  := -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter
 CFLAGS  += -D_POSIX_C_SOURCE=200809L
+# header dependency tracking: without this, editing a header does not rebuild
+# objects and produces a stale-ABI library (false-positive test failures).
+DEPFLAGS := -MMD -MP
 INC     := -Isrc
 BUILD   := build
 
@@ -43,9 +46,9 @@ lock-release = rmdir "$(LOCK)" 2>/dev/null || true
 all: $(LIB)
 	@echo "[ok] $(LIB)"
 
-$(BUILD)/%.o: src/%.c
+$(BUILD)/%.o: src/%.c src/lv_mps.h
 	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) $(INC) -c $< -o $@
+	$(CC) $(CFLAGS) $(DEPFLAGS) $(INC) -c $< -o $@
 
 $(LIB): $(LIB_OBJ)
 	@mkdir -p $(dir $@)
@@ -117,6 +120,8 @@ test: $(LIB)
 
 lock-check:
 	@if [ -d "$(LOCK)" ]; then echo "[lock] held by another process" && ls -la "$(LOCK)"; else echo "[lock] free"; fi
+
+-include $(LIB_OBJ:.o=.d)
 
 clean:
 	@rm -rf $(BUILD)

@@ -6,7 +6,7 @@
  *
  * 判读方式（与 Makefile 的 negative 目标一致）：
  *   退出码 0  = 违规主张成立（实现有缺陷）      -> make negative 判定「应当失败但通过了」
- *   退出码非 0 = 违规主张如期失败（实现正确）    -> make negative 判定「OK: 如期失败」
+ *   退出码非 0 = 违规主张如期失败（实现正确）    -> make negative 判定「OK: failed as expected」
  */
 #include <stdio.h>
 
