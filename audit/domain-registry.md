@@ -81,7 +81,16 @@ Constraint —— 约束集：Cp 交 Ct
 | READY | DESTROYED | 未运行即销毁（允许） |
 | CREATED | DESTROYED | 未加载即销毁（允许） |
 
-**终止态**：DESTROYED / FAILED 出发的任何转移一律 `E_DESTROYED`（不可复活）。
+**两类「终止」必须分开**（原表述自相矛盾，已修正）：
+
+| 类别 | 状态 | 出发转移 |
+|---|---|---|
+| **绝对终止** | `DESTROYED` | 一律 `E_DESTROYED`（含 `DESTROYED -> DESTROYED`） |
+| **失败态** | `FAILED` | 唯一合法出口是 `DESTROYED`；其余一律 `E_DESTROYED`（不可复活，但可清理） |
+
+**为什么 FAILED 不是绝对终止**：若 `FAILED` 绝对终止，则 12 条合法转移里的 `FAILED -> DESTROYED` 不可能成立，
+且失败实例永远无法销毁清理 —— 那是资源泄漏，不是安全。
+
 
 **其余全部为非法转移** -> `E_NOT_READY`。
 
