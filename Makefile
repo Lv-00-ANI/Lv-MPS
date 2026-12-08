@@ -1,43 +1,58 @@
-# 单一写入者：协调者。代理只读，写它会失败（预期行为）。
+# lv-MPS build. Single writer: lead (coordinator). Agents: read-only.
+# NOTE: this file MUST stay ASCII-only. GBK-encoded Chinese can contain 0x5C
+#       as a trailing byte, which make/sh treats as an escape and breaks recipes.
+#
+# Design: all of src/ compiles into a static library (liblvmps.a) with NO main;
+#         each test provides its own main and links the library.
+
 CC      := cc
+SHELL   := sh
 CFLAGS  := -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter
 CFLAGS  += -D_POSIX_C_SOURCE=200809L
 INC     := -Isrc
 BUILD   := build
 
-SRC     := $(wildcard src/kernel/*.c) $(wildcard src/*.c)
-OBJ     := $(patsubst src/%.c,$(BUILD)/%.o,$(SRC))
+LIB_SRC := $(wildcard src/*.c) $(wildcard src/kernel/*.c)
+LIB_OBJ := $(patsubst src/%.c,$(BUILD)/%.o,$(LIB_SRC))
+LIB     := $(BUILD)/liblvmps.a
 
 .PHONY: all clean test unit negative
 
-all: $(BUILD)/lv-mps-selftest
+all: $(LIB)
+	@echo "[ok] $(LIB)"
 
 $(BUILD)/%.o: src/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $(INC) -c $< -o $@
 
-$(BUILD)/lv-mps-selftest: $(OBJ)
+$(LIB): $(LIB_OBJ)
 	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) $(OBJ) -o $@
+	@rm -f $@
+	ar rcs $@ $(LIB_OBJ)
 
-unit: all
-	@for t in tests/unit/*.c; do \
+unit: $(LIB)
+	@fail=0; \
+	for t in tests/unit/*.c; do \
 	  [ -e "$$t" ] || continue; \
 	  echo "[unit] $$t"; \
-	  $(CC) $(CFLAGS) $(INC) $$t $(OBJ) -o $(BUILD)/unit-test || exit 1; \
-	  $(BUILD)/unit-test || exit 1; \
-	done
+	  $(CC) $(CFLAGS) $(INC) $$t $(LIB) -o $(BUILD)/unit-test || { fail=1; continue; }; \
+	  $(BUILD)/unit-test || fail=1; \
+	done; \
+	exit $$fail
 
-negative: all
-	@for t in tests/negative/*.c; do \
+negative: $(LIB)
+	@fail=0; \
+	for t in tests/negative/*.c; do \
 	  [ -e "$$t" ] || continue; \
 	  echo "[negative] $$t"; \
-	  $(CC) $(CFLAGS) $(INC) $$t $(OBJ) -o $(BUILD)/neg-test || exit 1; \
-	  if $(BUILD)/neg-test; then echo "FAIL: $${t} 应当失败但通过了"; exit 1; \
-	  else echo "OK: $${t} 如期失败"; fi; \
-	done
+	  $(CC) $(CFLAGS) $(INC) $$t $(LIB) -o $(BUILD)/neg-test || { fail=1; continue; }; \
+	  if $(BUILD)/neg-test >/dev/null 2>&1; then fail=1; echo "  FAIL: test unexpectedly passed"; \
+	  else echo "  OK: failed as expected"; fi; \
+	done; \
+	exit $$fail
 
 test: unit negative
+	@echo "[all tests passed]"
 
 clean:
-	rm -rf $(BUILD)
+	@rm -rf $(BUILD)

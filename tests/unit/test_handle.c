@@ -1,0 +1,489 @@
+/* A2 句柄表单元测试 —— 规格 §7.3 / §14.2 I2 / 代际级联
+ *
+ * 覆盖包 A2 的每条接口：create / insert / get / remove / bump_epoch。
+ * 每条规格判据都有对应用例：
+ *   - 三重校验（存在 / epoch / gen）逐项破坏 -> E_STALE_HANDLE；
+ *   - remove 后代际递增，同一槽位复用时旧句柄失效（防 ABA）；
+ *   - 旧句柄不得 remove 掉复用同一槽位的新资源（ABA 杀错对象反例）；
+ *   - bump_epoch 使全部已有句柄失效（池重启语义），且容量可重新申请；
+ *   - 代际级联：派生句柄（与父共享 resource_id/gen、收窄 type）随父失效而失效；
+ *   - 容量上限 0xFFFFF：满则 E_ARENA_FULL；超限 create 显式拒绝（不静默截断）；
+ *   - I2：空指针 / 伪造句柄 / 64 位超大 resource_id 只返回错误码，绝不崩溃。
+ */
+#include "lv_mps.h"
+
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+
+static int g_checks;
+static int g_failures;
+
+#define CHECK(cond)                                                           \
+    do {                                                                      \
+        g_checks += 1;                                                        \
+        if (!(cond)) {                                                        \
+            g_failures += 1;                                                  \
+            fprintf(stderr, "FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond);   \
+        }                                                                     \
+    } while (0)
+
+#define CHECK_ERR(expr, want)                                                 \
+    do {                                                                      \
+        lv_err e_ = (expr);                                                   \
+        g_checks += 1;                                                        \
+        if (e_ != (want)) {                                                   \
+            g_failures += 1;                                                  \
+            fprintf(stderr, "FAIL %s:%d: %s -> %d, want %d\n", __FILE__,      \
+                    __LINE__, #expr, (int)e_, (int)(want));                  \
+        }                                                                     \
+    } while (0)
+
+#define CHECK_OK(expr) CHECK_ERR((expr), LV_OK)
+
+/* 表容量上限（D03 §4.2：20 位索引） */
+#define TEST_MAX_CAPACITY 0xFFFFFu
+
+static lv_arena *make_arena(size_t bytes)
+{
+    lv_arena *a = lv_arena_create(bytes);
+    CHECK(a != NULL);
+    return a;
+}
+
+/* ---------- create 边界 ---------- */
+static void test_create_bounds(void)
+{
+    lv_arena *a = make_arena(64u * 1024u);
+    lv_arena *tiny;
+    lv_handletab *ht;
+
+    if (a == NULL) {
+        return;
+    }
+    CHECK(lv_ht_create(NULL, 4u) == NULL);          /* 无 arena */
+    CHECK(lv_ht_create(a, 0u) == NULL);            /* 容量 0 无意义，显式拒绝 */
+    CHECK(lv_ht_create(a, 0x100000u) == NULL);     /* 超过 20 位上限：拒绝，不截断 */
+    CHECK(lv_ht_create(a, 0xFFFFFFFFu) == NULL);   /* 超大：拒绝，不截断 */
+
+    ht = lv_ht_create(a, 4u);
+    CHECK(ht != NULL);
+
+    /* arena 放不下槽位数组时必须返回 NULL，而不是给出半成品表 */
+    tiny = make_arena(32u);
+    if (tiny != NULL) {
+        CHECK(lv_ht_create(tiny, TEST_MAX_CAPACITY) == NULL);
+        lv_arena_destroy(tiny);
+    }
+    lv_arena_destroy(a);
+}
+
+/* ---------- insert / get 往返 ---------- */
+static void test_insert_get_roundtrip(void)
+{
+    lv_arena *a = make_arena(64u * 1024u);
+    lv_handletab *ht;
+    lv_handle hs[4];
+    uint32_t got = 0u;
+    uint32_t i;
+
+    if (a == NULL) {
+        return;
+    }
+    ht = lv_ht_create(a, 8u);
+    CHECK(ht != NULL);
+    if (ht == NULL) {
+        lv_arena_destroy(a);
+        return;
+    }
+
+    for (i = 0u; i < 4u; ++i) {
+        uint32_t type = (uint32_t)KIND_READ + i;
+        CHECK_OK(lv_ht_insert(ht, type, &hs[i]));
+        CHECK(hs[i].resource_id == (uint64_t)i + 1u); /* 1-based，0 是哨兵 */
+        CHECK(hs[i].resource_id != 0u);
+        CHECK(hs[i].type == type);
+        CHECK(hs[i].pool_epoch != 0u);
+    }
+
+    /* 类型以表内记录为准，且 type_out 允许为 NULL */
+    CHECK_OK(lv_ht_get(ht, &hs[2], &got));
+    CHECK(got == (uint32_t)KIND_EXEC);
+    CHECK_OK(lv_ht_get(ht, &hs[2], NULL));
+
+    /* type 标签是任意 u32，表原样保存 */
+    {
+        lv_handle tag;
+        CHECK_OK(lv_ht_insert(ht, 0xDEADBEEFu, &tag));
+        CHECK(tag.type == 0xDEADBEEFu);
+        CHECK_OK(lv_ht_get(ht, &tag, &got));
+        CHECK(got == 0xDEADBEEFu);
+    }
+
+    /* 填满容量 8 后再插入：必须 E_ARENA_FULL，不得静默截断 */
+    {
+        lv_handle fill[3];
+        lv_handle overflow;
+        CHECK_OK(lv_ht_insert(ht, KIND_NET, &fill[0]));
+        CHECK_OK(lv_ht_insert(ht, KIND_PERM, &fill[1]));
+        CHECK_OK(lv_ht_insert(ht, KIND_META, &fill[2]));
+        CHECK_ERR(lv_ht_insert(ht, KIND_META, &overflow), E_ARENA_FULL);
+    }
+    lv_arena_destroy(a);
+}
+
+/* ---------- 三重校验逐项破坏 ---------- */
+static void test_get_stale_three_checks(void)
+{
+    lv_arena *a = make_arena(64u * 1024u);
+    lv_handletab *ht;
+    lv_handle good;
+    lv_handle bad;
+    uint32_t type = 0u;
+
+    if (a == NULL) {
+        return;
+    }
+    ht = lv_ht_create(a, 4u);
+    CHECK(ht != NULL);
+    if (ht == NULL) {
+        lv_arena_destroy(a);
+        return;
+    }
+    CHECK_OK(lv_ht_insert(ht, KIND_READ, &good));
+
+    bad = good;
+    bad.gen += 1u; /* 代际不符 */
+    CHECK_ERR(lv_ht_get(ht, &bad, &type), E_STALE_HANDLE);
+    CHECK_ERR(lv_ht_remove(ht, &bad), E_STALE_HANDLE);
+
+    bad = good;
+    bad.pool_epoch ^= 1u; /* 池代际不符 */
+    CHECK_ERR(lv_ht_get(ht, &bad, &type), E_STALE_HANDLE);
+    CHECK_ERR(lv_ht_remove(ht, &bad), E_STALE_HANDLE);
+
+    bad = good;
+    bad.resource_id = 0u; /* 哨兵不是资源 */
+    CHECK_ERR(lv_ht_get(ht, &bad, &type), E_STALE_HANDLE);
+    CHECK_ERR(lv_ht_remove(ht, &bad), E_STALE_HANDLE);
+
+    bad = good;
+    bad.resource_id = 5u; /* 越界（容量 4） */
+    CHECK_ERR(lv_ht_get(ht, &bad, &type), E_STALE_HANDLE);
+    CHECK_ERR(lv_ht_remove(ht, &bad), E_STALE_HANDLE);
+
+    bad = good;
+    bad.resource_id = 0x100000001ull; /* 64 位超大值不得被截断成 1 而误中槽位 */
+    CHECK_ERR(lv_ht_get(ht, &bad, &type), E_STALE_HANDLE);
+    CHECK_ERR(lv_ht_remove(ht, &bad), E_STALE_HANDLE);
+
+    bad = good;
+    bad.gen = 0u;
+    CHECK_ERR(lv_ht_get(ht, &bad, &type), E_STALE_HANDLE);
+
+    /* 以上伪造全部失败后，原句柄仍然有效（校验失败不得破坏状态） */
+    CHECK_OK(lv_ht_get(ht, &good, &type));
+    CHECK(type == (uint32_t)KIND_READ);
+    lv_arena_destroy(a);
+}
+
+/* ---------- remove 后代际递增 + 槽位复用（防 ABA） ---------- */
+static void test_gen_increment_and_aba(void)
+{
+    lv_arena *a = make_arena(64u * 1024u);
+    lv_handletab *ht;
+    lv_handle h1;
+    lv_handle h2;
+    lv_handle h3;
+
+    if (a == NULL) {
+        return;
+    }
+    ht = lv_ht_create(a, 1u); /* 容量 1：强制复用同一槽位 */
+    CHECK(ht != NULL);
+    if (ht == NULL) {
+        lv_arena_destroy(a);
+        return;
+    }
+
+    CHECK_OK(lv_ht_insert(ht, KIND_READ, &h1));
+    CHECK_OK(lv_ht_remove(ht, &h1));
+    CHECK_ERR(lv_ht_get(ht, &h1, NULL), E_STALE_HANDLE);
+    CHECK_ERR(lv_ht_remove(ht, &h1), E_STALE_HANDLE); /* 不能二次移除 */
+
+    /* 槽位复用给新资源：resource_id 相同，gen 必须递增 */
+    CHECK_OK(lv_ht_insert(ht, KIND_WRITE, &h2));
+    CHECK(h2.resource_id == h1.resource_id);
+    CHECK(h2.gen == h1.gen + 1u);
+    CHECK_OK(lv_ht_get(ht, &h2, NULL));
+    CHECK_ERR(lv_ht_get(ht, &h1, NULL), E_STALE_HANDLE);
+
+    /* ABA 杀错对象反例：旧句柄不得移除复用槽位的新资源 */
+    CHECK_ERR(lv_ht_remove(ht, &h1), E_STALE_HANDLE);
+    CHECK_OK(lv_ht_get(ht, &h2, NULL));
+
+    CHECK_OK(lv_ht_remove(ht, &h2));
+    CHECK_OK(lv_ht_insert(ht, KIND_EXEC, &h3));
+    CHECK(h3.gen == h2.gen + 1u);
+    CHECK_OK(lv_ht_get(ht, &h3, NULL));
+    CHECK_ERR(lv_ht_get(ht, &h2, NULL), E_STALE_HANDLE);
+
+    lv_arena_destroy(a);
+}
+
+/* ---------- 容量满 / 回收 ---------- */
+static void test_capacity_full_and_reclaim(void)
+{
+    lv_arena *a = make_arena(64u * 1024u);
+    lv_handletab *ht;
+    lv_handle h[3];
+    lv_handle extra;
+
+    if (a == NULL) {
+        return;
+    }
+    ht = lv_ht_create(a, 2u);
+    CHECK(ht != NULL);
+    if (ht == NULL) {
+        lv_arena_destroy(a);
+        return;
+    }
+    CHECK_OK(lv_ht_insert(ht, KIND_READ, &h[0]));
+    CHECK_OK(lv_ht_insert(ht, KIND_WRITE, &h[1]));
+    CHECK_ERR(lv_ht_insert(ht, KIND_EXEC, &extra), E_ARENA_FULL); /* 不静默截断 */
+
+    /* 释放一个槽位后可继续插入，另一个句柄不受影响 */
+    CHECK_OK(lv_ht_remove(ht, &h[0]));
+    CHECK_OK(lv_ht_insert(ht, KIND_NET, &h[2]));
+    CHECK(h[2].resource_id == h[0].resource_id);
+    CHECK_OK(lv_ht_get(ht, &h[1], NULL));
+    CHECK_ERR(lv_ht_get(ht, &h[0], NULL), E_STALE_HANDLE);
+
+    lv_arena_destroy(a);
+}
+
+/* ---------- bump_epoch：全部已有句柄失效（池重启） ---------- */
+static void test_bump_epoch(void)
+{
+    lv_arena *a = make_arena(64u * 1024u);
+    lv_handletab *ht;
+    lv_handle h[3];
+    lv_handle fresh;
+    uint32_t type = 0u;
+    uint32_t i;
+
+    if (a == NULL) {
+        return;
+    }
+    ht = lv_ht_create(a, 4u);
+    CHECK(ht != NULL);
+    if (ht == NULL) {
+        lv_arena_destroy(a);
+        return;
+    }
+    for (i = 0u; i < 3u; ++i) {
+        CHECK_OK(lv_ht_insert(ht, (uint32_t)KIND_READ + i, &h[i]));
+    }
+
+    CHECK_OK(lv_ht_bump_epoch(ht, 7u));
+    for (i = 0u; i < 3u; ++i) {
+        CHECK_ERR(lv_ht_get(ht, &h[i], &type), E_STALE_HANDLE);
+        CHECK_ERR(lv_ht_remove(ht, &h[i]), E_STALE_HANDLE);
+    }
+
+    /* 新申请使用新 epoch */
+    CHECK_OK(lv_ht_insert(ht, KIND_META, &fresh));
+    CHECK(fresh.pool_epoch == 7u);
+    CHECK_OK(lv_ht_get(ht, &fresh, &type));
+    CHECK(type == (uint32_t)KIND_META);
+
+    /* 同值 bump 无法使旧句柄失效：显式拒绝，且不得破坏现有状态 */
+    CHECK_ERR(lv_ht_bump_epoch(ht, 7u), E_INTERNAL);
+    CHECK_OK(lv_ht_get(ht, &fresh, &type));
+
+    /* 池重启清空在表资源：容量可重新申请 */
+    CHECK_OK(lv_ht_bump_epoch(ht, 8u));
+    CHECK_ERR(lv_ht_get(ht, &fresh, NULL), E_STALE_HANDLE);
+    for (i = 0u; i < 4u; ++i) {
+        lv_handle again;
+        CHECK_OK(lv_ht_insert(ht, KIND_PERM, &again));
+        CHECK(again.pool_epoch == 8u);
+        CHECK_OK(lv_ht_get(ht, &again, NULL));
+    }
+    {
+        lv_handle overflow;
+        CHECK_ERR(lv_ht_insert(ht, KIND_PERM, &overflow), E_ARENA_FULL);
+    }
+
+    /* 空指针不崩溃 */
+    CHECK_ERR(lv_ht_bump_epoch(NULL, 9u), E_INTERNAL);
+    lv_arena_destroy(a);
+}
+
+/* ---------- 代际级联：父失效 -> 派生失效 ---------- */
+static void test_cascade_derived(void)
+{
+    lv_arena *a = make_arena(64u * 1024u);
+    lv_handletab *ht;
+    lv_handle parent;
+    lv_handle child;
+    lv_handle parent2;
+    lv_handle child2;
+    uint32_t type = 0u;
+
+    if (a == NULL) {
+        return;
+    }
+    ht = lv_ht_create(a, 8u);
+    CHECK(ht != NULL);
+    if (ht == NULL) {
+        lv_arena_destroy(a);
+        return;
+    }
+
+    /* 派生句柄 = 父句柄共享 (resource_id, gen)、收窄 type（规格：无需新增数据结构） */
+    CHECK_OK(lv_ht_insert(ht, KIND_WRITE, &parent));
+    child = parent;
+    child.type = KIND_READ;
+
+    CHECK_OK(lv_ht_get(ht, &child, &type));
+    CHECK(type == (uint32_t)KIND_WRITE); /* 类型以表内记录为准 */
+
+    /* 父句柄代际递增（remove）后，派生句柄的代际检查自然失败 */
+    CHECK_OK(lv_ht_remove(ht, &parent));
+    CHECK_ERR(lv_ht_get(ht, &parent, NULL), E_STALE_HANDLE);
+    CHECK_ERR(lv_ht_get(ht, &child, NULL), E_STALE_HANDLE);
+    CHECK_ERR(lv_ht_remove(ht, &child), E_STALE_HANDLE);
+
+    /* 池级级联：bump_epoch 同时废止父与派生 */
+    CHECK_OK(lv_ht_insert(ht, KIND_EXEC, &parent2));
+    child2 = parent2;
+    child2.type = KIND_NET;
+    CHECK_OK(lv_ht_get(ht, &child2, NULL));
+    CHECK_OK(lv_ht_bump_epoch(ht, 2u));
+    CHECK_ERR(lv_ht_get(ht, &parent2, NULL), E_STALE_HANDLE);
+    CHECK_ERR(lv_ht_get(ht, &child2, NULL), E_STALE_HANDLE);
+
+    lv_arena_destroy(a);
+}
+
+/* ---------- I2：空指针 / 伪造句柄不崩溃 ---------- */
+static void test_null_and_corrupt_robustness(void)
+{
+    lv_arena *a = make_arena(64u * 1024u);
+    lv_handletab *ht;
+    lv_handle h;
+    lv_handle zero;
+    lv_handle forged;
+    uint32_t type = 0u;
+
+    if (a == NULL) {
+        return;
+    }
+    ht = lv_ht_create(a, 4u);
+    CHECK(ht != NULL);
+    if (ht == NULL) {
+        lv_arena_destroy(a);
+        return;
+    }
+
+    memset(&zero, 0, sizeof(zero));
+    memset(&forged, 0xA5, sizeof(forged));
+    forged.resource_id = UINT64_MAX;
+    forged.gen = UINT32_MAX;
+    forged.pool_epoch = UINT64_MAX;
+
+    CHECK_ERR(lv_ht_get(NULL, NULL, NULL), E_STALE_HANDLE);
+    CHECK_ERR(lv_ht_get(NULL, &zero, &type), E_STALE_HANDLE);
+    CHECK_ERR(lv_ht_get(ht, NULL, &type), E_STALE_HANDLE);
+    CHECK_ERR(lv_ht_get(ht, &zero, &type), E_STALE_HANDLE);
+    CHECK_ERR(lv_ht_get(ht, &forged, &type), E_STALE_HANDLE);
+    CHECK_ERR(lv_ht_remove(NULL, &zero), E_STALE_HANDLE);
+    CHECK_ERR(lv_ht_remove(ht, NULL), E_STALE_HANDLE);
+    CHECK_ERR(lv_ht_remove(ht, &zero), E_STALE_HANDLE);
+    CHECK_ERR(lv_ht_remove(ht, &forged), E_STALE_HANDLE);
+
+    CHECK_ERR(lv_ht_insert(NULL, KIND_READ, &h), E_INTERNAL);
+    CHECK_ERR(lv_ht_insert(ht, KIND_READ, NULL), E_INTERNAL);
+    CHECK_ERR(lv_ht_bump_epoch(NULL, 2u), E_INTERNAL);
+
+    /* 上述失败路径不得污染表：空表仍可正常插入 */
+    CHECK_OK(lv_ht_insert(ht, KIND_READ, &h));
+    CHECK_OK(lv_ht_get(ht, &h, &type));
+    CHECK(type == (uint32_t)KIND_READ);
+    lv_arena_destroy(a);
+}
+
+/* ---------- 多次代际循环，代际严格递增 ---------- */
+static void test_many_cycles(void)
+{
+    lv_arena *a = make_arena(64u * 1024u);
+    lv_handletab *ht;
+    uint32_t prev_gen = 0u;
+    int i;
+
+    if (a == NULL) {
+        return;
+    }
+    ht = lv_ht_create(a, 1u);
+    CHECK(ht != NULL);
+    if (ht == NULL) {
+        lv_arena_destroy(a);
+        return;
+    }
+    for (i = 0; i < 1000; ++i) {
+        lv_handle h;
+        CHECK_OK(lv_ht_insert(ht, KIND_READ, &h));
+        CHECK(h.gen == prev_gen + 1u); /* 每次复用都递增一代 */
+        CHECK(h.resource_id == 1u);
+        CHECK_OK(lv_ht_get(ht, &h, NULL));
+        CHECK_OK(lv_ht_remove(ht, &h));
+        CHECK_ERR(lv_ht_get(ht, &h, NULL), E_STALE_HANDLE);
+        prev_gen = h.gen;
+    }
+    lv_arena_destroy(a);
+}
+
+/* ---------- 容量上限边界：0xFFFFF 可用，0x100000 显式拒绝 ---------- */
+static void test_max_capacity_boundary(void)
+{
+    lv_arena *a = make_arena((size_t)40u * 1024u * 1024u);
+    lv_handletab *ht;
+    lv_handle h;
+    uint32_t type = 0u;
+
+    if (a == NULL) {
+        return;
+    }
+    ht = lv_ht_create(a, TEST_MAX_CAPACITY);
+    CHECK(ht != NULL);
+    if (ht != NULL) {
+        CHECK_OK(lv_ht_insert(ht, KIND_META, &h));
+        CHECK(h.resource_id == 1u);
+        CHECK_OK(lv_ht_get(ht, &h, &type));
+        CHECK(type == (uint32_t)KIND_META);
+    }
+    CHECK(lv_ht_create(a, TEST_MAX_CAPACITY + 1u) == NULL); /* 第 2^20 个索引会溢出 20 位 */
+    lv_arena_destroy(a);
+}
+
+int main(void)
+{
+    test_create_bounds();
+    test_insert_get_roundtrip();
+    test_get_stale_three_checks();
+    test_gen_increment_and_aba();
+    test_capacity_full_and_reclaim();
+    test_bump_epoch();
+    test_cascade_derived();
+    test_null_and_corrupt_robustness();
+    test_many_cycles();
+    test_max_capacity_boundary();
+
+    if (g_failures == 0) {
+        printf("test_handle: %d checks passed\n", g_checks);
+        return 0;
+    }
+    fprintf(stderr, "test_handle: %d/%d checks FAILED\n", g_failures, g_checks);
+    return 1;
+}
