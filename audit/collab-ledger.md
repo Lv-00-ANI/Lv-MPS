@@ -592,3 +592,31 @@ k-handle 第五轮：`handle.c` / `test_handle.c` 改包含 `kernel/internal.h`�
 | 谁在写哪个目录 | 靠 `git status` 猜 | 派单时已声明写区，但**没有机械检查**「在写区外落地」 |
 
 **建议（记入待办）**：加一个 `scripts/check-ownership.sh`，用派单表校验 `git status` 的文件是否都在各自声明的写区内。
+
+---
+
+## B2-c 交付：49 份语料 + 验收表 + 语境定义
+
+| 交付物 | 内容 |
+|---|---|
+| `tests/fixtures/manifests/` | 49 份清单：LEGAL 7 / PROBLEM 37 / UNDECIDABLE 5 |
+| `tests/fixtures/README.md` | 校验器**验收表**，表 ↔ 磁盘 49/49 一一对应 |
+| `tests/fixtures/context.md` | **D-007 语境的执行定义**（CTX-1） |
+| `audit/report-B2c.md` | schema 十字段 |
+
+### 三条关键证据
+
+| # | 证据 | 意义 |
+|---:|---|---|
+| 1 | 48 PARSE_OK + 1 TRI_UNDECIDABLE + 0 PARSE_PROBLEM | 语料本身不违反解析器 |
+| 2 | `full.yaml` 与 `json-equivalent.json` **SAME_TREE** | **JSON ⊂ YAML 这条决策的可执行证据** |
+| 3 | 唯一非 LEGAL 的是 `undecidable_non_utf8.yaml` | 三态在解析层就成立 |
+
+### 这份交付的诚实之处
+
+m-fixtures 在自己的报告里明确写：
+
+> **本表尚未被任何校验器实际执行**，交付的是判据与语料。
+
+**这句话很重要。** 它没有说「验收表已完成」，而是说「语料与判据已就绪，等校验器来执行」。
+按方法论 I3（完成由产物判定），这张表**在被校验器跑过之前不算验收完成**。

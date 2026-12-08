@@ -737,5 +737,1343 @@ static bool looks_like_map_entry(const lv_psr *p)
     }
     return false;
 }
-/*__SPLIT_2__*/
+/* ------------------------------------------------------------------ 引号标量 */
+static int hex_digit(unsigned char c)
+{
+    if (c >= '0' && c <= '9') {
+        return (int)(c - '0');
+    }
+    if (c >= 'a' && c <= 'f') {
+        return (int)(c - 'a') + 10;
+    }
+    if (c >= 'A' && c <= 'F') {
+        return (int)(c - 'A') + 10;
+    }
+    return -1;
+}
+
+static bool read_hex_digits(lv_psr *p, unsigned count, uint32_t *out, lv_pos start)
+{
+    uint32_t v = 0u;
+    unsigned i;
+    for (i = 0u; i < count; i++) {
+        int d;
+        if (psr_eof(p)) {
+            psr_problem(p, start, "truncated hexadecimal escape sequence");
+            return false;
+        }
+        d = hex_digit(psr_cur(p));
+        if (d < 0) {
+            psr_problem(p, psr_here(p), "expected a hexadecimal digit in escape sequence");
+            return false;
+        }
+        v = (v << 4) | (uint32_t)d;
+        psr_adv(p);
+    }
+    *out = v;
+    return true;
+}
+
+/* 码点写 UTF-8（调用方保证 0<cp<=0x10FFFF 且非代理区） */
+static void utf8_encode(char *buf, uint32_t cp, size_t *pos)
+{
+    size_t i = *pos;
+    if (cp < 0x80u) {
+        buf[i] = (char)cp;
+        i += 1u;
+    } else if (cp < 0x800u) {
+        buf[i] = (char)(0xC0u | (cp >> 6));
+        buf[i + 1u] = (char)(0x80u | (cp & 0x3Fu));
+        i += 2u;
+    } else if (cp < 0x10000u) {
+        buf[i] = (char)(0xE0u | (cp >> 12));
+        buf[i + 1u] = (char)(0x80u | ((cp >> 6) & 0x3Fu));
+        buf[i + 2u] = (char)(0x80u | (cp & 0x3Fu));
+        i += 3u;
+    } else {
+        buf[i] = (char)(0xF0u | (cp >> 18));
+        buf[i + 1u] = (char)(0x80u | ((cp >> 12) & 0x3Fu));
+        buf[i + 2u] = (char)(0x80u | ((cp >> 6) & 0x3Fu));
+        buf[i + 3u] = (char)(0x80u | (cp & 0x3Fu));
+        i += 4u;
+    }
+    *pos = i;
+}
+
+/* 双引号标量：支持常用单字符转义以及 xHH / uHHHH / UHHHHHHHH 码点转义 */
+static bool read_double_quoted(lv_psr *p, const char **out, size_t *out_len)
+{
+    lv_pos open_pos = psr_here(p);
+    size_t capacity = p->len - p->off + 1u;
+    char *buf = psr_str(p, capacity);
+    size_t n = 0u;
+
+    if (buf == NULL) {
+        return false;
+    }
+    psr_adv(p);
+    for (;;) {
+        unsigned char c;
+        if (psr_eof(p)) {
+            psr_problem(p, open_pos,
+                        "unterminated double-quoted scalar (opened at %u:%u)",
+                        open_pos.line, open_pos.col);
+            return false;
+        }
+        c = psr_cur(p);
+        if (c == '\r' || c == '\n') {
+            psr_problem(p, open_pos,
+                        "unterminated double-quoted scalar (opened at %u:%u,"
+                        " quoted scalars may not span lines)",
+                        open_pos.line, open_pos.col);
+            return false;
+        }
+        if (c == '"') {
+            psr_adv(p);
+            break;
+        }
+        if (c != '\\') {
+            buf[n] = (char)c;
+            n += 1u;
+            psr_adv(p);
+            continue;
+        }
+        {
+            lv_pos esc_pos = psr_here(p);
+            unsigned char e;
+            psr_adv(p);
+            if (psr_eof(p)) {
+                psr_problem(p, open_pos,
+                            "unterminated double-quoted scalar (opened at %u:%u)",
+                            open_pos.line, open_pos.col);
+                return false;
+            }
+            e = psr_cur(p);
+            if (e == '\r' || e == '\n') {
+                psr_problem(p, open_pos,
+                            "unterminated double-quoted scalar (opened at %u:%u)",
+                            open_pos.line, open_pos.col);
+                return false;
+            }
+            if (e == '"' || e == '\\' || e == '/') {
+                buf[n] = (char)e;
+                n += 1u;
+                psr_adv(p);
+            } else if (e == 'b') {
+                buf[n] = '\b';
+                n += 1u;
+                psr_adv(p);
+            } else if (e == 'f') {
+                buf[n] = '\f';
+                n += 1u;
+                psr_adv(p);
+            } else if (e == 'n') {
+                buf[n] = '\n';
+                n += 1u;
+                psr_adv(p);
+            } else if (e == 'r') {
+                buf[n] = '\r';
+                n += 1u;
+                psr_adv(p);
+            } else if (e == 't') {
+                buf[n] = '\t';
+                n += 1u;
+                psr_adv(p);
+            } else if (e == 'x') {
+                uint32_t cp = 0u;
+                psr_adv(p);
+                if (!read_hex_digits(p, 2u, &cp, esc_pos)) {
+                    return false;
+                }
+                if (cp == 0u) {
+                    psr_problem(p, esc_pos,
+                                "NUL character is not representable (NUL-terminated keys)");
+                    return false;
+                }
+                buf[n] = (char)cp;
+                n += 1u;
+            } else if (e == 'u') {
+                uint32_t cp = 0u;
+                psr_adv(p);
+                if (!read_hex_digits(p, 4u, &cp, esc_pos)) {
+                    return false;
+                }
+                if (cp >= 0xD800u && cp <= 0xDBFFu) {
+                    uint32_t lo = 0u;
+                    if (psr_at(p, 0u) != '\\' || psr_at(p, 1u) != 'u') {
+                        psr_problem(p, esc_pos,
+                                    "lone high surrogate \\u%04X (expect \\uDC00-\\uDFFF pair)",
+                                    (unsigned)cp);
+                        return false;
+                    }
+                    psr_adv(p);
+                    psr_adv(p);
+                    if (!read_hex_digits(p, 4u, &lo, esc_pos)) {
+                        return false;
+                    }
+                    if (lo < 0xDC00u || lo > 0xDFFFu) {
+                        psr_problem(p, esc_pos,
+                                    "invalid low surrogate \\u%04X after \\u%04X",
+                                    (unsigned)lo, (unsigned)cp);
+                        return false;
+                    }
+                    cp = 0x10000u + ((cp - 0xD800u) << 10) + (lo - 0xDC00u);
+                } else if (cp >= 0xDC00u && cp <= 0xDFFFu) {
+                    psr_problem(p, esc_pos, "lone low surrogate \\u%04X is not valid",
+                                (unsigned)cp);
+                    return false;
+                }
+                if (cp == 0u) {
+                    psr_problem(p, esc_pos,
+                                "NUL character is not representable (NUL-terminated keys)");
+                    return false;
+                }
+                utf8_encode(buf, cp, &n);
+            } else if (e == 'U') {
+                uint32_t cp = 0u;
+                psr_adv(p);
+                if (!read_hex_digits(p, 8u, &cp, esc_pos)) {
+                    return false;
+                }
+                if (cp == 0u) {
+                    psr_problem(p, esc_pos,
+                                "NUL character is not representable (NUL-terminated keys)");
+                    return false;
+                }
+                if (cp > 0x10FFFFu || (cp >= 0xD800u && cp <= 0xDFFFu)) {
+                    psr_problem(p, esc_pos, "escape \\U%08X is not a valid code point",
+                                (unsigned)cp);
+                    return false;
+                }
+                utf8_encode(buf, cp, &n);
+            } else {
+                psr_problem(p, esc_pos,
+                            "invalid escape sequence '\\%c' in double-quoted scalar",
+                            (char)e);
+                return false;
+            }
+        }
+    }
+    buf[n] = '\0';
+    *out = buf;
+    if (out_len != NULL) {
+        *out_len = n;
+    }
+    return true;
+}
+/* 单引号标量：两个单引号转义为一个单引号字符，不得跨行 */
+static bool read_single_quoted(lv_psr *p, const char **out, size_t *out_len)
+{
+    lv_pos open_pos = psr_here(p);
+    size_t capacity = p->len - p->off + 1u;
+    char *buf = psr_str(p, capacity);
+    size_t n = 0u;
+
+    if (buf == NULL) {
+        return false;
+    }
+    psr_adv(p);
+    for (;;) {
+        unsigned char c;
+        if (psr_eof(p)) {
+            psr_problem(p, open_pos,
+                        "unterminated single-quoted scalar (opened at %u:%u)",
+                        open_pos.line, open_pos.col);
+            return false;
+        }
+        c = psr_cur(p);
+        if (c == '\r' || c == '\n') {
+            psr_problem(p, open_pos,
+                        "unterminated single-quoted scalar (opened at %u:%u,"
+                        " quoted scalars may not span lines)",
+                        open_pos.line, open_pos.col);
+            return false;
+        }
+        if (c == 0x27) {
+            if (psr_at(p, 1u) == 0x27) {
+                buf[n] = 0x27;
+                n += 1u;
+                psr_adv(p);
+                psr_adv(p);
+                continue;
+            }
+            psr_adv(p);
+            break;
+        }
+        buf[n] = (char)c;
+        n += 1u;
+        psr_adv(p);
+    }
+    buf[n] = '\0';
+    *out = buf;
+    if (out_len != NULL) {
+        *out_len = n;
+    }
+    return true;
+}
+static bool read_quoted(lv_psr *p, bool is_double, const char **out, size_t *out_len)
+{
+    return is_double ? read_double_quoted(p, out, out_len)
+                     : read_single_quoted(p, out, out_len);
+}
+
+static lv_doc *parse_quoted_node(lv_psr *p)
+{
+    lv_pos pos = psr_here(p);
+    const char *text = NULL;
+    size_t len = 0u;
+    lv_doc *node;
+
+    if (!read_quoted(p, psr_cur(p) == '"', &text, &len)) {
+        return NULL;
+    }
+    node = doc_new(p, NODE_SCALAR, pos);
+    if (node == NULL) {
+        return NULL;
+    }
+    node->sclass = LV_SC_STRING;
+    node->text = text;
+    node->text_len = len;
+    return node;
+}
+
+/* ------------------------------------------------------------------ 纯量 */
+/* 块状纯量：读到行尾/注释/冒号+空白之前；尾部空白剪掉 */
+static lv_doc *parse_plain_scalar(lv_psr *p)
+{
+    lv_pos pos = psr_here(p);
+    const unsigned char *start = p->s + p->off;
+    size_t n = 0u;
+
+    while (!psr_eof(p)) {
+        unsigned char c = psr_cur(p);
+        if (c == '\r' || c == '\n') {
+            break;
+        }
+        if (c == '#' && n > 0u && (start[n - 1u] == ' ' || start[n - 1u] == '\t')) {
+            break;
+        }
+        if (c == ':' && psr_sep_at(p, 1u)) {
+            break;
+        }
+        psr_adv(p);
+        n += 1u;
+    }
+    while (n > 0u && (start[n - 1u] == ' ' || start[n - 1u] == '\t')) {
+        n -= 1u;
+    }
+    if (n == 0u) {
+        psr_problem(p, pos, "empty scalar is not allowed here");
+        return NULL;
+    }
+    return doc_from_plain(p, pos, (const char *)start, n);
+}
+
+/* flow 裸标量：读到逗号/右方括号/右花括号（键还读到冒号）为止；尾部空白剪掉。
+ * flow 内不允许注释；不允许未加引号的冒号+空白（会产生歧义）。 */
+static bool read_bare_flow(lv_psr *p, bool is_key, const char **out, size_t *out_len)
+{
+    size_t start = p->off;
+    size_t n = 0u;
+    bool prev_ws = false;
+
+    for (;;) {
+        unsigned char c;
+        if (psr_eof(p)) {
+            break;
+        }
+        c = psr_cur(p);
+        if (c == '\r' || c == '\n') {
+            break;
+        }
+        if (c == ',' || c == ']' || c == '}') {
+            break;
+        }
+        if (is_key && c == ':') {
+            break;
+        }
+        if (!is_key && c == ':' && byte_is_sep(psr_at(p, 1u))) {
+            psr_problem(p, psr_here(p),
+                        "unquoted flow scalar may not contain a colon followed by whitespace");
+            return false;
+        }
+        if (c == '#' && (n == 0u || prev_ws)) {
+            psr_problem(p, psr_here(p),
+                        "comments are not supported inside flow collections at %u:%u",
+                        p->line, p->col);
+            return false;
+        }
+        if (c == '[' || c == '{') {
+            psr_problem(p, psr_here(p),
+                        "flow indicator '%c' is not allowed inside a plain scalar", (char)c);
+            return false;
+        }
+        psr_adv(p);
+        n += 1u;
+        prev_ws = (c == ' ' || c == '\t');
+    }
+    while (n > 0u && (p->s[start + n - 1u] == ' ' || p->s[start + n - 1u] == '\t')) {
+        n -= 1u;
+    }
+    if (n == 0u) {
+        psr_problem(p, psr_here(p), "expected a flow scalar at %u:%u", p->line, p->col);
+        return false;
+    }
+    *out = (const char *)(p->s + start);
+    if (out_len != NULL) {
+        *out_len = n;
+    }
+    return true;
+}
+
+/* 节点起始处的保留字/指示符显式拒绝（不静默当字符串） */
+static bool reject_node_start(lv_psr *p, unsigned char c)
+{
+    lv_pos pos = psr_here(p);
+    if (c == '&') {
+        psr_problem(p, pos, "anchors are not supported");
+        return false;
+    }
+    if (c == '*') {
+        psr_problem(p, pos, "aliases are not supported");
+        return false;
+    }
+    if (c == '!') {
+        psr_problem(p, pos, "tags are not supported");
+        return false;
+    }
+    if (c == '|' || c == '>') {
+        psr_problem(p, pos, "block scalars ('%c') are not supported", (char)c);
+        return false;
+    }
+    if (c == '@' || c == 0x60) {
+        psr_problem(p, pos, "reserved indicator '%c' is not supported", (char)c);
+        return false;
+    }
+    if (c == '?' && psr_sep_at(p, 1u)) {
+        psr_problem(p, pos, "complex mapping keys ('? ') are not supported");
+        return false;
+    }
+    if (c == ':' && psr_sep_at(p, 1u)) {
+        psr_problem(p, pos, "a plain scalar may not start with a colon followed by whitespace");
+        return false;
+    }
+    return true;
+}
+/* ------------------------------------------------------------------ flow */
+static void skip_flow_ws(lv_psr *p)
+{
+    while (!psr_eof(p)) {
+        unsigned char c = psr_cur(p);
+        if (c == ' ' || c == '\t' || c == '\r' || c == '\n') {
+            psr_adv(p);
+            continue;
+        }
+        break;
+    }
+}
+
+static lv_doc *parse_flow_map(lv_psr *p, uint32_t depth)
+{
+    lv_pos open_pos = psr_here(p);
+    lv_doc *node;
+    lv_doc_builder b;
+
+    if (depth > LV_DOC_MAX_DEPTH) {
+        psr_problem(p, open_pos,
+                    "E_DEPTH_EXCEEDED: container nesting depth %u exceeds limit %u",
+                    depth, LV_DOC_MAX_DEPTH);
+        return NULL;
+    }
+    node = doc_new(p, NODE_MAP, open_pos);
+    if (node == NULL) {
+        return NULL;
+    }
+    memset(&b, 0, sizeof b);
+    b.node = node;
+    psr_adv(p);
+    skip_flow_ws(p);
+    if (psr_eof(p)) {
+        psr_problem(p, open_pos, "unterminated flow mapping (opened at %u:%u)",
+                    open_pos.line, open_pos.col);
+        return NULL;
+    }
+    if (psr_cur(p) == '}') {
+        psr_adv(p);
+        return builder_seal(p, &b) ? node : NULL;
+    }
+    for (;;) {
+        lv_pos key_pos;
+        const char *key = NULL;
+        lv_doc *value;
+
+        skip_flow_ws(p);
+        if (psr_eof(p)) {
+            psr_problem(p, open_pos, "unterminated flow mapping (opened at %u:%u)",
+                        open_pos.line, open_pos.col);
+            return NULL;
+        }
+        if (psr_cur(p) == '}') {
+            psr_problem(p, psr_here(p),
+                        "trailing comma before close brace is not allowed");
+            return NULL;
+        }
+        if (psr_cur(p) == '#') {
+            psr_problem(p, psr_here(p),
+                        "comments are not supported inside flow collections at %u:%u",
+                        p->line, p->col);
+            return NULL;
+        }
+        key_pos = psr_here(p);
+        if (psr_cur(p) == '"') {
+            if (!read_double_quoted(p, &key, NULL)) {
+                return NULL;
+            }
+        } else if (psr_cur(p) == 0x27) {
+            psr_problem(p, key_pos,
+                        "single-quoted scalars are not supported inside flow collections");
+            return NULL;
+        } else {
+            const char *bare = NULL;
+            size_t bare_len = 0u;
+            if (!reject_node_start(p, psr_cur(p))) {
+                return NULL;
+            }
+            if (!read_bare_flow(p, true, &bare, &bare_len)) {
+                return NULL;
+            }
+            key = psr_strdup(p, bare, bare_len);
+            if (key == NULL) {
+                return NULL;
+            }
+        }
+        skip_flow_ws(p);
+        if (psr_eof(p) || psr_cur(p) != ':') {
+            psr_problem(p, psr_here(p),
+                        "expected ':' after flow mapping key (key at %u:%u)",
+                        key_pos.line, key_pos.col);
+            return NULL;
+        }
+        psr_adv(p);
+        skip_flow_ws(p);
+        if (psr_eof(p) || psr_cur(p) == ',' || psr_cur(p) == '}' || psr_cur(p) == ']'
+            || psr_cur(p) == '#') {
+            psr_problem(p, psr_here(p),
+                        "missing flow mapping value for key at %u:%u",
+                        key_pos.line, key_pos.col);
+            return NULL;
+        }
+        value = parse_flow_value(p, depth + 1u);
+        if (value == NULL) {
+            return NULL;
+        }
+        if (!builder_add(p, &b, key, key_pos, value)) {
+            return NULL;
+        }
+        skip_flow_ws(p);
+        if (psr_eof(p)) {
+            psr_problem(p, open_pos, "unterminated flow mapping (opened at %u:%u)",
+                        open_pos.line, open_pos.col);
+            return NULL;
+        }
+        if (psr_cur(p) == ',') {
+            psr_adv(p);
+            continue;
+        }
+        if (psr_cur(p) == '}') {
+            psr_adv(p);
+            break;
+        }
+        if (psr_cur(p) == '#') {
+            psr_problem(p, psr_here(p),
+                        "comments are not supported inside flow collections at %u:%u",
+                        p->line, p->col);
+            return NULL;
+        }
+        psr_problem(p, psr_here(p),
+                    "expected a comma or close brace in flow mapping at %u:%u",
+                    p->line, p->col);
+        return NULL;
+    }
+    return builder_seal(p, &b) ? node : NULL;
+}
+static lv_doc *parse_flow_seq(lv_psr *p, uint32_t depth)
+{
+    lv_pos open_pos = psr_here(p);
+    lv_doc *node;
+    lv_doc_builder b;
+
+    if (depth > LV_DOC_MAX_DEPTH) {
+        psr_problem(p, open_pos,
+                    "E_DEPTH_EXCEEDED: container nesting depth %u exceeds limit %u",
+                    depth, LV_DOC_MAX_DEPTH);
+        return NULL;
+    }
+    node = doc_new(p, NODE_SEQ, open_pos);
+    if (node == NULL) {
+        return NULL;
+    }
+    memset(&b, 0, sizeof b);
+    b.node = node;
+    psr_adv(p);
+    skip_flow_ws(p);
+    if (psr_eof(p)) {
+        psr_problem(p, open_pos, "unterminated flow sequence (opened at %u:%u)",
+                    open_pos.line, open_pos.col);
+        return NULL;
+    }
+    if (psr_cur(p) == ']') {
+        psr_adv(p);
+        return builder_seal(p, &b) ? node : NULL;
+    }
+    for (;;) {
+        lv_doc *value;
+        lv_pos item_pos;
+
+        skip_flow_ws(p);
+        if (psr_eof(p)) {
+            psr_problem(p, open_pos, "unterminated flow sequence (opened at %u:%u)",
+                        open_pos.line, open_pos.col);
+            return NULL;
+        }
+        if (psr_cur(p) == ']') {
+            psr_problem(p, psr_here(p),
+                        "trailing comma before close bracket is not allowed");
+            return NULL;
+        }
+        if (psr_cur(p) == '#') {
+            psr_problem(p, psr_here(p),
+                        "comments are not supported inside flow collections at %u:%u",
+                        p->line, p->col);
+            return NULL;
+        }
+        item_pos = psr_here(p);
+        value = parse_flow_value(p, depth + 1u);
+        if (value == NULL) {
+            return NULL;
+        }
+        if (!builder_add(p, &b, NULL, item_pos, value)) {
+            return NULL;
+        }
+        skip_flow_ws(p);
+        if (psr_eof(p)) {
+            psr_problem(p, open_pos, "unterminated flow sequence (opened at %u:%u)",
+                        open_pos.line, open_pos.col);
+            return NULL;
+        }
+        if (psr_cur(p) == ',') {
+            psr_adv(p);
+            continue;
+        }
+        if (psr_cur(p) == ']') {
+            psr_adv(p);
+            break;
+        }
+        if (psr_cur(p) == '#') {
+            psr_problem(p, psr_here(p),
+                        "comments are not supported inside flow collections at %u:%u",
+                        p->line, p->col);
+            return NULL;
+        }
+        psr_problem(p, psr_here(p),
+                    "expected a comma or close bracket in flow sequence at %u:%u",
+                    p->line, p->col);
+        return NULL;
+    }
+    return builder_seal(p, &b) ? node : NULL;
+}
+
+static lv_doc *parse_flow_value(lv_psr *p, uint32_t depth)
+{
+    lv_pos pos;
+    unsigned char c;
+
+    skip_flow_ws(p);
+    if (psr_eof(p)) {
+        psr_problem(p, psr_here(p), "unexpected end of input inside a flow collection");
+        return NULL;
+    }
+    pos = psr_here(p);
+    c = psr_cur(p);
+    if (c == '{') {
+        return parse_flow_map(p, depth);
+    }
+    if (c == '[') {
+        return parse_flow_seq(p, depth);
+    }
+    if (c == '"') {
+        return parse_quoted_node(p);
+    }
+    if (c == 0x27) {
+        psr_problem(p, pos, "single-quoted scalars are not supported inside flow collections");
+        return NULL;
+    }
+    if (c == '#') {
+        psr_problem(p, pos, "comments are not supported inside flow collections at %u:%u",
+                    pos.line, pos.col);
+        return NULL;
+    }
+    if (c == '-' && psr_sep_at(p, 1u)) {
+        psr_problem(p, pos, "block sequence indicator is not allowed inside flow collections");
+        return NULL;
+    }
+    if (c == ':' && psr_sep_at(p, 1u)) {
+        psr_problem(p, pos, "a flow scalar may not start with a colon followed by whitespace");
+        return NULL;
+    }
+    if (!reject_node_start(p, c)) {
+        return NULL;
+    }
+    {
+        const char *bare = NULL;
+        size_t bare_len = 0u;
+        if (!read_bare_flow(p, false, &bare, &bare_len)) {
+            return NULL;
+        }
+        return doc_from_plain(p, pos, bare, bare_len);
+    }
+}
+/* ------------------------------------------------------------------ 块状解析 */
+/* 值在下一行（或多个下一行）：pending 行缩进必须大于键缩进，本函数据此解析 */
+static lv_doc *parse_nested_node(lv_psr *p, uint32_t depth)
+{
+    uint32_t indent;
+    unsigned char c;
+
+    if (p->err != TRI_LEGAL || !p->has_pending) {
+        return NULL;
+    }
+    indent = p->pend_indent;
+    c = psr_cur(p);
+    if (c == '{' || c == '[') {
+        lv_doc *node;
+        (void)take_pending(p, NULL);
+        node = parse_flow_value(p, depth);
+        if (node == NULL) {
+            return NULL;
+        }
+        return finish_line(p, "a flow value") ? node : NULL;
+    }
+    if (c == '"' || c == 0x27) {
+        lv_doc *node;
+        (void)take_pending(p, NULL);
+        node = parse_quoted_node(p);
+        if (node == NULL) {
+            return NULL;
+        }
+        return finish_line(p, "a quoted scalar") ? node : NULL;
+    }
+    if (c == '-' && psr_sep_at(p, 1u)) {
+        return parse_block_seq(p, indent, depth);
+    }
+    if (!reject_node_start(p, c)) {
+        return NULL;
+    }
+    if (looks_like_map_entry(p)) {
+        return parse_block_map(p, indent, depth);
+    }
+    {
+        lv_doc *node;
+        (void)take_pending(p, NULL);
+        node = parse_plain_scalar(p);
+        if (node == NULL) {
+            return NULL;
+        }
+        return finish_line(p, "a scalar value") ? node : NULL;
+    }
+}
+
+static lv_doc *parse_inline_node(lv_psr *p, uint32_t depth)
+{
+    lv_pos pos = psr_here(p);
+    unsigned char c = psr_cur(p);
+
+    if (c == '"' || c == 0x27) {
+        return parse_quoted_node(p);
+    }
+    if (c == '{') {
+        return parse_flow_map(p, depth);
+    }
+    if (c == '[') {
+        return parse_flow_seq(p, depth);
+    }
+    if (c == '&' || c == '*' || c == '!' || c == '|' || c == '>' || c == '@' || c == 0x60) {
+        (void)reject_node_start(p, c);
+        return NULL;
+    }
+    if (c == '?' && psr_sep_at(p, 1u)) {
+        (void)reject_node_start(p, c);
+        return NULL;
+    }
+    if (c == ':' && psr_sep_at(p, 1u)) {
+        (void)reject_node_start(p, c);
+        return NULL;
+    }
+    if (c == '-' && psr_sep_at(p, 1u)) {
+        psr_problem(p, pos,
+                    "a block sequence entry must start on its own line,"
+                    " not as an inline mapping value");
+        return NULL;
+    }
+    return parse_plain_scalar(p);
+}
+
+/* 冒号之后的值：同一行的 inline 值，或下一行更深缩进的嵌套节点，或隐式空值 */
+static lv_doc *parse_value_after_colon(lv_psr *p, uint32_t key_indent, uint32_t value_depth)
+{
+    lv_doc *value;
+
+    while (!psr_eof(p) && psr_cur(p) == ' ') {
+        psr_adv(p);
+    }
+    if (!psr_eof(p) && psr_cur(p) == '\t') {
+        psr_problem(p, psr_here(p),
+                    "tab character at %u:%u is not allowed as a separator or indentation",
+                    p->line, p->col);
+        return NULL;
+    }
+    if (psr_eof(p) || psr_cur(p) == '\r' || psr_cur(p) == '\n' || psr_cur(p) == '#') {
+        lv_pos value_pos = psr_here(p);
+        if (!finish_line(p, "a mapping value")) {
+            return NULL;
+        }
+        if (!p->has_pending) {
+            if (!scan_line(p)) {
+                return p->err == TRI_LEGAL ? doc_null(p, value_pos) : NULL;
+            }
+        }
+        if (p->has_pending && p->pend_indent > key_indent) {
+            return parse_nested_node(p, value_depth);
+        }
+        return doc_null(p, value_pos);
+    }
+    value = parse_inline_node(p, value_depth);
+    if (value == NULL) {
+        return NULL;
+    }
+    return finish_line(p, "a mapping value") ? value : NULL;
+}
+
+/* 一条 map 条目：键 + 冒号 + 值；把 (键,值) 追加到构建器 */
+static bool parse_map_entry(lv_psr *p, uint32_t map_indent, uint32_t value_depth,
+                            lv_doc_builder *b)
+{
+    lv_pos key_pos = psr_here(p);
+    const char *key = NULL;
+    unsigned char c = psr_cur(p);
+
+    if (c == '"' || c == 0x27) {
+        if (!read_quoted(p, c == '"', &key, NULL)) {
+            return false;
+        }
+        while (!psr_eof(p) && psr_cur(p) == ' ') {
+            psr_adv(p);
+        }
+        if (!psr_eof(p) && psr_cur(p) == '\t') {
+            psr_problem(p, psr_here(p),
+                        "tab character at %u:%u is not allowed as a separator",
+                        p->line, p->col);
+            return false;
+        }
+        if (psr_eof(p) || psr_cur(p) != ':') {
+            psr_problem(p, psr_here(p),
+                        "expected a colon after quoted mapping key at %u:%u",
+                        key_pos.line, key_pos.col);
+            return false;
+        }
+    } else {
+        const unsigned char *start = p->s + p->off;
+        size_t n = 0u;
+        char *copy;
+        if (!reject_node_start(p, c)) {
+            return false;
+        }
+        for (;;) {
+            if (psr_eof(p)) {
+                psr_problem(p, key_pos,
+                            "expected a colon after mapping key at %u:%u",
+                            key_pos.line, key_pos.col);
+                return false;
+            }
+            c = psr_cur(p);
+            if (c == '\r' || c == '\n') {
+                psr_problem(p, key_pos,
+                            "expected a colon after mapping key at %u:%u",
+                            key_pos.line, key_pos.col);
+                return false;
+            }
+            if (c == '#' && n > 0u && (start[n - 1u] == ' ' || start[n - 1u] == '\t')) {
+                psr_problem(p, key_pos,
+                            "expected a colon before comment after mapping key at %u:%u",
+                            key_pos.line, key_pos.col);
+                return false;
+            }
+            if (c == ':' && psr_sep_at(p, 1u)) {
+                break;
+            }
+            psr_adv(p);
+            n += 1u;
+        }
+        while (n > 0u && (start[n - 1u] == ' ' || start[n - 1u] == '\t')) {
+            n -= 1u;
+        }
+        if (n == 0u) {
+            psr_problem(p, key_pos, "empty mapping key at %u:%u",
+                        key_pos.line, key_pos.col);
+            return false;
+        }
+        copy = psr_strdup(p, (const char *)start, n);
+        if (copy == NULL) {
+            return false;
+        }
+        key = copy;
+    }
+    psr_adv(p);
+    {
+        lv_doc *value = parse_value_after_colon(p, map_indent, value_depth);
+        if (value == NULL) {
+            return false;
+        }
+        return builder_add(p, b, key, key_pos, value);
+    }
+}
+static lv_doc *parse_block_map(lv_psr *p, uint32_t indent, uint32_t depth)
+{
+    lv_doc *node;
+    lv_doc_builder b;
+    lv_pos first_pos;
+
+    if (p->err != TRI_LEGAL) {
+        return NULL;
+    }
+    if (depth > LV_DOC_MAX_DEPTH) {
+        psr_problem(p, p->has_pending ? p->pend_pos : psr_here(p),
+                    "E_DEPTH_EXCEEDED: container nesting depth %u exceeds limit %u",
+                    depth, LV_DOC_MAX_DEPTH);
+        return NULL;
+    }
+    if (!p->has_pending) {
+        psr_undecidable(p, psr_here(p),
+                        "internal parser error: block mapping requires a pending line");
+        return NULL;
+    }
+    first_pos = p->pend_pos;
+    node = doc_new(p, NODE_MAP, first_pos);
+    if (node == NULL) {
+        return NULL;
+    }
+    memset(&b, 0, sizeof b);
+    b.node = node;
+    (void)take_pending(p, NULL);
+    /* 第一条条目就在已扫描的 pending 行上，游标停在键首 */
+    if (!parse_map_entry(p, indent, depth + 1u, &b)) {
+        return NULL;
+    }
+    for (;;) {
+        if (!p->has_pending) {
+            if (!scan_line(p)) {
+                break;
+            }
+        }
+        if (p->pend_indent < indent) {
+            break;
+        }
+        if (p->pend_indent > indent) {
+            psr_problem(p, p->pend_pos,
+                        "inconsistent indentation at %u:%u: expected column %u"
+                        " matching first entry at %u:%u, got column %u",
+                        p->pend_pos.line, p->pend_pos.col, indent + 1u,
+                        first_pos.line, first_pos.col, p->pend_indent + 1u);
+            return NULL;
+        }
+        (void)take_pending(p, NULL);
+        if (!parse_map_entry(p, indent, depth + 1u, &b)) {
+            return NULL;
+        }
+    }
+    if (p->err != TRI_LEGAL) {
+        return NULL;
+    }
+    return builder_seal(p, &b) ? node : NULL;
+}
+
+static lv_doc *parse_block_seq(lv_psr *p, uint32_t indent, uint32_t depth)
+{
+    lv_doc *node;
+    lv_doc_builder b;
+    lv_pos first_pos;
+
+    if (p->err != TRI_LEGAL) {
+        return NULL;
+    }
+    if (depth > LV_DOC_MAX_DEPTH) {
+        psr_problem(p, p->has_pending ? p->pend_pos : psr_here(p),
+                    "E_DEPTH_EXCEEDED: container nesting depth %u exceeds limit %u",
+                    depth, LV_DOC_MAX_DEPTH);
+        return NULL;
+    }
+    if (!p->has_pending) {
+        psr_undecidable(p, psr_here(p),
+                        "internal parser error: block sequence requires a pending line");
+        return NULL;
+    }
+    first_pos = p->pend_pos;
+    node = doc_new(p, NODE_SEQ, first_pos);
+    if (node == NULL) {
+        return NULL;
+    }
+    memset(&b, 0, sizeof b);
+    b.node = node;
+    (void)take_pending(p, NULL);
+    /* 第一条条目就在已扫描的 pending 行上，游标停在 dash 处 */
+    if (!parse_seq_item(p, indent, depth + 1u, &b)) {
+        return NULL;
+    }
+    for (;;) {
+        if (!p->has_pending) {
+            if (!scan_line(p)) {
+                break;
+            }
+        }
+        if (p->pend_indent < indent) {
+            break;
+        }
+        if (p->pend_indent > indent) {
+            psr_problem(p, p->pend_pos,
+                        "inconsistent indentation at %u:%u: expected column %u"
+                        " matching first item at %u:%u, got column %u",
+                        p->pend_pos.line, p->pend_pos.col, indent + 1u,
+                        first_pos.line, first_pos.col, p->pend_indent + 1u);
+            return NULL;
+        }
+        (void)take_pending(p, NULL);
+        if (!parse_seq_item(p, indent, depth + 1u, &b)) {
+            return NULL;
+        }
+    }
+    if (p->err != TRI_LEGAL) {
+        return NULL;
+    }
+    return builder_seal(p, &b) ? node : NULL;
+}
+
+/* 一条序列条目；value_depth 为该条目值的容器深度（若它会成为容器） */
+static bool parse_seq_item(lv_psr *p, uint32_t seq_indent, uint32_t value_depth,
+                           lv_doc_builder *b)
+{
+    lv_pos dash_pos = psr_here(p);
+    lv_doc *value = NULL;
+    unsigned char c;
+
+    if (psr_cur(p) != '-') {
+        psr_problem(p, dash_pos, "expected a sequence item starting with dash");
+        return false;
+    }
+    psr_adv(p);
+    while (!psr_eof(p) && psr_cur(p) == ' ') {
+        psr_adv(p);
+    }
+    if (!psr_eof(p) && psr_cur(p) == '\t') {
+        psr_problem(p, psr_here(p),
+                    "tab character at %u:%u is not allowed as a separator or indentation",
+                    p->line, p->col);
+        return false;
+    }
+    if (psr_eof(p) || psr_cur(p) == '\r' || psr_cur(p) == '\n' || psr_cur(p) == '#') {
+        lv_pos value_pos = psr_here(p);
+        if (!finish_line(p, "a sequence item")) {
+            return false;
+        }
+        if (!p->has_pending) {
+            if (!scan_line(p)) {
+                value = (p->err == TRI_LEGAL) ? doc_null(p, value_pos) : NULL;
+                if (value == NULL) {
+                    return false;
+                }
+                return builder_add(p, b, NULL, dash_pos, value);
+            }
+        }
+        if (p->has_pending && p->pend_indent > seq_indent) {
+            value = parse_nested_node(p, value_depth);
+            if (value == NULL) {
+                return false;
+            }
+            return builder_add(p, b, NULL, dash_pos, value);
+        }
+        value = doc_null(p, value_pos);
+        if (value == NULL) {
+            return false;
+        }
+        return builder_add(p, b, NULL, dash_pos, value);
+    }
+    c = psr_cur(p);
+    if (c == '-' && psr_sep_at(p, 1u)) {
+        uint32_t content_indent = p->col - 1u;
+        p->has_pending = true;
+        p->pend_indent = content_indent;
+        p->pend_pos = psr_here(p);
+        value = parse_block_seq(p, content_indent, value_depth);
+        if (value == NULL) {
+            return false;
+        }
+        return builder_add(p, b, NULL, dash_pos, value);
+    }
+    if (looks_like_map_entry(p)) {
+        uint32_t content_indent = p->col - 1u;
+        p->has_pending = true;
+        p->pend_indent = content_indent;
+        p->pend_pos = psr_here(p);
+        value = parse_block_map(p, content_indent, value_depth);
+        if (value == NULL) {
+            return false;
+        }
+        return builder_add(p, b, NULL, dash_pos, value);
+    }
+    value = parse_inline_node(p, value_depth);
+    if (value == NULL) {
+        return false;
+    }
+    if (!finish_line(p, "a sequence item")) {
+        return false;
+    }
+    return builder_add(p, b, NULL, dash_pos, value);
+}
+/* ------------------------------------------------------------------ 文档入口 */
+static bool finish_document_tail(lv_psr *p)
+{
+    if (!finish_line(p, "the document root")) {
+        return false;
+    }
+    if (scan_line(p)) {
+        psr_problem(p, p->pend_pos,
+                    "unexpected content at %u:%u: exactly one root node is expected"
+                    " (multi-line scalars are not supported)",
+                    p->pend_pos.line, p->pend_pos.col);
+        return false;
+    }
+    return p->err == TRI_LEGAL;
+}
+
+static lv_doc *parse_document(lv_psr *p)
+{
+    lv_doc *root;
+    unsigned char c;
+
+    if (!scan_line(p)) {
+        if (p->err != TRI_LEGAL) {
+            return NULL;
+        }
+        return doc_null(p, psr_here(p)); /* 空文档 / 只有注释：根为 null */
+    }
+    c = psr_cur(p);
+    if (c == '{' || c == '[') {
+        (void)take_pending(p, NULL);
+        root = parse_flow_value(p, 1u);
+        if (root == NULL) {
+            return NULL;
+        }
+        return finish_document_tail(p) ? root : NULL;
+    }
+    if (c == '-' && psr_sep_at(p, 1u)) {
+        uint32_t indent = p->pend_indent;
+        root = parse_block_seq(p, indent, 1u);
+        if (root == NULL) {
+            return NULL;
+        }
+        return finish_document_tail(p) ? root : NULL;
+    }
+    if (looks_like_map_entry(p)) {
+        uint32_t indent = p->pend_indent;
+        root = parse_block_map(p, indent, 1u);
+        if (root == NULL) {
+            return NULL;
+        }
+        return finish_document_tail(p) ? root : NULL;
+    }
+    (void)take_pending(p, NULL);
+    root = parse_inline_node(p, 1u);
+    if (root == NULL) {
+        return NULL;
+    }
+    return finish_document_tail(p) ? root : NULL;
+}
+
+/* ------------------------------------------------------------------ 公共 API */
+lv_tri lv_doc_parse(lv_arena *a, const char *text, size_t len,
+                    lv_doc **out, lv_pos *pos, const char **msg)
+{
+    lv_psr p;
+    lv_tri pre;
+    lv_pos bad;
+    const char *pre_msg = NULL;
+    lv_doc *root;
+
+    if (pos != NULL) {
+        pos->line = 0u;
+        pos->col = 0u;
+    }
+    if (msg != NULL) {
+        *msg = NULL;
+    }
+    if (out == NULL) {
+        if (msg != NULL) {
+            *msg = "invalid argument: out must be non-NULL";
+        }
+        return TRI_UNDECIDABLE;
+    }
+    *out = NULL;
+    if (a == NULL || text == NULL) {
+        if (msg != NULL) {
+            *msg = "invalid argument: arena and text must be non-NULL";
+        }
+        return TRI_UNDECIDABLE;
+    }
+
+    pre = precheck_input((const unsigned char *)text, len, &bad, &pre_msg);
+    if (pre != TRI_LEGAL) {
+        if (pos != NULL) {
+            *pos = bad;
+        }
+        if (msg != NULL) {
+            *msg = pre_msg;
+        }
+        return pre;
+    }
+
+    memset(&p, 0, sizeof p);
+    p.s = (const unsigned char *)text;
+    p.len = len;
+    p.line = 1u;
+    p.col = 1u;
+    p.a = a;
+    p.err = TRI_LEGAL;
+    if (len >= 3u && p.s[0] == 0xEFu && p.s[1] == 0xBBu && p.s[2] == 0xBFu) {
+        p.off = 3u; /* 跳过 UTF-8 BOM，首字符位置仍为 1:1 */
+    }
+
+    root = parse_document(&p);
+    if (root == NULL) {
+        if (p.err == TRI_LEGAL) {
+            p.err = TRI_UNDECIDABLE;
+            p.err_pos = psr_here(&p);
+            p.msg = "parser stopped without a diagnostic (internal)";
+        }
+        if (pos != NULL) {
+            *pos = p.err_pos;
+        }
+        if (msg != NULL) {
+            *msg = p.msg != NULL ? p.msg : "parse failed";
+        }
+        return p.err;
+    }
+    *out = root;
+    return TRI_LEGAL;
+}
+
+const lv_doc *lv_doc_root(const lv_doc *d)
+{
+    return d;
+}
+
+const lv_doc *lv_doc_get(const lv_doc *node, const char *key)
+{
+    uint32_t i;
+    if (node == NULL || key == NULL || node->kind != NODE_MAP) {
+        return NULL;
+    }
+    for (i = 0u; i < node->count; i++) {
+        if (node->key[i] != NULL && strcmp(node->key[i], key) == 0) {
+            return node->child[i];
+        }
+    }
+    return NULL;
+}
+
+const lv_doc *lv_doc_at(const lv_doc *node, uint32_t index)
+{
+    if (node == NULL || node->kind != NODE_SEQ || index >= node->count) {
+        return NULL;
+    }
+    return node->child[index];
+}
+
+uint32_t lv_doc_count(const lv_doc *node)
+{
+    if (node == NULL) {
+        return 0u;
+    }
+    if (node->kind != NODE_MAP && node->kind != NODE_SEQ) {
+        return 0u;
+    }
+    return node->count;
+}
+
+const char *lv_doc_key_at(const lv_doc *node, uint32_t i)
+{
+    if (node == NULL || node->kind != NODE_MAP || node->key == NULL || i >= node->count) {
+        return NULL;
+    }
+    return node->key[i];
+}
+
+lv_node_kind lv_doc_kind(const lv_doc *node)
+{
+    return node != NULL ? node->kind : NODE_NULL;
+}
+
+lv_pos lv_doc_pos(const lv_doc *node)
+{
+    lv_pos pos;
+    if (node != NULL) {
+        return node->pos;
+    }
+    pos.line = 0u;
+    pos.col = 0u;
+    return pos;
+}
+
+bool lv_doc_as_str(const lv_doc *node, const char **out, size_t *len)
+{
+    if (node == NULL || out == NULL || len == NULL) {
+        return false;
+    }
+    if (node->kind != NODE_SCALAR || node->sclass != LV_SC_STRING) {
+        return false;
+    }
+    *out = node->text;
+    *len = node->text_len;
+    return true;
+}
+
+bool lv_doc_as_u64(const lv_doc *node, uint64_t *out)
+{
+    if (node == NULL || out == NULL) {
+        return false;
+    }
+    if (node->kind != NODE_SCALAR || node->sclass != LV_SC_U64) {
+        return false;
+    }
+    *out = node->u64;
+    return true;
+}
+
+bool lv_doc_as_bool(const lv_doc *node, bool *out)
+{
+    if (node == NULL || out == NULL) {
+        return false;
+    }
+    if (node->kind != NODE_SCALAR || node->sclass != LV_SC_BOOL) {
+        return false;
+    }
+    *out = node->bval;
+    return true;
+}
+
+
+
+
+
+
+
+
 
