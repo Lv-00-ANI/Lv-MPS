@@ -26,10 +26,10 @@
 | `E_NOT_READY` | 30 | `registry.c` transition（合法闭集之外的转移） | **B3** | **已发射** |
 | `E_DRAINING` | 31 | 待定：状态机 | **B5** | 未发射（已排期） |
 | `E_DESTROYED` | 32 | `registry.c` transition（终止态 DESTROYED / FAILED 出发的非法转移） | **B3** | **已发射** |
-| `E_POOL_GONE` | 40 | 待定：资源池不可达 | **B4** | 未发射（已排期） |
-| `E_POOL_EPOCH` | 41 | 待定：池代际不匹配 | **B4** | 未发射（已排期） |
-| `E_POOL_FULL` | 42 | 待定：池容量满 | **B4** | 未发射（已排期） |
-| `E_NOT_POOLABLE` | 43 | 待定：类型不可入池 | **B4** | 未发射（已排期） |
+| `E_POOL_GONE` | 40 | pool.c 四项操作的池可达判定 | B4 | **已发射** |
+| `E_POOL_EPOCH` | 41 | pool.c lookup 的 epoch 分支 | B4 | **已发射** |
+| `E_POOL_FULL` | 42 | pool.c acquire 容量门 | B4 | **已发射** |
+| `E_NOT_POOLABLE` | 43 | pool.c acquire 类型门 | B4 | **已发射** |
 | `E_DEPTH_EXCEEDED` | 50 | 待定：递归深度 | **B3** | 未发射（已排期） |
 | `E_ARENA_FULL` | 51 | `arena.c` alloc 满 / `handle.c` insert 满 / `registry.c` create（arena 不足）/ insert（登记表容量满）/ mg_add_protocol（>64 条或 arena 不足） | B1 / B3 | **已发射** |
 | `E_INTERNAL` | 255 | `registry.c` 非法入参 / id 过长 / 非法 END kind / 非法目标态 / 内部状态损坏 | **B3** | **已发射** |

@@ -2,7 +2,7 @@
  *
  * 纪律：类型只在此声明一次（S15.9）。论域版本 DOMAIN-1。
  *
- * Poolable T = queryable 且 releasable 且 serializable（规格 S6.3）
+ * Poolable T = queryable 且 releasable 且 serializable（规格 S4.5）
  * 非 Poolable 类型不得入池 -> E_NOT_POOLABLE
  * 池容量满 -> E_POOL_FULL（与句柄表的 E_ARENA_FULL 分开）
  * 池代际不匹配 -> E_POOL_EPOCH（与句柄失效的 E_STALE_HANDLE 分开）
@@ -18,7 +18,7 @@ typedef struct lv_pool lv_pool;
 /* epoch 必须是本池的启动代际；池重启后必须用新 epoch 重建 */
 lv_pool *lv_pool_create(lv_arena *a, uint32_t capacity, uint64_t epoch);
 
-/* 声明一个类型是否 Poolable。三个谓词缺一不可（规格 S6.3）。
+/* 声明一个类型是否 Poolable。三个谓词缺一不可（规格 S4.5）。
  * 未声明的类型一律视为非 Poolable。 */
 lv_err lv_pool_declare_type(lv_pool *p, uint32_t type,
                             bool queryable, bool releasable, bool serializable);

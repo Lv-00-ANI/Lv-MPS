@@ -30,13 +30,25 @@ LIB_OBJ := $(patsubst src/%.c,$(BUILD)/%.o,$(LIB_SRC))
 LIB     := $(BUILD)/liblvmps.a
 
 # ---------------------------------------------------------------- lock helpers
+# Stale-lock handling: an aborted/killed build leaves $(LOCK) behind and blocks
+# every later build. The owner PID is recorded inside the lock; if that PID is
+# gone, the lock is stale and is taken over.
 lock-acquire = if ! mkdir "$(LOCK)" 2>/dev/null; then \
 	  echo "[lock] waiting"; i=0; \
 	  while ! mkdir "$(LOCK)" 2>/dev/null; do \
-	    i=$$((i+1)); if [ $$i -gt $(LOCK_SECS) ]; then echo "[lock] timeout"; exit 1; fi; \
+	    i=$((i+1)); \
+	    if [ -f "$(LOCK)/pid" ]; then \
+	      owner=$(cat "$(LOCK)/pid" 2>/dev/null); \
+	      if [ -n "$owner" ] && ! kill -0 "$owner" 2>/dev/null; then \
+	        echo "[lock] stale lock from dead pid $owner, taking over"; \
+	        rm -rf "$(LOCK)" 2>/dev/null; continue; \
+	      fi; \
+	    fi; \
+	    if [ $i -gt $(LOCK_SECS) ]; then echo "[lock] timeout"; exit 1; fi; \
 	    sleep 1; \
 	  done; \
-	fi
+	fi; \
+	echo $$ > "$(LOCK)/pid"
 lock-release = rmdir "$(LOCK)" 2>/dev/null || true
 
 .PHONY: all clean test unit negative adversarial lib-only lock-check
