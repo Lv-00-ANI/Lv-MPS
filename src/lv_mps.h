@@ -86,6 +86,11 @@ typedef struct lv_handletab lv_handletab;
 /* 每张句柄表携带自己的 pool_epoch；insert 时写入句柄，get 时必须匹配。
  * 两张不同 epoch 的表互不接受对方的句柄（防止跨池碰撞）。 */
 /* lv_ht_create 自动分配一个进程内唯一的 pool_epoch（单调递增计数器）。
+ *
+ * 配额耗尽：自动分配域为 [1, UINT64_MAX)。计数器到顶后本函数返回 NULL。
+ * 注意：显式 create_epoch(UINT64_MAX-1) 或 bump_epoch 到高位会把计数器推到顶，
+ *       从而永久耗尽自动配额（这是「显式值也推进计数器」的自然推论）。
+ *       需要继续用自动分配时，只能重启进程（epoch 空间是进程级的）。
  * 理由：硬编码常量会让两张表互相接受对方句柄（跨池碰撞）。
  *       把「调用方须保证 epoch 互不相同」从约定变成机制。
  * 需要指定 epoch 时用 lv_ht_create_epoch。 */
