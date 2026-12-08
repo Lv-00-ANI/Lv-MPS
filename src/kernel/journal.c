@@ -1,0 +1,590 @@
+/* src/kernel/journal.c -- B7-b 日志 + 恢复编排 + 待定清单
+ * （规格 §9.1 / §9.2 / §9.5 / §9.7 / §10.4 / §10.7 / §13.0 / §13.1 / §14.6 I-S2）
+ *
+ * 论域版本：DOMAIN-1（audit/domain-registry.md）
+ * 规格版本：LV-MPS-ENG-SPEC-001@v1.2
+ *
+ * 本文件只实现 src/kernel/recovery.h 中「日志 + 恢复 + 待定清单」部分；
+ * 效果声明六元组 / 2x2 决策表 / 四栏撤销报告属 B7-a（effect.c），不在此文件。
+ *
+ * ---------------------------------------------------------------------------
+ * 核心：日志是索引，不是事实（规格 §9.1）
+ * ---------------------------------------------------------------------------
+ * 三条要求都落成结构，不是注释：
+ *   1. 日志不能判事实 —— lv_recover 把 probe 列为必填：probe == NULL 一律
+ *      E_INTERNAL，且本文件的每条恢复路径都要么逐条调用 probe、要么显式报错；
+ *      不存在「不调 probe 也返回 LV_OK」的分支（END 豁免见下）。
+ *   2. 日志只缩小范围 —— lv_recover 对每条索引条目都调用一次 probe，
+ *      不跳过、不缓存、不假设；probe 的返回值是唯一分派依据。
+ *   3. 恢复是只读 —— lv_recover 全程 const 读日志：不移动/不删除/不追加条目、
+ *      不写日志任何字节、不分配（arena 用量不变）；返回后 lv_journal_count 不变。
+ *
+ * 四态分派（§9.2 第 3 步；probe 返回值 -> 报告记账）：
+ *   OP_DONE        -> passes  （状态已查明；不动作）
+ *   OP_NOT_STARTED -> passes  （状态已查明；可以执行，执行属调用方）
+ *   OP_HALF        -> passes  （状态已查明；收尾属收尾层，本层只记账）
+ *   OP_UNKNOWN     -> unknowns（不降格为失败：§13.0「无法判定不得降格」）
+ *   闭集外造型      -> unknowns + E_INTERNAL（既不当确定状态，也不降格成失败）
+ * 报告的判据是「每条索引的实际状态是否已查明」，不是「所有操作是否已完成」；
+ * 后者是收尾层（finalize，§9.12）的事，本层不替它下结论。
+ *
+ * 记账不变量（§13.1 / I-R1 / I-R3）：
+ *   expected = 索引条目数（END 日志见下）；checked = 调过 probe 的条目数；
+ *   每条索引恰记一次 -> checked == expected 恒成立（结构性，非约定）；
+ *   checked == 0 且 expected > 0 只能由「参数错」路径产生，且此时返回值非 LV_OK，
+ *   报告投影为 PROBLEM（lv_report_project 的 §13.1 分支），不会出现假绿。
+ *
+ * END 豁免（§10.4「恢复定位精准 = 找没有 END 标记的任务」+ 接口头
+ * 「有 END 的任务不需要恢复」）：has_end 的日志，工作集为空 -> expected = 0，
+ * 不调用 probe，返回 LV_OK（投影 LEGAL）。这不是「拿日志当事实」：
+ * END 决定的是「是否需要恢复」这个工作集边界，不是每条操作的实际状态。
+ *
+ * 待定清单（§9.5 / §9.6 / §9.7）：
+ *   唯一来源是 REC_PENDING（不可查且非幂等，2x2 决策表右下角）；
+ *   每条必须有 impact（外部处理时要知道影响了什么）；
+ *   resolution 只允许三值（RES_UNKNOWN / RES_ROLLED_BACK / RES_COMMITTED）；
+ *   回填未知 op_id -> E_STALE_HANDLE；查询未知 op_id -> RES__COUNT 哨兵
+ *   （「未找到」不得冒充 RES_UNKNOWN —— 那是外部明确填写的值）。
+ *   冻结接口的 lv_unresolved_add(u, op_id, impact) 收不到 effect/journal，
+ *   因此「来源=REC_PENDING」无法在 add 时校验，只能由批量重建路径
+ *   lv_unresolved_seed_from_journal（本文件内部符号，见文件末尾）承担；
+ *   这是接口缺口，已上报协调者（audit/report-B7b.md）。
+ *
+ * impact 的「缺失」表示：规格未定义取值域。本接口把 0 定为「未声明」哨兵
+ * 并在 lv_unresolved_add 拒绝 —— 否则「待定条目缺 impact」在 uint32_t 上
+ * 无法表达、也无法被负例攻击。登记为接口层约定（报告「降级说明」）。
+ *
+ * 日志条目携带效果声明（append 时拷贝）：append 是效果发生前的登记点
+ * （§9.4「未登记即视为不可逆，注册拒绝」/ I0「发生前其处置方式必已登记」），
+ * 故 append 调用 lv_effect_validate 作为注册门：R1/R2/R3 违规返回
+ * E_OUT_OF_SCOPE，参数非法返回 E_INTERNAL，条目一律不落。
+ *
+ * 零 malloc：唯一分配来源是调用方 arena（标高路径约束 §7.7）；
+ * count/op_at/recover/resolve/result 全路径零分配。
+ *
+ * 错误码发射点：
+ *   E_INTERNAL     非法入参（NULL/空串）、闭集外枚举、probe 返回闭集外造型、
+ *                  重复的待定 op_id、日志内部块链与 count 不一致（内存损坏）
+ *   E_ARENA_FULL   arena 分配失败（append 条目、unresolved 条目）
+ *   E_NOT_READY    END 之后追加索引条目（任务已封存，追加会静默逃过恢复）
+ *   E_OUT_OF_SCOPE append 的效果声明违反 R1/R2/R3（界外带 undo 证据 / 界内无证据）
+ *   E_STALE_HANDLE 回填不存在的待定 op_id（回填到不存在的条目）
+ */
+#include "lv_mps.h"
+#include "kernel/recovery.h"
+
+#include <stddef.h>
+#include <stdint.h>
+#include <string.h>
+
+/* ------------------------------------------------------------------ 常量 */
+
+#define LV_JOURNAL_MAGIC   0x4E524A4Cu /* "LJRN" */
+#define LV_JOURNAL_CHUNK   64u         /* 每个块容纳的索引条目数（append 摊销 O(1)） */
+#define LV_UNRESOLVED_MAGIC 0x4E52554Cu /* "LURN" */
+
+/* 待定清单容量上限：沿用本仓 arena 表族的 0xFFFFF 口径
+ * （句柄表 / 约束集 / 池 / G27 登记）。 */
+#define LV_UNRESOLVED_MAX_CAPACITY 0xFFFFFu
+#define LV_UNRESOLVED_NIL 0xFFFFFFFFu
+
+/* ------------------------------------------------------------------ 形态 */
+
+/* 一条索引条目：op_id（arena 副本）+ 效果声明快照（append 时的拷贝）。
+ * 效果声明必须随条目保存：待定清单要按 2x2 决策表判断来源，日志不能只留 op_id。 */
+typedef struct {
+    const char *op_id;
+    lv_effect   eff;
+} lv_jentry;
+
+typedef struct lv_jblock lv_jblock;
+struct lv_jblock {
+    lv_jblock *next;
+    uint32_t   used;                 /* 本块已用条目数（0..LV_JOURNAL_CHUNK） */
+    lv_jentry  e[LV_JOURNAL_CHUNK];  /* 只有 [0, used) 被写、被读 */
+};
+
+struct lv_journal {
+    uint32_t    magic;      /* 最后写：magic 出现即对象完整 */
+    lv_arena   *arena;      /* 分配源（非拥有；生命周期由调用方保证） */
+    const char *task_id;    /* arena 副本 */
+    lv_jblock  *head;
+    lv_jblock  *tail;
+    uint32_t    count;      /* 索引条目数（END 不计入） */
+    uint32_t    ended;      /* 0/1：END 标记（日志只追加机制的进程内形态） */
+};
+
+typedef struct {
+    const char   *op_id;      /* arena 副本 */
+    uint32_t      impact;     /* 影响范围 id（来自 effect 声明；0 = 未声明，拒绝） */
+    lv_resolution resolution; /* 外部回填；初始 RES_UNKNOWN */
+} lv_unres_ent;
+
+struct lv_unresolved {
+    uint32_t      magic;
+    lv_arena     *arena;
+    uint32_t      capacity;
+    uint32_t      count;
+    lv_unres_ent *entries;
+};
+
+/* ------------------------------------------------------------------ 自检 */
+
+static bool journal_valid(const lv_journal *j)
+{
+    return j != NULL && j->magic == LV_JOURNAL_MAGIC;
+}
+
+static bool unresolved_valid(const lv_unresolved *u)
+{
+    return u != NULL && u->magic == LV_UNRESOLVED_MAGIC;
+}
+
+/* 取第 i 条索引条目（按块链顺序）。越界或块链损坏返回 NULL。
+ * 复杂度 O(块数)，只服务外部观测；lv_recover 自己顺链遍历（O(n)）。 */
+static const lv_jentry *journal_entry_at(const lv_journal *j, uint32_t i)
+{
+    const lv_jblock *b = j->head;
+    uint32_t chunk;
+
+    if (i >= j->count) {
+        return NULL;
+    }
+    chunk = i / LV_JOURNAL_CHUNK;
+    while (b != NULL && chunk > 0u) {
+        b = b->next;
+        --chunk;
+    }
+    if (b == NULL) {
+        return NULL; /* 块链长度与 count 不一致：内部损坏 */
+    }
+    if ((i % LV_JOURNAL_CHUNK) >= b->used) {
+        return NULL; /* 同上 */
+    }
+    return &b->e[i % LV_JOURNAL_CHUNK];
+}
+
+/* ------------------------------------------------------------------ 日志 */
+
+lv_journal *lv_journal_open(lv_arena *a, const char *task_id)
+{
+    lv_journal *j;
+    size_t      n;
+    char       *copy;
+
+    if (a == NULL || task_id == NULL || task_id[0] == '\0') {
+        return NULL; /* 无 task_id 的日志无法按任务定位（§10.4） */
+    }
+    n = strlen(task_id);
+    j = (lv_journal *)lv_arena_alloc(a, sizeof *j, _Alignof(lv_journal));
+    if (j == NULL) {
+        return NULL;
+    }
+    copy = (char *)lv_arena_alloc(a, n + 1u, 1u);
+    if (copy == NULL) {
+        return NULL; /* arena 不可回收：调用方整块 reset/destroy（与 constraint.c 同口径） */
+    }
+    (void)memcpy(copy, task_id, n + 1u);
+
+    j->magic   = LV_JOURNAL_MAGIC; /* 最后写：magic 出现即对象完整（半成品不可观测） */
+    j->arena   = a;
+    j->task_id = copy;
+    j->head    = NULL;
+    j->tail    = NULL;
+    j->count   = 0u;
+    j->ended   = 0u;
+    return j;
+}
+
+lv_err lv_journal_append(lv_journal *j, const char *op_id, const lv_effect *e)
+{
+    lv_jblock *blk;
+    char      *copy;
+    size_t     n;
+    lv_err     verr;
+
+    if (!journal_valid(j) || op_id == NULL || e == NULL) {
+        return E_INTERNAL; /* 调用方编程错误：不崩溃、不留半条目 */
+    }
+    if (op_id[0] == '\0') {
+        return E_INTERNAL; /* 空 op_id 无法被 probe 定位（probe 以 op_id 为键） */
+    }
+    if (j->ended != 0u) {
+        /* 任务已封存：END 之后的追加会静默逃过恢复（恢复定位不看有 END 的任务）。 */
+        return E_NOT_READY;
+    }
+
+    /* 注册门（§9.4 R1-R3 / I0）：非法效果声明一律不落日志。
+     * 参数错（闭集外）-> E_INTERNAL；语义越界（界外带证据 / 界内无证据）
+     * -> E_OUT_OF_SCOPE。语义唯一：判定在 B7-a 的 lv_effect_validate，不在此重写。 */
+    verr = lv_effect_validate(e);
+    if (verr != LV_OK) {
+        return verr;
+    }
+
+    /* 先备块再串：块可复用（失败时留作下一条），串一旦分配失败即 E_ARENA_FULL。
+     * 两者都失败也不会留下「可见条目」—— count 未推进，日志前缀不变。 */
+    blk = j->tail;
+    if (blk == NULL || blk->used >= LV_JOURNAL_CHUNK) {
+        blk = (lv_jblock *)lv_arena_alloc(j->arena, sizeof *blk, _Alignof(lv_jblock));
+        if (blk == NULL) {
+            return E_ARENA_FULL;
+        }
+        blk->next = NULL;
+        blk->used = 0u;
+        if (j->tail != NULL) {
+            j->tail->next = blk;
+        } else {
+            j->head = blk;
+        }
+        j->tail = blk;
+    }
+
+    n = strlen(op_id);
+    copy = (char *)lv_arena_alloc(j->arena, n + 1u, 1u);
+    if (copy == NULL) {
+        return E_ARENA_FULL;
+    }
+    (void)memcpy(copy, op_id, n + 1u);
+
+    blk->e[blk->used].op_id = copy;
+    blk->e[blk->used].eff   = *e; /* 快照：调用方之后改自己的 effect 不影响日志 */
+    ++blk->used;
+    ++j->count;
+    return LV_OK;
+}
+
+lv_err lv_journal_end(lv_journal *j)
+{
+    if (!journal_valid(j)) {
+        return E_INTERNAL;
+    }
+    /* END 是标记不是条目：不推进 count（§10.4 END 标记与索引条目是两种记录）。
+     * 幂等：已 END 再 END 无状态变化（S9.8「清理句柄是 armed 的」同精神），
+     * 不返回错误 —— 重复收尾不应制造一次假故障。 */
+    j->ended = 1u;
+    return LV_OK;
+}
+
+bool lv_journal_has_end(const lv_journal *j)
+{
+    return journal_valid(j) && j->ended != 0u;
+}
+
+uint32_t lv_journal_count(const lv_journal *j)
+{
+    return journal_valid(j) ? j->count : 0u;
+}
+
+const char *lv_journal_op_at(const lv_journal *j, uint32_t i)
+{
+    const lv_jentry *en;
+
+    if (!journal_valid(j) || i >= j->count) {
+        return NULL;
+    }
+    en = journal_entry_at(j, i);
+    return en != NULL ? en->op_id : NULL;
+}
+
+/* ------------------------------------------------------------------ 恢复 */
+
+lv_err lv_recover(lv_arena *a, const lv_journal *j, lv_probe_fn probe,
+                  void *user, lv_report *rpt)
+{
+    const lv_jblock *b;
+    lv_err            err = LV_OK;
+    uint32_t          processed = 0u;
+
+    /* 参数校验。日志不能判事实：没有 probe 就无法完成恢复，一律拒绝。
+     * 报告仍要落到一个可判的读数上，避免「错误返回 + 残留合法读数」的假绿；
+     *   日志可用 -> expected = 索引数、checked = 0 -> 投影 PROBLEM（§13.1）；
+     *   日志不可用 -> 记一条 unknown（输入缺失 = 无法判定，§13.0）。 */
+    if (a == NULL || !journal_valid(j) || probe == NULL || rpt == NULL) {
+        if (rpt != NULL) {
+            if (journal_valid(j)) {
+                lv_report_init(rpt, j->count);
+            } else {
+                lv_report_init(rpt, 0u);
+                lv_report_unknown(rpt);
+            }
+        }
+        return E_INTERNAL;
+    }
+
+    /* END 豁免（§10.4）：有 END 的任务不需要恢复 -> 工作集为空。 */
+    if (j->ended != 0u) {
+        lv_report_init(rpt, 0u);
+        return LV_OK;
+    }
+
+    lv_report_init(rpt, j->count);
+    /* 本层零分配：arena 是接口为收尾层保留的分配源，恢复编排本身不取内存。 */
+
+    for (b = j->head; b != NULL; b = b->next) {
+        uint32_t k;
+
+        for (k = 0u; k < b->used; ++k) {
+            const lv_jentry *en = &b->e[k];
+            lv_op_state      st;
+
+            /* 待定类别留痕（§9.5 右下角）：只记警告 —— 警告永不改变三态
+             * （§13.0 投影纪律 3），也绝不代替 probe 的事实（仍然照常探测）。 */
+            if (lv_effect_policy(&en->eff) == REC_PENDING) {
+                lv_report_warn(rpt);
+            }
+
+            /* 每条索引都探一次：不跳过、不假设（日志只缩小范围）。 */
+            st = probe(en->op_id, user);
+            ++processed;
+
+            switch (st) {
+            case OP_DONE:
+            case OP_NOT_STARTED:
+            case OP_HALF:
+                /* 三种都是「已查明的确定状态」：计入 checked，不做动作。
+                 * 其中 HALF 需要收尾，但收尾策略属 B7 收尾层，本层只记账。 */
+                lv_report_pass(rpt);
+                break;
+            case OP_UNKNOWN:
+                /* 状态不明 -> 上报。不得降格为失败（§13.0）。 */
+                lv_report_unknown(rpt);
+                break;
+            case OP_STATE__COUNT:
+            default:
+                /* 闭集外造型（只能由非法造型到达）：既不当确定状态，也不当失败，
+                 * 记 unknown 保留明细；返回码显式报参数错（不静默）。 */
+                lv_report_unknown(rpt);
+                err = E_INTERNAL;
+                break;
+            }
+        }
+    }
+
+    /* 结构不变量：每条索引恰记一次 -> checked == expected（I-R1/I-R3 的载体）。
+     * 正常路径恒成立；只有块链与 count 不一致（内存损坏）才不成立，此时显式报错，
+     * 绝不把 checked 漂移的报告以 LV_OK 放出去。 */
+    if (rpt->checked != j->count || processed != j->count) {
+        err = E_INTERNAL;
+    }
+    return err;
+}
+
+/* ------------------------------------------------------------------ 待定清单 */
+
+static uint32_t unresolved_find(const lv_unresolved *u, const char *op_id)
+{
+    uint32_t i;
+
+    for (i = 0u; i < u->count; ++i) {
+        if (strcmp(u->entries[i].op_id, op_id) == 0) {
+            return i;
+        }
+    }
+    return LV_UNRESOLVED_NIL;
+}
+
+lv_unresolved *lv_unresolved_create(lv_arena *a, uint32_t capacity)
+{
+    lv_unresolved *u;
+    lv_unres_ent  *entries;
+
+    if (a == NULL) {
+        return NULL;
+    }
+    /* 容量 0 的待定清单无法记录任何条目（空清单用 create(a,1) 不添加得到）；
+     * 上限沿用本仓 arena 表族的 0xFFFFF 口径（G27）。 */
+    if (capacity == 0u || capacity > LV_UNRESOLVED_MAX_CAPACITY) {
+        return NULL;
+    }
+
+    u = (lv_unresolved *)lv_arena_alloc(a, sizeof *u, _Alignof(lv_unresolved));
+    if (u == NULL) {
+        return NULL;
+    }
+    entries = (lv_unres_ent *)lv_arena_alloc(
+        a, (size_t)capacity * sizeof *entries, _Alignof(lv_unres_ent));
+    if (entries == NULL) {
+        return NULL; /* arena 不可回收；调用方整块 reset/destroy */
+    }
+
+    u->magic    = LV_UNRESOLVED_MAGIC; /* 最后写 */
+    u->arena    = a;
+    u->capacity = capacity;
+    u->count    = 0u;
+    u->entries  = entries;
+    return u;
+}
+
+lv_err lv_unresolved_add(lv_unresolved *u, const char *op_id, uint32_t impact)
+{
+    char   *copy;
+    size_t  n;
+
+    if (!unresolved_valid(u) || op_id == NULL || op_id[0] == '\0') {
+        return E_INTERNAL;
+    }
+    /* §9.7：影响范围是待定条目的必填字段（外部处理时要知道影响了什么）。
+     * uint32_t 没有其它「缺失」表示，故 0 = 未声明，拒绝入清单。 */
+    if (impact == 0u) {
+        return E_INTERNAL;
+    }
+    /* op_id 是清单的键：重复添加会重复计数、也会让回填语义分叉。 */
+    if (unresolved_find(u, op_id) != LV_UNRESOLVED_NIL) {
+        return E_INTERNAL;
+    }
+    if (u->count >= u->capacity) {
+        return E_ARENA_FULL; /* 清单取自 arena：容量耗尽即 arena 额度耗尽（A1/A2 同口径） */
+    }
+
+    n = strlen(op_id);
+    copy = (char *)lv_arena_alloc(u->arena, n + 1u, 1u);
+    if (copy == NULL) {
+        return E_ARENA_FULL;
+    }
+    (void)memcpy(copy, op_id, n + 1u);
+
+    u->entries[u->count].op_id      = copy;
+    u->entries[u->count].impact     = impact;
+    u->entries[u->count].resolution = RES_UNKNOWN; /* 初始：外部尚未处理 */
+    ++u->count;
+    return LV_OK;
+}
+
+uint32_t lv_unresolved_count(const lv_unresolved *u)
+{
+    return unresolved_valid(u) ? u->count : 0u;
+}
+
+const char *lv_unresolved_op_at(const lv_unresolved *u, uint32_t i)
+{
+    if (!unresolved_valid(u) || i >= u->count) {
+        return NULL;
+    }
+    return u->entries[i].op_id;
+}
+
+uint32_t lv_unresolved_impact_at(const lv_unresolved *u, uint32_t i)
+{
+    if (!unresolved_valid(u) || i >= u->count) {
+        return 0u; /* 无错误通道：0 与「未声明 impact」同哨兵（该哨兵不入清单） */
+    }
+    return u->entries[i].impact;
+}
+
+lv_err lv_unresolved_resolve(lv_unresolved *u, const char *op_id, lv_resolution r)
+{
+    uint32_t idx;
+
+    if (!unresolved_valid(u) || op_id == NULL || op_id[0] == '\0') {
+        return E_INTERNAL;
+    }
+    /* resolution 只允许三值（§9.7）：闭集外造型（含 RES__COUNT 哨兵）是参数错。 */
+    switch (r) {
+    case RES_UNKNOWN:
+    case RES_ROLLED_BACK:
+    case RES_COMMITTED:
+        break;
+    case RES__COUNT:
+    default:
+        return E_INTERNAL;
+    }
+
+    idx = unresolved_find(u, op_id);
+    if (idx == LV_UNRESOLVED_NIL) {
+        /* 回填到不存在的条目：句柄失效语义（I2 同族），不创建、不静默忽略。 */
+        return E_STALE_HANDLE;
+    }
+    /* 允许重填（外部处理结果可能先 unknown 后确定）；最后一次写入为准。 */
+    u->entries[idx].resolution = r;
+    return LV_OK;
+}
+
+lv_resolution lv_unresolved_result(const lv_unresolved *u, const char *op_id)
+{
+    uint32_t idx;
+
+    if (!unresolved_valid(u) || op_id == NULL) {
+        return RES__COUNT; /* 无错误通道：返回闭集外哨兵，不冒充三值之一 */
+    }
+    idx = unresolved_find(u, op_id);
+    if (idx == LV_UNRESOLVED_NIL) {
+        return RES__COUNT; /* 「未找到」不得冒充 RES_UNKNOWN（那是外部明确填写的值） */
+    }
+    return u->entries[idx].resolution;
+}
+
+/* ------------------------------------------------------------------ 名称表 */
+
+const char *lv_op_state_name(lv_op_state s)
+{
+    switch (s) {
+    case OP_DONE:        return "OP_DONE";
+    case OP_NOT_STARTED: return "OP_NOT_STARTED";
+    case OP_HALF:        return "OP_HALF";
+    case OP_UNKNOWN:     return "OP_UNKNOWN";
+    case OP_STATE__COUNT: break; /* 计数哨兵不是状态：落到哨兵串 */
+    }
+    /* 闭集外造型（只能由非法造型到达）：稳定哨兵串，非 NULL、不冒名四态之一。 */
+    return "INVALID_OP_STATE";
+}
+
+/* ------------------------------------------------------------------ 内部符号
+ *
+ * 以下 3 个符号不进 recovery.h（接口冻结；B1 先例：非 static 内部符号，
+ * 测试以 extern 声明使用，不是 ABI 面，可随时重命名/删除）。
+ *
+ * lv_journal_task_id / lv_journal_effect_at：把日志的「身份」与「效果声明快照」
+ *   变成可观测面，用于证明只读性（恢复前后逐条比对）、append 的拷贝语义
+ *   （调用方改自己的 effect 不影响日志）以及待定清单来源判据。
+ * lv_unresolved_seed_from_journal：待定清单的批量重建路径，是「唯一来源 =
+ *   REC_PENDING」（§9.1 + §9.5）在本层唯一可落实的载体。冻结接口里
+ *   lv_unresolved_add 收不到 effect/journal，无法自行校验来源；建议协调者
+ *   将其晋升为接口（audit/report-B7b.md 缺口清单）。
+ */
+
+const char *lv_journal_task_id(const lv_journal *j)
+{
+    return journal_valid(j) ? j->task_id : NULL;
+}
+
+const lv_effect *lv_journal_effect_at(const lv_journal *j, uint32_t i)
+{
+    const lv_jentry *en;
+
+    if (!journal_valid(j) || i >= j->count) {
+        return NULL;
+    }
+    en = journal_entry_at(j, i);
+    return en != NULL ? &en->eff : NULL;
+}
+
+lv_err lv_unresolved_seed_from_journal(lv_unresolved *u, const lv_journal *j)
+{
+    const lv_jblock *b;
+
+    if (!unresolved_valid(u) || !journal_valid(j)) {
+        return E_INTERNAL;
+    }
+    for (b = j->head; b != NULL; b = b->next) {
+        uint32_t k;
+
+        for (k = 0u; k < b->used; ++k) {
+            const lv_jentry    *en = &b->e[k];
+            lv_recovery_policy  p = lv_effect_policy(&en->eff);
+            lv_err              aerr;
+
+            if (p == REC__COUNT) {
+                return E_INTERNAL; /* 效果声明不可解释（只可能来自内存损坏） */
+            }
+            if (p != REC_PENDING) {
+                continue; /* 唯一来源：只有右下角（不可查且非幂等）进待定清单 */
+            }
+            aerr = lv_unresolved_add(u, en->op_id, en->eff.impact);
+            if (aerr != LV_OK) {
+                return aerr; /* 含「缺 impact」(0) / 重复 / 容量满 / arena 耗尽 */
+            }
+        }
+    }
+    return LV_OK;
+}

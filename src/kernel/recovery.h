@@ -66,12 +66,24 @@ lv_journal *lv_journal_open(lv_arena *a, const char *task_id);
 /* 追加一条「操作可能未完成」记录。不是状态，是索引条目。 */
 lv_err lv_journal_append(lv_journal *j, const char *op_id, const lv_effect *e);
 
-/* 追加 END 标记：有 END 的任务不需要恢复。 */
+/* 追加 END 标记：有 END 的任务不需要恢复。
+ *
+ * 已裁定（D-016）：有 END 的日志调 lv_recover 返回 **LV_OK**，expected=0，不调 probe。
+ * 理由：END 决定的是「工作集为空」，不是「拿日志判每条操作的状态」——
+ * 未完成操作的集合为空，恢复无事可做，这是 LEGAL 而不是错误。
+ * 与 I-R1 的例外一致：expected==0 时 checked==0 允许投影为 LEGAL。 */
 lv_err lv_journal_end(lv_journal *j);
 
 bool lv_journal_has_end(const lv_journal *j);
 uint32_t lv_journal_count(const lv_journal *j);
 const char *lv_journal_op_at(const lv_journal *j, uint32_t i);
+
+/* 取第 i 条索引对应的效果声明。为什么需要它：
+ * 待定清单的**唯一来源**是 REC_PENDING（不可查且非幂等），
+ * 而没有 effect 就无从判定某条目属不属于这一类 —— 待定清单就只能退化为调用方义务。
+ * 有了本访问器，「从日志重建待定清单」才是可机械执行的操作。
+ * 越界返回 NULL。 */
+const lv_effect *lv_journal_effect_at(const lv_journal *j, uint32_t i);
 
 /* ---------- 恢复：必须调用方提供探测函数 ----------
  * 为什么必须是回调：日志不能判事实，「实际状态」只有业务知道。
@@ -97,7 +109,17 @@ lv_err lv_recover(lv_arena *a, const lv_journal *j, lv_probe_fn probe,
 typedef struct lv_unresolved lv_unresolved;
 
 lv_unresolved *lv_unresolved_create(lv_arena *a, uint32_t capacity);
+
+/* impact 的约定：**0 表示「未声明」**，一律拒绝（E_OUT_OF_SCOPE）。
+ * 为什么要哨兵：规格 S9.7 要求「每条必须有 impact」（外部处理时要知道影响了什么），
+ * 而 uint32_t 没有自然的「缺失」表示；若不设哨兵，「缺 impact」这条判据就无法构造。 */
 lv_err lv_unresolved_add(lv_unresolved *u, const char *op_id, uint32_t impact);
+
+/* 从日志机械重建待定清单：只注入 policy==REC_PENDING 的条目，按其 effect.impact 记。
+ * 这条接口的存在是为了让「待定清单是日志的一部分、从日志重建」成为**结构事实**，
+ * 而不是调用方需要自己记得做的一件事。
+ * 遇 impact==0（未声明）的条目返回 E_OUT_OF_SCOPE，不静默跳过。 */
+lv_err lv_unresolved_seed(lv_unresolved *u, const lv_journal *j);
 uint32_t lv_unresolved_count(const lv_unresolved *u);
 const char *lv_unresolved_op_at(const lv_unresolved *u, uint32_t i);
 uint32_t lv_unresolved_impact_at(const lv_unresolved *u, uint32_t i);

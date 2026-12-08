@@ -64,3 +64,5 @@
 | G38 | S1.4 A 步 | A 起点无合法枚举值 | 用 BOOT__COUNT 哨兵；step_name(哨兵)=A_START | 待补 |
 | G39 | S8.9 | 提交门是否强制四判据全绿未写 | 本层不发明：只要求 A0-A3 无 PROBLEM，UNDECIDABLE 不阻断 | 待补 |
 | G40 | S8.9 F 步 | F 的逆是「反向提交」（不在上下文内），但 abort 直觉上是「任一步可回滚」 | 裁定：committed 后 abort 返回 E_NOT_READY，不假装可逆 | 已裁定 |
+| G41 | S9.7 | unresolved_entry 五字段与接口三字段的差异（status 恒 pending、reason 由 policy 表达） | 类型与派生表达已覆盖，登记 | 已裁定 |
+| G42 | S10.7 | 半条记录丢弃属磁盘读取层，纯内存日志无表示 | 边界登记 | 待补 |
