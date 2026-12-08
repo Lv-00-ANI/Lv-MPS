@@ -45,14 +45,15 @@
  *   resolution 只允许三值（RES_UNKNOWN / RES_ROLLED_BACK / RES_COMMITTED）；
  *   回填未知 op_id -> E_STALE_HANDLE；查询未知 op_id -> RES__COUNT 哨兵
  *   （「未找到」不得冒充 RES_UNKNOWN —— 那是外部明确填写的值）。
- *   冻结接口的 lv_unresolved_add(u, op_id, impact) 收不到 effect/journal，
- *   因此「来源=REC_PENDING」无法在 add 时校验，只能由批量重建路径
- *   lv_unresolved_seed_from_journal（本文件内部符号，见文件末尾）承担；
- *   这是接口缺口，已上报协调者（audit/report-B7b.md）。
+ *   lv_unresolved_add(u, op_id, impact) 收不到 effect/journal，因此「来源 =
+ *   REC_PENDING」无法在 add 时校验；批量重建路径 lv_unresolved_seed(u, j)
+ *   补上了这个结构缺口（只注入 policy==REC_PENDING 的条目，按 effect.impact 记），
+ *   配套的 lv_journal_effect_at 让「从日志重建」成为可机械执行的操作
+ *   （协调者裁决，见 recovery.h 注释与 audit/report-B7b.md）。
  *
- * impact 的「缺失」表示：规格未定义取值域。本接口把 0 定为「未声明」哨兵
- * 并在 lv_unresolved_add 拒绝 —— 否则「待定条目缺 impact」在 uint32_t 上
- * 无法表达、也无法被负例攻击。登记为接口层约定（报告「降级说明」）。
+ * impact 的「缺失」表示：规格未定义取值域。协调者裁定把 0 定为「未声明」哨兵，
+ * lv_unresolved_add 与 lv_unresolved_seed 一律拒绝（E_OUT_OF_SCOPE）——
+ * 否则「待定条目缺 impact」在 uint32_t 上无法表达、也无法被负例攻击。
  *
  * 日志条目携带效果声明（append 时拷贝）：append 是效果发生前的登记点
  * （§9.4「未登记即视为不可逆，注册拒绝」/ I0「发生前其处置方式必已登记」），
@@ -67,7 +68,8 @@
  *                  重复的待定 op_id、日志内部块链与 count 不一致（内存损坏）
  *   E_ARENA_FULL   arena 分配失败（append 条目、unresolved 条目）
  *   E_NOT_READY    END 之后追加索引条目（任务已封存，追加会静默逃过恢复）
- *   E_OUT_OF_SCOPE append 的效果声明违反 R1/R2/R3（界外带 undo 证据 / 界内无证据）
+ *   E_OUT_OF_SCOPE append 的效果声明违反 R1/R2/R3（界外带 undo 证据 / 界内无证据）；
+ *                  待定条目 impact == 0（未声明影响范围）
  *   E_STALE_HANDLE 回填不存在的待定 op_id（回填到不存在的条目）
  */
 #include "lv_mps.h"
@@ -287,6 +289,17 @@ const char *lv_journal_op_at(const lv_journal *j, uint32_t i)
     return en != NULL ? en->op_id : NULL;
 }
 
+const lv_effect *lv_journal_effect_at(const lv_journal *j, uint32_t i)
+{
+    const lv_jentry *en;
+
+    if (!journal_valid(j) || i >= j->count) {
+        return NULL;
+    }
+    en = journal_entry_at(j, i);
+    return en != NULL ? &en->eff : NULL;
+}
+
 /* ------------------------------------------------------------------ 恢复 */
 
 lv_err lv_recover(lv_arena *a, const lv_journal *j, lv_probe_fn probe,
@@ -425,9 +438,10 @@ lv_err lv_unresolved_add(lv_unresolved *u, const char *op_id, uint32_t impact)
         return E_INTERNAL;
     }
     /* §9.7：影响范围是待定条目的必填字段（外部处理时要知道影响了什么）。
-     * uint32_t 没有其它「缺失」表示，故 0 = 未声明，拒绝入清单。 */
+     * uint32_t 没有其它「缺失」表示，故 0 = 未声明，一律拒绝（协调者裁定
+     * 用 E_OUT_OF_SCOPE：这是「声明不完整」的明确越界，不是参数造型错）。 */
     if (impact == 0u) {
-        return E_INTERNAL;
+        return E_OUT_OF_SCOPE;
     }
     /* op_id 是清单的键：重复添加会重复计数、也会让回填语义分叉。 */
     if (unresolved_find(u, op_id) != LV_UNRESOLVED_NIL) {
@@ -514,6 +528,44 @@ lv_resolution lv_unresolved_result(const lv_unresolved *u, const char *op_id)
     return u->entries[idx].resolution;
 }
 
+/* ------------------------------------------------------------------ 从日志重建待定清单 */
+
+/* 唯一来源 = REC_PENDING（§9.5 决策表右下角；§9.1「待定清单是日志的一部分」）。
+ * 只注入 policy == REC_PENDING 的条目，按其 effect.impact 记录；其余三格跳过
+ * （跳过是「不属于待定」的确定判定，不是「拿不准所以略过」）。
+ * 遇 impact == 0（未声明）返回 E_OUT_OF_SCOPE，且**不静默跳过**——add 失败即返回，
+ * 已注入的条目保留（arena 不可回滚；调用方整块 reset/destroy）。
+ * 失败码透传：缺 impact -> E_OUT_OF_SCOPE；重复/容量/arena -> 各自码。 */
+lv_err lv_unresolved_seed(lv_unresolved *u, const lv_journal *j)
+{
+    const lv_jblock *b;
+
+    if (!unresolved_valid(u) || !journal_valid(j)) {
+        return E_INTERNAL;
+    }
+    for (b = j->head; b != NULL; b = b->next) {
+        uint32_t k;
+
+        for (k = 0u; k < b->used; ++k) {
+            const lv_jentry   *en = &b->e[k];
+            lv_recovery_policy p = lv_effect_policy(&en->eff);
+            lv_err             aerr;
+
+            if (p == REC__COUNT) {
+                return E_INTERNAL; /* 效果声明不可解释（只可能来自内存损坏） */
+            }
+            if (p != REC_PENDING) {
+                continue; /* 唯一来源：只有右下角（不可查且非幂等）进待定清单 */
+            }
+            aerr = lv_unresolved_add(u, en->op_id, en->eff.impact);
+            if (aerr != LV_OK) {
+                return aerr; /* 含「缺 impact」(0) 的 E_OUT_OF_SCOPE：不静默跳过 */
+            }
+        }
+    }
+    return LV_OK;
+}
+
 /* ------------------------------------------------------------------ 名称表 */
 
 const char *lv_op_state_name(lv_op_state s)
@@ -531,60 +583,14 @@ const char *lv_op_state_name(lv_op_state s)
 
 /* ------------------------------------------------------------------ 内部符号
  *
- * 以下 3 个符号不进 recovery.h（接口冻结；B1 先例：非 static 内部符号，
+ * lv_journal_task_id 不进 recovery.h（接口冻结；B1 先例：非 static 内部符号，
  * 测试以 extern 声明使用，不是 ABI 面，可随时重命名/删除）。
- *
- * lv_journal_task_id / lv_journal_effect_at：把日志的「身份」与「效果声明快照」
- *   变成可观测面，用于证明只读性（恢复前后逐条比对）、append 的拷贝语义
- *   （调用方改自己的 effect 不影响日志）以及待定清单来源判据。
- * lv_unresolved_seed_from_journal：待定清单的批量重建路径，是「唯一来源 =
- *   REC_PENDING」（§9.1 + §9.5）在本层唯一可落实的载体。冻结接口里
- *   lv_unresolved_add 收不到 effect/journal，无法自行校验来源；建议协调者
- *   将其晋升为接口（audit/report-B7b.md 缺口清单）。
+ * 读点用途：把日志身份变成可观测面，用于证明 task_id 是 arena 拷贝而不是别名。
+ * （效果声明访问器 lv_journal_effect_at 与批量重建入口 lv_unresolved_seed
+ *   已由协调者晋升为接口，见 recovery.h。）
  */
 
 const char *lv_journal_task_id(const lv_journal *j)
 {
     return journal_valid(j) ? j->task_id : NULL;
-}
-
-const lv_effect *lv_journal_effect_at(const lv_journal *j, uint32_t i)
-{
-    const lv_jentry *en;
-
-    if (!journal_valid(j) || i >= j->count) {
-        return NULL;
-    }
-    en = journal_entry_at(j, i);
-    return en != NULL ? &en->eff : NULL;
-}
-
-lv_err lv_unresolved_seed_from_journal(lv_unresolved *u, const lv_journal *j)
-{
-    const lv_jblock *b;
-
-    if (!unresolved_valid(u) || !journal_valid(j)) {
-        return E_INTERNAL;
-    }
-    for (b = j->head; b != NULL; b = b->next) {
-        uint32_t k;
-
-        for (k = 0u; k < b->used; ++k) {
-            const lv_jentry    *en = &b->e[k];
-            lv_recovery_policy  p = lv_effect_policy(&en->eff);
-            lv_err              aerr;
-
-            if (p == REC__COUNT) {
-                return E_INTERNAL; /* 效果声明不可解释（只可能来自内存损坏） */
-            }
-            if (p != REC_PENDING) {
-                continue; /* 唯一来源：只有右下角（不可查且非幂等）进待定清单 */
-            }
-            aerr = lv_unresolved_add(u, en->op_id, en->eff.impact);
-            if (aerr != LV_OK) {
-                return aerr; /* 含「缺 impact」(0) / 重复 / 容量满 / arena 耗尽 */
-            }
-        }
-    }
-    return LV_OK;
 }

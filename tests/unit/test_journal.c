@@ -1,0 +1,911 @@
+/* tests/unit/test_journal.c -- B7-b 日志 + 恢复编排 + 待定清单单元测试
+ * （规格 §9.1 / §9.2 / §9.5 / §9.6 / §9.7 / §10.4 / §13.0 / §13.1 / §14.6 I-S2）
+ *
+ * 覆盖（src/kernel/recovery.h 中本包负责的全部函数）：
+ *   lv_journal_open / append / end / has_end / count / op_at / effect_at
+ *   lv_recover
+ *   lv_unresolved_create / add / seed / count / op_at / impact_at / resolve / result
+ *   lv_op_state_name
+ *   （效果声明/决策表/四栏报告 9 个函数属 B7-a，在 test_effect.c 覆盖）
+ *
+ * 三条「日志是索引，不是事实」判据（§9.1）：
+ *   A. 无 probe 回调 -> 必失败（E_INTERNAL），报告不得是「通过」；
+ *   B. 每条索引都调一次 probe：调用数 == 条目数 == expected == checked，
+ *      顺序与 op_id 一一对应，user 指针原样传递；
+ *   C. 恢复只读：恢复前后条数 / END 标记 / op_id 指针 / 效果快照 / arena 用量
+ *      全部不变；连续两次恢复读数完全相同。
+ *
+ * 四态分派与三态投影（§9.2 / §13.0 / §13.1 / I-R1 / I-R3）：
+ *   DONE / NOT_STARTED / HALF -> passes；UNKNOWN -> unknowns；闭集外 ->
+ *   unknowns + E_INTERNAL。checked == expected 恒成立；expected=0 时 LEGAL
+ *   合法；UNKNOWN 不得降格为失败（project == UNDECIDABLE 而不是 PROBLEM）。
+ *   报告判据是「每条索引的实际状态是否已查明」，不是「所有操作是否已完成」。
+ *
+ * 待定清单（§9.5 / §9.6 / §9.7）：
+ *   唯一来源 = REC_PENDING：用 2x2 四格驱动验证只有右下角进清单；
+ *   缺 impact（0）必拒绝 E_OUT_OF_SCOPE 且不静默跳过；resolution 三值闭集；
+ *   回填未知 op_id -> E_STALE_HANDLE；查询未知 op_id -> RES__COUNT 哨兵。
+ *
+ * 内部诊断面（见 src/kernel/journal.c 末尾；B1 先例：测试以 extern 声明使用，
+ * 不是 ABI 面）：lv_journal_task_id。
+ */
+#include "lv_mps.h"
+#include "kernel/recovery.h"
+
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+
+extern const char *lv_journal_task_id(const lv_journal *j);
+
+static int g_checks;
+static int g_failures;
+
+#define CHECK(cond)                                                          \
+    do {                                                                     \
+        g_checks++;                                                          \
+        if (!(cond)) {                                                       \
+            g_failures++;                                                    \
+            (void)fprintf(stderr, "FAIL %s:%d: %s\n", __FILE__, __LINE__,     \
+                          #cond);                                            \
+        }                                                                    \
+    } while (0)
+
+#define CHECK_ERR(expr, want)                                                \
+    do {                                                                     \
+        lv_err got_ = (expr);                                                \
+        g_checks++;                                                          \
+        if (got_ != (want)) {                                                \
+            g_failures++;                                                    \
+            (void)fprintf(stderr, "FAIL %s:%d: %s -> %s, want %s\n",          \
+                          __FILE__, __LINE__, #expr, lv_err_name(got_),       \
+                          lv_err_name(want));                                \
+        }                                                                    \
+    } while (0)
+
+/* ------------------------------------------------------------------ 工具 */
+
+#define PROBE_MAX 16u
+
+typedef struct {
+    lv_op_state states[PROBE_MAX];
+    uint32_t    n; /* 前 n 条按 states[i] 返回，其余 OP_UNKNOWN */
+    uint32_t    calls;
+    const char *seen[PROBE_MAX];
+    void       *want_user;
+    bool        user_mismatch;
+} probe_ctx;
+
+static void probe_init(probe_ctx *c, void *want_user)
+{
+    (void)memset(c, 0, sizeof *c);
+    c->want_user = want_user;
+}
+
+static void probe_plan(probe_ctx *c, const lv_op_state *states, uint32_t n)
+{
+    uint32_t i;
+
+    (void)memset(c, 0, sizeof *c);
+    for (i = 0u; i < n && i < PROBE_MAX; ++i) {
+        c->states[i] = states[i];
+    }
+    c->n = n;
+}
+
+/* probe 回调：只返回测试脚本安排的读数；把收到的 op_id 与 user 留给断言。 */
+static lv_op_state probe_run(const char *op_id, void *user)
+{
+    probe_ctx *c = (probe_ctx *)user;
+    lv_op_state st;
+
+    if (c == NULL) {
+        return OP_UNKNOWN;
+    }
+    if (c->want_user != NULL && user != c->want_user) {
+        c->user_mismatch = true;
+    }
+    if (c->calls < PROBE_MAX) {
+        c->seen[c->calls] = op_id;
+    }
+    st = (c->calls < c->n) ? c->states[c->calls] : OP_UNKNOWN;
+    ++c->calls;
+    return st;
+}
+
+static lv_arena *mk_arena(void)
+{
+    lv_arena *a = lv_arena_create(1u << 20);
+
+    CHECK(a != NULL);
+    return a;
+}
+
+/* 合法效果声明（经 lv_effect_validate 的注册门）：
+ *   界内必须带 has_undo_proof；界外必须不带（R1/R2/R3）。 */
+static lv_effect eff_in(lv_eff_kind k, bool queryable, bool idempotent, uint32_t impact)
+{
+    lv_effect e;
+
+    (void)memset(&e, 0, sizeof e);
+    e.kind           = k;
+    e.queryable      = queryable;
+    e.idempotent     = idempotent;
+    e.boundary       = BOUNDARY_IN;
+    e.impact         = impact;
+    e.has_undo_proof = true;
+    return e;
+}
+
+static lv_effect eff_out(lv_eff_kind k, bool queryable, bool idempotent, uint32_t impact)
+{
+    lv_effect e;
+
+    (void)memset(&e, 0, sizeof e);
+    e.kind           = k;
+    e.queryable      = queryable;
+    e.idempotent     = idempotent;
+    e.boundary       = BOUNDARY_OUT;
+    e.impact         = impact;
+    e.has_undo_proof = false;
+    return e;
+}
+
+static bool eff_eq(const lv_effect *a, const lv_effect *b)
+{
+    return a != NULL && b != NULL
+        && a->kind == b->kind
+        && a->queryable == b->queryable
+        && a->idempotent == b->idempotent
+        && a->boundary == b->boundary
+        && a->impact == b->impact
+        && a->has_undo_proof == b->has_undo_proof;
+}
+
+static lv_journal *mk_journal(lv_arena *a, const char *task)
+{
+    lv_journal *j = lv_journal_open(a, task);
+
+    CHECK(j != NULL);
+    return j;
+}
+
+static void add_eff(lv_journal *j, const char *op, lv_effect e)
+{
+    CHECK_ERR(lv_journal_append(j, op, &e), LV_OK);
+}
+
+/* 报告读数：I-R3（checked == passes + failures + unknowns）。 */
+static bool report_consistent(const lv_report *r)
+{
+    return r->checked == r->passes + r->failures + r->unknowns;
+}
+
+/* 先写成一个已知读数，防「未初始化」干扰断言。 */
+static void report_reset(lv_report *r)
+{
+    lv_report_init(r, 0u);
+}
+
+/* ------------------------------------------------------------------ 日志：创建/追加 */
+
+static void test_journal_open_validation(void)
+{
+    lv_arena   *a = mk_arena();
+    lv_arena   *tiny;
+    lv_journal *j;
+    char        buf[32];
+
+    CHECK(lv_journal_open(NULL, "task") == NULL);
+    CHECK(lv_journal_open(a, NULL) == NULL);
+    CHECK(lv_journal_open(a, "") == NULL);
+
+    /* arena 不足 -> NULL（不是「半成品对象」） */
+    tiny = lv_arena_create(0u);
+    CHECK(tiny != NULL);
+    CHECK(lv_journal_open(tiny, "task") == NULL);
+    lv_arena_destroy(tiny);
+
+    j = lv_journal_open(a, "task.open");
+    CHECK(j != NULL);
+    CHECK(lv_journal_count(j) == 0u);
+    CHECK(!lv_journal_has_end(j));
+    CHECK(lv_journal_op_at(j, 0u) == NULL);
+    CHECK(lv_journal_op_at(j, 1u) == NULL);
+    CHECK(lv_journal_effect_at(j, 0u) == NULL);
+    CHECK(strcmp(lv_journal_task_id(j), "task.open") == 0);
+
+    /* task_id 是 arena 拷贝：调用方缓冲后续改动不影响日志身份 */
+    (void)strncpy(buf, "task.dup", sizeof buf - 1u);
+    buf[sizeof buf - 1u] = '\0';
+    {
+        lv_journal *j2 = lv_journal_open(a, buf);
+
+        CHECK(j2 != NULL);
+        buf[0] = 'X';
+        CHECK(strcmp(lv_journal_task_id(j2), "task.dup") == 0);
+    }
+    lv_arena_destroy(a);
+}
+
+static void test_append_and_observers(void)
+{
+    lv_arena   *a = mk_arena();
+    lv_journal *j = mk_journal(a, "task.append");
+    lv_effect   e0 = eff_in(EFF_ATOMIC_REPLACE, true, true, 11u);
+    lv_effect   e1 = eff_out(EFF_NET, false, false, 12u);
+    lv_effect   e2 = eff_in(EFF_FILE_WRITE, true, false, 13u);
+    lv_effect   e2_orig = e2;
+    char        name[32];
+
+    CHECK_ERR(lv_journal_append(j, "op.0", &e0), LV_OK);
+    CHECK(lv_journal_count(j) == 1u);
+    CHECK(strcmp(lv_journal_op_at(j, 0u), "op.0") == 0);
+    CHECK(eff_eq(lv_journal_effect_at(j, 0u), &e0));
+
+    /* op_id 是 arena 拷贝：调用方缓冲改动不影响索引 */
+    (void)strncpy(name, "op.keep", sizeof name - 1u);
+    name[sizeof name - 1u] = '\0';
+    CHECK_ERR(lv_journal_append(j, name, &e1), LV_OK);
+    name[0] = 'Z';
+    CHECK(strcmp(lv_journal_op_at(j, 1u), "op.keep") == 0);
+
+    /* 效果声明是 append 时的快照：调用方之后改自己的 effect 不影响日志 */
+    CHECK_ERR(lv_journal_append(j, "op.2", &e2), LV_OK);
+    e2.impact = 999u;
+    e2.queryable = false;
+    CHECK(eff_eq(lv_journal_effect_at(j, 2u), &e2_orig));
+
+    CHECK(lv_journal_count(j) == 3u);
+    CHECK(lv_journal_effect_at(j, 3u) == NULL);
+
+    /* 非法入参：不崩溃、不落条目 */
+    CHECK_ERR(lv_journal_append(NULL, "op.x", &e0), E_INTERNAL);
+    CHECK_ERR(lv_journal_append(j, NULL, &e0), E_INTERNAL);
+    CHECK_ERR(lv_journal_append(j, "op.x", NULL), E_INTERNAL);
+    CHECK_ERR(lv_journal_append(j, "", &e0), E_INTERNAL);
+    CHECK(lv_journal_count(j) == 3u);
+    lv_arena_destroy(a);
+}
+
+/* append 是效果发生前的登记点（§9.4 / I0）：非法效果声明一律不落日志。 */
+static void test_append_registration_gate(void)
+{
+    lv_arena   *a = mk_arena();
+    lv_journal *j = mk_journal(a, "task.gate");
+    lv_effect   good = eff_in(EFF_ATOMIC_REPLACE, true, true, 1u);
+    lv_effect   bad_kind = eff_in(EFF_NET, true, true, 1u);
+    lv_effect   bad_boundary = eff_in(EFF_NET, true, true, 1u);
+    lv_effect   out_with_proof = eff_out(EFF_NET, false, false, 1u);
+    lv_effect   in_without_proof = eff_in(EFF_MEMORY, true, true, 1u);
+
+    bad_kind.kind = (lv_eff_kind)99;
+    bad_boundary.boundary = (lv_boundary)7;
+    out_with_proof.has_undo_proof = true;      /* R1/R2：界外不得带 undo 证据 */
+    in_without_proof.has_undo_proof = false;   /* R3：界内必须有证据 */
+
+    CHECK_ERR(lv_journal_append(j, "op.badkind", &bad_kind), E_INTERNAL);
+    CHECK_ERR(lv_journal_append(j, "op.badboundary", &bad_boundary), E_INTERNAL);
+    CHECK_ERR(lv_journal_append(j, "op.outproof", &out_with_proof), E_OUT_OF_SCOPE);
+    CHECK_ERR(lv_journal_append(j, "op.inproof", &in_without_proof), E_OUT_OF_SCOPE);
+    CHECK(lv_journal_count(j) == 0u);
+
+    /* 对照组：合法声明必须能登记（否则上四条是「恒拒绝」） */
+    CHECK_ERR(lv_journal_append(j, "op.good", &good), LV_OK);
+    CHECK(lv_journal_count(j) == 1u);
+    lv_arena_destroy(a);
+}
+
+static void test_end_semantics(void)
+{
+    lv_arena   *a = mk_arena();
+    lv_journal *j = mk_journal(a, "task.end");
+    lv_effect   e = eff_in(EFF_ATOMIC_REPLACE, true, true, 5u);
+
+    add_eff(j, "op.0", e);
+    add_eff(j, "op.1", e);
+    CHECK(!lv_journal_has_end(j));
+
+    CHECK_ERR(lv_journal_end(j), LV_OK);
+    CHECK(lv_journal_has_end(j));
+    CHECK(lv_journal_count(j) == 2u); /* END 是标记不是条目 */
+
+    /* 幂等：重复收尾不制造假故障、不改变任何读数 */
+    CHECK_ERR(lv_journal_end(j), LV_OK);
+    CHECK(lv_journal_has_end(j));
+    CHECK(lv_journal_count(j) == 2u);
+    CHECK(lv_journal_op_at(j, 2u) == NULL);
+
+    /* END 之后追加：任务已封存，追加会静默逃过恢复（恢复定位不看有 END 的任务） */
+    CHECK_ERR(lv_journal_append(j, "op.late", &e), E_NOT_READY);
+    CHECK(lv_journal_count(j) == 2u);
+
+    /* NULL 观测面：无错误通道的接口不崩溃、不冒名 */
+    CHECK_ERR(lv_journal_end(NULL), E_INTERNAL);
+    CHECK(!lv_journal_has_end(NULL));
+    CHECK(lv_journal_count(NULL) == 0u);
+    CHECK(lv_journal_op_at(NULL, 0u) == NULL);
+    CHECK(lv_journal_effect_at(NULL, 0u) == NULL);
+    CHECK(lv_journal_task_id(NULL) == NULL);
+    lv_arena_destroy(a);
+}
+
+static void test_append_many_chunks(void)
+{
+    lv_arena   *a = mk_arena();
+    lv_journal *j = mk_journal(a, "task.chunks");
+    char        op[32];
+    char        want[32];
+    uint32_t    i;
+
+    /* 跨 LV_JOURNAL_CHUNK（64）块的顺序性：150 > 2*64 */
+    for (i = 0u; i < 150u; ++i) {
+        lv_effect e = eff_in(EFF_ATOMIC_REPLACE, true, true, i + 1u);
+
+        (void)snprintf(op, sizeof op, "op.%03u", (unsigned)i);
+        CHECK_ERR(lv_journal_append(j, op, &e), LV_OK);
+    }
+    CHECK(lv_journal_count(j) == 150u);
+    for (i = 0u; i < 150u; ++i) {
+        (void)snprintf(want, sizeof want, "op.%03u", (unsigned)i);
+        CHECK(lv_journal_op_at(j, i) != NULL);
+        CHECK(strcmp(lv_journal_op_at(j, i), want) == 0);
+    }
+    CHECK(lv_journal_op_at(j, 150u) == NULL);
+    CHECK(lv_journal_effect_at(j, 149u) != NULL);
+    lv_arena_destroy(a);
+}
+
+static void test_arena_exhaustion_atomic(void)
+{
+    lv_arena   *m = mk_arena();
+    lv_journal *jm = mk_journal(m, "task.full");
+    lv_effect   e = eff_in(EFF_ATOMIC_REPLACE, true, true, 5u);
+    size_t      open_bytes;
+    size_t      one_entry_bytes;
+    lv_arena   *b;
+    lv_journal *j2;
+
+    /* 1) 恰好够 open：append 的第一笔分配失败 -> E_ARENA_FULL，条目不可见 */
+    open_bytes = lv_arena_used(m);
+    b = lv_arena_create(open_bytes);
+    CHECK(b != NULL);
+    j2 = lv_journal_open(b, "task.full");
+    CHECK(j2 != NULL);
+    CHECK_ERR(lv_journal_append(j2, "op.x", &e), E_ARENA_FULL);
+    CHECK(lv_journal_count(j2) == 0u);
+    CHECK(lv_journal_op_at(j2, 0u) == NULL);
+    lv_arena_destroy(b);
+
+    /* 2) 恰好够 open + 一条短条目：第二条串放不下 -> E_ARENA_FULL，前缀不变 */
+    add_eff(jm, "a", e);
+    one_entry_bytes = lv_arena_used(m);
+    b = lv_arena_create(one_entry_bytes);
+    CHECK(b != NULL);
+    j2 = lv_journal_open(b, "task.full");
+    CHECK(j2 != NULL);
+    CHECK_ERR(lv_journal_append(j2, "a", &e), LV_OK);
+    CHECK_ERR(lv_journal_append(j2, "bb", &e), E_ARENA_FULL);
+    CHECK(lv_journal_count(j2) == 1u);
+    CHECK(strcmp(lv_journal_op_at(j2, 0u), "a") == 0);
+
+    /* arena 不可回收：容量耗尽后同一对象也无法再追加（显式失败，不静默截断） */
+    CHECK_ERR(lv_journal_append(j2, "c", &e), E_ARENA_FULL);
+    CHECK(lv_journal_count(j2) == 1u);
+    lv_arena_destroy(b);
+    lv_arena_destroy(m);
+}
+
+/* ------------------------------------------------------------------ 恢复 */
+
+static void test_recover_requires_probe(void)
+{
+    lv_arena   *a = mk_arena();
+    lv_journal *j = mk_journal(a, "task.noprobe");
+    lv_effect   e0 = eff_in(EFF_ATOMIC_REPLACE, true, true, 1u);
+    lv_effect   e1 = eff_out(EFF_NET, false, false, 2u);
+    probe_ctx   ctx;
+    lv_report   r;
+
+    add_eff(j, "op.0", e0);
+    add_eff(j, "op.1", e1);
+    probe_init(&ctx, NULL);
+
+    /* 1) probe == NULL：日志不能判事实 -> 无法完成恢复；报告不得落在「通过」上 */
+    report_reset(&r);
+    CHECK_ERR(lv_recover(a, j, NULL, NULL, &r), E_INTERNAL);
+    CHECK(r.expected == 2u);
+    CHECK(r.checked == 0u);
+    CHECK(report_consistent(&r));
+    CHECK(lv_report_project(&r) == TRI_PROBLEM); /* expected 非零 + checked 零 -> 失败 */
+
+    /* 2) journal == NULL：输入缺失 -> 无法判定，不静默通过 */
+    report_reset(&r);
+    CHECK_ERR(lv_recover(a, NULL, probe_run, &ctx, &r), E_INTERNAL);
+    CHECK(lv_report_project(&r) == TRI_UNDECIDABLE);
+
+    /* 3) rpt == NULL：显式报错，不崩溃；参数校验先于探测 */
+    CHECK_ERR(lv_recover(a, j, probe_run, &ctx, NULL), E_INTERNAL);
+    CHECK(ctx.calls == 0u);
+
+    /* 4) arena == NULL：非法入参 */
+    report_reset(&r);
+    CHECK_ERR(lv_recover(NULL, j, probe_run, &ctx, &r), E_INTERNAL);
+    CHECK(lv_report_project(&r) == TRI_PROBLEM);
+
+    lv_arena_destroy(a);
+}
+
+static void test_recover_zero_entry_and_end(void)
+{
+    lv_arena   *a = mk_arena();
+    lv_journal *empty = mk_journal(a, "task.empty");
+    lv_journal *ended = mk_journal(a, "task.ended");
+    lv_effect   e = eff_in(EFF_ATOMIC_REPLACE, true, true, 3u);
+    probe_ctx   ctx;
+    lv_report   r;
+
+    /* 无 END 的空日志：expected=0 -> LEGAL（§13.1 例外） */
+    probe_init(&ctx, NULL);
+    report_reset(&r);
+    CHECK_ERR(lv_recover(a, empty, probe_run, &ctx, &r), LV_OK);
+    CHECK(r.expected == 0u);
+    CHECK(r.checked == 0u);
+    CHECK(ctx.calls == 0u);
+    CHECK(lv_report_project(&r) == TRI_LEGAL);
+
+    /* 有 END 的日志：工作集为空（D-016）-> 不调 probe，expected=0，LEGAL */
+    add_eff(ended, "op.0", e);
+    add_eff(ended, "op.1", e);
+    CHECK_ERR(lv_journal_end(ended), LV_OK);
+    probe_init(&ctx, NULL);
+    report_reset(&r);
+    CHECK_ERR(lv_recover(a, ended, probe_run, &ctx, &r), LV_OK);
+    CHECK(ctx.calls == 0u);
+    CHECK(r.expected == 0u);
+    CHECK(r.checked == 0u);
+    CHECK(lv_report_project(&r) == TRI_LEGAL);
+
+    /* 但「必须接收 probe 回调」是结构要求：连 END 日志也不接受 NULL probe */
+    report_reset(&r);
+    CHECK_ERR(lv_recover(a, ended, NULL, NULL, &r), E_INTERNAL);
+    CHECK(lv_report_project(&r) != TRI_LEGAL);
+
+    lv_arena_destroy(a);
+}
+
+static void test_recover_four_state_dispatch(void)
+{
+    lv_arena   *a = mk_arena();
+    lv_journal *j = mk_journal(a, "task.four");
+    lv_effect   e0 = eff_in(EFF_ATOMIC_REPLACE, true, true, 1u);  /* REC_ANY */
+    lv_effect   e1 = eff_in(EFF_FILE_WRITE, true, false, 2u);     /* REC_QUERY_FIX */
+    lv_effect   e2 = eff_out(EFF_NET, false, true, 3u);           /* REC_REPLAY */
+    lv_effect   e3 = eff_in(EFF_ATOMIC_REPLACE, true, true, 4u);  /* REC_ANY */
+    const lv_op_state mixed[4] = {OP_DONE, OP_NOT_STARTED, OP_HALF, OP_UNKNOWN};
+    const lv_op_state unknowns[4] = {OP_UNKNOWN, OP_UNKNOWN, OP_UNKNOWN, OP_UNKNOWN};
+    const lv_op_state dones[4] = {OP_DONE, OP_DONE, OP_DONE, OP_DONE};
+    probe_ctx   ctx;
+    lv_report   r;
+    uint32_t    i;
+
+    add_eff(j, "op.0", e0);
+    add_eff(j, "op.1", e1);
+    add_eff(j, "op.2", e2);
+    add_eff(j, "op.3", e3);
+
+    /* DONE / NOT_STARTED / HALF 都计入 passes（状态已查明）；UNKNOWN -> unknowns */
+    probe_plan(&ctx, mixed, 4u);
+    ctx.want_user = &ctx;
+    report_reset(&r);
+    CHECK_ERR(lv_recover(a, j, probe_run, &ctx, &r), LV_OK);
+    CHECK(ctx.calls == 4u);
+    CHECK(!ctx.user_mismatch);
+    for (i = 0u; i < 4u; ++i) {
+        CHECK(ctx.seen[i] != NULL);
+        CHECK(ctx.seen[i] == lv_journal_op_at(j, i)); /* 逐条、按序 */
+    }
+    CHECK(r.expected == 4u);
+    CHECK(r.checked == 4u);
+    CHECK(r.passes == 3u);
+    CHECK(r.failures == 0u);
+    CHECK(r.unknowns == 1u);
+    CHECK(r.warnings == 0u);
+    CHECK(report_consistent(&r));
+    CHECK(lv_report_project(&r) == TRI_UNDECIDABLE); /* 不降格为 PROBLEM，也不冒充 LEGAL */
+
+    /* 全 DONE：能确定时必须确定 -> LEGAL */
+    probe_plan(&ctx, dones, 4u);
+    report_reset(&r);
+    CHECK_ERR(lv_recover(a, j, probe_run, &ctx, &r), LV_OK);
+    CHECK(r.checked == 4u);
+    CHECK(r.unknowns == 0u);
+    CHECK(r.failures == 0u);
+    CHECK(lv_report_project(&r) == TRI_LEGAL);
+
+    /* 全 UNKNOWN：unknowns 4、failures 0（不降格） */
+    probe_plan(&ctx, unknowns, 4u);
+    report_reset(&r);
+    CHECK_ERR(lv_recover(a, j, probe_run, &ctx, &r), LV_OK);
+    CHECK(r.unknowns == 4u);
+    CHECK(r.failures == 0u);
+    CHECK(r.checked == 4u);
+    CHECK(lv_report_project(&r) == TRI_UNDECIDABLE);
+
+    lv_arena_destroy(a);
+}
+
+static void test_recover_illegal_probe_state(void)
+{
+    lv_arena   *a = mk_arena();
+    lv_journal *j = mk_journal(a, "task.illegal");
+    lv_effect   e = eff_in(EFF_ATOMIC_REPLACE, true, true, 6u);
+    lv_journal *one = mk_journal(a, "task.illegal2");
+    lv_op_state bad[3];
+    lv_op_state count_state[1];
+    probe_ctx   ctx;
+    lv_report   r;
+
+    add_eff(j, "op.0", e);
+    add_eff(j, "op.1", e);
+    add_eff(j, "op.2", e);
+
+    /* probe 返回闭集外造型（7）：不当确定状态、不降格为失败 -> unknowns + E_INTERNAL */
+    bad[0] = OP_DONE;
+    bad[1] = (lv_op_state)7;
+    bad[2] = OP_DONE;
+    probe_plan(&ctx, bad, 3u);
+    report_reset(&r);
+    CHECK_ERR(lv_recover(a, j, probe_run, &ctx, &r), E_INTERNAL);
+    CHECK(r.checked == 3u);
+    CHECK(r.unknowns == 1u);
+    CHECK(r.failures == 0u);
+    CHECK(lv_report_project(&r) == TRI_UNDECIDABLE);
+
+    /* OP_STATE__COUNT 同样是闭集外造型 */
+    add_eff(one, "op.x", e);
+    count_state[0] = OP_STATE__COUNT;
+    probe_plan(&ctx, count_state, 1u);
+    report_reset(&r);
+    CHECK_ERR(lv_recover(a, one, probe_run, &ctx, &r), E_INTERNAL);
+    CHECK(r.unknowns == 1u);
+    CHECK(r.failures == 0u);
+
+    lv_arena_destroy(a);
+}
+
+static void test_recover_pending_warning(void)
+{
+    lv_arena   *a = mk_arena();
+    lv_journal *j = mk_journal(a, "task.pending-warn");
+    lv_effect   pending = eff_out(EFF_NET, false, false, 9u); /* REC_PENDING */
+    lv_effect   any = eff_in(EFF_ATOMIC_REPLACE, true, true, 10u);
+    const lv_op_state states[2] = {OP_UNKNOWN, OP_DONE};
+    probe_ctx   ctx;
+    lv_report   r;
+
+    add_eff(j, "op.pending", pending);
+    add_eff(j, "op.any", any);
+
+    probe_plan(&ctx, states, 2u);
+    report_reset(&r);
+    CHECK_ERR(lv_recover(a, j, probe_run, &ctx, &r), LV_OK);
+    CHECK(r.checked == 2u);
+    CHECK(r.unknowns == 1u);
+    CHECK(r.passes == 1u);
+    CHECK(r.failures == 0u);
+    CHECK(r.warnings == 1u); /* REC_PENDING 留痕：警告不改变三态 */
+    CHECK(lv_report_project(&r) == TRI_UNDECIDABLE);
+    lv_arena_destroy(a);
+}
+
+static void test_recover_readonly(void)
+{
+    lv_arena   *a = mk_arena();
+    lv_journal *j = mk_journal(a, "task.ro");
+    lv_effect   e0 = eff_in(EFF_ATOMIC_REPLACE, true, true, 1u);
+    lv_effect   e1 = eff_out(EFF_NET, false, false, 2u);
+    lv_effect   e2 = eff_in(EFF_FILE_WRITE, true, false, 3u);
+    const char *before_id[3];
+    lv_effect   before_eff[3];
+    size_t      before_used;
+    uint32_t    i;
+    const lv_op_state states[3] = {OP_DONE, OP_UNKNOWN, OP_HALF};
+    probe_ctx   ctx;
+    lv_report   r1;
+    lv_report   r2;
+
+    add_eff(j, "op.0", e0);
+    add_eff(j, "op.1", e1);
+    add_eff(j, "op.2", e2);
+    for (i = 0u; i < 3u; ++i) {
+        before_id[i] = lv_journal_op_at(j, i);
+        (void)memcpy(&before_eff[i], lv_journal_effect_at(j, i), sizeof(lv_effect));
+    }
+    before_used = lv_arena_used(a);
+
+    probe_plan(&ctx, states, 3u);
+    report_reset(&r1);
+    CHECK_ERR(lv_recover(a, j, probe_run, &ctx, &r1), LV_OK);
+
+    /* 不移动 / 不删除 / 不追加条目 */
+    CHECK(lv_journal_count(j) == 3u);
+    CHECK(!lv_journal_has_end(j));
+    CHECK(strcmp(lv_journal_task_id(j), "task.ro") == 0);
+    for (i = 0u; i < 3u; ++i) {
+        CHECK(lv_journal_op_at(j, i) == before_id[i]);
+        CHECK(eff_eq(lv_journal_effect_at(j, i), &before_eff[i]));
+    }
+    /* 恢复零分配：arena 用量不变 */
+    CHECK(lv_arena_used(a) == before_used);
+
+    /* 再恢复一次：读数完全相同（只读 + 可重复） */
+    probe_plan(&ctx, states, 3u);
+    report_reset(&r2);
+    CHECK_ERR(lv_recover(a, j, probe_run, &ctx, &r2), LV_OK);
+    CHECK(r2.expected == r1.expected);
+    CHECK(r2.checked == r1.checked);
+    CHECK(r2.passes == r1.passes);
+    CHECK(r2.failures == r1.failures);
+    CHECK(r2.unknowns == r1.unknowns);
+    CHECK(r2.warnings == r1.warnings);
+    CHECK(lv_arena_used(a) == before_used);
+    lv_arena_destroy(a);
+}
+
+/* ------------------------------------------------------------------ 待定清单 */
+
+static void test_unresolved_create_validation(void)
+{
+    lv_arena      *a = mk_arena();
+    lv_arena      *tiny;
+    lv_unresolved *u;
+
+    CHECK(lv_unresolved_create(NULL, 4u) == NULL);
+    CHECK(lv_unresolved_create(a, 0u) == NULL);
+    CHECK(lv_unresolved_create(a, 0xFFFFFu + 1u) == NULL); /* 容量上限口径（G27） */
+
+    tiny = lv_arena_create(0u);
+    CHECK(tiny != NULL);
+    CHECK(lv_unresolved_create(tiny, 4u) == NULL);
+    lv_arena_destroy(tiny);
+
+    u = lv_unresolved_create(a, 3u);
+    CHECK(u != NULL);
+    CHECK(lv_unresolved_count(u) == 0u);
+    CHECK(lv_unresolved_op_at(u, 0u) == NULL);
+    CHECK(lv_unresolved_impact_at(u, 0u) == 0u);
+
+    /* NULL 观测面：无错误通道的接口不崩溃、不冒名 */
+    CHECK(lv_unresolved_count(NULL) == 0u);
+    CHECK(lv_unresolved_op_at(NULL, 0u) == NULL);
+    CHECK(lv_unresolved_impact_at(NULL, 0u) == 0u);
+    lv_arena_destroy(a);
+}
+
+static void test_unresolved_add_and_observers(void)
+{
+    lv_arena      *a = mk_arena();
+    lv_unresolved *u = lv_unresolved_create(a, 4u);
+    char           name[16];
+
+    CHECK(u != NULL);
+    CHECK_ERR(lv_unresolved_add(NULL, "op.a", 1u), E_INTERNAL);
+    CHECK_ERR(lv_unresolved_add(u, NULL, 1u), E_INTERNAL);
+    CHECK_ERR(lv_unresolved_add(u, "", 1u), E_INTERNAL);
+
+    /* 缺 impact（0 = 未声明）：E_OUT_OF_SCOPE，且不入清单 */
+    CHECK_ERR(lv_unresolved_add(u, "op.zero", 0u), E_OUT_OF_SCOPE);
+    CHECK(lv_unresolved_count(u) == 0u);
+
+    CHECK_ERR(lv_unresolved_add(u, "op.a", 7u), LV_OK);
+    CHECK_ERR(lv_unresolved_add(u, "op.b", 8u), LV_OK);
+    CHECK(lv_unresolved_count(u) == 2u);
+    CHECK(strcmp(lv_unresolved_op_at(u, 0u), "op.a") == 0);
+    CHECK(strcmp(lv_unresolved_op_at(u, 1u), "op.b") == 0);
+    CHECK(lv_unresolved_impact_at(u, 0u) == 7u);
+    CHECK(lv_unresolved_impact_at(u, 1u) == 8u);
+    CHECK(lv_unresolved_result(u, "op.a") == RES_UNKNOWN); /* 初始：外部尚未处理 */
+
+    /* op_id 是 arena 拷贝 */
+    (void)strncpy(name, "op.c", sizeof name - 1u);
+    name[sizeof name - 1u] = '\0';
+    CHECK_ERR(lv_unresolved_add(u, name, 9u), LV_OK);
+    name[0] = 'Z';
+    CHECK(strcmp(lv_unresolved_op_at(u, 2u), "op.c") == 0);
+
+    /* op_id 是键：重复添加拒绝，清单不变 */
+    CHECK_ERR(lv_unresolved_add(u, "op.a", 9u), E_INTERNAL);
+    CHECK(lv_unresolved_count(u) == 3u);
+
+    /* 容量满 -> E_ARENA_FULL（清单取自 arena）；已入清单条目不被淘汰 */
+    CHECK_ERR(lv_unresolved_add(u, "op.d", 10u), LV_OK);
+    CHECK_ERR(lv_unresolved_add(u, "op.e", 11u), E_ARENA_FULL);
+    CHECK(lv_unresolved_count(u) == 4u);
+    CHECK(strcmp(lv_unresolved_op_at(u, 3u), "op.d") == 0);
+    CHECK(lv_unresolved_op_at(u, 4u) == NULL);
+    lv_arena_destroy(a);
+}
+
+static void test_unresolved_resolve_semantics(void)
+{
+    lv_arena      *a = mk_arena();
+    lv_unresolved *u = lv_unresolved_create(a, 4u);
+
+    CHECK(u != NULL);
+    CHECK_ERR(lv_unresolved_add(u, "op.a", 7u), LV_OK);
+    CHECK_ERR(lv_unresolved_add(u, "op.b", 8u), LV_OK);
+
+    /* 回填到不存在的条目：E_STALE_HANDLE，不创建 */
+    CHECK_ERR(lv_unresolved_resolve(u, "op.nope", RES_COMMITTED), E_STALE_HANDLE);
+    CHECK(lv_unresolved_count(u) == 2u);
+    /* 查询不存在的条目：闭集外哨兵，不冒充 RES_UNKNOWN */
+    CHECK(lv_unresolved_result(u, "op.nope") == RES__COUNT);
+
+    CHECK_ERR(lv_unresolved_resolve(NULL, "op.a", RES_COMMITTED), E_INTERNAL);
+    CHECK_ERR(lv_unresolved_resolve(u, NULL, RES_COMMITTED), E_INTERNAL);
+    CHECK_ERR(lv_unresolved_resolve(u, "", RES_COMMITTED), E_INTERNAL);
+    CHECK_ERR(lv_unresolved_resolve(u, "op.a", (lv_resolution)9), E_INTERNAL);
+    CHECK_ERR(lv_unresolved_resolve(u, "op.a", RES__COUNT), E_INTERNAL);
+    CHECK(lv_unresolved_result(u, "op.a") == RES_UNKNOWN);
+
+    /* 三值闭集：逐个可回填；后写为准（外部可能先 unknown 后确定） */
+    CHECK_ERR(lv_unresolved_resolve(u, "op.a", RES_ROLLED_BACK), LV_OK);
+    CHECK(lv_unresolved_result(u, "op.a") == RES_ROLLED_BACK);
+    CHECK_ERR(lv_unresolved_resolve(u, "op.a", RES_COMMITTED), LV_OK);
+    CHECK(lv_unresolved_result(u, "op.a") == RES_COMMITTED);
+    CHECK_ERR(lv_unresolved_resolve(u, "op.a", RES_UNKNOWN), LV_OK);
+    CHECK(lv_unresolved_result(u, "op.a") == RES_UNKNOWN);
+    /* 各条目独立 */
+    CHECK(lv_unresolved_result(u, "op.b") == RES_UNKNOWN);
+
+    CHECK(lv_unresolved_result(NULL, "op.a") == RES__COUNT);
+    CHECK(lv_unresolved_result(u, NULL) == RES__COUNT);
+    lv_arena_destroy(a);
+}
+
+/* 唯一来源 = REC_PENDING（§9.5 右下角）：用 2x2 四格各一条驱动验证。 */
+static void test_pending_only_from_recovery_pending(void)
+{
+    lv_arena      *a = mk_arena();
+    lv_journal    *j = mk_journal(a, "task.seed");
+    lv_unresolved *u = lv_unresolved_create(a, 8u);
+
+    /* 2x2 四格各一条 */
+    add_eff(j, "op.any", eff_in(EFF_ATOMIC_REPLACE, true, true, 21u));   /* REC_ANY */
+    add_eff(j, "op.query", eff_in(EFF_FILE_WRITE, true, false, 22u));    /* REC_QUERY_FIX */
+    add_eff(j, "op.replay", eff_out(EFF_NET, false, true, 23u));         /* REC_REPLAY */
+    add_eff(j, "op.pending", eff_out(EFF_NET, false, false, 24u));       /* REC_PENDING */
+
+    CHECK(u != NULL);
+    CHECK_ERR(lv_unresolved_seed(u, j), LV_OK);
+    CHECK(lv_unresolved_count(u) == 1u);
+    CHECK(strcmp(lv_unresolved_op_at(u, 0u), "op.pending") == 0);
+    CHECK(lv_unresolved_impact_at(u, 0u) == 24u);
+    CHECK(lv_unresolved_result(u, "op.pending") == RES_UNKNOWN);
+    /* 其余三格不得进清单 */
+    CHECK(lv_unresolved_result(u, "op.any") == RES__COUNT);
+    CHECK(lv_unresolved_result(u, "op.query") == RES__COUNT);
+    CHECK(lv_unresolved_result(u, "op.replay") == RES__COUNT);
+
+    /* 重复播种：op_id 是键 -> E_INTERNAL，清单不重复计数 */
+    CHECK_ERR(lv_unresolved_seed(u, j), E_INTERNAL);
+    CHECK(lv_unresolved_count(u) == 1u);
+
+    /* 参数非法 */
+    CHECK_ERR(lv_unresolved_seed(NULL, j), E_INTERNAL);
+    CHECK_ERR(lv_unresolved_seed(u, NULL), E_INTERNAL);
+    lv_arena_destroy(a);
+}
+
+/* 缺 impact（0）：E_OUT_OF_SCOPE，且 seed 遇错立即返回、不静默跳过继续注入。 */
+static void test_pending_rejects_missing_impact(void)
+{
+    lv_arena      *a = mk_arena();
+    lv_journal    *bad_first = mk_journal(a, "task.badfirst");
+    lv_journal    *good_first = mk_journal(a, "task.goodfirst");
+    lv_unresolved *u = lv_unresolved_create(a, 4u);
+    lv_unresolved *u2 = lv_unresolved_create(a, 4u);
+
+    /* 坏条目在前：遇到它立即返回，后面的好条目也不得被注入 */
+    add_eff(bad_first, "op.bad", eff_out(EFF_NET, false, false, 0u));
+    add_eff(bad_first, "op.good", eff_out(EFF_NET, false, false, 31u));
+    CHECK_ERR(lv_unresolved_seed(u, bad_first), E_OUT_OF_SCOPE);
+    CHECK(lv_unresolved_count(u) == 0u);
+
+    /* 好条目在前：先注入的保留（arena 不可回滚），坏条目处立即返回 */
+    add_eff(good_first, "op.good1", eff_out(EFF_NET, false, false, 32u));
+    add_eff(good_first, "op.bad", eff_out(EFF_NET, false, false, 0u));
+    add_eff(good_first, "op.good2", eff_out(EFF_NET, false, false, 33u));
+    CHECK_ERR(lv_unresolved_seed(u2, good_first), E_OUT_OF_SCOPE);
+    CHECK(lv_unresolved_count(u2) == 1u);
+    CHECK(strcmp(lv_unresolved_op_at(u2, 0u), "op.good1") == 0);
+    CHECK(lv_unresolved_result(u2, "op.good2") == RES__COUNT);
+
+    /* add 与 seed 同一码：缺 impact 是「声明不完整」的明确越界 */
+    CHECK_ERR(lv_unresolved_add(u, "op.direct", 0u), E_OUT_OF_SCOPE);
+    lv_arena_destroy(a);
+}
+
+/* ------------------------------------------------------------------ 名称/分配 */
+
+static void test_op_state_names(void)
+{
+    CHECK(strcmp(lv_op_state_name(OP_DONE), "OP_DONE") == 0);
+    CHECK(strcmp(lv_op_state_name(OP_NOT_STARTED), "OP_NOT_STARTED") == 0);
+    CHECK(strcmp(lv_op_state_name(OP_HALF), "OP_HALF") == 0);
+    CHECK(strcmp(lv_op_state_name(OP_UNKNOWN), "OP_UNKNOWN") == 0);
+    CHECK(lv_op_state_name(OP_DONE) != lv_op_state_name(OP_UNKNOWN));
+
+    /* 闭集外造型：稳定哨兵串，非 NULL、不冒名四态之一 */
+    CHECK(lv_op_state_name((lv_op_state)99) != NULL);
+    CHECK(strcmp(lv_op_state_name((lv_op_state)99), "INVALID_OP_STATE") == 0);
+    CHECK(strcmp(lv_op_state_name(OP_STATE__COUNT), "INVALID_OP_STATE") == 0);
+}
+
+/* 观测/恢复/回填路径零分配（热路径约束 §7.7）。 */
+static void test_zero_alloc_observers(void)
+{
+    lv_arena      *a = mk_arena();
+    lv_journal    *j = mk_journal(a, "task.alloc");
+    lv_unresolved *u;
+    lv_effect      e = eff_in(EFF_ATOMIC_REPLACE, true, true, 7u);
+    const lv_op_state states[2] = {OP_DONE, OP_UNKNOWN};
+    probe_ctx      ctx;
+    lv_report      r;
+    size_t         used;
+
+    add_eff(j, "op.0", e);
+    add_eff(j, "op.1", e);
+    u = lv_unresolved_create(a, 4u);
+    CHECK(u != NULL);
+    CHECK_ERR(lv_unresolved_add(u, "op.p", 7u), LV_OK);
+
+    used = lv_arena_used(a);
+    CHECK(lv_journal_count(j) == 2u);
+    CHECK(!lv_journal_has_end(j));
+    CHECK(lv_journal_op_at(j, 0u) != NULL);
+    CHECK(lv_journal_effect_at(j, 1u) != NULL);
+    CHECK(strcmp(lv_journal_task_id(j), "task.alloc") == 0);
+    CHECK(lv_unresolved_count(u) == 1u);
+    CHECK(lv_unresolved_op_at(u, 0u) != NULL);
+    CHECK(lv_unresolved_impact_at(u, 0u) == 7u);
+    CHECK(lv_unresolved_result(u, "op.p") == RES_UNKNOWN);
+    CHECK_ERR(lv_unresolved_resolve(u, "op.p", RES_ROLLED_BACK), LV_OK);
+    CHECK(lv_arena_used(a) == used);
+
+    /* 恢复本身零分配 */
+    probe_plan(&ctx, states, 2u);
+    report_reset(&r);
+    CHECK_ERR(lv_recover(a, j, probe_run, &ctx, &r), LV_OK);
+    CHECK(lv_arena_used(a) == used);
+    lv_arena_destroy(a);
+}
+
+/* ------------------------------------------------------------------ main */
+
+int main(void)
+{
+    test_journal_open_validation();
+    test_append_and_observers();
+    test_append_registration_gate();
+    test_end_semantics();
+    test_append_many_chunks();
+    test_arena_exhaustion_atomic();
+    test_recover_requires_probe();
+    test_recover_zero_entry_and_end();
+    test_recover_four_state_dispatch();
+    test_recover_illegal_probe_state();
+    test_recover_pending_warning();
+    test_recover_readonly();
+    test_unresolved_create_validation();
+    test_unresolved_add_and_observers();
+    test_unresolved_resolve_semantics();
+    test_pending_only_from_recovery_pending();
+    test_pending_rejects_missing_impact();
+    test_op_state_names();
+    test_zero_alloc_observers();
+
+    (void)printf("test_journal: %d checks, %d failed\n", g_checks, g_failures);
+    return g_failures ? 1 : 0;
+}

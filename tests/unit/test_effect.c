@@ -156,12 +156,15 @@ static void test_policy_four_cells(void)
 
     /* 待定清单的唯一来源：四格里只有 (不可查, 非幂等) 是 REC_PENDING */
     {
-        bool q;
-        bool idem;
+        unsigned qi;
+        unsigned idem_i;
         unsigned pending_cells = 0u;
 
-        for (q = false; q == false; q = true) {
-            for (idem = false; idem == false; idem = true) {
+        for (qi = 0u; qi < 2u; ++qi) {
+            for (idem_i = 0u; idem_i < 2u; ++idem_i) {
+                bool q = (qi != 0u);
+                bool idem = (idem_i != 0u);
+
                 e = make_effect(EFF_PLUGIN_CALL, q, idem, BOUNDARY_OUT, 9u, false);
                 if (lv_effect_policy(&e) == REC_PENDING) {
                     ++pending_cells;
@@ -186,15 +189,16 @@ static void test_policy_independent_of_other_fields(void)
     unsigned bi;
     unsigned pi;
     unsigned ii;
-    bool q;
+    unsigned qi;
     unsigned idem_i;
 
     for (ki = 0u; ki < 5u; ++ki) {
         for (bi = 0u; bi < 2u; ++bi) {
             for (pi = 0u; pi < 2u; ++pi) {
                 for (ii = 0u; ii < 4u; ++ii) {
-                    for (q = false; q == false; q = true) {
+                    for (qi = 0u; qi < 2u; ++qi) {
                         for (idem_i = 0u; idem_i < 2u; ++idem_i) {
+                            bool q = (qi != 0u);
                             lv_effect e = make_effect(kinds[ki], q, idem_i != 0u,
                                                       bounds[bi], impacts[ii],
                                                       proofs[pi]);

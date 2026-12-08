@@ -32,13 +32,15 @@ static lv_effect make_effect(lv_eff_kind k, bool q, bool idem, lv_boundary b,
 
 int main(void)
 {
-    bool q;
-    bool idem;
+    unsigned qi;
+    unsigned ii;
     unsigned pending_cells = 0u;
     bool off_diagonal_pending = false;
 
-    for (q = false; q == false; q = true) {
-        for (idem = false; idem == false; idem = true) {
+    for (qi = 0u; qi < 2u; ++qi) {
+        for (ii = 0u; ii < 2u; ++ii) {
+            bool q = (qi != 0u);
+            bool idem = (ii != 0u);
             lv_effect e = make_effect(EFF_PLUGIN_CALL, q, idem, BOUNDARY_OUT, 3u, false);
 
             if (lv_effect_policy(&e) == REC_PENDING) {

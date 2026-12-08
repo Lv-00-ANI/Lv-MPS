@@ -12,7 +12,7 @@
 
 #include "lv_mps.h"
 
-/* ---------- 效果种类（闭集，与 S3.7.1 的资源种类对齐） ---------- */
+/* ---------- 效果种类（闭集，对齐 S9.3 的操作类型表；与 S3.7.1 的 6 值资源种类不是同一套） ---------- */
 typedef enum {
     EFF_ATOMIC_REPLACE = 0,  /* 原子文件替换：要么旧要么新 */
     EFF_FILE_WRITE     = 1,  /* 非原子文件写入：可能写一半 */
@@ -34,8 +34,16 @@ typedef struct {
     bool         queryable;   /* 崩溃后能否查实际状态 */
     bool         idempotent;  /* 重放是否安全 */
     lv_boundary  boundary;
-    uint32_t     impact;      /* 影响范围 id（外部处理时需要） */
-    bool         has_undo_proof;  /* 界内：逐字节备份 + 试跑逆成功的证据 */
+    uint32_t     impact;      /* 影响范围 id（外部处理时需要；0 = 未声明，消费点拒绝） */
+
+    /* 处置载体的两个槽，由 boundary 决定哪个合法（规格 S9.4 R2）：
+     *   界内 -> 必须给 undo 证据，且**不得**给 compensation
+     *   界外 -> 必须给 compensation，且**不得**给 undo 证据（R2 明文：只能提供 compensation 字段）
+     * 为什么要两个槽而不是一个布尔：规格把两者写成**不同字段**，
+     * 合并后「界外项」就没有载体可承载处置方式，只能永远记 skipped —— 那是假绿方向。
+     */
+    bool         has_undo_proof;      /* 界内：逐字节备份 + 试跑逆成功（两条件都已满足） */
+    bool         has_compensation;    /* 界外：已提供补偿动作 */
 } lv_effect;
 
 /* ---------- 2x2 决策表（规格 S9.5） ---------- */
@@ -53,10 +61,13 @@ lv_recovery_policy lv_effect_policy(const lv_effect *e);
  *   R1 界外不得标 reversible（不得用「逆」描述）
  *   R2 界外不得有 undo 证据
  *   R3 界内标可逆必须有 has_undo_proof
- *   R4 反向提交不算逆 —— 由调用方在 impact 里区分，本层只校验前三条
+ *   R4 反向提交不算逆 —— 这是语义提醒，本层无载体可校验（登记 G46）
  * 违反返回 E_OUT_OF_SCOPE（明确越界），参数非法返回 E_INTERNAL。
  */
 lv_err lv_effect_validate(const lv_effect *e);
+/* 已知局限（G45）：规格 S9.4 要求「未在内核登记表登记即视为不可逆，注册拒绝」，
+ * 但本函数没有登记表参数，因此**无法校验登记义务**，只能校验结构自洽。
+ * 要做到，需要把内核处置登记表作为第二个参数传入（接口变更，待裁定）。 */
 
 /* ---------- 日志（索引，不是事实） ---------- */
 typedef struct lv_journal lv_journal;
