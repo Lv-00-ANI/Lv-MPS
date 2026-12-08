@@ -16,23 +16,23 @@
 | 码 | 值 | 发射点 | 计划批次 | 状态 |
 |---|---|---|---|---|
 | `LV_OK` | 0 | 处处（成功返回） | B1 | **已发射** |
-| `E_STALE_HANDLE` | 10 | `handle.c` get（rid/gen/epoch 不匹配） | B1 | **已发射** |
-| `E_TYPE_MISMATCH` | 11 | 待定：类型层校验 | **B3** | 未发射（已排期） |
+| `E_STALE_HANDLE` | 10 | `handle.c` get（rid/gen/epoch 不匹配）；`registry.c` lookup/transition/end（未登记 id） | B1 / B3 | **已发射** |
+| `E_TYPE_MISMATCH` | 11 | `registry.c` insert（type==0 / 同 id 重复登记）；`registry.c` mg_add_protocol（重复协议 id） | **B3** | **已发射** |
 | `E_OWNER_MISMATCH` | 12 | 待定：所有权校验 | **B4** | 未发射（已排期） |
 | `E_OUT_OF_SCOPE` | 20 | 待定：约束集判定 | **B4** | 未发射（已排期） |
 | `E_UNJUDGED` | 21 | 待定：约束集判定（未覆盖） | **B4** | 未发射（已排期） |
 | `E_CONSTRAINT_CHANGED` | 22 | 待定：租约/实时变更 | **B4** | 未发射（已排期） |
 | `E_LEASE_EXPIRED` | 23 | 待定：租约到期 | **B4** | 未发射（已排期） |
-| `E_NOT_READY` | 30 | 待定：状态机 | **B5** | 未发射（已排期） |
+| `E_NOT_READY` | 30 | `registry.c` transition（合法闭集之外的转移） | **B3** | **已发射** |
 | `E_DRAINING` | 31 | 待定：状态机 | **B5** | 未发射（已排期） |
-| `E_DESTROYED` | 32 | 待定：状态机 | **B5** | 未发射（已排期） |
+| `E_DESTROYED` | 32 | `registry.c` transition（终止态 DESTROYED / FAILED 出发的非法转移） | **B3** | **已发射** |
 | `E_POOL_GONE` | 40 | 待定：资源池不可达 | **B4** | 未发射（已排期） |
 | `E_POOL_EPOCH` | 41 | 待定：池代际不匹配 | **B4** | 未发射（已排期） |
 | `E_POOL_FULL` | 42 | 待定：池容量满 | **B4** | 未发射（已排期） |
 | `E_NOT_POOLABLE` | 43 | 待定：类型不可入池 | **B4** | 未发射（已排期） |
 | `E_DEPTH_EXCEEDED` | 50 | 待定：递归深度 | **B3** | 未发射（已排期） |
-| `E_ARENA_FULL` | 51 | `arena.c` alloc 满 / `handle.c` insert 满 | B1 | **已发射** |
-| `E_INTERNAL` | 255 | 待定：不可达分支 | **B9** | 未发射（已排期） |
+| `E_ARENA_FULL` | 51 | `arena.c` alloc 满 / `handle.c` insert 满 / `registry.c` create（arena 不足）/ insert（登记表容量满）/ mg_add_protocol（>64 条或 arena 不足） | B1 / B3 | **已发射** |
+| `E_INTERNAL` | 255 | `registry.c` 非法入参 / id 过长 / 非法 END kind / 非法目标态 / 内部状态损坏 | **B3** | **已发射** |
 
 ---
 
@@ -40,7 +40,7 @@
 
 | 情形 | 用哪个码 | 理由 |
 |---|---|---|
-| 句柄表容量耗尽 | **`E_ARENA_FULL(51)`** | 表的内存取自 arena，耗尽的是 arena 额度 |
+| 句柄表 / 登记表容量耗尽 | **`E_ARENA_FULL(51)`** | 表的内存取自 arena，耗尽的是 arena 额度；登记表槽位用尽同属该层额度 |
 | 资源池容量耗尽 | `E_POOL_FULL(42)`（B4 发射） | 池是独立机制，与 arena 不同层 |
 
 **这两者必须分开。** 用同一个码会让「内核内存不够」与「资源池满」在账本上无法分辨 ——

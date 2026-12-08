@@ -792,3 +792,47 @@ m-fixtures 先报 18 份块序列 PROBLEM。m-parser 定位根因在自己：
 | `lv_reg_end(id, kind, out)` | **删除登记项**，之后 lookup 返回 `E_STALE_HANDLE` | 注销；id 可重新登记 |
 
 **两者不冲突**：一个改状态，一个移出登记表。B3-b 的卸载走 END。
+
+---
+
+## B3-a 完成：注册表 + 分类器
+
+| 判据 | 证据 |
+|---|---|
+| 全量测试 | exit 0（r-blocks 在途文件除外，已隔离提交） |
+| 单测 | `test_registry: 1348 checks, 0 failed`，11 个接口全覆盖 |
+| 负例 | **17 个**，全部如期失败 |
+| 变异测试 | 7 组，目标负例全部 DETECTED，对照负例全部 GREEN |
+| 报告 | 10 字段 + 三种破坏情况 |
+
+### 8×8 表驱动的完整覆盖
+
+```
+12 条合法  +  37 条 E_NOT_READY  +  15 条 E_DESTROYED  =  64 格
+```
+
+**64 = 8×8 全部格子**，没有剩余。这比「测了常见路径」强一个数量级 ——
+它证明了转移表的**穷尽性**，而不只是抽样。
+
+按裁定 A 落地：`FAILED -> DESTROYED = LV_OK`（唯一出口），`FAILED -> FAILED = E_DESTROYED`（自转移不是复活）。
+
+### 三条实现要点
+
+| 要点 | 说明 |
+|---|---|
+| 零分配 | `nm -u` 只有 `lv_arena_alloc / memcpy / memset / strcmp / strlen` |
+| 分类器不分配 | classify 前后 `lv_arena_used` 不变（不记成员） |
+| 容量上限 | `create(0xFFFFF)` 成功、`create(0xFFFFF+1)` 必须 NULL |
+
+### 诚实登记的未完成
+
+| # | 项 | 处置 |
+|---:|---|---|
+| 1 | 跨清单全局不变量（requires 环、id 全局唯一）不在冻结接口内 | 需扩接口或另立包 —— B3 收口时决定 |
+| 2 | 独立证伪（`adv_*`）不在本包写区 | k-verify 职责，下一轮派 |
+| 3 | 并发保护（单线程假设） | 已按 D-009 记台账 |
+
+### 提交隔离说明
+
+当前全量 test 为红，根因是 **r-blocks 的在途 `test_blocks.c`**（`LV_META_CAP_MAX` 未声明、若干个测试函数未使用）。
+**只提交 registry 相关文件**，不把在途工作混进来 —— 与上一轮同法。
