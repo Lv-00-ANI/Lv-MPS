@@ -30,34 +30,17 @@ LIB_OBJ := $(patsubst src/%.c,$(BUILD)/%.o,$(LIB_SRC))
 LIB     := $(BUILD)/liblvmps.a
 
 # ---------------------------------------------------------------- lock helpers
-# Stale-lock handling: an aborted/killed build leaves $(LOCK) behind and blocks
-# every later build. The owner PID is recorded inside the lock; if that PID is
-# gone, the lock is stale and is taken over.
-lock-acquire = if ! mkdir "$(LOCK)" 2>/dev/null; then \
-	  echo "[lock] waiting"; i=0; \
-	  while ! mkdir "$(LOCK)" 2>/dev/null; do \
-	    i=$((i+1)); \
-	    if [ -f "$(LOCK)/pid" ]; then \
-	      owner=$(cat "$(LOCK)/pid" 2>/dev/null); \
-	      if [ -n "$owner" ] && ! kill -0 "$owner" 2>/dev/null; then \
-	        echo "[lock] stale lock from dead pid $owner, taking over"; \
-	        rm -rf "$(LOCK)" 2>/dev/null; continue; \
-	      fi; \
-	    fi; \
-	    if [ $i -gt $(LOCK_SECS) ]; then echo "[lock] timeout"; exit 1; fi; \
-	    sleep 1; \
-	  done; \
-	fi; \
-	echo $$ > "$(LOCK)/pid"
-lock-release = rmdir "$(LOCK)" 2>/dev/null || true
+# Lock logic lives in scripts/build-lock.sh, not in a Makefile macro:
+# make expands $$ inside variable values twice and mangles $owner / $i / $(( )).
+LOCK_SH := sh scripts/build-lock.sh
 
 .PHONY: all clean test unit negative adversarial lib-only lock-check
 
 # ---------------------------------------------------------------- entry points
 # every entry point: acquire lock -> build lib (recursive) -> do work -> release
 all:
-	$(lock-acquire); \
-	trap '$(lock-release)' EXIT INT TERM; \
+	$(LOCK_SH) acquire; \
+	trap '$(LOCK_SH) release' EXIT INT TERM; \
 	$(MAKE_SELF) lib-only
 
 lib-only: $(LIB)
@@ -73,8 +56,8 @@ $(LIB): $(LIB_OBJ)
 	ar rcs $@ $(LIB_OBJ)
 
 unit:
-	$(lock-acquire); \
-	trap '$(lock-release)' EXIT INT TERM; \
+	$(LOCK_SH) acquire; \
+	trap '$(LOCK_SH) release' EXIT INT TERM; \
 	$(MAKE_SELF) lib-only || exit 1; \
 	fail=0; \
 	for t in tests/unit/*.c; do \
@@ -87,8 +70,8 @@ unit:
 	exit $$fail
 
 negative:
-	$(lock-acquire); \
-	trap '$(lock-release)' EXIT INT TERM; \
+	$(LOCK_SH) acquire; \
+	trap '$(LOCK_SH) release' EXIT INT TERM; \
 	$(MAKE_SELF) lib-only || exit 1; \
 	fail=0; \
 	for t in tests/negative/neg_*.c; do \
@@ -102,8 +85,8 @@ negative:
 	exit $$fail
 
 adversarial:
-	$(lock-acquire); \
-	trap '$(lock-release)' EXIT INT TERM; \
+	$(LOCK_SH) acquire; \
+	trap '$(LOCK_SH) release' EXIT INT TERM; \
 	$(MAKE_SELF) lib-only || exit 1; \
 	fail=0; \
 	for t in tests/adversarial/adv_*.c; do \
@@ -117,8 +100,8 @@ adversarial:
 
 # whole suite under ONE lock: no concurrent clean can land mid-way
 test:
-	$(lock-acquire); \
-	trap '$(lock-release)' EXIT INT TERM; \
+	$(LOCK_SH) acquire; \
+	trap '$(LOCK_SH) release' EXIT INT TERM; \
 	$(MAKE_SELF) lib-only || exit 1; \
 	fail=0; \
 	for t in tests/unit/*.c tests/negative/neg_*.c tests/adversarial/adv_*.c; do \
@@ -138,11 +121,11 @@ test:
 	exit $$fail
 
 clean:
-	$(lock-acquire); \
-	trap '$(lock-release)' EXIT INT TERM; \
+	$(LOCK_SH) acquire; \
+	trap '$(LOCK_SH) release' EXIT INT TERM; \
 	rm -rf $(BUILD)
 
 lock-check:
-	@if [ -d "$(LOCK)" ]; then echo "[lock] held"; else echo "[lock] free"; fi
+	@$(LOCK_SH) status
 
 -include $(LIB_OBJ:.o=.d)
