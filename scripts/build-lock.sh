@@ -7,6 +7,11 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 LOCK="$ROOT/.buildlock"
 LOCK_SECS="${LOCK_SECS:-180}"
+# Owner PID: the caller must pass its own shell PID as $2.
+# Writing $ here would record this short-lived script's PID, which exits
+# immediately -> every later acquire would see a dead owner and take over,
+# making the lock non-mutual.
+OWNER_PID="${2:-$}"
 
 case "${1:-status}" in
   acquire)
@@ -30,7 +35,7 @@ case "${1:-status}" in
         sleep 1
       done
     fi
-    echo $$ > "$LOCK/pid"
+    echo "$OWNER_PID" > "$LOCK/pid"
     ;;
   release)
     # rm -rf, not rmdir: the lock dir holds a pid file, rmdir only removes empties.
