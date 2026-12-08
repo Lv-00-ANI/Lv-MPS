@@ -26,10 +26,15 @@ lv_err lv_cs_set(lv_cs *cs, const char *key, uint64_t mask, const char *layer);
  * 输出新对象，输入不被修改。 */
 lv_err lv_cs_merge(lv_arena *a, const lv_cs *const *layers, uint32_t n_layers, lv_cs **out);
 
-/* 子集判定 A 属于 B：
+/* 子集判定 A 属于 B（规格 S6.3 字面）：
  *   TRI_LEGAL        A 的每个键都在 B 中，且 A[k] & ~B[k] == 0
- *   TRI_PROBLEM      有键不满足（明确违反）
+ *   TRI_PROBLEM      某键在 B 中存在但值不满足（明确违反）
+ *   TRI_UNDECIDABLE  **某键在 B 中不存在**（未覆盖 -> 待定，不是拒绝）
  *   TRI_UNDECIDABLE  A 与 B 皆空（空集不做判定）
+ *
+ * 注意区分两个函数，它们对『缺键』的处置不同：
+ *   lv_cs_subset 是注册期的授权包含检查 -> 缺键 = 待定（还不知道是不是违规）
+ *   lv_cs_judge  是运行时的单次判定     -> 缺键 = E_UNJUDGED（拒绝执行，但码名仍叫未判定）
  */
 lv_tri lv_cs_subset(const lv_cs *a, const lv_cs *b);
 

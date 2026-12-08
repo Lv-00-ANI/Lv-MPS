@@ -19,10 +19,10 @@
 | `E_STALE_HANDLE` | 10 | `handle.c` get（rid/gen/epoch 不匹配）；`registry.c` lookup/transition/end（未登记 id） | B1 / B3 | **已发射** |
 | `E_TYPE_MISMATCH` | 11 | `registry.c` insert（type==0 / 同 id 重复登记）；`registry.c` mg_add_protocol（重复协议 id） | **B3** | **已发射** |
 | `E_OWNER_MISMATCH` | 12 | 待定：所有权校验 | **B4** | 未发射（已排期） |
-| `E_OUT_OF_SCOPE` | 20 | 待定：约束集判定 | **B4** | 未发射（已排期） |
-| `E_UNJUDGED` | 21 | 待定：约束集判定（未覆盖） | **B4** | 未发射（已排期） |
-| `E_CONSTRAINT_CHANGED` | 22 | 待定：租约/实时变更 | **B4** | 未发射（已排期） |
-| `E_LEASE_EXPIRED` | 23 | 待定：租约到期 | **B4** | 未发射（已排期） |
+| `E_OUT_OF_SCOPE` | 20 | constraint.c `lv_cs_judge`（键存在但掩码不足） | B4 | **已发射** |
+| `E_UNJUDGED` | 21 | constraint.c `lv_cs_judge`（键不存在 = 未覆盖） | B4 | **已发射** |
+| `E_CONSTRAINT_CHANGED` | 22 | 需变更事件载体；约束集不可变、无变更通知通道 | **B5** | 未发射（已排期） |
+| `E_LEASE_EXPIRED` | 23 | constraint.c `lv_lease_issue`（拒绝签发过期租约） | B4 | **已发射** |
 | `E_NOT_READY` | 30 | `registry.c` transition（合法闭集之外的转移） | **B3** | **已发射** |
 | `E_DRAINING` | 31 | 待定：状态机 | **B5** | 未发射（已排期） |
 | `E_DESTROYED` | 32 | `registry.c` transition（终止态 DESTROYED / FAILED 出发的非法转移） | **B3** | **已发射** |
