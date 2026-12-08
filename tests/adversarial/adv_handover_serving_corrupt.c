@@ -13,53 +13,25 @@
  *   检查：观测面是否如实返回而不是被夹逼成 1；安全点是否暴露 I-D 已破坏；
  *         其它 API 是否「静默修正」损坏值（把 2 改成 1）而不是拒绝。
  *
- * 白盒说明：lv_ho 在 handover.h 中是不透明类型。本用例按 src/meta/handover.c
- * 的字段序复制一份镜像结构以便注入损坏（只改测试进程内对象，不改实现）。
- * 先做布局一致性自检；若实现布局变化，本用例打印 SKIP 并以 0 退出（不产生假失败）。
+ * 白盒说明（裁决后更新，2026-12-09 第 2 轮）：
+ *   不再复制结构体镜像 —— 直接 include 实现源文件，于是 struct lv_ho 的字段随
+ *   实现漂移时本用例编译失败（而不是运行到 SKIP 静默跳过）。
+ *   这是「把需要同步变成无法不同步」（协调者裁决 A 的落地要求；本仓库的
+ *   Makefile 对每个测试单独编译，include 后本 TU 已定义全部 lv_ho_* 符号，
+ *   链接器不会从 liblvmps.a 再取出 handover.o，故无符号冲突）。
  *
  * 【目录语义】tests/adversarial/ = 必须 PASS；实现正确 -> exit 0，有 bug -> exit 1。
  */
 #include "lv_mps.h"
 #include "meta/handover.h"
 
+/* 白盒：纳入被证伪的实现源文件，获得 struct lv_ho 的私有字段（漂移即编译错误） */
+#include "../../src/meta/handover.c"
+
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-/* handover.c 的非 static 内部诊断面（B1 先例：测试以 extern 使用） */
-extern size_t   lv_ho_state_bytes(const lv_ho *h, unsigned char *buf, size_t cap);
-extern size_t   lv_ho_snapshot_bytes(const lv_ho *h, unsigned char *buf, size_t cap);
-extern uint64_t lv_ho_snapshot_digest(const lv_ho *h);
-
-/* 与 src/meta/handover.c 的 struct lv_ho 字段序一致（仅供损坏注入） */
-typedef struct {
-    uint32_t      magic;
-    uint16_t      ser_version;
-    uint16_t      digest_version;
-    lv_arena     *arena;
-    char          slot[64];
-    uint32_t      cls;
-    uint32_t      phase;
-    uint32_t      old_serving;
-    uint32_t      new_serving;
-    uint32_t      old_alive;
-    uint32_t      new_alive;
-    uint32_t      old_inflight;
-    uint32_t      new_inflight;
-    uint32_t      pending_writes;
-    uint32_t      background_tasks;
-    uint32_t      inv_valid;
-    uint32_t      inv_old_serving;
-    uint32_t      inv_new_serving;
-    uint32_t      snap_len;
-    uint16_t      snap_ser_version;
-    uint16_t      snap_digest_version;
-    uint64_t      snap_digest;
-    unsigned char snap[12];
-} adv_ho_mirror;
-
-#define ADV_MAGIC 0x4C564F48u /* "LVOH" */
 
 static int g_bad;
 
@@ -73,52 +45,6 @@ static int g_bad;
             g_bad++;                                                          \
         }                                                                     \
     } while (0)
-
-static adv_ho_mirror *mirror_of(lv_ho *h)
-{
-    return (adv_ho_mirror *)(void *)h;
-}
-
-/* 布局自检：只读镜像字段，与公开/诊断观测面交叉核对 */
-static int layout_ok(lv_ho *h)
-{
-    adv_ho_mirror *x = mirror_of(h);
-    unsigned char  canon[12];
-    unsigned char  snap[12];
-
-    if (x->magic != ADV_MAGIC) {
-        return 0;
-    }
-    if (x->phase != (uint32_t)HO_PHASE_INIT) {
-        return 0;
-    }
-    if (x->ser_version != 1u || x->digest_version != 1u) {
-        return 0;
-    }
-    if (x->old_serving != 1u || x->new_serving != 0u) {
-        return 0;
-    }
-    if (x->old_alive != 1u || x->new_alive != 1u) {
-        return 0;
-    }
-    if (x->snap_len != 12u || x->snap_ser_version != 1u
-        || x->snap_digest_version != 1u) {
-        return 0;
-    }
-    if (lv_ho_state_bytes(h, canon, sizeof canon) != 12u) {
-        return 0;
-    }
-    if (lv_ho_snapshot_bytes(h, snap, sizeof snap) != 12u) {
-        return 0;
-    }
-    if (memcmp(canon, snap, 12u) != 0) {
-        return 0;
-    }
-    if (x->snap_digest != lv_ho_snapshot_digest(h)) {
-        return 0;
-    }
-    return 1;
-}
 
 static lv_arena *new_arena(void)
 {
@@ -137,7 +63,7 @@ static lv_ho *new_ho(lv_arena *a)
 
 int main(void)
 {
-    /* ---------- 布局自检：不匹配则跳过（避免布局变化造成假失败） ---------- */
+    /* ---------- 1. serving == 2：观测如实返回 2，不被夹逼成 1 ---------- */
     {
         lv_arena *a = new_arena();
         lv_ho    *h;
@@ -147,23 +73,9 @@ int main(void)
             return EXIT_FAILURE;
         }
         h = new_ho(a);
-        if (h == NULL || !layout_ok(h)) {
-            (void)printf("SKIP: lv_ho 布局镜像与实现不一致，损坏注入用例跳过\n");
-            lv_arena_destroy(a);
-            return EXIT_SUCCESS;
-        }
-        lv_arena_destroy(a);
-    }
-
-    /* ---------- 1. serving == 2：观测如实返回 2，不被夹逼成 1 ---------- */
-    {
-        lv_arena *a = new_arena();
-        lv_ho    *h = new_ho(a);
-        adv_ho_mirror *x = mirror_of(h);
-
-        if (a == NULL || h == NULL) {
+        if (h == NULL) {
             (void)fprintf(stderr, "SETUP FAILED: object\n");
-            if (a != NULL) { lv_arena_destroy(a); }
+            lv_arena_destroy(a);
             return EXIT_FAILURE;
         }
         if (lv_ho_drain(h) != LV_OK || lv_ho_phase_of(h) != HO_PHASE_DRAINED) {
@@ -171,8 +83,8 @@ int main(void)
             lv_arena_destroy(a);
             return EXIT_FAILURE;
         }
-        x->old_serving = 1u;
-        x->new_serving = 1u;
+        h->old_serving = 1u;
+        h->new_serving = 1u;
 
         /* 观测面：连续读取必须都是 2（既不是 1（夹逼），也不是会被读一次就「修好」） */
         ADV_CHECK(lv_ho_serving(h) == 2u,
@@ -208,7 +120,7 @@ int main(void)
                   "DRAINED + serving==2 时 note_background 被接受");
         ADV_CHECK(lv_ho_serving(h) == 2u, "写记账/写路径后 serving 被修正");
 
-        /* abort：损坏状态不满足 I-E 快照，必须报错（不得返回成功并「吞掉」违反） */
+        /* abort：损坏状态不满足内部闭集自检，必须报错（不得返回成功并「吞掉」违反） */
         {
             lv_err e = lv_ho_abort(h);
 
@@ -224,16 +136,20 @@ int main(void)
     /* ---------- 2. serving == 0：同样如实返回 0（0 也是 I-D 违反证据） ---------- */
     {
         lv_arena *a = new_arena();
-        lv_ho    *h = new_ho(a);
-        adv_ho_mirror *x = mirror_of(h);
+        lv_ho    *h;
 
-        if (a == NULL || h == NULL) {
-            if (a != NULL) { lv_arena_destroy(a); }
-            (void)fprintf(stderr, "SETUP FAILED: object\n");
+        if (a == NULL) {
+            (void)fprintf(stderr, "SETUP FAILED: arena\n");
             return EXIT_FAILURE;
         }
-        x->old_serving = 0u;
-        x->new_serving = 0u;
+        h = new_ho(a);
+        if (h == NULL) {
+            (void)fprintf(stderr, "SETUP FAILED: object\n");
+            lv_arena_destroy(a);
+            return EXIT_FAILURE;
+        }
+        h->old_serving = 0u;
+        h->new_serving = 0u;
 
         ADV_CHECK(lv_ho_serving(h) == 0u,
                   "损坏对象 old=0,new=0 时 serving()=%u，应为实际值 0（不夹逼）",
@@ -251,16 +167,20 @@ int main(void)
     /* ---------- 3. serving == 3：不夹逼到 1（任意损坏值如实暴露） ---------- */
     {
         lv_arena *a = new_arena();
-        lv_ho    *h = new_ho(a);
-        adv_ho_mirror *x = mirror_of(h);
+        lv_ho    *h;
 
-        if (a == NULL || h == NULL) {
-            if (a != NULL) { lv_arena_destroy(a); }
-            (void)fprintf(stderr, "SETUP FAILED: object\n");
+        if (a == NULL) {
+            (void)fprintf(stderr, "SETUP FAILED: arena\n");
             return EXIT_FAILURE;
         }
-        x->old_serving = 2u;
-        x->new_serving = 1u;
+        h = new_ho(a);
+        if (h == NULL) {
+            (void)fprintf(stderr, "SETUP FAILED: object\n");
+            lv_arena_destroy(a);
+            return EXIT_FAILURE;
+        }
+        h->old_serving = 2u;
+        h->new_serving = 1u;
         ADV_CHECK(lv_ho_serving(h) == 3u,
                   "损坏对象 old=2,new=1 时 serving()=%u，应为 3（不夹逼）",
                   (unsigned)lv_ho_serving(h));

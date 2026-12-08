@@ -60,7 +60,7 @@ lv_err lv_ho_drain(lv_ho *h);
  *
  *   INIT / DRAINING        -> LV_OK
  *   DRAINED / FENCED       -> E_DRAINING
- *   COMMITTED 起（旧实例可销毁） -> E_DESTROYED
+ *   COMMITTED 起（旧实例写权永久终止） -> E_DESTROYED
  */
 lv_err lv_ho_old_write(lv_ho *h);
 
@@ -111,6 +111,13 @@ lv_ho_phase lv_ho_phase_of(const lv_ho *h);
 lv_ho_class lv_ho_class_of(const lv_ho *h);   /* 观测：本交接声明的策略 */
 const char *lv_ho_phase_name(lv_ho_phase p);
 const char *lv_ho_class_name(lv_ho_class c);
+
+/* 关于 E_DESTROYED 的语义（与 registry 终止态一致，避免「未释放却报已销毁」的质疑）：
+ * 本项目的 E_DESTROYED 表示**实例已终止（终止态不可复活，写权永久终止）**，
+ * 不表示「内存已释放」。registry 的 ST_DESTROYED 也是同一含义：
+ * 登记项可以仍在（直到 END 注销），但实例已不可用。
+ * 因此「COMMITTED 后写 -> E_DESTROYED」不是误报，是终止态的正确表达。
+ */
 
 /* 所有修改入口的统一前置约定（v-b5 F1 反例的接口层依据）：
  * `lv_ho` 内部状态若落在闭集之外（内存被破坏），任何入口都必须返回 E_INTERNAL，

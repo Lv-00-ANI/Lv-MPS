@@ -15,7 +15,9 @@
  *     - 被拒绝的调用不得改变任何可观测量（无静默副作用）；
  *     - 相位只在合法边（INIT->{DRAINING,DRAINED,ABORTED} 等）上变化；
  *     - 安全点 = 三本账（在途/待写/后台）全零才 LEGAL；
- *     - old_write 的相位语义（DRAINING 可写、DRAINED 起拒写）；
+ *     - old_write 的相位语义（DRAINING 可写；DRAINED/FENCED 拒写 E_DRAINING；
+ *       COMMITTED 起 E_DESTROYED —— 裁决 A：E_DESTROYED = 实例已终止、写权永久
+ *       终止，不表示内存已释放，与 registry ST_DESTROYED 一致）；
  *     - abort 成功时规范字节回到 begin 快照；快照本身永不被改写；
  *     - destroy_old 只在 COMMITTED 后成功，旧实例被销毁后写路径为 E_DESTROYED；
  *     - 规范字节（old_serving/new_serving/old_alive）与相位一致。
@@ -122,13 +124,6 @@ static int phase_in_closed_set(uint32_t p)
     return p <= (uint32_t)HO_PHASE_ABORTED;
 }
 
-/* 相位是否处于「排空完成及之后」（I-G 的触发区间） */
-static int phase_at_or_after_drained(uint32_t p)
-{
-    return p == (uint32_t)HO_PHASE_DRAINED || p == (uint32_t)HO_PHASE_FENCED
-        || p == (uint32_t)HO_PHASE_COMMITTED;
-}
-
 /* 每步之后的独立不变量检查 */
 static void check_state(lv_ho *h, const adv_model *m, const unsigned char begin_snap[12],
                         const unsigned char begin_state[12], const char *where)
@@ -220,20 +215,24 @@ static void check_state(lv_ho *h, const adv_model *m, const unsigned char begin_
         }
     }
 
-    /* I-G：old_write 的相位语义（DRAINING 期间可写；DRAINED 起拒写；销毁后 E_DESTROYED） */
+    /* I-G：old_write 的相位语义（裁决 A 后的契约，handover.h 第 61-64 行）：
+     *   INIT/DRAINING/ABORTED -> LV_OK
+     *   DRAINED/FENCED        -> E_DRAINING
+     *   COMMITTED 起           -> E_DESTROYED（实例已终止、写权永久终止；
+     *                             不表示内存已释放，与 registry ST_DESTROYED 同义） */
     {
         lv_err ow = lv_ho_old_write(h);
 
-        if (phase_at_or_after_drained(p)) {
-            if (p == (uint32_t)HO_PHASE_COMMITTED && m->destroyed) {
-                ADV_CHECK(ow == E_DESTROYED,
-                          "%s：旧实例已销毁后 old_write 返回 %s，应为 E_DESTROYED",
-                          where, lv_err_name(ow));
-            } else {
-                ADV_CHECK(ow == E_DRAINING,
-                          "%s：排空完成后 old_write 返回 %s，应为 E_DRAINING",
-                          where, lv_err_name(ow));
-            }
+        if (p == (uint32_t)HO_PHASE_COMMITTED) {
+            ADV_CHECK(ow == E_DESTROYED,
+                      "%s：COMMITTED 相位 old_write 返回 %s，应为 E_DESTROYED"
+                      "（终止态写权永久终止，不表示内存已释放）",
+                      where, lv_err_name(ow));
+        } else if (p == (uint32_t)HO_PHASE_DRAINED
+                   || p == (uint32_t)HO_PHASE_FENCED) {
+            ADV_CHECK(ow == E_DRAINING,
+                      "%s：排空完成后 old_write 返回 %s，应为 E_DRAINING",
+                      where, lv_err_name(ow));
         } else {
             ADV_CHECK(ow == LV_OK,
                       "%s：相位 %u 下 old_write 返回 %s，应为 LV_OK",

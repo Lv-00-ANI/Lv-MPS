@@ -1,69 +1,35 @@
-/* adv_handover_corrupt_phase.c -- B5-v 证伪攻击：闭集外相位在 abort 路径上的静默修复
+/* adv_handover_corrupt_phase.c -- B5-v 证伪攻击：闭集外内部状态的统一拒绝
  *
- * 被攻击主张（handover.c 文件头「错误码」段 + phase_of 实现注释）：
- *   「非法入参 ... / 内部状态损坏 -> E_INTERNAL」
- *   「lv_ho_phase_of ... 非法对象：返回闭集外哨兵，不冒名某个相位 / 内部状态损坏」
- *   以及三态纪律（规格 §13.0）：「能确定时必须确定」「不把失败报成成功」。
+ * 被攻击主张（handover.h 末尾「统一前置约定」，F1 反例修复后由 h-handover 落地）：
+ *   「lv_ho 内部状态若落在闭集之外（内存被破坏），任何入口都必须返回 E_INTERNAL，
+ *     不得把它当成某个合法相位处理、更不得静默改写它 —— 改写损坏证据等于把一次
+ *     可诊断的损坏变成一次成功的假回滚。
+ *     判据：对 phase 取闭集外的值，每个修改入口都返回 E_INTERNAL 且对象字节不变。」
  *
- * 主张者：h-handover（B5-a 实现包）。
+ * 主张者：h-handover（B5-a 实现包）；本用例最初发现的 F1（abort 缺 default、
+ *   对闭集外相位返回 LV_OK 并静默改写为 ABORTED）见 audit/report-B5v.md §3。
  *
- * 攻击方向（实现者不会构造的输入）：把 lv_ho 的 phase 字段改成闭集
- *   {0..5} 之外的值（6=HO_PHASE__COUNT 哨兵、7、99、UINT32_MAX），
- *   观察各入口对「同一类内部损坏」的处置是否一致：
- *     - 其它入口（enter/leave/old_write/note_*）走 switch default -> E_INTERNAL；
- *     - abort 的 switch **没有 default**，6 走 case HO_PHASE__COUNT -> E_INTERNAL，
- *       而 7/99/UINT32_MAX 不匹配任何 case，直接落出 switch 继续执行逆+验证，
- *       返回 LV_OK 并把 phase 改写成 ABORTED。
- *   即：同一类损坏按具体数值被区别对待，其中一种被静默「修好」并报成功。
+ * 攻击方向（实现者不会构造的输入）：把 lv_ho 的 phase 字段改成闭集 {0..5}
+ *   之外的值（6=HO_PHASE__COUNT 哨兵、7、99、UINT32_MAX），对**每个**修改入口
+ *   断言：返回 E_INTERNAL；且整份对象字节（含相位）不变；观测面继续返回哨兵。
+ *   本用例在 F1 修复前是红的（6 处反例），修复后是 F1 的回归钉。
  *
- * 正确行为：相位在闭集之外时，abort 不得返回成功；也不得把不可命名的损坏相位
- *   静默改写成一个可命名的合法相位（那会让 I-D/I-E 的损坏证据消失）。
- *   参考：同文件其它入口对非法 class / 非法 who / 损坏 serving 都选择「拒绝并暴露」。
+ * 白盒说明（裁决后更新，2026-12-09 第 2 轮）：
+ *   直接 include 实现源文件（替代会随实现漂移的结构体镜像）。
+ *   字段漂移 -> 编译错误，而不是运行到 SKIP。
  *
- * 白盒说明：按 src/meta/handover.c 字段序复制镜像结构注入损坏；先做布局自检，
- * 布局不符则 SKIP（exit 0）。
- *
- * 【目录语义】tests/adversarial/ = 必须 PASS；本用例失败即表示上述损坏路径有缺陷。
+ * 【目录语义】tests/adversarial/ = 必须 PASS；实现正确 -> exit 0，有 bug -> exit 1。
  */
 #include "lv_mps.h"
 #include "meta/handover.h"
+
+/* 白盒：纳入被证伪的实现源文件，获得 struct lv_ho 的私有字段（漂移即编译错误） */
+#include "../../src/meta/handover.c"
 
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-extern size_t   lv_ho_state_bytes(const lv_ho *h, unsigned char *buf, size_t cap);
-extern size_t   lv_ho_snapshot_bytes(const lv_ho *h, unsigned char *buf, size_t cap);
-extern uint64_t lv_ho_snapshot_digest(const lv_ho *h);
-
-typedef struct {
-    uint32_t      magic;
-    uint16_t      ser_version;
-    uint16_t      digest_version;
-    lv_arena     *arena;
-    char          slot[64];
-    uint32_t      cls;
-    uint32_t      phase;
-    uint32_t      old_serving;
-    uint32_t      new_serving;
-    uint32_t      old_alive;
-    uint32_t      new_alive;
-    uint32_t      old_inflight;
-    uint32_t      new_inflight;
-    uint32_t      pending_writes;
-    uint32_t      background_tasks;
-    uint32_t      inv_valid;
-    uint32_t      inv_old_serving;
-    uint32_t      inv_new_serving;
-    uint32_t      snap_len;
-    uint16_t      snap_ser_version;
-    uint16_t      snap_digest_version;
-    uint64_t      snap_digest;
-    unsigned char snap[12];
-} adv_ho_mirror;
-
-#define ADV_MAGIC 0x4C564F48u
 
 static int g_bad;
 
@@ -78,35 +44,6 @@ static int g_bad;
         }                                                                     \
     } while (0)
 
-static adv_ho_mirror *mirror_of(lv_ho *h)
-{
-    return (adv_ho_mirror *)(void *)h;
-}
-
-static int layout_ok(lv_ho *h)
-{
-    adv_ho_mirror *x = mirror_of(h);
-    unsigned char  canon[12];
-    unsigned char  snap[12];
-
-    if (x->magic != ADV_MAGIC || x->phase != (uint32_t)HO_PHASE_INIT) {
-        return 0;
-    }
-    if (x->old_serving != 1u || x->new_serving != 0u) {
-        return 0;
-    }
-    if (x->snap_len != 12u || x->snap_ser_version != 1u
-        || x->snap_digest_version != 1u) {
-        return 0;
-    }
-    if (lv_ho_state_bytes(h, canon, sizeof canon) != 12u
-        || lv_ho_snapshot_bytes(h, snap, sizeof snap) != 12u
-        || memcmp(canon, snap, 12u) != 0) {
-        return 0;
-    }
-    return x->snap_digest == lv_ho_snapshot_digest(h);
-}
-
 static lv_ho *new_ho(lv_arena *a)
 {
     lv_ho *h = NULL;
@@ -117,13 +54,12 @@ static lv_ho *new_ho(lv_arena *a)
     return h;
 }
 
-/* 对一种闭集外相位值跑完整攻击。want_rejected 由调用者按类给出：
- * 6（HO_PHASE__COUNT 哨兵）与其它越界值必须得到同一处置。 */
+/* 对一种闭集外相位值跑完整攻击：所有修改入口必须 E_INTERNAL，且对象字节不变 */
 static void attack(uint32_t bad_phase)
 {
     lv_arena *a = lv_arena_create(8192u);
     lv_ho    *h;
-    adv_ho_mirror *x;
+    struct lv_ho raw;
 
     if (a == NULL) {
         (void)fprintf(stderr, "SETUP FAILED: arena\n");
@@ -137,8 +73,7 @@ static void attack(uint32_t bad_phase)
         g_bad++;
         return;
     }
-    x = mirror_of(h);
-    x->phase = bad_phase;
+    h->phase = bad_phase;
 
     /* 观测面：拒绝为损坏相位命名（哨兵），不得冒名某个合法相位 */
     ADV_CHECK(lv_ho_phase_of(h) == HO_PHASE__COUNT,
@@ -150,68 +85,90 @@ static void attack(uint32_t bad_phase)
               "phase=%u（闭集外）：safe_point 判了 TRI_LEGAL",
               (unsigned)bad_phase);
 
-    /* 其它修改入口：一致拒绝（作为对照，证明「拒绝并暴露」是本实现的既定处置） */
-    ADV_CHECK(lv_ho_drain(h) != LV_OK, "phase=%u：drain 被接受", (unsigned)bad_phase);
-    ADV_CHECK(lv_ho_fence(h) != LV_OK, "phase=%u：fence 被接受", (unsigned)bad_phase);
-    ADV_CHECK(lv_ho_commit(h) != LV_OK, "phase=%u：commit 被接受", (unsigned)bad_phase);
-    ADV_CHECK(lv_ho_destroy_old(h) != LV_OK, "phase=%u：destroy_old 被接受",
-              (unsigned)bad_phase);
-    ADV_CHECK(lv_ho_enter(h, "old") != LV_OK, "phase=%u：enter(old) 被接受",
-              (unsigned)bad_phase);
-    ADV_CHECK(lv_ho_enter(h, "new") != LV_OK, "phase=%u：enter(new) 被接受",
-              (unsigned)bad_phase);
-    ADV_CHECK(lv_ho_leave(h, "old") != LV_OK, "phase=%u：leave(old) 被接受",
-              (unsigned)bad_phase);
-    ADV_CHECK(lv_ho_old_write(h) != LV_OK, "phase=%u：old_write 被接受",
-              (unsigned)bad_phase);
-    ADV_CHECK(lv_ho_note_pending_write(h, 1u) != LV_OK,
-              "phase=%u：note_pending_write 被接受", (unsigned)bad_phase);
-    ADV_CHECK(lv_ho_note_background(h, 1u) != LV_OK,
-              "phase=%u：note_background 被接受", (unsigned)bad_phase);
+    /* 攻击前整份对象字节（用于「不改变对象任何字节」判据） */
+    (void)memcpy(&raw, h, sizeof raw);
 
-    /* 被拒入口不得改动损坏相位（不得顺手「修好」） */
-    ADV_CHECK(lv_ho_phase_of(h) == HO_PHASE__COUNT,
-              "phase=%u：被拒入口改写了损坏相位", (unsigned)bad_phase);
-
-    /* 核心攻击：abort 不得对闭集外相位返回成功，也不得静默改写相位 */
     {
-        lv_err e = lv_ho_abort(h);
+        lv_err e;
 
-        ADV_CHECK(e != LV_OK,
-                  "phase=%u（闭集外）：abort 返回 LV_OK —— 把内部状态损坏当作"
-                  "可回滚的未提交相位，静默成功（同文件其它入口此时返回 E_INTERNAL）",
-                  (unsigned)bad_phase);
-        ADV_CHECK(lv_ho_phase_of(h) == HO_PHASE__COUNT,
-                  "phase=%u：abort 之后损坏相位被静默改写为可命名相位（损坏证据消失）",
-                  (unsigned)bad_phase);
+        e = lv_ho_enter(h, "old");
+        ADV_CHECK(e == E_INTERNAL, "phase=%u：enter(old) 返回 %s，应 E_INTERNAL",
+                  (unsigned)bad_phase, lv_err_name(e));
+        e = lv_ho_enter(h, "new");
+        ADV_CHECK(e == E_INTERNAL, "phase=%u：enter(new) 返回 %s，应 E_INTERNAL",
+                  (unsigned)bad_phase, lv_err_name(e));
+        e = lv_ho_leave(h, "old");
+        ADV_CHECK(e == E_INTERNAL, "phase=%u：leave(old) 返回 %s，应 E_INTERNAL",
+                  (unsigned)bad_phase, lv_err_name(e));
+        e = lv_ho_leave(h, "new");
+        ADV_CHECK(e == E_INTERNAL, "phase=%u：leave(new) 返回 %s，应 E_INTERNAL",
+                  (unsigned)bad_phase, lv_err_name(e));
+        e = lv_ho_drain(h);
+        ADV_CHECK(e == E_INTERNAL, "phase=%u：drain 返回 %s，应 E_INTERNAL",
+                  (unsigned)bad_phase, lv_err_name(e));
+        e = lv_ho_old_write(h);
+        ADV_CHECK(e == E_INTERNAL, "phase=%u：old_write 返回 %s，应 E_INTERNAL",
+                  (unsigned)bad_phase, lv_err_name(e));
+        e = lv_ho_note_pending_write(h, 1u);
+        ADV_CHECK(e == E_INTERNAL, "phase=%u：note_pending_write 返回 %s，应 E_INTERNAL",
+                  (unsigned)bad_phase, lv_err_name(e));
+        e = lv_ho_note_background(h, 1u);
+        ADV_CHECK(e == E_INTERNAL, "phase=%u：note_background 返回 %s，应 E_INTERNAL",
+                  (unsigned)bad_phase, lv_err_name(e));
+        e = lv_ho_fence(h);
+        ADV_CHECK(e == E_INTERNAL, "phase=%u：fence 返回 %s，应 E_INTERNAL",
+                  (unsigned)bad_phase, lv_err_name(e));
+        e = lv_ho_commit(h);
+        ADV_CHECK(e == E_INTERNAL, "phase=%u：commit 返回 %s，应 E_INTERNAL",
+                  (unsigned)bad_phase, lv_err_name(e));
+        e = lv_ho_abort(h);
+        ADV_CHECK(e == E_INTERNAL,
+                  "phase=%u（闭集外）：abort 返回 %s，应 E_INTERNAL —— F1 回归"
+                  "（不得把内部状态损坏当作可回滚的未提交相位）",
+                  (unsigned)bad_phase, lv_err_name(e));
+        e = lv_ho_destroy_old(h);
+        ADV_CHECK(e == E_INTERNAL, "phase=%u：destroy_old 返回 %s，应 E_INTERNAL",
+                  (unsigned)bad_phase, lv_err_name(e));
     }
+
+    /* 核心判据：所有修改入口被拒后，对象字节必须与攻击前逐字节相同（含相位） */
+    ADV_CHECK(memcmp(h, &raw, sizeof raw) == 0,
+              "phase=%u：修改入口返回 E_INTERNAL 但仍改动了对象字节"
+              "（损坏证据被静默修复）",
+              (unsigned)bad_phase);
+    ADV_CHECK(lv_ho_phase_of(h) == HO_PHASE__COUNT,
+              "phase=%u：abort 后损坏相位被静默改写为可命名相位（损坏证据消失）",
+              (unsigned)bad_phase);
 
     lv_arena_destroy(a);
 }
 
 int main(void)
 {
-    /* ---------- 布局自检 ---------- */
+    /* 对照：合法对象的同一批入口不得被「一刀切」返回 E_INTERNAL */
     {
         lv_arena *a = lv_arena_create(8192u);
-        lv_ho    *h;
+        lv_ho    *h = new_ho(a);
 
-        if (a == NULL) {
-            (void)fprintf(stderr, "SETUP FAILED: arena\n");
-            return EXIT_FAILURE;
-        }
-        h = new_ho(a);
-        if (h == NULL || !layout_ok(h)) {
-            (void)printf("SKIP: lv_ho 布局镜像与实现不一致，损坏相位用例跳过\n");
+        if (a == NULL || h == NULL) {
+            (void)fprintf(stderr, "SETUP FAILED: control\n");
+            if (a != NULL) { lv_arena_destroy(a); }
+            g_bad++;
+        } else {
+            ADV_CHECK(lv_ho_enter(h, "old") == LV_OK, "对照：INIT 下 enter(old) 不是 LV_OK");
+            ADV_CHECK(lv_ho_leave(h, "old") == LV_OK, "对照：leave(old) 不是 LV_OK");
+            ADV_CHECK(lv_ho_old_write(h) == LV_OK, "对照：INIT 下 old_write 不是 LV_OK");
+            ADV_CHECK(lv_ho_drain(h) == LV_OK, "对照：drain 不是 LV_OK");
+            ADV_CHECK(lv_ho_phase_of(h) == HO_PHASE_DRAINED, "对照：drain 后不是 DRAINED");
+            ADV_CHECK(lv_ho_fence(h) == LV_OK, "对照：fence 不是 LV_OK");
+            ADV_CHECK(lv_ho_safe_point(h) == TRI_UNDECIDABLE,
+                      "对照：FENCED 下 safe_point 不是 UNDECIDABLE");
             lv_arena_destroy(a);
-            return EXIT_SUCCESS;
         }
-        lv_arena_destroy(a);
     }
 
     /* 6 = HO_PHASE__COUNT（枚举哨兵）与 7/99/UINT32_MAX 同属「闭集外相位」。
-     * 若 6 被拒而其它值被接受，说明 abort 的相位 switch 漏了 default —— 
-     * 同一类损坏按具体数值被区别对待。 */
+     * F1 的原始形态：6 被拒而其它值被 abort 接受并静默改写 —— 修复后必须一致拒绝。 */
     attack((uint32_t)HO_PHASE__COUNT);
     attack(7u);
     attack(99u);
@@ -219,9 +176,10 @@ int main(void)
 
     if (g_bad != 0) {
         (void)fprintf(stderr,
-                      "ADV FAIL: 闭集外相位在 abort 路径上找到 %d 处反例\n", g_bad);
+                      "ADV FAIL: 闭集外内部状态的统一拒绝找到 %d 处反例\n", g_bad);
         return EXIT_FAILURE;
     }
-    (void)printf("ADV PASS: 闭集外相位在 abort 路径上被一致拒绝，未找到反例\n");
+    (void)printf("ADV PASS: 闭集外相位在所有修改入口被一致拒绝且对象字节不变"
+                 "（F1 回归钉）\n");
     return EXIT_SUCCESS;
 }

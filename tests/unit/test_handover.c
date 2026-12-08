@@ -35,6 +35,7 @@ extern uint16_t    lv_ho_snapshot_ser_version(const lv_ho *h);
 extern uint16_t    lv_ho_snapshot_digest_version(const lv_ho *h);
 extern uint32_t    lv_ho_pending_writes(const lv_ho *h);
 extern uint32_t    lv_ho_background_tasks(const lv_ho *h);
+extern const char *lv_ho_slot_name(const lv_ho *h);
 
 static int g_checks;
 static int g_failures;
@@ -685,12 +686,12 @@ static void test_old_write_matrix(void)
         CHECK_ERR(lv_ho_old_write(f), E_DRAINING);
     }
 
-    /* COMMITTED：未销毁仍只读；销毁后 E_DESTROYED */
+    /* COMMITTED 起：旧实例可销毁，写权终止 -> E_DESTROYED（含销毁前后） */
     c = mk_ho(a, HO_SERIALIZABLE);
     CHECK(c != NULL);
     if (c != NULL) {
         CHECK(goto_committed(c));
-        CHECK_ERR(lv_ho_old_write(c), E_DRAINING);
+        CHECK_ERR(lv_ho_old_write(c), E_DESTROYED);
     }
     cd = mk_ho(a, HO_SERIALIZABLE);
     CHECK(cd != NULL);
@@ -749,7 +750,7 @@ static void test_note_pending_write(void)
         CHECK(lv_ho_pending_writes(h) == 0u);
     }
 
-    /* 相位限制（DRAINED/FENCED/COMMITTED -> E_DRAINING；销毁后 E_DESTROYED；ABORTED -> E_NOT_READY） */
+    /* 相位限制（DRAINED/FENCED -> E_DRAINING；COMMITTED 起 -> E_DESTROYED；ABORTED -> E_NOT_READY） */
     dr = mk_ho(a, HO_SERIALIZABLE);
     CHECK(dr != NULL);
     if (dr != NULL) {
@@ -766,7 +767,7 @@ static void test_note_pending_write(void)
     CHECK(c != NULL);
     if (c != NULL) {
         CHECK(goto_committed(c));
-        CHECK_ERR(lv_ho_note_pending_write(c, 1u), E_DRAINING);
+        CHECK_ERR(lv_ho_note_pending_write(c, 1u), E_DESTROYED);
     }
     cd = mk_ho(a, HO_SERIALIZABLE);
     CHECK(cd != NULL);
@@ -837,7 +838,7 @@ static void test_note_background(void)
     CHECK(c != NULL);
     if (c != NULL) {
         CHECK(goto_committed(c));
-        CHECK_ERR(lv_ho_note_background(c, 1u), E_DRAINING);
+        CHECK_ERR(lv_ho_note_background(c, 1u), E_DESTROYED);
     }
     cd = mk_ho(a, HO_SERIALIZABLE);
     CHECK(cd != NULL);
@@ -1544,6 +1545,11 @@ static void test_diagnostics(void)
     CHECK(memcmp(buf, want, 12u) == 0);
 
     CHECK(lv_ho_state_bytes(NULL, buf, sizeof buf) == 0u);
+
+    /* 槽位名读点（2②：slot 此前只写不读，现提供内部诊断读点） */
+    CHECK(lv_ho_slot_name(h) != NULL);
+    CHECK(strcmp(lv_ho_slot_name(h), SLOT) == 0);
+    CHECK(lv_ho_slot_name(NULL) == NULL);
 
     lv_arena_destroy(a);
 }

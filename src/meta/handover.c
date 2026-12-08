@@ -10,7 +10,7 @@
  *      \               \--abort--> ABORTED <-------\------------------/
  *       \--abort--> ABORTED                       (终态)
  *
- *   INIT    : 新实例已创建（new_alive=1），旧实例仍服务；尚未声明排空。
+ *   INIT    : 新实例已创建，旧实例仍服务；尚未声明排空。
  *   DRAINING: 旧实例停止接新请求；在途请求可继续，**包括写**（§8.2：旧实例继续
  *             服务已绑定的任务，直到排空）。I-G 的触发点还不是这里。
  *   DRAINED : 排空完成：在途归零 + 待写缓冲归零 + 后台任务归零（§8.5）。
@@ -45,9 +45,15 @@
  *   I-F 提交前旧实例状态不可销毁：destroy_old 只在 COMMITTED 之后允许；其余相位
  *       一律 E_NOT_READY；已销毁再销毁返回 E_DESTROYED。
  *   I-G 旧实例声明排空完成后不得再写：old_write 在 DRAINED / FENCED 返回
- *       E_DRAINING；COMMITTED 未销毁返回 E_DRAINING、已销毁返回 E_DESTROYED；
+ *       E_DRAINING；COMMITTED 起返回 E_DESTROYED（实例已终止：写权永久终止，
+ *       不表示内存已释放，见 handover.h 的 E_DESTROYED 语义段）；
  *       INIT / DRAINING / ABORTED 为 LV_OK（排空完成之前旧实例仍是服务者，在途
  *       任务必须能写完才能让排空完成 —— D-014 的裁定）。
+ *
+ * 统一前置约定（handover.h 末尾，v-b5 F1 反例的接口层依据）：lv_ho 的内部状态若
+ * 落在闭集之外（内存被破坏），**每个修改入口都必须在做任何事之前返回
+ * E_INTERNAL，且不改变对象任何字节**；不得把闭集外相位当成合法相位、更不得
+ * 静默改写损坏证据（改写等于把一次可诊断的损坏变成一次成功的假回滚）。
  *
  * 安全移交点（§8.5）：三条条件各有自己的记账载体，缺一条不可判：
  *   在途归零   <- lv_ho_enter / lv_ho_leave
@@ -62,10 +68,10 @@
  *
  * 零 malloc：唯一分配在 begin（对象从调用方 arena 取）；此后所有路径零分配。
  *
- * 错误码：非法入参（NULL 指针 / 非法 class / 槽位名非法）-> E_INTERNAL（与 B3
- * 登记表一致）；阶段不符 / 非法 who -> E_NOT_READY（接口注释明确）；排空完成后
- * 的写与记账 -> E_DRAINING；旧实例已销毁 -> E_DESTROYED；arena 不足 ->
- * E_ARENA_FULL。
+ * 错误码：非法入参（NULL 指针 / 非法 class / 槽位名非法 / 闭集外内部状态）->
+ * E_INTERNAL（与 B3 登记表一致）；阶段不符 / 非法 who -> E_NOT_READY（接口注释
+ * 明确）；排空完成后的写与记账 -> E_DRAINING；COMMITTED 起 -> E_DESTROYED
+ * （实例已终止，写权永久终止，不是「内存已释放」）；arena 不足 -> E_ARENA_FULL。
  */
 
 #include "meta/handover.h"
@@ -90,7 +96,6 @@ struct lv_ho {
     uint32_t magic;
     uint16_t ser_version;
     uint16_t digest_version;
-    lv_arena *arena;                 /* 对象所在 arena（只读记账，不释放） */
     char     slot[LV_HO_SLOT_MAX];   /* 槽位名（同一槽位只应有一个交接对象） */
     uint32_t cls;                    /* lv_ho_class（原样保存；策略影响见报告） */
     uint32_t phase;                  /* lv_ho_phase */
@@ -99,9 +104,9 @@ struct lv_ho {
     uint32_t old_serving;
     uint32_t new_serving;
 
-    /* I-F 载体：旧实例状态是否仍被持有（COMMITTED 后 destroy_old 置 0） */
+    /* I-F 载体：旧实例状态是否仍被持有（COMMITTED 后 destroy_old 置 0）。
+     * 读点：destroy_old 用它拒绝二次销毁（已销毁 -> E_DESTROYED）。 */
     uint32_t old_alive;
-    uint32_t new_alive;              /* begin 创建；abort 丢弃 */
 
     /* 记账量（不属于 I-E 状态面；abort 不清空） */
     uint32_t old_inflight;
@@ -129,6 +134,14 @@ static bool ho_valid(const lv_ho *h)
 {
     return h != NULL && h->magic == LV_HO_MAGIC;
 }
+
+/* 内部状态闭集自检（统一前置约定，见 handover.h 末尾）：phase / class / 服务者
+ * 计数 / 逆记录 / 快照头都是闭集字段。任何修改入口必须在做任何事之前用
+ * ho_internals_ok 判定；闭集外 = 内存被破坏 -> 返回 E_INTERNAL 且不改变对象任何
+ * 字节，绝不把损坏当成合法相位、更不静默改写损坏证据。
+ * 这是 v-b5 F1 的修复：此前 abort 对闭集外相位的 switch 缺 default，会把损坏
+ * 对象静默改写成 ABORTED 并返回 LV_OK —— 把失败报成成功，且抹掉了损坏证据。
+ * （ho_internals_ok 定义在 ho_state_consistent 之后，因为它要复用它。） */
 
 /* FNV-1a 64：与 B3-b 的摘要算法同族，但带独立版本号（I-E 要求摘要算法与序列化
  * 版本一并记录；本层不依赖 blocks.h，保持 B5-a 自足）。 */
@@ -169,6 +182,40 @@ static bool ho_state_consistent(const lv_ho *h)
 {
     /* I-D 的内部自检：恰有一个服务者。 */
     return h->old_serving + h->new_serving == 1u;
+}
+
+/* 统一前置约定：所有修改入口在动手之前必须通过本判定。
+ * 各字段的合法域：phase ∈ [0, HO_PHASE__COUNT)；cls ∈ [0, HO_CLASS__COUNT)；
+ * 服务者计数恰好 1；逆记录 0 或（1 且能恢复出一个服务者）；快照头与当前版本
+ * 一致且长度正确。任何一条不满足 = 内部状态损坏 -> E_INTERNAL，不改字节。 */
+static bool ho_internals_ok(const lv_ho *h)
+{
+    bool inv_ok;
+
+    if (h->phase >= (uint32_t)HO_PHASE__COUNT) {
+        return false;
+    }
+    if (h->cls >= (uint32_t)HO_CLASS__COUNT) {
+        return false;
+    }
+    if (!ho_state_consistent(h)) {
+        return false;
+    }
+    if (h->inv_valid == 0u) {
+        inv_ok = true;
+    } else if (h->inv_valid == 1u) {
+        inv_ok = (h->inv_old_serving + h->inv_new_serving == 1u);
+    } else {
+        inv_ok = false;
+    }
+    if (!inv_ok) {
+        return false;
+    }
+    if (h->snap_len != LV_HO_STATE_BYTES || h->snap_ser_version != h->ser_version
+        || h->snap_digest_version != h->digest_version) {
+        return false;
+    }
+    return true;
 }
 
 /* I-E 验证：当前受治理状态 vs begin 快照。必须「字节 + 摘要 + 两个版本」全等。 */
@@ -266,7 +313,6 @@ lv_err lv_ho_begin(lv_arena *a, const char *slot, lv_ho_class cls, lv_ho **out)
     h->magic          = LV_HO_MAGIC;
     h->ser_version    = (uint16_t)LV_HO_SER_VERSION;
     h->digest_version = (uint16_t)LV_HO_DIGEST_VERSION;
-    h->arena          = a;
     (void)memcpy(h->slot, slot, n + 1u);
     h->cls            = (uint32_t)cls;
     h->phase          = (uint32_t)HO_PHASE_INIT;
@@ -275,7 +321,6 @@ lv_err lv_ho_begin(lv_arena *a, const char *slot, lv_ho_class cls, lv_ho **out)
     h->old_serving = 1u;
     h->new_serving = 0u;
     h->old_alive   = 1u;
-    h->new_alive   = 1u;
 
     /* I-E 快照：必须在任何效果之前取（状态须被快照覆盖，§8.11 细节一）。 */
     ho_state_canon(h, canon);
@@ -295,6 +340,9 @@ lv_err lv_ho_enter(lv_ho *h, const char *who)
 {
     if (!ho_valid(h)) {
         return E_INTERNAL;
+    }
+    if (!ho_internals_ok(h)) {
+        return E_INTERNAL; /* 内部状态损坏：先拒绝且不碰任何字节 */
     }
     if (who == NULL) {
         return E_NOT_READY; /* 接口契约：非法 who（含空指针）-> E_NOT_READY */
@@ -352,6 +400,9 @@ lv_err lv_ho_leave(lv_ho *h, const char *who)
 {
     if (!ho_valid(h)) {
         return E_INTERNAL;
+    }
+    if (!ho_internals_ok(h)) {
+        return E_INTERNAL; /* 内部状态损坏：先拒绝且不碰任何字节 */
     }
     if (who == NULL) {
         return E_NOT_READY; /* 接口契约：非法 who（含空指针）-> E_NOT_READY */
@@ -411,6 +462,9 @@ lv_err lv_ho_drain(lv_ho *h)
     if (!ho_valid(h)) {
         return E_INTERNAL;
     }
+    if (!ho_internals_ok(h)) {
+        return E_INTERNAL; /* 内部状态损坏：先拒绝且不碰任何字节 */
+    }
     if (h->phase != (uint32_t)HO_PHASE_INIT) {
         return E_NOT_READY; /* 重复 drain / 已 fence / 终态 */
     }
@@ -428,6 +482,9 @@ lv_err lv_ho_old_write(lv_ho *h)
     if (!ho_valid(h)) {
         return E_INTERNAL;
     }
+    if (!ho_internals_ok(h)) {
+        return E_INTERNAL; /* 内部状态损坏：先拒绝且不碰任何字节 */
+    }
     switch (h->phase) {
     case HO_PHASE_INIT:
     case HO_PHASE_DRAINING:
@@ -438,10 +495,9 @@ lv_err lv_ho_old_write(lv_ho *h)
     case HO_PHASE_FENCED:
         return E_DRAINING; /* I-G：排空完成后不得再写；fence 后只读 */
     case HO_PHASE_COMMITTED:
-        if (h->old_alive == 0u) {
-            return E_DESTROYED; /* 旧实例已销毁 */
-        }
-        return E_DRAINING; /* 未销毁时仍只读 */
+        /* 提交后实例已终止：写权永久终止（接口头 I-G：COMMITTED 起 ->
+         * E_DESTROYED；E_DESTROYED = 终止态，不表示内存已释放）。 */
+        return E_DESTROYED;
     case HO_PHASE_ABORTED:
         return LV_OK; /* 回滚后旧实例重新服务，写恢复 */
     case HO_PHASE__COUNT:
@@ -455,8 +511,8 @@ lv_tri lv_ho_safe_point(const lv_ho *h)
     if (!ho_valid(h)) {
         return TRI_UNDECIDABLE; /* 对象不可用：判不了，不降格 */
     }
-    if (!ho_state_consistent(h)) {
-        return TRI_PROBLEM; /* I-D 已确定被破坏：不能判安全 */
+    if (!ho_internals_ok(h)) {
+        return TRI_PROBLEM; /* 内部状态损坏：确定不安全，不能判 LEGAL */
     }
     switch (h->phase) {
     case HO_PHASE_DRAINING:
@@ -490,6 +546,9 @@ lv_err lv_ho_note_pending_write(lv_ho *h, uint32_t n)
     if (!ho_valid(h)) {
         return E_INTERNAL;
     }
+    if (!ho_internals_ok(h)) {
+        return E_INTERNAL; /* 内部状态损坏：先拒绝且不碰任何字节 */
+    }
     switch (h->phase) {
     case HO_PHASE_INIT:
     case HO_PHASE_DRAINING:
@@ -503,10 +562,10 @@ lv_err lv_ho_note_pending_write(lv_ho *h, uint32_t n)
         /* 已声明排空完成后再报告待写缓冲 = 延迟写入陷阱；拒绝记账，让调用方
          * 看见违规（I-G：排空完成后不得再发起任何写）。 */
         return E_DRAINING;
-    case HO_PHASE_COMMITTED:
-        return (h->old_alive == 0u) ? E_DESTROYED : E_DRAINING;
     case HO_PHASE_ABORTED:
         return E_NOT_READY; /* 交接已中止，不再做安全点判定 */
+    case HO_PHASE_COMMITTED:
+        return E_DESTROYED; /* 提交后实例已终止：写权永久终止 */
     case HO_PHASE__COUNT:
         break;
     }
@@ -517,6 +576,9 @@ lv_err lv_ho_note_background(lv_ho *h, uint32_t n)
 {
     if (!ho_valid(h)) {
         return E_INTERNAL;
+    }
+    if (!ho_internals_ok(h)) {
+        return E_INTERNAL; /* 内部状态损坏：先拒绝且不碰任何字节 */
     }
     switch (h->phase) {
     case HO_PHASE_INIT:
@@ -531,7 +593,7 @@ lv_err lv_ho_note_background(lv_ho *h, uint32_t n)
         /* 排空完成后仍有后台任务 = 安全声明被推翻；拒绝并暴露。 */
         return E_DRAINING;
     case HO_PHASE_COMMITTED:
-        return (h->old_alive == 0u) ? E_DESTROYED : E_DRAINING;
+        return E_DESTROYED; /* 提交后实例已终止：写权永久终止 */
     case HO_PHASE_ABORTED:
         return E_NOT_READY;
     case HO_PHASE__COUNT:
@@ -546,6 +608,9 @@ lv_err lv_ho_fence(lv_ho *h)
 {
     if (!ho_valid(h)) {
         return E_INTERNAL;
+    }
+    if (!ho_internals_ok(h)) {
+        return E_INTERNAL; /* 内部状态损坏：先拒绝且不碰任何字节 */
     }
     /* fence 只能从「已声明排空、未 fence」进入（DRAINING/DRAINED）。正常路径
      * 上三条记账归零时已自动进入 DRAINED；这里仍接受 DRAINING + LEGAL，
@@ -585,6 +650,9 @@ lv_err lv_ho_commit(lv_ho *h)
     if (!ho_valid(h)) {
         return E_INTERNAL;
     }
+    if (!ho_internals_ok(h)) {
+        return E_INTERNAL; /* 内部状态损坏：先拒绝且不碰任何字节 */
+    }
     if (h->phase != (uint32_t)HO_PHASE_FENCED) {
         return E_NOT_READY;
     }
@@ -601,6 +669,9 @@ lv_err lv_ho_abort(lv_ho *h)
 
     if (!ho_valid(h)) {
         return E_INTERNAL;
+    }
+    if (!ho_internals_ok(h)) {
+        return E_INTERNAL; /* 内部状态损坏：先拒绝且不碰任何字节 */
     }
     switch (h->phase) {
     case HO_PHASE_INIT:
@@ -623,10 +694,10 @@ lv_err lv_ho_abort(lv_ho *h)
         h->new_serving = h->inv_new_serving;
         h->inv_valid   = 0u;
     }
-    /* 2) 丢弃新实例（§8.9 B 的逆「卸载 v1」）；旧实例状态保持不变（I-F）。
+    /* 2) 丢弃新实例（§8.9 B 的逆「卸载 v1」）：以 ABORTED 相位表示 ——
+     *    enter("new") 从此被拒。旧实例状态保持不变（I-F）。
      *    在途/待写/后台记账不在此清除：它们描述真实存在的请求与执行体。 */
-    h->new_alive = 0u;
-    h->phase     = (uint32_t)HO_PHASE_ABORTED;
+    h->phase = (uint32_t)HO_PHASE_ABORTED;
 
     /* 3) I-E 验证（状态须被快照覆盖；字节 + 摘要 + 版本）。 */
     err = ho_verify_snapshot(h);
@@ -640,6 +711,9 @@ lv_err lv_ho_destroy_old(lv_ho *h)
 {
     if (!ho_valid(h)) {
         return E_INTERNAL;
+    }
+    if (!ho_internals_ok(h)) {
+        return E_INTERNAL; /* 内部状态损坏：先拒绝且不碰任何字节 */
     }
     switch (h->phase) {
     case HO_PHASE_INIT:
@@ -711,11 +785,11 @@ lv_ho_class lv_ho_class_of(const lv_ho *h)
 
 /* ------------------------------------------------------------------ 内部诊断面
  *
- * 除 lv_ho_class_of（已进 handover.h 的观测面）外，以下 7 个符号不进
+ * 除 lv_ho_class_of（已进 handover.h 的观测面）外，以下 8 个符号不进
  * handover.h（接口冻结）；B1 先例：非 static 内部符号，测试以 extern 声明
  * 使用，不是 ABI 面，可随时重命名/删除。用于把 I-E 的「规范字节等价」变成
  * 可执行判据（对比 begin 快照 vs abort 后状态），以及验证快照覆盖与版本记录、
- * 三条记账的可观测性。
+ * 三条记账与槽位名的可观测性。
  */
 
 size_t lv_ho_state_bytes(const lv_ho *h, unsigned char *buf, size_t cap)
@@ -766,5 +840,12 @@ uint32_t lv_ho_pending_writes(const lv_ho *h)
 uint32_t lv_ho_background_tasks(const lv_ho *h)
 {
     return ho_valid(h) ? h->background_tasks : 0u;
+}
+
+/* 槽位名读点：slot 是对象身份（B8 槽位表的键来源），此前只写不读。
+ * 返回对象内部字符串（生命周期随 arena）；非法对象返回 NULL。 */
+const char *lv_ho_slot_name(const lv_ho *h)
+{
+    return ho_valid(h) ? h->slot : NULL;
 }
 
