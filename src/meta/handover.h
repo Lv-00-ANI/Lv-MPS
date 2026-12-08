@@ -18,7 +18,7 @@ typedef enum {
     HO_STATELESS    = 0,  /* 无持久运行时状态：直接切换，不排空 */
     HO_SERIALIZABLE = 1,  /* 状态可序列化：排空后序列化交接 */
     HO_REINIT_ONLY  = 2,  /* 不可序列化：排空后重新初始化 */
-    HO__COUNT       = 3
+    HO_CLASS__COUNT = 3
 } lv_ho_class;
 
 typedef enum {
@@ -27,7 +27,7 @@ typedef enum {
     HO_PHASE_FENCED    = 2,  /* 已 fence：新实例服务，旧实例只读 */
     HO_PHASE_COMMITTED = 3,  /* 已提交：旧实例可销毁 */
     HO_PHASE_ABORTED   = 4,  /* 已中止：状态回到开始前 */
-    HO__COUNT          = 5
+    HO_PHASE__COUNT    = 5
 } lv_ho_phase;
 
 typedef struct lv_ho lv_ho;
