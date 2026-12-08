@@ -9,7 +9,7 @@
  *   实现正确 → 退出码 0（make adversarial 报 PASS）；实现有 bug → 退出码非 0（make adversarial 报 BUG FOUND）。
  *   依据：audit/report-A5.md（证伪包报告）与 Makefile 的 adversarial 目标。
  *
-* 攻击方向：恰好 0xFFFFF 个插入、第 0xFFFFF+1 个插入必须显式拒绝、
+ * 攻击方向：恰好 0xFFFFF 个插入、第 0xFFFFF+1 个插入必须显式拒绝、
  *            超过 0xFFFFF 的 create 必须显式拒绝（NULL）、rid 64 位不得截断命中、
  *            满表 remove 后同槽复用、超限失败不得写半成品句柄。
  */
@@ -137,6 +137,10 @@ int main(void)
             (void)fprintf(stderr, "SETUP FAILED: 64 MiB arena create\n");
             return EXIT_FAILURE;
         }
+        /* 判别性检查：arena 足够大时，0x100000 仍必须被上限拒绝。
+         * 若实现忽略上限（或静默截断），这里会返回非 NULL —— 主张 5 被证伪。 */
+        ADV_CHECK(lv_ht_create(a, ADV_MAX_CAPACITY + 1u) == NULL,
+                  "在 64 MiB arena 上 create(cap=0x100000) 必须显式拒绝（不得静默截断成 0xFFFFF）");
         ht = lv_ht_create(a, ADV_MAX_CAPACITY);
         ADV_CHECK(ht != NULL, "cap=0xFFFFF 在 64 MiB arena 上必须可创建（不得提前拒绝合法上限）");
         if (ht == NULL) {

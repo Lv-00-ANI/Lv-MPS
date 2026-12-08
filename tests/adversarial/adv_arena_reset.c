@@ -8,7 +8,7 @@
  *   实现正确 → 退出码 0（make adversarial 报 PASS）；实现有 bug → 退出码非 0（make adversarial 报 BUG FOUND）。
  *   依据：audit/report-A5.md（证伪包报告）与 Makefile 的 adversarial 目标。
  *
-* 攻击方向：reset 后 used 归零、旧容量语义不变、可重新分配至满、
+ * 攻击方向：reset 后 used 归零、旧容量语义不变、可重新分配至满、
  *            空 arena reset、重复 reset、失败请求后 reset、reset(NULL) 不崩溃。
  *            旧指针在 reset 后继续使用属于调用方错误，不在本用例断言范围内。
  */

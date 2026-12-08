@@ -8,7 +8,7 @@
  *   实现正确 → 退出码 0（make adversarial 报 PASS）；实现有 bug → 退出码非 0（make adversarial 报 BUG FOUND）。
  *   依据：audit/report-A5.md（证伪包报告）与 Makefile 的 adversarial 目标。
  *
-* 攻击方向：极端对齐（3/5/7/SIZE_MAX）、容量恰好用尽、n=0、巨型 n、
+ * 攻击方向：极端对齐（3/5/7/SIZE_MAX）、容量恰好用尽、n=0、巨型 n、
  *            失败不消耗容量、失败不破坏既有块、成功块互不重叠、随机序列不崩溃。
  */
 #include "lv_mps.h"

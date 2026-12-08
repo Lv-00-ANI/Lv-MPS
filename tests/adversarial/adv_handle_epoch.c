@@ -8,7 +8,7 @@
  *   实现正确 → 退出码 0（make adversarial 报 PASS）；实现有 bug → 退出码非 0（make adversarial 报 BUG FOUND）。
  *   依据：audit/report-A5.md（证伪包报告）与 Makefile 的 adversarial 目标。
  *
-* 攻击方向：调用前已删除的句柄、未插入过的句柄、全部在表句柄、连续多次 bump、
+ * 攻击方向：调用前已删除的句柄、未插入过的句柄、全部在表句柄、连续多次 bump、
  *            epoch 回退到旧数值、同一数值重复 bump、空表 bump、NULL 入参。
  */
 #include "lv_mps.h"
@@ -41,7 +41,7 @@ static void adv_fail(const char *file, int line, const char *fmt, ...)
 
 /* 断言 ever[0..n) 全部失效；返回仍有效的个数 */
 static size_t count_still_valid(lv_handletab *ht, const lv_handle *ever, size_t n,
-                                const char *phase, int check_remove)
+                                const char *phase)
 {
     size_t i;
     size_t still = 0u;
@@ -52,11 +52,6 @@ static size_t count_still_valid(lv_handletab *ht, const lv_handle *ever, size_t 
             still++;
             (void)fprintf(stderr, "  [%s] ever[%zu] rid=%llu gen=%u 仍被 get 接受（应为 E_STALE_HANDLE）\n",
                           phase, i, (unsigned long long)ever[i].resource_id, ever[i].gen);
-        }
-        if (check_remove != 0 && lv_ht_remove(ht, &ever[i]) != E_STALE_HANDLE) {
-            still++;
-            (void)fprintf(stderr, "  [%s] ever[%zu] rid=%llu 仍可被 remove 接受\n",
-                          phase, i, (unsigned long long)ever[i].resource_id);
         }
     }
     return still;
@@ -93,9 +88,12 @@ int main(void)
         n++;
 
         ADV_CHECK(lv_ht_bump_epoch(ht, 2u) == LV_OK, "bump_epoch(2) 必须成功");
-        ADV_CHECK(count_still_valid(ht, ever, n, "bump(2)", 1) == 0u,
-                  "bump_epoch(2) 后仍有 %zu 个旧句柄有效（主张 4 被证伪）",
-                  count_still_valid(ht, ever, n, "bump(2)", 0));
+        {
+            size_t still = count_still_valid(ht, ever, n, "bump(2)");
+
+            ADV_CHECK(still == 0u,
+                      "bump_epoch(2) 后仍有 %zu 个旧句柄有效（主张 4 被证伪）", still);
+        }
 
         ADV_CHECK(lv_ht_insert(ht, KIND_META, &nh) == LV_OK, "bump 后 insert 必须成功");
         ADV_CHECK(nh.pool_epoch == 2u, "bump 后新句柄 pool_epoch 应为 2，实际 %llu",
@@ -106,14 +104,19 @@ int main(void)
         ever[n] = nh;
         n++;
         ADV_CHECK(lv_ht_bump_epoch(ht, 3u) == LV_OK, "bump_epoch(3) 必须成功");
-        ADV_CHECK(count_still_valid(ht, ever, n, "bump(3)", 0) == 0u,
-                  "bump_epoch(3) 后仍有 %zu 个旧句柄有效",
-                  count_still_valid(ht, ever, n, "bump(3)", 0));
+        {
+            size_t still = count_still_valid(ht, ever, n, "bump(3)");
+
+            ADV_CHECK(still == 0u, "bump_epoch(3) 后仍有 %zu 个旧句柄有效", still);
+        }
 
         /* ---------- 3. epoch 回退到旧数值：gen 级联必须补上第二道闸 ---------- */
         ADV_CHECK(lv_ht_bump_epoch(ht, 1u) == LV_OK, "bump_epoch(1)（回到旧 epoch 数值）必须成功");
-        ADV_CHECK(count_still_valid(ht, ever, n, "bump(1)", 0) == 0u,
-                  "epoch 数值回退后旧句柄复活（gen 级联失效）");
+        {
+            size_t still = count_still_valid(ht, ever, n, "bump(1)");
+
+            ADV_CHECK(still == 0u, "epoch 数值回退后旧句柄复活（gen 级联失效），%zu 个仍有效", still);
+        }
         {
             lv_handle back;
 

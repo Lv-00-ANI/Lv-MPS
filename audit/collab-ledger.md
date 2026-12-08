@@ -100,3 +100,48 @@
 | **资源串行化（I1）** | 谁可以**占用/删除**这个目录 | **整个构建目录消失** |
 
 两者都要有。只做 I2 会在多 Agent 共享构建目录时翻车。
+
+---
+
+## B1 第 4 轮：接受证伪者挖出的接口缺口
+
+### 缺口
+
+k-verify 在 `adv_report_warnings.c` 中发现：
+
+> `lv_report` 只有 fail / unknown / warn 三个计数器，**没有「记一次通过」的 API**。
+> 调用方要表达「检查了 5 项、全过」，只能手写 `r->checked += 5`。
+> 而 `checked` 是导出量，不该让调用方直接写。
+
+**后果**：没有 `lv_report_pass`，「全过」这个最常见的结局**无法通过 API 表达** ——
+只能得到 `checked=0, expected=5` → 投影为 UNDECIDABLE（假告警）。
+
+### 裁决：加字段 + 加 API + 加不变量
+
+| 改动 | 内容 |
+|---|---|
+| 字段 | `lv_report` 新增 `uint32_t passes` |
+| API | 新增 `void lv_report_pass(lv_report *r)` |
+| 不变量 | **I-R3**：`checked == passes + failures + unknowns` |
+
+**这是本次第一个「被采纳的证伪结果」。** 值得记的是流程本身：
+
+| 步 | 谁 | 做了什么 |
+|---|---|---|
+| 1 | k-report | 实现了 `lv_report`，三个计数器齐全，测试通过 |
+| 2 | k-verify | **独立**构造攻击，发现「无法表达全过」这个设计缺口 |
+| 3 | lead（我） | 裁决：这是真缺口，不是风格问题；改公共头 |
+| 4 | k-report | 按新头重实现 + 补测试 + 补阴性样例 |
+| 5 | k-verify | 对新不变量 I-R3 再构造攻击 |
+
+**如果让 k-report 自己兼做证伪，第 2 步不会发生** —— 因为它验的是自己写的东西。
+这是「证明与反例不得同源」的可执行证据。
+
+### 需要登记的
+
+| 项 | 状态 |
+|---|---|
+| `lv_mps.h` 接口变更 | 已改（协调者写区）；k-report 必须同步重实现 |
+| I-R3 | 新增；k-report 实现、k-verify 攻击 |
+| `neg_report_checked_drift.c` | 已指派 k-report 补 |
+| `adv_report_checked_drift.c` | 已指派 k-verify 补 |

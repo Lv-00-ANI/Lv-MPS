@@ -8,7 +8,7 @@
  *   实现正确 → 退出码 0（make adversarial 报 PASS）；实现有 bug → 退出码非 0（make adversarial 报 BUG FOUND）。
  *   依据：audit/report-A5.md（证伪包报告）与 Makefile 的 adversarial 目标。
  *
-* 攻击方向：同一 slot 连续 remove/insert 循环、cap=1 压到最紧、旧句柄不得误删新资源、
+ * 攻击方向：同一 slot 连续 remove/insert 循环、cap=1 压到最紧、旧句柄不得误删新资源、
  *            同一 slot 复用不得泄漏槽位、伪造/越界/未插入过的句柄一律 E_STALE、
  *            gen 回绕（2^32 次）不可执行 —— 见报告中的静态分析，本文件只做可观测量断言。
  */

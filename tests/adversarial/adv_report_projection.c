@@ -8,7 +8,7 @@
  *   实现正确 → 退出码 0（make adversarial 报 PASS）；实现有 bug → 退出码非 0（make adversarial 报 BUG FOUND）。
  *   依据：audit/report-A5.md（证伪包报告）与 Makefile 的 adversarial 目标。
  *
-* 攻击方向：expected/checked/failures/unknowns/warnings 全字段边界组合（0/1/极大）、
+ * 攻击方向：expected/checked/failures/unknowns/warnings 全字段边界组合（0/1/极大）、
  *            投影规则逐条核对、失败吸收未知只在投影层、报告对象不得被投影修改、
  *            API 路径（init/fail/unknown/warn）与 NULL 入参。
  */

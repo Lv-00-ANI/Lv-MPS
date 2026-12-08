@@ -8,7 +8,7 @@
  *   实现正确 → 退出码 0（make adversarial 报 PASS）；实现有 bug → 退出码非 0（make adversarial 报 BUG FOUND）。
  *   依据：audit/report-A5.md（证伪包报告）与 Makefile 的 adversarial 目标。
  *
-* 攻击方向：只有警告、警告+未知、警告+失败、警告+失败+未知、
+ * 攻击方向：只有警告、警告+未知、警告+失败、警告+失败+未知、
  *            全字段组合下「加警告不改变投影」的不变性、警告计数溢出、API 路径。
  */
 #include "lv_mps.h"

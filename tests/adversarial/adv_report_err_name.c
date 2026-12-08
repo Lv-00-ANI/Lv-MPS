@@ -8,7 +8,7 @@
  *   实现正确 → 退出码 0（make adversarial 报 PASS）；实现有 bug → 退出码非 0（make adversarial 报 BUG FOUND）。
  *   依据：audit/report-A5.md（证伪包报告）与 Makefile 的 adversarial 目标。
  *
-* 攻击方向：闭集内每个码的精确名称、0/255/负数强转/INT_MIN/INT_MAX/任意随机值、
+ * 攻击方向：闭集内每个码的精确名称、0/255/负数强转/INT_MIN/INT_MAX/任意随机值、
  *            连续大范围扫描、三态名称函数（扩展检查）。
  */
 #include "lv_mps.h"

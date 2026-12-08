@@ -89,16 +89,23 @@ lv_err lv_ht_get(lv_handletab *ht, const lv_handle *h, uint32_t *type_out);
 lv_err lv_ht_remove(lv_handletab *ht, const lv_handle *h);
 lv_err lv_ht_bump_epoch(lv_handletab *ht, uint64_t new_epoch);
 
-/* ---------- 三态报告（规格 §13.1 expected 基数） ---------- */
+/* ---------- 三态报告（规格 §13.1 expected 基数） ----------
+ *
+ * 每个被检查的项必须恰好调用 pass / fail / unknown 三者之一。
+ * 不变量 I-R3：checked == passes + failures + unknowns
+ * 调用方不得直接写 checked（它是导出量，不是状态）。
+ */
 typedef struct {
-    uint32_t checked;
+    uint32_t checked;    /* = passes + failures + unknowns（由 API 维护） */
     uint32_t expected;
+    uint32_t passes;
     uint32_t failures;
     uint32_t unknowns;
     uint32_t warnings;
 } lv_report;
 
 void   lv_report_init(lv_report *r, uint32_t expected);
+void   lv_report_pass(lv_report *r);
 void   lv_report_fail(lv_report *r);
 void   lv_report_unknown(lv_report *r);
 void   lv_report_warn(lv_report *r);
