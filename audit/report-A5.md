@@ -482,3 +482,132 @@ k-handle 选择「让 `retired` 参与校验 + 区分失效原因」，验收方
 | 2 | 对 k-handle/k-arena 新增 unit 测试的独立复算 | 属协调者复核范围；A5 只对公开行为做黑盒攻击 |
 | 3 | 同 epoch 隔离的更强语义（表身份） | 需 DOMAIN 升版与共享头变更，A5 不得单方改；已列入 §10.5-① |
 | 4 | `retired` 的常规回归用例 | 公开 API 有限步不可达（需 2^32 次复用）；以一次性深度探针 + 静态分支验收（§10.4） |
+
+---
+
+# 附录 · 第 3 轮证伪（自动 epoch 机制；**追加，不重写第 1/2 轮结论**）
+
+> 第 1 轮 9/9、第 2 轮 epoch 隔离/零长度/retired 的结论原样保留（§1–§10）。本附录只登记第 3 轮。
+> 本包仍只写 `tests/adversarial/adv_*.c` 与本报告；未修改任何业务代码/共享文件。
+
+| 项 | 值 |
+|---|---|
+| 轮次触发 | lead 裁决 ②「legacy 默认 epoch=1 残余风险 → 改机制：`lv_ht_create` 自动分配唯一 epoch」落地后（commit `95c6f0f`） |
+| 论域版本 | **DOMAIN-1** |
+| 源文件钉扎 | `src/lv_mps.h` `47041035944F6A61`（23:56:30，4294 B）；`src/kernel/arena.c` `4B247D9F329DE240`（23:57:14，4693 B）；`src/kernel/handle.c` `DA70631B51E844D2`（23:58:33，14002 B）；`report.c`/`errors.c` 未变（`6DEF75BC…`/`B1C59527…`） |
+| 用例变更 | 扩展 `tests/adversarial/adv_handle_epoch_isolation.c`（`F562ECD32A385816`，28561 B）：新增 G/H/I 三组（100 表唯一性、混用隔离、配额不消耗） |
+| 命令 | `mingw32-make clean test`（等其它 agent 构建空闲后执行） |
+| 退出码 | **0**（`[all tests passed]`） |
+| 结论 | 自动 epoch 主路径**未找到反例**（100 表唯一/严格单调/互不接受；失败创建不消耗配额）；计数器溢出为**静态 + 白盒可执行探针**验收（显式拒绝、无回绕；公开 API 需 2^64 次创建故不可达，白盒探针见 §11.3）；**发现 1 项新缺陷候选：显式 epoch 与自动分配撞值**（§11.4，需 lead 裁定口径）；第 1 轮 §5.1 复测 **FIXED**（§11.5）；裁决 ③ 已验证落地（§11.6） |
+
+## 11.1 `mingw32-make clean test` 证据（本轮最终状态）
+
+```text
+[unit] test_arena: 4708 checks, 0 failures
+[unit] test_handle: 6421 checks passed
+[unit] test_report: 2933 checks, 0 failed      RESULT: PASS
+[negative] 6 个用例（含 neg_handle_epoch_collision）-> 全部 OK: failed as expected
+[adversarial] 11/11 ADV PASS（主张 1–8 + I-R3 + epoch 隔离扩展 + 零长度边界）
+[all tests passed]
+```
+
+## 11.2 攻击 1：连续 100 张 legacy 表（自动 epoch）
+
+用 `lv_ht_create` 连续建 100 张表，每张各自 insert 一个句柄（各表首槽 rid=1/gen=1，**字段完全同形**，只要有 epoch 相同就会互相接受）：
+
+| 断言 | 实测 |
+|---|---|
+| epoch 两两不同 | 通过（0 对重复） |
+| epoch **严格单调递增**（header：单调递增计数器） | 通过（本进程范围 `[3, 102]`，前序用例已消费 2 个 epoch） |
+| 自动 epoch 不为 0（0 保留给未初始化/伪造） | 通过 |
+| 9900 次跨表 `get`（i≠j）全部 `E_STALE_HANDLE` | 通过（0 次接受） |
+| 每张表本表 `get` 全部 `LV_OK` | 通过 |
+
+**结论：未找到反例。** 第 1 轮 §5.1 的「两张 legacy 表互相接受」在 n=2 时已修复，n=100 时依然成立。
+
+## 11.3 攻击 2：epoch 计数器溢出到 `UINT64_MAX`
+
+实现（`handle.c`）：`static uint64_t lv_ht_next_epoch = 1u`（:50）；`if (lv_ht_next_epoch == UINT64_MAX) return NULL;`（:136-138）；
+成功后才 `lv_ht_next_epoch = epoch + 1u`（:139-144）。
+
+| 项 | 判定 |
+|---|---|
+| 溢出行为 | **显式拒绝**（计数器到 `UINT64_MAX` 时 `lv_ht_create` 返回 NULL，永久拒绝），**无回绕路径** |
+| 自动分配取值域 | `[1, UINT64_MAX-1]`；`UINT64_MAX` 与 0 不分配给自动表（显式 `create_epoch` 仍可指定，含 0 / UINT64_MAX，属调用方显式行为） |
+| 可执行性（公开 API） | 到达该分支需 **2^64-2 次成功建表**，不可在常规测试内执行（黑盒不可达） |
+| 白盒可执行验证（补强） | 一次性白盒探针：先包含系统头，再 `#define static` 后包含 `handle.c`，直接把文件作用域计数器置到边界（**不进入 tests/adversarial**：依赖内部符号名，不适合作为黑盒回归） |
+| 反例 | **未找到（静态 + 白盒执行）**；若未来删掉 :136 的保护，将回绕并使旧 epoch 复活（I2 跨池隔离载体失效），本次已登记该行属「不可删」保护 |
+
+白盒探针真实输出（本机执行，exit 0）：
+
+```text
+initial counter=1
+counter=UINT64_MAX -> create=NULL counter_after=18446744073709551615
+counter=UINT64_MAX-1 -> create OK epoch=18446744073709551614 counter_after=18446744073709551615
+next after top -> create=NULL (expect NULL; no wrap)
+explicit create_epoch(UINT64_MAX)=OK epoch=18446744073709551615
+OVERFLOW-PROBE verdict: PASS (explicit reject, no wrap)
+```
+
+解读：计数器到顶后拒绝且**不消耗、不回绕**；顶值前一次成功分配后计数器精确变为 `UINT64_MAX`，下一次即拒绝；显式 `create_epoch(UINT64_MAX)` 仍允许（自动域不含该值）。
+
+> 提议（§11.7-②）：该分支公开 API 不可达，建议 k-handle 用变异测试或把保护抽成可测的纯函数，钉住判别力。
+
+## 11.4 攻击 3：`create_epoch` 显式指定 vs 自动分配混用（**新缺陷候选**）
+
+| 场景 | 实测 | 判定 |
+|---|---|---|
+| 显式 epoch ≠ 自动 epoch（如 `e_auto+1000`） | 双向 `get == E_STALE_HANDLE` | **隔离成立，未找到反例** |
+| 显式 epoch 落入自动分配未来值（构造 `e_auto+1`，再自动 create） | 自动分配到同一值（用例 NOTE：显式 104 / 自动 104），跨表 `get -> 0`（接受/别名化） | **缺陷候选** |
+| **最小复现（独立进程）**：先 `create_epoch(..., 1)`，再本进程第一张 `lv_ht_create` | `explicit_epoch=1 auto_epoch=1 cross_x=0 cross_a=0` → 两表同 epoch、跨表句柄互接受 | **缺陷候选** |
+| 失败创建是否消耗配额 | 失败（arena 不足 / cap=0）后下一张自动表 epoch 恰为 `前值+1` | **未找到反例**（不消耗，单调连续） |
+
+**缺陷候选说明（§11.4 最小复现原文）**：
+
+```text
+MIXCOLLIDE explicit_epoch=1 auto_epoch=1 ins=0/0 cross_x=0 cross_a=0 (0=accepted/alias)
+MIXCOLLIDE verdict: COLLISION: auto did not avoid explicit epoch -> two tables share epoch and alias resources
+```
+
+- 机制边界：自动计数器只保证「**自动分配的表之间**唯一」，不避让 `create_epoch` 的显式值（也无已用 epoch 注册表）。
+- 与 header 的张力：`lv_mps.h` 写「`lv_ht_create` 自动分配一个**进程内唯一**的 `pool_epoch`」。按字面读，进程内出现两张同 epoch 表即**反例**；按「自动分配之间唯一、混用由调用方保证」读，则属调用方义务。
+- **本包不擅自判违规**（规格 §13.0：未判定不得降格），登记为缺陷候选，请 lead 裁定口径：
+  ① **收紧措辞**：header 改为「自动分配的表之间唯一；与 `create_epoch` / `bump_epoch` 的显式值混用时，由调用方保证不撞值」；
+  ② **实现避让**：维护「已用 epoch 集合」并在自动分配时跳过（UINT64 全域集合不可行，可改为自动/显式**分域**：如自动取低段、显式取高段，或反之）；
+  ③ **禁止混用**：文档规定「同一进程内不得混用 `lv_ht_create` 与 `lv_ht_create_epoch`」，并在 `create_epoch` 处显式登记风险。
+- 影响：撞值后跨表句柄在 rid/gen 相同时互接受 → 别名化、过期删除可能杀错对象（与 D03 §4.2 R264 同类）；触发需调用方混用，严重度中。
+- 同族风险：`bump_epoch(ht, N)` 也可把表 epoch 改成未来自动分配值，撞值机理相同；裁定应一并覆盖。
+
+## 11.5 「修干净了没有」复测：第 1 轮 §5.1 最小复现原样重跑
+
+```text
+REPRO51 e1=1 e2=2 ins=0/0 cross_get=10 (10=stale) bump=0 own_after=10 cross_after=10
+REPRO51 verdict: FIXED (legacy tables no longer cross-accept)
+```
+
+- 两张 legacy 表现在自动拿到 epoch 1 / 2；初始交叉 `get=E_STALE_HANDLE(10)`；bump t1 后旧句柄在本表与另一表都 stale。
+- **第 1 轮 §5.1 洞已闭合**；旁证：`adv_handle_stale_reuse.c` 的 NOTE 中表 epoch 已变为自动值（7），行为不变。
+
+## 11.6 裁决 ③ 验证（`arena.c:107` 行内注释）
+
+- `arena.c` 已于 23:57:14 更新（`4B247D9F…`）；旧「零长度请求永远可满足」行已删除，语义边界统一为「零长度请求仍可能因对齐填充失败（返回 NULL）」（文件头 :16-17）。
+- 本包 `adv_arena_zero_len.c` 在 `clean test` 中 PASS。**该项关闭，无需再派回。**
+
+## 11.7 第 3 轮未判定项与提议
+
+| # | 项 | 现状 | 建议 |
+|---:|---|---|---|
+| ① | 混用撞值口径（§11.4） | 自动分配不避让显式 epoch；header「进程内唯一」存在字面反例 | lead 三选一裁定（收紧措辞 / 实现避让 / 禁止混用），并覆盖 `bump_epoch` 同族风险 |
+| ② | 溢出分支公开 API 不可达 | 需 2^64-2 次创建；本轮已用白盒探针执行边界分支（§11.3），黑盒回归仍无法覆盖 | k-handle 用变异测试或纯函数化钉住 :136-138，避免未来删保护后无测试报警 |
+| ③ | 自动计数器线程安全 | `handle.c:44-47` 已书面假设「单次调用作用域串行」；线程模型仍待 Owner 裁决（collab-ledger ③） | 不改；线程模型裁决后再评估 `_Atomic + CAS` |
+| ④ | 显式 epoch 取值域（0 / UINT64_MAX） | 自动不分配 0/UINT64_MAX；显式可指定任意值（含 0、UINT64_MAX） | 维持；若未来要求「0 严禁作 epoch」需裁定并影响显式接口 |
+| ⑤ | 本报告口径 | 「未找到反例」仅指搜索范围；§11.3 溢出为静态验收，非运行验证 | 与第 1/2 轮同纪律：不降格、不升格 |
+
+## 11.8 第 3 轮未完成
+
+| # | 未做项 | 原因 |
+|---:|---|---|
+| 1 | 32 位/ARM/Linux 原生执行、并发/多线程 | 同第 1 轮 §9.1（平台限制、线程模型待 Owner 裁决） |
+| 2 | 以公开 API 运行验证溢出分支 | 2^64-2 次创建不可执行；已用白盒探针执行该分支（§11.3），黑盒路径仍然不可达 |
+| 3 | 已用 epoch 注册表实现冲突规避 | 属业务代码（k-handle 写区），A5 只报缺陷候选与三方案 |
+| 4 | 对 k-handle 新增 unit 测试的独立复算 | 属协调者复核范围；A5 只对公开行为做黑盒攻击 |

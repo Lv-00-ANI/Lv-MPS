@@ -41,6 +41,10 @@
 /* 进程级单调计数器：lv_ht_create 自动分配进程内唯一的 pool_epoch。
  * 纪律：计数器一旦推进绝不回退、绝不回绕（回绕会让新表复用旧 epoch，
  *      使旧表句柄复活，直接破坏 I2 的跨池隔离载体）。
+ * 字面全局唯一（裁定 ④）：lv_ht_create_epoch(E) 成功后也把计数器推到 E+1，
+ *      于是“自动分配的 epoch 与任何曾经显式指定过的 epoch 都不相同”，
+ *      只需一个标量、无需已发放 epoch 注册表（无界状态被否决）。
+ *      代价：显式指定过的 epoch 及其以下的值不再被自动分配（自动分配本就不保证连续）。
  * 线程假设：当前库按“单次调用作用域串行”实现（线程模型是 collab-ledger
  *      待 Owner 裁决项 ③）。若将来要求并发创建表，应把本计数器改为
  *      _Atomic uint64_t + CAS 循环（仅改本文件一处，接口不变）；
@@ -124,25 +128,18 @@ static lv_ht_lookup_result lv_ht_lookup(lv_handletab *ht, const lv_handle *h,
     return LV_HT_LOOKUP_OK;
 }
 
-/* 自动 epoch 接口：从进程级单调计数器取一个未被本接口用过的 epoch。
- * 失败不消耗配额（只有创建成功才推进计数器），避免 arena 失败等场景留下空洞。
+/* 自动 epoch 接口：从进程级单调计数器取号，转交 create_epoch。
+ * 计数器推进的唯一位置在 lv_ht_create_epoch 末尾（成功才推进）：
+ *   - 自动路径传入的 epoch == 当前计数器，成功后计数器 = epoch+1；
+ *   - 失败路径（NULL arena / 容量非法 / arena 不足）不推进，不留下配额空洞。
  * 计数器到 UINT64_MAX 时显式拒绝（返回 NULL）：继续发包会逼迫计数器回绕，
  * 使新表复用旧 epoch、旧表句柄复活 —— 宁可拒绝，绝不回绕。 */
 lv_handletab *lv_ht_create(lv_arena *a, uint32_t capacity)
 {
-    uint64_t epoch;
-    lv_handletab *ht;
-
     if (lv_ht_next_epoch == UINT64_MAX) {
         return NULL; /* 进程级 epoch 配额耗尽（需 2^64-2 张表才会到达） */
     }
-    epoch = lv_ht_next_epoch;
-    ht = lv_ht_create_epoch(a, capacity, epoch);
-    if (ht == NULL) {
-        return NULL; /* 不推进计数器：失败请求不消耗配额 */
-    }
-    lv_ht_next_epoch = epoch + 1u;
-    return ht;
+    return lv_ht_create_epoch(a, capacity, lv_ht_next_epoch);
 }
 
 lv_handletab *lv_ht_create_epoch(lv_arena *a, uint32_t capacity, uint64_t pool_epoch)
@@ -177,6 +174,16 @@ lv_handletab *lv_ht_create_epoch(lv_arena *a, uint32_t capacity, uint64_t pool_e
     ht->used = 0u;
     ht->free_head = LV_HT_NIL;
     ht->pool_epoch = pool_epoch; /* 由调用方给定：不同池必须给不同 epoch */
+
+    /* 裁定 ④：显式 epoch 成功后推进计数器，保证“自动分配不与任何曾经显式
+     * 指定过的 epoch 撞值”。跨越条件只在 pool_epoch 领先时生效：
+     *   - E > 当前计数器：计数器跳到 E+1（后续自动分配从 E+1 开始）；
+     *   - E <= 当前计数器：不推进（显式重复/回退是调用方意图，如“同 epoch 两视图”）；
+     *   - E == UINT64_MAX：不推进（E+1 溢出），后续自动分配照常（自动域 [1, MAX)）。
+     * 失败路径在函数早退处返回，绝不推进计数器。 */
+    if (pool_epoch != UINT64_MAX && lv_ht_next_epoch <= pool_epoch) {
+        lv_ht_next_epoch = pool_epoch + 1u;
+    }
     return ht;
 }
 

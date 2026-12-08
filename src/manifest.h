@@ -2,7 +2,8 @@
  *
  * 纪律：类型只在此声明一次；其他文件只消费（规格 §15.9 定义权）。
  * 格式：受限 YAML 子集。JSON 是 YAML 1.2 的子集，故本解析器同时接受 JSON。
- * 不支持：锚点/别名、多文档、flow style（除 JSON 兼容部分）、tab 缩进。
+ * flow style 接受两种：严格 JSON 语法，以及 flow 内的裸标量（如 [read, write]）。
+ * 不支持：锚点/别名、多文档、块标量（| / >）、tab 缩进。
  */
 #ifndef LV_MANIFEST_H
 #define LV_MANIFEST_H

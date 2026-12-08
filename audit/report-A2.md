@@ -220,3 +220,108 @@ build/test_handle.exe 365149 B 23:51:20；build/neg_handle_epoch_collision.exe 2
 13. **`retired` 选择「用」而非「删」**（裁决 A）：在校验路径读取以区分退役/未分配，并在 insert 复用空闲槽时做守卫；该退役分支不可由公开 API 逼近（需同一槽位 2^32 次复用），故无动态覆盖，逻辑沿用第一轮 M2 静态分析。若协调者更倾向删除该字段，可改为「gen==UINT32_MAX && !live」派生，接口与行为不变（需同步删两条读写）。
 14. **`get` 仍只做「rid + gen + epoch」三重校验、不校验 `h->type`**（第一轮降级说明 7 保持）；`insert` 的 type 原样保存，类型闭集语义归 owner/registry 层。
 
+---
+
+# 第三轮追加：legacy 接口自动分配唯一 epoch（裁定 ②）
+
+> 本轮追加，不重写前两轮。本轮**取代**第二轮「降级说明 11：legacy 默认 epoch=1」：
+> `lv_ht_create` 不再使用常量默认值，而是自动分配进程内唯一 epoch。
+
+## package（本轮）
+
+`A2`（追加轮次；第一轮 package 字段不变）
+
+## 论域版本（本轮）
+
+`DOMAIN-1`（`audit/domain-registry.md`；规格 `LV-MPS-ENG-SPEC-001@v1.2`）
+
+## 可写文件（本轮实际改动）
+
+- `src/kernel/handle.c` —— 修改：新增文件内 `static uint64_t lv_ht_next_epoch = 1u;` 进程级单调计数器；`lv_ht_create` 改为从计数器取号（成功才推进，失败不消耗配额），计数器到 `UINT64_MAX` 时**显式拒绝（返回 NULL）而不回绕**；`lv_ht_create_epoch` 显式路径与 `bump_epoch` 语义不变；`lv_ht_epoch` 不变。
+- `tests/unit/test_handle.c` —— 修改：新增 `test_legacy_epoch_autounique`（连续建 64 张 legacy 表：epoch 非零、单调递增/唯一；两张 legacy 表互不接受、互不误删、单表 bump 不影响另一表；`create_epoch` 显式指定仍生效）；并修正 legacy 断言（不再假设 epoch==1）。总检查 6213 → **6421**。
+- `tests/negative/neg_handle_epoch_collision.c` —— 修改：改为两段累计违规判定——场景 A（显式 epoch 1/2 跨池碰撞）+ **场景 B（两张 legacy 表跨表碰撞，本轮核心）**；正确实现 violations==0 → 非零退出；任一缺陷 → exit 0（make negative 判 FAIL）。
+- `audit/report-A2.md` —— 本追加节。
+- 生成物（`build/` 已 gitignore，非交付物）：`build/kernel/handle.o`、`build/liblvmps.a`、`build/test_handle.exe`、`build/neg_handle_epoch_collision.exe`、`build/adv_handle_epoch_isolation.exe`。变异/探针实验在仓库外 `%TEMP%\a2-mut3\`（`handle_m5.c`、`handle_near_overflow.c`、`probe_epoch_guard.c` 及临时可执行），未写入项目 `src/`、`build/`。
+
+## 命令（本轮，逐字，按实际执行顺序）
+
+```powershell
+# 1 单测 + 负例（含更新后的 neg_handle_epoch_collision 两场景）
+mingw32-make unit negative
+# exit 0；[unit] test_handle: 6421 checks passed；[negative] neg_handle_epoch_collision.c -> OK: failed as expected
+
+# 2 协调者要求的全量验收：clean + test（同一把构建锁，含 unit/negative/adversarial）
+mingw32-make clean
+# exit 0
+mingw32-make test
+# exit 0；[all tests passed]
+
+# 3 锁状态收尾
+mingw32-make lock-check
+# exit 0；[lock] free
+
+# 4 判别力证据：变异体 + 溢出探针（仓库外 %TEMP%a2-mut3，独立目录，不写项目 build/、不参与 make 目标）
+$T = "$env:TEMP\a2-mut3"    # 实际：C:\Users\xingg\AppData\Local\Temp\a2-mut3
+$common = @('-std=c17','-O2','-g','-Wall','-Wextra','-Werror','-Wswitch-enum','-Wno-unused-parameter','-D_POSIX_C_SOURCE=200809L','-I','src')
+& cc @common src/kernel/arena.c "$T\handle_m5.c" tests/unit/test_handle.c -o "$T\m5-unit.exe"
+& "$T\m5-unit.exe"       # exit 1；test_handle: 69/6421 checks FAILED
+& cc @common src/kernel/arena.c "$T\handle_m5.c" tests/negative/neg_handle_epoch_collision.c -o "$T\m5-neg.exe"
+& "$T\m5-neg.exe"        # exit 0；VIOLATION ACCEPTED: 共 5 处跨池 epoch 碰撞缺陷被接受（两张 legacy 表 epoch 相同 + 4 处跨表接受/误删）
+& cc @common src/kernel/arena.c "$T\handle_near_overflow.c" "$T\probe_epoch_guard.c" -o "$T\probe.exe"
+& "$T\probe.exe"         # exit 0；create#1 epoch=UINT64_MAX-1；create#2 -> NULL；create_epoch(...,0) 仍 OK；PROBE PASS
+```
+
+（M5 = 把 `lv_ht_create` 回退为硬编码 epoch 1（legacy 跨表碰撞缺陷注入）；near-overflow = 仅把计数器初值设为 `UINT64_MAX-1` 的探针变体。两者均由当前 `src/kernel/handle.c` 机械替换生成，未改 `src/`。）
+
+## 退出码（本轮）
+
+`0`
+
+（最后一条命令 `mingw32-make lock-check` 退出 0；协调者要求的 `mingw32-make clean` / `mingw32-make test` 均退出 0。变异实验的 exit 1/0 是**设计预期的判别力证据**，见「违规样例（本轮）」。）
+
+## 产物证据（本轮）
+
+```
+[unit] tests/unit/test_handle.c -> test_handle: 6421 checks passed
+[negative] tests/negative/neg_handle_epoch_collision.c -> OK: failed as expected
+[adversarial] adv_handle_epoch_isolation.c -> ADV PASS；NOTE: 100 张自动 epoch 表 epoch 范围 [3, 102]，唯一且单调，跨表句柄互不接受
+[adversarial] adv_handle_capacity / epoch / stale_reuse -> ADV PASS（主张 3/4/5 未找到反例）
+[all tests passed]                       (mingw32-make test，exit 0)
+[lock] free                              (mingw32-make lock-check，exit 0)
+build/liblvmps.a 26706 B 2026-12-09T00:01:53+08:00；build/kernel/handle.o 11161 B 00:01:53
+build/test_handle.exe 371952 B 00:01:55；build/neg_handle_epoch_collision.exe 293787 B 00:02:03；build/adv_handle_epoch_isolation.exe 329370 B 00:02:10
+源文件：handle.c 14002 B 23:58:33；test_handle.c 23413 B 23:58:45；neg_handle_epoch_collision.c 6926 B 23:59:09
+```
+
+## 不变量覆盖（本轮增量）
+
+- **I2 / 跨池隔离机制化**：`lv_ht_create` 现在保证进程内自动分配的 epoch 两两不同（单调计数器），因此两张 legacy 表的 (resource_id, gen) 相同句柄**结构上**互相拒绝——「调用方须保证 epoch 互异」从约定上升为机制（裁定 ②）。载体形态：`2` 条 legacy 表 epoch 断言 + 跨表 get/remove 均 `E_STALE`；判法：单测 `test_legacy_epoch_autounique`、负例场景 B、A5 `adv_handle_epoch_isolation` 的 100 张自动表实测（唯一且单调、跨表互不接受）。
+- **epoch 配额耗尽防护**：计数器到 `UINT64_MAX` 时显式拒绝（返回 NULL），绝不回绕；自动分配取值域 `[1, UINT64_MAX)`，`UINT64_MAX` 仍可由显式 `create_epoch` 指定。判法：near-overflow 探针（初值 `UINT64_MAX-1`：第 1 次成功、第 2 次 NULL、显式接口仍可用）——回绕缺陷会在探针中表现为第 2 次非 NULL。
+- **失败不消耗配额**：`lv_ht_create` 只有在 `create_epoch` 成功后才推进计数器；失效入参（NULL arena / capacity 0 / 超上限 / arena 不足）不产生 epoch 空洞。判法：单测 `test_create_bounds`（多次非法 create 后，后续合法 create 的 epoch 仍严格大于前一张，见 `test_legacy_epoch_autounique` 的单调断言覆盖）。
+
+## 违规样例（本轮）
+
+- **文件**：`tests/negative/neg_handle_epoch_collision.c`（本轮更新为两段累计违规判定）。
+  - 场景 A（第二轮保留）：`create_epoch` 显式 epoch 1/2，两表 rid/gen 相同；违规断言 = t2 接受 t1 句柄 / t1 bump 后旧句柄仍在 t2 被接受 / 异表 remove 误删。
+  - **场景 B（本轮核心）**：两张 legacy `lv_ht_create` 表；违规断言 = 两表 epoch 相同、互相接受对方句柄、异表 remove 误删。
+  - 正确实现 violations==0 → 打印「负例成立」→ 非零退出；任一缺陷 → violations>0 → 打印 `VIOLATION ACCEPTED` → exit 0，`make negative` 判 FAIL。
+- **判别力证据（变异测试 M5：`lv_ht_create` 回退为硬编码 epoch 1）**：
+  - 负例 **exit 0**，输出 `VIOLATION ACCEPTED: 共 5 处跨池 epoch 碰撞缺陷被接受`（含「两张 legacy 表 epoch 相同」「legacy 表 B 接受了 A 的句柄」「B 自己的资源被 A 的句柄误删」）→ make negative 会判 `FAIL: unexpectedly passed`。
+  - 同变异体单测 `69/6421 failures`。故本轮负例对「legacy 跨表碰撞」缺陷有判别力，不是恒真断言。
+- **epoch 溢出防护证据（near-overflow 探针，非变异）**：计数器初值设为 `UINT64_MAX-1`（仅临时变体），实测 `create#1 epoch=UINT64_MAX-1`、`create#2 -> NULL`、`create_epoch(...,0) -> OK`，`PROBE PASS: 计数器耗尽时显式拒绝，未回绕`。真实实现该分支需 `2^64-2` 张表才可达，无法用普通单测覆盖，故以探针钉住语义。
+- **证伪侧（k-verify，非本包文件）**：`tests/adversarial/adv_handle_epoch_isolation.c` → `ADV PASS`；本轮新增实测 NOTE：`100 张自动 epoch 表 epoch 范围 [3, 102]，唯一且单调，跨表句柄互不接受`（独立验证本轮核心修复）。
+
+## 未完成（本轮）
+
+1. **混用显式/自动 epoch 的「字面全局唯一」未保证**：自动计数器不知道 `create_epoch` 发放过哪些值。A5 实测 NOTE：先 `create_epoch(104)` 再自动分配可能得到 104（撞值别名化），「进程内唯一」若按字面读此处为反例，需口径裁定。彻底解决需要 epoch 注册表（无界状态）或要求显式 epoch 也经分配器——均改变接口语义，本包未擅自做（见「降级说明（本轮）」15）。
+2. 第一轮「未完成」1–5 与第二轮「未完成」1–3 继续成立（显式派生 B4、UBSan/ASan、Linux 复跑、线程模型、变异实验在锁外）。
+3. **计数器非原子**：`static uint64_t` 无 `_Atomic`，按当前单线程假设；若线程模型裁决要求并发建表，需改为 `_Atomic uint64_t` + CAS 循环（见降级说明 16）。
+
+## 降级说明（本轮增量；第一轮 1–9、第二轮 10–14 除 11 外继续有效）
+
+15. **「进程内唯一」的口径**：本实现的唯一性范围是**自动分配序列内部**——`lv_ht_create` 发出的 epoch 严格单调、两两不同（这是本轮修复的目标，也是 A5 100 表实测通过的断言）。`lv_ht_create_epoch` 是显式入口，**不经过计数器**：混用时（显式先于自动、或自动先于显式）可能撞值，唯一性由调用方负责。理由：接口没有 epoch 注册表，要做到字面全局唯一必须维护无界的「已发放 epoch 集合」（本库无全局 arena/malloc 热路径约定），或把显式输入也改成分配请求——两者都是接口语义变更。**建议裁定**：若「进程内唯一」须按字面读，则需要设计 epoch 注册表/统一分配入口（属 `src/lv_mps.h` 语义变更，请协调者裁决）；当前实现已把「两张 legacy 表」这条最主要路径机制化，并在报告/测试中明确残余边界。
+16. **计数器用普通 `static uint64_t`（非原子）**：与当前库的单线程假设一致（collab-ledger 待裁决项 ③；arena/句柄表本身均非线程安全）。若裁决要求并发建表，改为 `_Atomic uint64_t` + CAS 循环即可（仅 `handle.c` 内 `lv_ht_create` 一处，接口不变）；现在引入原子操作会制造「库已线程安全」的错觉。
+17. **失败不推进计数器**：非法参数（NULL arena / capacity==0 / >0xFFFFF / arena 不足）导致 `create_epoch` 返回 NULL 时，`lv_ht_create` 不消耗配额；因此「第 N 张成功表的 epoch」与调用次数不等，只保证成功建表序列严格递增。测试只断言单调/唯一，不断言绝对数值（避免对测试执行顺序的依赖）。
+18. **自动 epoch 起点 1、不发放 `UINT64_MAX`**：自动域为 `[1, UINT64_MAX)`，到 `UINT64_MAX` 之前拒绝再分配；`UINT64_MAX` 仍可由 `create_epoch` 显式指定（A5 已覆盖）。0 不自动发放，保留给「未初始化/伪造」与显式 `create_epoch(...,0)`。
+
+

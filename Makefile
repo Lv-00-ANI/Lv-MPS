@@ -23,7 +23,9 @@ LOCK    := .buildlock
 LOCK_SECS ?= 180
 MAKE_SELF := $(MAKE) --no-print-directory
 
-LIB_SRC := $(wildcard src/*.c) $(wildcard src/kernel/*.c)
+# Any .c under src/ is compiled into the library. Uses two levels of wildcard
+# so new subdirectories (manifest/, registry/, runtime/ ...) need no Makefile edit.
+LIB_SRC := $(wildcard src/*.c) $(wildcard src/*/*.c)
 LIB_OBJ := $(patsubst src/%.c,$(BUILD)/%.o,$(LIB_SRC))
 LIB     := $(BUILD)/liblvmps.a
 
