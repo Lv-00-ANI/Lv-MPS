@@ -99,8 +99,9 @@ lv_tri lv_report_project(const lv_report *r)
 
     /* I-R3 记账一致性：checked 与三个分量对不上，说明调用方绕过 API 直接写了字段，
      * 报告不可信。这是可判定的「明确违反」，判为有问题，绝不因读数矛盾而返回通过。
-     * 用 uint32_t 模 2^32 加法比较，与三个记录函数的自增方式一致（含回绕情形）。 */
-    if (r->checked != r->passes + r->failures + r->unknowns) {
+     * 用 uint32_t 模 2^32 加法比较（显式截断，不依赖 int 位宽），
+     * 与三个记录函数的自增方式一致（含回绕情形）。 */
+    if (r->checked != (uint32_t)(r->passes + r->failures + r->unknowns)) {
         return TRI_PROBLEM;
     }
 

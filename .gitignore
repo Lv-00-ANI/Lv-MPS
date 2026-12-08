@@ -1,5 +1,6 @@
 # 构建产物
 build/
+build-*/
 out/
 *.o
 *.a
@@ -23,3 +24,6 @@ data/
 .vscode/
 .idea/
 *.swp
+
+# 构建锁目录（运行时创建）
+.buildlock/

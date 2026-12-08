@@ -40,7 +40,7 @@ static unsigned g_failures = 0u;
 
 /* I-R3：checked == passes + failures + unknowns（uint32 模 2^32，与 API 自增一致） */
 #define CHECK_IR3(r)                                                           \
-    CHECK_TRUE((r).checked == (r).passes + (r).failures + (r).unknowns)
+    CHECK_TRUE((r).checked == (uint32_t)((r).passes + (r).failures + (r).unknowns))
 
 /* 用 API 构造报告：每个被检查项恰好调用 pass / fail / unknown 三者之一。 */
 static lv_report make_report(uint32_t expected,

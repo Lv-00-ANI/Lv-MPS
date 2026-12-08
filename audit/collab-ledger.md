@@ -191,3 +191,42 @@ $(BUILD)/%.o: src/%.c        <- 只依赖 .c，不依赖 .h
 | I-R3 | 已实现（k-report）且已攻击通过（k-verify） |
 | `adv_report_checked_drift.c` | 新增，`ADV PASS: I-R3 未找到反例` |
 | `lv_report_pass` | 已实现，接口缺口闭合 |
+
+---
+
+## B1 第 6 轮：构建锁补洞 + A3 降级项裁决
+
+### 构建锁的两个洞（k-report 报告，已修）
+
+| 洞 | 后果 | 修法 |
+|---|---|---|
+| `clean` 未入锁 | 并发 `clean` 能在 test 中途删掉 `build/` | `clean` 先抢锁 |
+| `test: $(LIB)` 在抢锁**之前**构建库 | 库在锁外被建，仍可能被并发 `clean` 删掉 → 误报 BUG FOUND | 入口目标改为「先抢锁 → 递归 make 建库 → 干活 → 释放」 |
+| 锁目录在 `build/` 内 | `clean` 会把锁删掉，锁形同虚设 | **锁移到仓库根 `.buildlock/`**，并加进 `.gitignore` |
+
+**新结构**：所有入口（`all` / `unit` / `negative` / `adversarial` / `test` / `clean`）都是：
+
+```
+抢锁 -> 递归 make lib-only -> 执行 -> 释放
+```
+
+库构建目标 `lib-only` 自身不抢锁（否则递归死锁），它只在被持有锁的父目标里运行。
+
+### A3 四项降级说明的裁决
+
+| # | 事项 | 裁决 | 理由 |
+|---:|---|---|---|
+| 1 | `lv_err_name(LV_OK)` 返回 `"E_OK"`（规范名），而头文件枚举符是 `LV_OK` | **保持现状** | 规范名是契约，枚举符是实现细节；改枚举符会动所有调用点 |
+| 2 | `lv_tri_name` 非法造型返回 `"INVALID_TRI"`，未知码返回 `"E_UNKNOWN_CODE"` | **保持现状** | 与「不返回 NULL、不崩溃」一致（主张 8 已验证） |
+| 3 | I-R3 漂移判 **PROBLEM** 而非 UNDECIDABLE | **保持 PROBLEM** | 漂移是「可判定的明确违反」（checked 与导出量不符），不是「判不了」 |
+| 4 | `0<checked<expected` 与 `checked>expected` 按字面投影 | **保持字面** | 规格 §13.0 只规定了「checked==0 且 expected>0」必须非 LEGAL；其余未覆盖，强行加约束属于「投射增义」，须走 ADR |
+
+**第 4 条值得记**：k-verify 扫描出 24 组「checked > expected」的畸形输入。规格没规定它，
+**正确做法是登记为开放问题，不是悄悄加一条约束** —— 否则就是方法论禁止的「投射增义」。
+
+### 关于「build-a3* 被误提交」
+
+k-report 报告 `build-a3*/` 被 commit 收进版本库。**实测 `git ls-files` 里没有** —— 
+它看到的是工作区目录，不是已跟踪文件。已加 `.gitignore: build-*/` 防止将来误入。
+
+**这条要记**：Agent 的「我观察到 X」也可能是误判。协调者必须自己复核，不能转述。
