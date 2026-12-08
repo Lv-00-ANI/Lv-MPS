@@ -23,7 +23,6 @@ static int last_wins_accepted(const char *label, const char *text, const char *k
     lv_pos pos = { 0u, 0u };
     const char *msg = NULL;
     lv_tri t;
-    uint64_t v = 0u;
     int violation = 0;
 
     if (a == NULL) {
@@ -31,11 +30,17 @@ static int last_wins_accepted(const char *label, const char *text, const char *k
         return 0;
     }
     t = lv_doc_parse(a, text, strlen(text), &doc, &pos, &msg);
-    if (t == TRI_LEGAL && doc != NULL
-        && lv_doc_as_u64(lv_doc_get(doc, key), &v) && v == expect_last) {
+    if (t == TRI_LEGAL && doc != NULL) {
+        int have = 0;
+        uint64_t v = 0u;
+        have = lv_doc_as_u64(lv_doc_get(doc, key), &v);
         violation = 1;
-        (void)fprintf(stderr, "VIOLATION: duplicate key [%s] accepted, last value %llu wins\n",
-                      label, (unsigned long long)v);
+        (void)fprintf(stderr,
+                      "VIOLATION: duplicate keys [%s] were accepted"
+                      " (tri=LEGAL, get(%s)=%s%llu, expected last=%llu)\n",
+                      label, key, have ? "" : "not-u64 ",
+                      have ? (unsigned long long)v : 0ull,
+                      (unsigned long long)expect_last);
     } else {
         (void)fprintf(stderr,
                       "neg_parse_duplicate_key: input [%s] rejected as required"

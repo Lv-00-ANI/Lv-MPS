@@ -43,6 +43,8 @@ static void build_nested_flow(char *buf, size_t cap, unsigned levels)
     if (used + 3u < cap) {
         buf[used] = '1';
         used += 1u;
+        buf[used] = ']';
+        used += 1u;
     }
     for (i = 0u; i + 1u < levels; i++) {
         if (used + 3u >= cap) {
@@ -71,10 +73,10 @@ static int forbidden_accepted(const char *label, const char *text)
         return 0;
     }
     t = lv_doc_parse(a, text, strlen(text), &doc, &pos, &msg);
-    lv_arena_destroy(a);
     if (t == TRI_LEGAL && doc != NULL) {
         (void)fprintf(stderr, "VIOLATION: depth-%u nesting [%s] was accepted\n",
                       (unsigned)NEG_LEVELS, label);
+        lv_arena_destroy(a);
         return 1;
     }
     (void)fprintf(stderr,
@@ -82,6 +84,7 @@ static int forbidden_accepted(const char *label, const char *text)
                   " (tri=%s pos=%u:%u msg=%s)\n",
                   label, lv_tri_name(t), pos.line, pos.col,
                   msg != NULL ? msg : "(null)");
+    lv_arena_destroy(a);
     return 0;
 }
 

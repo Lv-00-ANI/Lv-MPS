@@ -620,3 +620,36 @@ m-fixtures 在自己的报告里明确写：
 
 **这句话很重要。** 它没有说「验收表已完成」，而是说「语料与判据已就绪，等校验器来执行」。
 按方法论 I3（完成由产物判定），这张表**在被校验器跑过之前不算验收完成**。
+
+---
+
+## B2-a 收口：解析器完成
+
+| 交付 | 规模 |
+|---|---|
+| `src/manifest/parse.c` | 61 KB，11 个函数 |
+| `tests/unit/test_parse.c` | 51 KB，2491 checks |
+| 负例 8 个 | 每类拒绝一个 |
+| `audit/report-B2a.md` | 17 KB，含「会破坏的三种情况」 |
+
+### 零分配证据
+
+`nm -u build/manifest/parse.o` 只有：`__mingw_vsnprintf` / `lv_arena_alloc` / `memcmp` / `memcpy` / `strcmp` / `strlen`
+**无 `malloc` / `free` / `calloc` / `realloc`** —— 热路径零分配这条硬约束在解析层就成立。
+
+### 变异测试（判别力）
+
+| 变异 | 负例 | 单测 |
+|---|---|---|
+| A 删重复键检测 | `neg_parse_duplicate_key` exit 0（VIOLATION） | 32 failed |
+| B 禁深度检查 | `neg_parse_depth` exit 0（VIOLATION） | 14 failed |
+
+两组都另配对照负例（tab），变异后仍 exit 1 —— **证明失败是定向的，不是全红**。
+这一条比「负例变红」更强：它排除了「变异把整个解析器搞坏了」的替代解释。
+
+### 一次真实的协同修复
+
+m-fixtures 先报 18 份块序列 PROBLEM。m-parser 定位根因在自己：
+> 块解析器未消费已扫描的 pending 首行，导致嵌套 map/seq 的首条目丢失。
+修完复测，49 份语料结果与期望表一致。
+**这是「语料先行」的价值**：如果先写校验器再写语料，这个 bug 会在校验器里以更贵的形式出现。
