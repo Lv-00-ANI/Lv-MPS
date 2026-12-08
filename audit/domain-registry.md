@@ -61,3 +61,28 @@ Constraint —— 约束集：Cp 交 Ct
 | 仅修正措辞 | 不升版本，流水记一行 |
 
 **禁止**：为某个 Agent 的方便临时扩展论域。要扩就升版本 + 全库重审。
+
+---
+
+## 生命周期合法转移闭集（B3 实现依据）
+
+| 从 | 到 | 说明 |
+|---|---|---|
+| CREATED | LOADING | 开始加载 |
+| LOADING | READY | 加载成功 |
+| LOADING | FAILED | 加载失败 |
+| READY | RUNNING | 接到任务 |
+| RUNNING | DRAINING | 开始排空 |
+| RUNNING | FAILED | 运行出错 |
+| DRAINING | DRAINED | 排空完成（无在途/无缓冲/无后台） |
+| DRAINING | FAILED | 排空出错 |
+| DRAINED | DESTROYED | 销毁 |
+| FAILED | DESTROYED | 销毁 |
+| READY | DESTROYED | 未运行即销毁（允许） |
+| CREATED | DESTROYED | 未加载即销毁（允许） |
+
+**终止态**：DESTROYED / FAILED 出发的任何转移一律 `E_DESTROYED`（不可复活）。
+
+**其余全部为非法转移** -> `E_NOT_READY`。
+
+**为什么用闭集表而不是 if 链**：表可枚举、可测试穷尽（8×8=64 格全覆盖），if 链会漏。
