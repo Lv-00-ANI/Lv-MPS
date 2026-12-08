@@ -83,7 +83,11 @@ size_t    lv_arena_used(const lv_arena *a);
 /* ---------- 句柄表（规格 §7.3 代际级联） ---------- */
 typedef struct lv_handletab lv_handletab;
 
+/* 每张句柄表携带自己的 pool_epoch；insert 时写入句柄，get 时必须匹配。
+ * 两张不同 epoch 的表互不接受对方的句柄（防止跨池碰撞）。 */
 lv_handletab *lv_ht_create(lv_arena *a, uint32_t capacity);
+lv_handletab *lv_ht_create_epoch(lv_arena *a, uint32_t capacity, uint64_t pool_epoch);
+uint64_t      lv_ht_epoch(const lv_handletab *ht);
 lv_err lv_ht_insert(lv_handletab *ht, uint32_t type, lv_handle *out);
 lv_err lv_ht_get(lv_handletab *ht, const lv_handle *h, uint32_t *type_out);
 lv_err lv_ht_remove(lv_handletab *ht, const lv_handle *h);

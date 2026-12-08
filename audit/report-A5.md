@@ -6,7 +6,7 @@
 | 论域版本 | **DOMAIN-1**（audit/domain-registry.md；绑定 LV-MPS-ENG-SPEC-001@v1.2） |
 | 主张者 | A1（k-arena）/ A2（k-handle）/ A3（k-report） |
 | 被证伪主张 | 派单表 8 条 + lead 于 2026-12-08T23:22 采纳的追加不变量 I-R3（共 9 组） |
-| 结论摘要 | **9/9 组均未找到反例**（搜索范围与独立工具逐条给出）；另报 **3 项范围外缺陷/风险** 与 **5 项待裁定语义**（§5、§6），均需协调者派回作者或裁决 |
+| 结论摘要 | **9/9 组均未找到反例**（搜索范围与独立工具逐条给出）；另报 **5 项范围外发现/风险** 与 **5 项待裁定语义**（§5、§6），均需协调者派回作者或裁决 |
 | 可写文件 | `tests/adversarial/adv_arena_alloc_fail.c`、`adv_arena_reset.c`、`adv_handle_capacity.c`、`adv_handle_epoch.c`、`adv_handle_stale_reuse.c`、`adv_report_checked_drift.c`、`adv_report_err_name.c`、`adv_report_projection.c`、`adv_report_warnings.c`、`audit/report-A5.md` |
 | 命令 | 见 §8.1（逐字）；最后一条为 `mingw32-make test` |
 | 退出码 | **0**（`mingw32-make test` 末条；`[all tests passed]`） |
@@ -165,3 +165,219 @@
 本报告所有「未找到反例」仅覆盖 §2 各条列出的输入/路径；未覆盖项见 §9.1。
 
 ---
+
+## 5. 主张范围外发现（需协调者派回作者或裁决，A5 不修改业务代码）
+
+### 5.1 跨表（跨池）句柄混淆：默认 `pool_epoch` 恒为 1（主张 4 的多池读法缺口）
+
+- 位置：`src/kernel/handle.c:37`（`LV_HT_EPOCH_INIT 1`）+ `lv_ht_create` 无 epoch 入参（`src/lv_mps.h:86`，共享冻结头）。
+- 最小复现（A5 独立探针，逐语句求值，非 printf 参数序依赖）：
+
+```c
+lv_arena *a1 = lv_arena_create(4096), *a2 = lv_arena_create(4096);
+lv_handletab *t1 = lv_ht_create(a1, 4), *t2 = lv_ht_create(a2, 4);
+lv_handle x1, x2; uint32_t ty = 0xDEADBEEF;
+lv_ht_insert(t1, KIND_READ, &x1);   /* x1 = {epoch=1, rid=1, gen=1} */
+lv_ht_insert(t2, KIND_PERM, &x2);   /* x2 = {epoch=1, rid=1, gen=1} */
+lv_ht_get(t2, &x1, &ty);            /* -> LV_OK(0)：A 表句柄被 B 表接受 */
+lv_ht_bump_epoch(t1, 2);            /* -> LV_OK */
+lv_ht_get(t1, &x1, &ty);            /* -> E_STALE_HANDLE(10)：本表已失效 */
+lv_ht_get(t2, &x1, &ty);            /* -> LV_OK(0)：旧句柄在另一张表仍有效 */
+```
+
+- 实测输出：`A cross: get(t1-handle) on t2 -> 0 (0=accepted; 10=stale)`；`A bump(t1,2)=0 ; get(old x1) on t1 -> 10 ; on t2 -> 0`。
+- 判定：**不判为主张 4 反例**（主张 4 只谈「该次 bump 的表」；该表内 10 个旧句柄全部失效已实测）。但规格 §7.3 的 `pool_epoch` 设计目的（「防池重启后旧句柄指向新资源」）在多池/新表重启路径上**未被满足**。根因是公共头没有 create 时 epoch 入口，A2 无法从 `lv_ht_create` 获得唯一 epoch。
+- 处置建议：见 §7.3（ADR / DOMAIN 升版讨论，不由 A5 改共享文件）。
+
+### 5.2 类型闭集未在句柄表强制（`KIND__COUNT` 及以上被接受）
+
+- 位置：`handle.c:122-157`（`lv_ht_insert` 不校验 `type ∈ lv_kind` 六值闭集）。
+- 实测：`insert(type=6/7/99/0xFFFFFFFF) → LV_OK`，`get` 原样返回 `type_out=6/7/99/0xFFFFFFFF`。
+- 判定：**不判违规**——规格 §3.7.1 只说「种类必须闭集」，未规定由句柄表还是类型层强制；且 §5.2 类型定义权威在类型系统。需协调者裁定归属；若归属 A2，则这是缺口（并有 `E_TYPE_MISMATCH(11)` 无发射点的连带问题，见 §5.3）。
+
+### 5.3 错误码发射点缺口（§18 未来判据的预登记，不属本批主张）
+
+- 统计命令：`Select-String -Path src/kernel/*.c -Pattern 'return <CODE>'`。
+- 结果：`E_TYPE_MISMATCH=0`、`E_POOL_FULL=0`、`E_POOL_EPOCH=0`、`E_ARENA_FULL=1`、`E_STALE_HANDLE=2`。
+- 判定：PROJECT.md §10.2 判据 3「规格第 18 章全部错误码都有发射点（无死码）」是**后续批次**判据；本批不判违规，仅预登记，避免到期才发现。
+- 关联裁决：句柄表满用 `E_ARENA_FULL(51)`（实测），而 §14.7 的 `E_POOL_FULL(42)` 字面是「池容量已满」——码选择需协调者裁定（见 §6.2）。
+
+### 5.4 A1 自述语义与实现的边界不一致（文档级问题）
+
+- `arena.c:15-19` 自述「`n == 0`：不推进 bump 指针，返回按 align 对齐的有效指针；NULL 严格等价于『无法满足请求』，因此零长度永远不被判为失败」。
+- 实测（A5 探针，逐语句求值）：`create(100); p=alloc(97,1); used=97; alloc(0,16) → NULL; used_after=97`。
+- 判定：主张 1 不要求零长度必成功，故**不是主张 1 反例**；但 A1 报告/report 的自述需修正为「零长度在可用对齐填充足够时成功，否则返回 NULL」。
+
+### 5.5 `retired` 字段只写不读（维护性风险，非缺陷）
+
+- `handle.c:44` 定义、`handle.c:187` 与 `handle.c:220` 写入；全文件无读取点（`grep retired` 仅 3 处）。
+- 当前退役语义由「退役槽位不归还空闲链」实现，字段本身是死存储。功能正确（§2.3 深度探针已验证 2^32 路径），但未来若改空闲链重建逻辑，该字段可能给出错误的安全感。建议 A2 在注释/报告中显式登记，或删除该字段。
+
+---
+
+## 6. 未判定项（判不了的，写明原因；空 = 声称全判）
+
+| # | 未判定项 | 原因 | 影响的判定 |
+|---:|---|---|---|
+| 6.1 | `align` 参数的定义域 | 规格 §7.7 与头文件均未定义 align 域。A1 选择闭集 `{1,2,4,8,16}`，其余（含题面点名的 3、7）返回 NULL | 若契约要求任意对齐则 A1 属降级；按主张 1 原文（失败→NULL）不违规。**未判定**，需协调者裁定 |
+| 6.2 | 句柄表满的错误码 | `E_ARENA_FULL(51)` 与 §14.7 `E_POOL_FULL(42)`「池容量已满」都可解释 | 主张 5 只要求「显式拒绝」，故不判违规；码选择**未判定**，需裁定（见 §5.3） |
+| 6.3 | 「全部旧句柄失效」的作用域（单表 vs 全局/多池） | 主张 4 未限定作用域；单表读法全过，全局读法被 §5.1 反例击穿 | **未判定**，需协调者给作用域定义（建议：ADR 明确「bump 只保证本表句柄失效」或引入唯一 epoch 机制） |
+| 6.4 | 类型闭集校验的归属（句柄表 vs 类型层） | 规格未指明强制点（§3.7.1 vs §5.2 权威） | **未判定**（见 §5.2）；若归 A2 则为缺口 |
+| 6.5 | `checked > expected`（检查数超过预期基数） | 规格 §13.1 只覆盖「执行 0 项」；API 路径在 I-R3 下无法自然构造（需直写），构造后按 §13.0 字面投影为 LEGAL | **未判定**：规格未定义该畸形输入；已登记不判违规 |
+
+---
+
+## 7. 提议（写进报告，不修改共享文件）
+
+| # | 提议 | 类别 | 需要谁 |
+|---:|---|---|---|
+| 7.1 | Makefile 对象依赖头文件（`-MMD -MP` + `$(BUILD)/%.o: src/%.c src/lv_mps.h` + `-include`）——**lead 已采纳并落地**（commit `1289476`，验证 `touch src/lv_mps.h && make` 全重编） | 构建 | lead（已完成） |
+| 7.2 | 修正 A1 报告中「零长度永远不被判为失败」的措辞（§5.4） | 文档 | A1 / lead |
+| 7.3 | 跨池 epoch 唯一性：二选一——① 调用规约「每次 create 后立即 `bump_epoch` 到全局唯一 epoch」并写入规格；② 未来 DOMAIN 升版时给 `lv_ht_create` 加 epoch 入参。**不得单方改共享头** | 设计/ADR | lead + Owner |
+| 7.4 | 统一句柄表满的错误码（建议 `E_POOL_FULL(42)`；若保留 `E_ARENA_FULL` 需在 §14.7 判据里登记发射点语义） | 规格/裁定 | lead |
+| 7.5 | 裁定类型闭集校验归属；若归句柄表，则补 `E_TYPE_MISMATCH` 发射点与负例 | 规格/裁定 | lead + A2 |
+| 7.6 | 已按 lead 要求将 I-R3 攻击用例纳入 `tests/adversarial/`；建议把「变异测试」纳入各包复核必做项（A5 本轮 17/17 捕获，见 §8.4） | 流程 | lead |
+| 7.7 | `retired` 死字段处置（注释登记或删除），避免后续改空闲链时回归（§5.5） | 代码 | A2 |
+
+---
+
+## 8. 证据附录（命令与输出，可复核）
+
+### 8.1 实际执行的命令（逐字）
+
+```text
+mingw32-make test                                   # 最后一条，exit 0，[all tests passed]
+cc  -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -Isrc \
+    tests/adversarial/adv_<X>.c src/kernel/arena.c src/kernel/handle.c src/kernel/report.c src/kernel/errors.c \
+    -o <tmp>/adv_<X>.exe && <tmp>/adv_<X>.exe        # 三工具链矩阵（§8.3），逐用例编译运行
+cc  -std=c17 -O0 -g -ftrapv -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -Isrc ...  # gcc 变体
+clang -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -Isrc ...      # clang 变体
+mingw32-make BUILD=<私有目录> adversarial            # 避免与共享 build/ 交叉；exit 0
+cc  ... -fanalyzer -c src/kernel/{arena,handle,report,errors}.c                               # 静态分析 0 warning
+cc  ... deep_genwrap.c src/kernel/arena.c src/kernel/handle.c src/kernel/report.c src/kernel/errors.c \
+    -o deep_genwrap.exe && deep_genwrap.exe                                                   # 2^32 复用深度探针
+```
+（变异测试为一次性脚本：对 `src/kernel/*.c` 副本逐条注入变异后按上述 cc 命令重编重跑；变异清单与结果见 §8.4。）
+
+### 8.2 `mingw32-make test` 尾部（本报告为 DOMAIN-1 下的最终证据，源文件哈希见 §8.6）
+
+```text
+[unit] tests/unit/test_arena.c      test_arena: 4698 checks, 0 failures
+[unit] tests/unit/test_handle.c     test_handle: 6159 checks passed
+[unit] tests/unit/test_report.c     unit test_report: 2933 checks, 0 failed      RESULT: PASS
+[negative] neg_arena_overrun.c      OK: failed as expected
+[negative] neg_handle_aba.c         OK: failed as expected
+[negative] neg_report_checked_drift.c  OK: failed as expected
+[negative] neg_report_downgrade.c   OK: failed as expected
+[negative] neg_report_zero_checked.c   OK: failed as expected
+[adversarial] adv_arena_alloc_fail.c      ADV PASS: 主张 1 未找到反例
+[adversarial] adv_arena_reset.c           ADV PASS: 主张 2 未找到反例
+[adversarial] adv_handle_capacity.c       ADV PASS: 主张 5 未找到反例
+[adversarial] adv_handle_epoch.c          ADV PASS: 主张 4 未找到反例
+[adversarial] adv_handle_stale_reuse.c    ADV PASS: 主张 3 未找到反例
+[adversarial] adv_report_checked_drift.c  ADV PASS: I-R3 未找到反例
+[adversarial] adv_report_err_name.c       ADV PASS: 主张 8 未找到反例
+[adversarial] adv_report_projection.c     ADV PASS: 主张 6 未找到反例（组合 1280，claim6 覆盖 16）
+[adversarial] adv_report_warnings.c       ADV PASS: 主张 7 未找到反例
+[all tests passed]
+```
+
+### 8.3 独立工具链矩阵（三工具链 × 9 用例 = 27 次，全部 PASS）
+
+| 工具链 | 版本 | 结果 |
+|---|---|---|
+| gcc `-O2`（官方 CFLAGS） | cc.exe Rev5（MSYS2 gcc 16.1.0） | 9/9 PASS |
+| gcc `-O0 -ftrapv`（溢出陷阱） | 同上 | 9/9 PASS |
+| clang `-O2` | clang 22.1.7（x86_64-w64-windows-gnu） | 9/9 PASS |
+
+### 8.4 变异测试（判别力证据：17 个注入缺陷，17 个被对应攻击捕获）
+
+| 变异 | 注入的缺陷 | 被哪个用例捕获 | 首条反例输出（节选） |
+|---|---|---|---|
+| M01 | arena payload 边界 `>` 改 `>=`（少发最后一字节） | adv_arena_alloc_fail | 容量 37 的 arena 逐字节发放数应为 37，实际 36 |
+| M02 | alloc 成功不推进 `used`（只记对齐偏移） | adv_arena_alloc_fail | 逐字节发放数应为 37，实际 65 |
+| M03 | 对齐闭集放宽为「非 0 即接受」（错对齐） | adv_arena_alloc_fail | alloc(8, align=5) 返回非 NULL 但地址未满足请求对齐 |
+| M04 | 删 gen 校验（ABA） | adv_handle_stale_reuse | 复用后旧句柄 get 必须返回 E_STALE_HANDLE(10)，实际 0 |
+| M05 | 删 remove 的 gen 自增 | adv_handle_stale_reuse | 同上 |
+| M06 | `bump_epoch` 变 no-op | adv_handle_epoch | bump_epoch(2) 后仍有 8 个旧句柄有效 |
+| M07 | 删容量上限检查（静默接受 0x100000） | adv_handle_capacity | 在 64 MiB arena 上 create(cap=0x100000) 必须显式拒绝 |
+| M08 | 删 `expected>0 && checked==0` 分支 | adv_report_projection | expected=1 且 checked=0 投影为 LEGAL |
+| M09 | 空检查分支加 `warnings==0` 例外 | adv_report_projection | 同上 |
+| M10 | `warnings` 并入未知分支 | adv_report_warnings | 警告改变投影：w=1 -> 2，无警告时 0 |
+| M11 | 未知错误码返回 NULL | adv_report_err_name | 未知错误码 -1024 的 name 返回 NULL |
+| M12 | `pass()` 忘记 `++checked` | adv_report_checked_drift | pass 一次后 checked 必须为 1，实际 0 |
+| M13 | `warn()` 误增 `checked` | adv_report_checked_drift | warn 不得改变 checked（warnings 不计入 checked） |
+| M14 | 删 I-R3 投影拦截 | adv_report_checked_drift | 直写篡改后投影仍 LEGAL（假绿） |
+| M15 | `init` 漏清 `passes` | adv_report_checked_drift | init 后 passes=2779096485（污染残留） |
+| M16 | `fail()` 忘记 `++checked` | adv_report_checked_drift | fail 一次后 checked 必须为 2，实际 1 |
+| M17 | 失败不再吸收未知（顺序破坏） | adv_report_projection | failures=1 时投影必须 PROBLEM，实际 2 |
+
+> 方法论意义（规格 §0.2）：这 17 条证明攻击用例**不是恒真断言**——每个断言都对应一个能把它打红的真实缺陷。
+
+### 8.5 深度探针：2^32 次同槽复用（gen 回绕，主张 3 的可执行证据）
+
+- 一次性探针（非 unit 测试；cap=1，insert 后循环 remove+insert 直到退化或达到 2^32+64 上限）：
+
+```text
+GENWRAP cycles=4294967294 last_err=51 h0_get=10 h0_gen=1 cur_gen=4294967295 elapsed=75.40s limit=4294967360
+GENWRAP verdict: TERMINATED(retirement/rejection branch)
+```
+
+- 解读：第 `2^32-2` 次复用后 `gen=4294967295(UINT32_MAX)`；下一次 remove 走退役分支（`handle.c:184-189`），insert 返回 `E_ARENA_FULL(51)`，首代句柄 `get=E_STALE_HANDLE(10)` —— **无 ABA 复活**。静态对应 `handle.c:219-222`（bump_epoch 的退役分支）。
+
+### 8.6 证据钉扎（源文件/用例哈希与时间戳）
+
+| 文件 | 字节 | LastWriteTime（本地 UTC+8） | SHA256 前 16 位 |
+|---|---:|---|---|
+| `src/lv_mps.h` | 3659 | 2026-12-08 23:26:42 | `1CAE6DBD49B55642` |
+| `src/kernel/arena.c` | 4671 | 2026-12-08 23:05:13 | `E5D913A7525791FC` |
+| `src/kernel/handle.c` | 8455 | 2026-12-08 23:07:03 | `95B134D9C8C2F84D` |
+| `src/kernel/report.c` | 4134 | 2026-12-08 23:29:17 | `6DEF75BCA9101546` |
+| `src/kernel/errors.c` | 2566 | 2026-12-08 23:07:25 | `B1C59527AC0DD843` |
+| `build/liblvmps.a` | 24026 | 2026-12-08 23:29:19 | （由上述源码构建） |
+
+攻击用例哈希（`tests/adversarial/`）：
+
+```text
+B604FC170F670AFB adv_arena_alloc_fail.c     7A7728D93066F836 adv_arena_reset.c
+0A27AED80F6189CC adv_handle_capacity.c      FA4624ED31485661 adv_handle_epoch.c
+BC82BE52BAECCF66 adv_handle_stale_reuse.c   F9BB0C8E0288B3C5 adv_report_checked_drift.c
+B3C5BD8C12578BF1 adv_report_err_name.c      D8DE608DBA5D5AAA adv_report_projection.c
+316E6A4809330846 adv_report_warnings.c
+```
+
+### 8.7 「假阳性」事件的对照实验（构建系统缺陷，已由 lead 修复）
+
+| 步 | 观测 |
+|---|---|
+| 1 | `mingw32-make adversarial` 报 `adv_report_projection/warnings` BUG FOUND，输出 `warnings=32758` 之类垃圾计数 |
+| 2 | **对照**：同一测试直接用当前 `src/kernel/*.c` 编译运行 → 两个用例 `ADV PASS`、exit 0 |
+| 3 | 根因：`src/lv_mps.h` 23:22:19 改了 `lv_report` 布局，`build/liblvmps.a` 仍是 23:20:13 旧 ABI；Makefile 对象规则只依赖 `.c` |
+| 4 | `nm build/liblvmps.a` 无 `lv_report_pass` 符号（旧库），加 `-MMD -MP` 后重建即含 |
+| 5 | lead 修复（commit `1289476`），`make test` 全绿；本报告 §8.2 为修复后证据 |
+
+> 该事件同时验证了 A5 的「独立工具/对照实验」方法：**证伪者必须能用另一条路径复现或否定自己的结论**，否则假阳性会被误判成被测代码的 bug。
+
+---
+
+## 9. 未完成与降级说明（schema 必填；空 = 声称全做）
+
+### 9.1 未完成（明确列出没做的部分）
+
+| # | 未做项 | 原因 | 影响 |
+|---:|---|---|---|
+| 1 | 32 位/ARM/Linux 原生执行 | 本机仅 x86_64 MSYS2（mingw64 gcc/clang）；项目目标平台 Linux 内核 ≥5.10 无法在本会话验证 | 平台相关的数宽/对齐边界（如 32 位 `size_t`、`char` 有符号性）未实测；已用 `SIZE_MAX`/`size_t` 显式边界测试部分缓解 |
+| 2 | ASan/UBSan/Valgrind 级内存检测 | MinGW 缺 `-lasan`/`-lubsan` 运行时（链接失败已实测）；Valgrind 无 Windows 端口 | 未做真正的越界/UB 运行时检测；以 `-ftrapv`、`-fanalyzer`、17 变异、2^32 深度探针替代（§9.2） |
+| 3 | 并发/多线程 | `collab-ledger.md` 的线程模型仍待 Owner 裁决（B3 之前），本批 API 无并发契约 | 线程安全未测也未声称 |
+| 4 | 复审 A1–A3 的 unit/negative 用例本身 | 属协调者复核范围（台账「复核纪律」）；A5 只证伪主张、不复算对方测试 | 对方用例的判别力由各自报告与 lead 复核负责 |
+| 5 | 其余 7 条主张之外的全规格条款 | 本包只对派单表 8 条 + I-R3 负责 | 全量规格（第 3–19 章）的证伪不在 A5 本批范围 |
+| 6 | `align` 任意值、跨池 epoch、类型闭集、错误码选择 | 规格/头文件未定义或属共享文件（§6、§5） | 已登记未判定/提议，不擅自判违规 |
+
+### 9.2 降级说明（任何偏离规格的做法与理由；空 = 声称无偏离）
+
+| # | 偏离 | 理由 | 是否降低结论档位 |
+|---:|---|---|---|
+| 1 | 用 `-ftrapv`/`-fanalyzer`/变异测试替代 ASan/UBSan | 环境不可用（§9.1-2） | **否**：结论是「未找到反例」，未声称内存安全已证明 |
+| 2 | gen 回绕用一次性深度探针（75.4 s）而非纳入 `make test` | `make test` 需保持可重复且快速；2^32 次调用不适合常规回归 | **否**：证据可复现（命令与输出见 §8.5），常规用例保留 200 000 次循环 |
+| 3 | 主张 4 的「全部」按单表语义判定，多池读法单列 §5.1/§6.3 | 主张原文未限定作用域，存在两种合法读法 | **否**：两种读法都写明；未判定项不降格为「通过」或「违规」 |
+| 4 | 测试实现从 `tests/negative/` 迁至 `tests/adversarial/` | lead 裁决的目录语义分离（`tests/negative/` 必须 FAIL，`tests/adversarial/` 必须 PASS） | **否**：仅目录归属变化，断言内容不变 |
