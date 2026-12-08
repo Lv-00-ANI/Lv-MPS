@@ -1,0 +1,397 @@
+/* adv_handle_epoch_isolation.c —— A5 证伪攻击用例（第 2 轮）：跨表 epoch 隔离
+ *
+ * 被攻击契约（src/lv_mps.h 23:39 新增，采纳自 A5 第 1 轮 §5.1 跨池缺陷）：
+ *   「每张句柄表携带自己的 pool_epoch；insert 时写入句柄，get 时必须匹配。
+ *     两张不同 epoch 的表互不接受对方的句柄（防止跨池碰撞）。」
+ *   API：lv_ht_create_epoch(a, capacity, pool_epoch)、lv_ht_epoch(ht)。
+ * 主张者：k-handle（实现）+ lead（接口裁决）；论域版本：DOMAIN-1。
+ *
+ * 【目录语义】tests/adversarial/：本文件必须 PASS（退出码 0 = 未找到反例）。
+ *   实现正确 → exit 0；发现缺陷 → exit 非 0（make adversarial 报 BUG FOUND）。
+ *
+ * 攻击方向：
+ *   A. 不同 epoch 两表互不接受（含 epoch 0 / UINT64_MAX / >2^32 的高位值，防 32 位截断）
+ *   B. 句柄 epoch 盖戳 = lv_ht_epoch(ht)（legacy create 与 create_epoch 均须一致）
+ *   C. bump_epoch 只影响本表：另一表句柄不受影响、且另一表不接受本表新句柄
+ *   D. epoch 与 resource_id 混淆 / gen / rid 伪造一律 E_STALE
+ *   E. 两表【同】epoch 的残余风险：是否能互相接受（k-handle 报告的设计问题，本用例实测并报告）
+ *   F. legacy lv_ht_create 的默认 epoch 是否仍会跨表碰撞（同上，实测并报告）
+ *   G. create_epoch 的容量上限与 NULL 入参
+ *
+ * 说明：同 epoch 两表的互接受在本契约下**不可由句柄字段区分**（句柄没有表身份），
+ *   故本用例不把它判为缺陷，只实测打印（NOTE）；隔离的前提是调用方保证 epoch 唯一。
+ */
+#include "lv_mps.h"
+
+#include <stdarg.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static int g_bad;
+
+static void adv_fail(const char *file, int line, const char *fmt, ...)
+{
+    va_list ap;
+
+    va_start(ap, fmt);
+    (void)fprintf(stderr, "COUNTEREXAMPLE %s:%d: ", file, line);
+    (void)vfprintf(stderr, fmt, ap);
+    (void)fputc('\n', stderr);
+    va_end(ap);
+    g_bad++;
+}
+
+#define ADV_CHECK(cond, ...) \
+    do { if (!(cond)) { adv_fail(__FILE__, __LINE__, __VA_ARGS__); } } while (0)
+
+#define ISO_ARENA_BYTES (1u << 16)
+#define ISO_CAP         4u
+
+static lv_arena *new_arena(void)
+{
+    return lv_arena_create(ISO_ARENA_BYTES);
+}
+
+int main(void)
+{
+    /* ---------- A. 不同 epoch 两表互不接受（含 0 / UINT64_MAX / >2^32） ---------- */
+    {
+        lv_arena *aa = new_arena();
+        lv_arena *ab = new_arena();
+        lv_handletab *ta;
+        lv_handletab *tb;
+        lv_handle ha;
+        lv_handle hb;
+        uint32_t ty = 0u;
+
+        if (aa == NULL || ab == NULL) {
+            (void)fprintf(stderr, "SETUP FAILED: arena create\n");
+            return EXIT_FAILURE;
+        }
+        ta = lv_ht_create_epoch(aa, ISO_CAP, 0u);                 /* epoch 0 */
+        tb = lv_ht_create_epoch(ab, ISO_CAP, UINT64_MAX);         /* epoch UINT64_MAX */
+        ADV_CHECK(ta != NULL && tb != NULL, "create_epoch(0)/create_epoch(UINT64_MAX) 必须成功");
+        if (ta != NULL && tb != NULL) {
+            ADV_CHECK(lv_ht_epoch(ta) == 0u, "create_epoch(ep=0) 后 epoch 必须为 0，实际 %llu",
+                      (unsigned long long)lv_ht_epoch(ta));
+            ADV_CHECK(lv_ht_epoch(tb) == UINT64_MAX,
+                      "create_epoch(ep=UINT64_MAX) 后 epoch 必须为 UINT64_MAX，实际 %llu",
+                      (unsigned long long)lv_ht_epoch(tb));
+            ADV_CHECK(lv_ht_insert(ta, KIND_READ, &ha) == LV_OK, "epoch=0 表 insert 必须成功");
+            ADV_CHECK(lv_ht_insert(tb, KIND_PERM, &hb) == LV_OK, "epoch=UINT64_MAX 表 insert 必须成功");
+            ADV_CHECK(ha.pool_epoch == 0u,
+                      "epoch=0 表签发的句柄 pool_epoch 必须为 0，实际 %llu",
+                      (unsigned long long)ha.pool_epoch);
+            ADV_CHECK(hb.pool_epoch == UINT64_MAX,
+                      "epoch=UINT64_MAX 表签发的句柄 pool_epoch 必须为 UINT64_MAX，实际 %llu",
+                      (unsigned long long)hb.pool_epoch);
+            ADV_CHECK(lv_ht_get(ta, &hb, &ty) == E_STALE_HANDLE,
+                      "epoch=UINT64_MAX 的句柄在 epoch=0 表上必须 E_STALE");
+            ADV_CHECK(lv_ht_get(tb, &ha, &ty) == E_STALE_HANDLE,
+                      "epoch=0 的句柄在 epoch=UINT64_MAX 表上必须 E_STALE");
+            /* epoch 高位值：防 32 位截断（0x1_0000_0007 不得截断成 7） */
+            {
+                lv_arena *a2 = new_arena();
+                lv_arena *a3 = new_arena();
+                lv_handletab *t2 = (a2 != NULL) ? lv_ht_create_epoch(a2, ISO_CAP, 0x100000007ull) : NULL;
+                lv_handletab *t3 = (a3 != NULL) ? lv_ht_create_epoch(a3, ISO_CAP, 0x100000009ull) : NULL;
+                lv_handle h2;
+
+                ADV_CHECK(t2 != NULL && t3 != NULL, "高位 epoch 表创建必须成功");
+                if (t2 != NULL && t3 != NULL) {
+                    ADV_CHECK(lv_ht_insert(t2, KIND_NET, &h2) == LV_OK, "高位 epoch 表 insert 必须成功");
+                    ADV_CHECK(h2.pool_epoch == 0x100000007ull,
+                              "高位 epoch 不得被截断：期望 0x100000007，实际 %llu",
+                              (unsigned long long)h2.pool_epoch);
+                    ADV_CHECK(lv_ht_get(t3, &h2, &ty) == E_STALE_HANDLE,
+                              "0x100000007 句柄不得被 0x100000009 表接受（低 32 位相同）");
+                    {
+                        lv_handle forge = h2;
+
+                        forge.pool_epoch = 7u; /* 低 32 位值：若实现只比低 32 位则会误接受 */
+                        ADV_CHECK(lv_ht_get(t2, &forge, &ty) == E_STALE_HANDLE,
+                                  "epoch 低 32 位相同的高位句柄不得被接受（32 位截断缺陷）");
+                    }
+                }
+                if (a2 != NULL) { lv_arena_destroy(a2); }
+                if (a3 != NULL) { lv_arena_destroy(a3); }
+            }
+        }
+        lv_arena_destroy(aa);
+        lv_arena_destroy(ab);
+    }
+
+    /* ---------- B. bump_epoch 只影响本表；异表不受影响且拒绝本表新句柄 ---------- */
+    {
+        lv_arena *aa = new_arena();
+        lv_arena *ab = new_arena();
+        lv_handletab *ta;
+        lv_handletab *tb;
+        lv_handle old_a;
+        lv_handle new_a;
+        lv_handle hb;
+        uint32_t ty = 0u;
+
+        if (aa == NULL || ab == NULL) {
+            (void)fprintf(stderr, "SETUP FAILED: arena create\n");
+            return EXIT_FAILURE;
+        }
+        ta = lv_ht_create_epoch(aa, ISO_CAP, 7u);
+        tb = lv_ht_create_epoch(ab, ISO_CAP, 9u);
+        ADV_CHECK(ta != NULL && tb != NULL, "两表创建必须成功");
+        if (ta != NULL && tb != NULL) {
+            ADV_CHECK(lv_ht_epoch(tb) == 9u, "B 表 epoch 必须为 9");
+            ADV_CHECK(lv_ht_insert(ta, KIND_WRITE, &old_a) == LV_OK, "A 表 insert 必须成功");
+            ADV_CHECK(lv_ht_insert(tb, KIND_EXEC, &hb) == LV_OK, "B 表 insert 必须成功");
+            ADV_CHECK(lv_ht_bump_epoch(ta, 11u) == LV_OK, "A 表 bump_epoch(11) 必须成功");
+            ADV_CHECK(lv_ht_epoch(ta) == 11u, "bump 后 A 表 epoch 必须为 11");
+            ADV_CHECK(lv_ht_get(ta, &old_a, &ty) == E_STALE_HANDLE, "A 表旧句柄必须 stale");
+            ADV_CHECK(lv_ht_epoch(tb) == 9u, "A 表 bump 不得改变 B 表 epoch（仍应为 9）");
+            ADV_CHECK(lv_ht_get(tb, &hb, &ty) == LV_OK, "B 表句柄不得受 A 表 bump 影响");
+            ADV_CHECK(lv_ht_get(tb, &old_a, &ty) == E_STALE_HANDLE, "B 表不得接受 A 表旧句柄");
+            ADV_CHECK(lv_ht_insert(ta, KIND_META, &new_a) == LV_OK, "bump 后 A 表 insert 必须成功");
+            ADV_CHECK(new_a.pool_epoch == 11u, "bump 后 A 表新句柄 epoch 必须为 11");
+            ADV_CHECK(lv_ht_get(ta, &new_a, &ty) == LV_OK, "A 表新句柄必须有效");
+            ADV_CHECK(lv_ht_get(tb, &new_a, &ty) == E_STALE_HANDLE,
+                      "B 表不得接受 A 表 epoch=11 的新句柄");
+            /* bump 到 B 表同值：隔离只能靠 epoch 唯一性（实测打印残余风险） */
+            ADV_CHECK(lv_ht_bump_epoch(ta, 9u) == LV_OK, "A 表 bump 到 B 表同值必须成功");
+            ADV_CHECK(lv_ht_get(ta, &new_a, &ty) == E_STALE_HANDLE, "epoch 回退后 A 表旧句柄必须 stale");
+            {
+                lv_handle same_ep;
+
+                if (lv_ht_insert(ta, KIND_NET, &same_ep) == LV_OK) {
+                    uint32_t ty2 = 0u;
+                    lv_err cross = lv_ht_get(tb, &same_ep, &ty2);
+
+                    (void)printf("NOTE: A bump 到 B 的 epoch(9) 后，A 新句柄在 B 表 get -> %d（%s）；"
+                                 "同 epoch 两表不可由句柄区分，需调用方保证 epoch 唯一\n",
+                                 (int)cross, cross == LV_OK ? "接受" : "拒绝");
+                }
+            }
+        }
+        lv_arena_destroy(aa);
+        lv_arena_destroy(ab);
+    }
+
+    /* ---------- C. legacy lv_ht_create 的默认 epoch 与跨表接受 ---------- */
+    {
+        lv_arena *aa = new_arena();
+        lv_arena *ab = new_arena();
+        lv_handletab *la;
+        lv_handletab *lb;
+        lv_handle ha;
+        lv_handle hb;
+        uint64_t ea;
+        uint64_t eb;
+        uint32_t ty = 0u;
+
+        if (aa == NULL || ab == NULL) {
+            (void)fprintf(stderr, "SETUP FAILED: arena create\n");
+            return EXIT_FAILURE;
+        }
+        la = lv_ht_create(aa, ISO_CAP);
+        lb = lv_ht_create(ab, ISO_CAP);
+        ADV_CHECK(la != NULL && lb != NULL, "legacy create 必须成功");
+        if (la != NULL && lb != NULL) {
+            ea = lv_ht_epoch(la);
+            eb = lv_ht_epoch(lb);
+            ADV_CHECK(lv_ht_insert(la, KIND_READ, &ha) == LV_OK, "legacy A insert 必须成功");
+            ADV_CHECK(lv_ht_insert(lb, KIND_READ, &hb) == LV_OK, "legacy B insert 必须成功");
+            /* 盖戳一致性：句柄 epoch 必须等于本表 epoch（legacy 也必须） */
+            ADV_CHECK(ha.pool_epoch == ea,
+                      "legacy 表签发句柄 epoch 必须等于 lv_ht_epoch(ht)：期望 %llu，实际 %llu",
+                      (unsigned long long)ea, (unsigned long long)ha.pool_epoch);
+            ADV_CHECK(hb.pool_epoch == eb,
+                      "legacy 表签发句柄 epoch 必须等于 lv_ht_epoch(ht)");
+            if (ea != eb) {
+                ADV_CHECK(lv_ht_get(lb, &ha, &ty) == E_STALE_HANDLE,
+                          "legacy 两表 epoch 不同时必须互不接受");
+                ADV_CHECK(lv_ht_get(la, &hb, &ty) == E_STALE_HANDLE,
+                          "legacy 两表 epoch 不同时必须互不接受");
+            } else {
+                lv_err cross = lv_ht_get(lb, &ha, &ty);
+
+                (void)printf("NOTE: legacy lv_ht_create 两表 epoch 同为 %llu，"
+                             "get -> %d（%s）。legacy 接口不保证 epoch 唯一；"
+                             "跨池隔离必须用 lv_ht_create_epoch 或 create 后立即 bump\n",
+                             (unsigned long long)ea, (int)cross,
+                             cross == LV_OK ? "接受（残余风险）" : "拒绝");
+            }
+        }
+        lv_arena_destroy(aa);
+        lv_arena_destroy(ab);
+    }
+
+    /* ---------- D. epoch 与 resource_id / gen 混淆：伪造一律 E_STALE ---------- */
+    {
+        lv_arena *aa = new_arena();
+        lv_arena *ab = new_arena();
+        lv_handletab *ta;
+        lv_handletab *tb;
+        lv_handle good;
+        lv_handle f;
+        uint32_t ty = 0u;
+
+        if (aa == NULL || ab == NULL) {
+            (void)fprintf(stderr, "SETUP FAILED: arena create\n");
+            return EXIT_FAILURE;
+        }
+        ta = lv_ht_create_epoch(aa, ISO_CAP, 0x123456789ull);
+        tb = lv_ht_create_epoch(ab, ISO_CAP, 0x123456789ull + 2ull);
+        ADV_CHECK(ta != NULL && tb != NULL, "两表创建必须成功");
+        if (ta != NULL && tb != NULL) {
+            ADV_CHECK(lv_ht_insert(ta, KIND_META, &good) == LV_OK, "基准 insert 必须成功");
+            f = good; f.pool_epoch = good.resource_id;      /* 把 rid 当 epoch */
+            ADV_CHECK(lv_ht_get(ta, &f, &ty) == E_STALE_HANDLE, "epoch=rid 伪造必须 stale");
+            f = good; f.pool_epoch = 0u;
+            ADV_CHECK(lv_ht_get(ta, &f, &ty) == E_STALE_HANDLE, "epoch=0 伪造必须 stale");
+            f = good; f.pool_epoch = UINT64_MAX;
+            ADV_CHECK(lv_ht_get(ta, &f, &ty) == E_STALE_HANDLE, "epoch=UINT64_MAX 伪造必须 stale");
+            f = good; f.pool_epoch = good.pool_epoch + 1ull;
+            ADV_CHECK(lv_ht_get(ta, &f, &ty) == E_STALE_HANDLE, "epoch+1 伪造必须 stale");
+            f = good; f.resource_id = good.pool_epoch;       /* 把 epoch 当 rid */
+            ADV_CHECK(lv_ht_get(ta, &f, &ty) == E_STALE_HANDLE, "rid=epoch 伪造必须 stale");
+            f = good; f.gen = good.gen + 1u;
+            ADV_CHECK(lv_ht_get(ta, &f, &ty) == E_STALE_HANDLE, "gen+1 伪造必须 stale");
+            /* 正确 epoch + 正确 rid/gen 但换表：必须 stale */
+            f = good; f.pool_epoch = lv_ht_epoch(tb);
+            ADV_CHECK(lv_ht_get(tb, &f, &ty) == E_STALE_HANDLE,
+                      "同 rid/gen 但换表 epoch 的句柄必须 stale");
+            ADV_CHECK(lv_ht_remove(tb, &good) == E_STALE_HANDLE,
+                      "异 epoch 表的 remove 不得删除本表资源");
+            ADV_CHECK(lv_ht_get(ta, &good, &ty) == LV_OK, "本表资源不得被异表 remove 误删");
+        }
+        lv_arena_destroy(aa);
+        lv_arena_destroy(ab);
+    }
+
+    /* ---------- D2. 显式同 epoch 两表：k-handle 定义为「同一池的两个视图」 ----------
+     * 设计问题实测（lead 点名）：同 epoch 的两张表在字段层面不可区分，会互相接受。
+     * 本契约把它定义为预期语义（不是缺陷），但调用方必须保证「一 epoch 一池实例」。
+     */
+    {
+        lv_arena *aa = new_arena();
+        lv_arena *ab = new_arena();
+        lv_handletab *ta = (aa != NULL) ? lv_ht_create_epoch(aa, ISO_CAP, 42u) : NULL;
+        lv_handletab *tb = (ab != NULL) ? lv_ht_create_epoch(ab, ISO_CAP, 42u) : NULL;
+        lv_handle ha;
+        lv_handle hb;
+        uint32_t ty = 0u;
+
+        ADV_CHECK(ta != NULL && tb != NULL, "同 epoch(42) 两表创建必须成功");
+        if (ta != NULL && tb != NULL) {
+            ADV_CHECK(lv_ht_insert(ta, KIND_READ, &ha) == LV_OK, "A insert 必须成功");
+            ADV_CHECK(lv_ht_insert(tb, KIND_PERM, &hb) == LV_OK, "B insert 必须成功");
+            ADV_CHECK(ha.pool_epoch == 42u && hb.pool_epoch == 42u,
+                      "同 epoch 表签发的句柄 epoch 必须都是 42");
+            /* 两表各自首次 insert：rid=1、gen=1、epoch=42 —— 字段完全相同 */
+            ADV_CHECK(lv_ht_get(tb, &ha, &ty) == LV_OK,
+                      "同 epoch(42) 两表按设计应互相接受（同一池的两个视图）；实际拒绝");
+            ADV_CHECK(lv_ht_get(ta, &hb, &ty) == LV_OK,
+                      "同 epoch(42) 两表按设计应互相接受（反向）");
+            (void)printf("NOTE: 同 epoch(42) 两表互相接受（by design：同一池的两个视图）；"
+                         "调用方必须保证 epoch 唯一，否则不同池资源会被别名化\n");
+        }
+        if (aa != NULL) { lv_arena_destroy(aa); }
+        if (ab != NULL) { lv_arena_destroy(ab); }
+    }
+
+    /* ---------- D3. epoch 复用别名化：把 A bump 成 B 的 epoch，再让 rid/gen 对齐 ----------
+     * 残余风险的极限演示（合同要求调用方保证 epoch 唯一；此处只记录，不判缺陷）。
+     */
+    {
+        lv_arena *aa = new_arena();
+        lv_arena *ab = new_arena();
+        lv_handletab *ta;
+        lv_handletab *tb;
+        lv_handle hb;
+        lv_handle hijack;
+        uint32_t ty = 0u;
+
+        if (aa == NULL || ab == NULL) {
+            (void)fprintf(stderr, "SETUP FAILED: arena create\n");
+            return EXIT_FAILURE;
+        }
+        tb = lv_ht_create_epoch(ab, ISO_CAP, 9u);
+        ta = lv_ht_create_epoch(aa, ISO_CAP, 7u); /* A 尚无槽位使用 */
+        ADV_CHECK(ta != NULL && tb != NULL, "两表创建必须成功");
+        if (ta != NULL && tb != NULL) {
+            ADV_CHECK(lv_ht_insert(tb, KIND_EXEC, &hb) == LV_OK, "B insert 必须成功");
+            ADV_CHECK(lv_ht_bump_epoch(ta, 9u) == LV_OK,
+                      "A bump 到 B 的 epoch(9) 必须成功（同值检查只比本表旧值）");
+            ADV_CHECK(lv_ht_epoch(ta) == 9u, "A epoch 必须变为 9");
+            ADV_CHECK(lv_ht_insert(ta, KIND_META, &hijack) == LV_OK, "A bump 后 insert 必须成功");
+            /* A 新句柄 rid=1 gen=1 epoch=9；B 的 hb 也是 rid=1 gen=1 epoch=9 */
+            if (hijack.resource_id == hb.resource_id && hijack.gen == hb.gen) {
+                lv_err cross = lv_ht_get(tb, &hijack, &ty);
+
+                (void)printf("NOTE: epoch 复用（A bump 到 B 的 9）后 A 新句柄在 B 表 get -> %d（%s）——"
+                             "调用方必须保证一个 epoch 只对应一个池实例\n",
+                             (int)cross, cross == LV_OK ? "接受（别名化）" : "拒绝");
+            }
+        }
+        lv_arena_destroy(aa);
+        lv_arena_destroy(ab);
+    }
+
+    /* ---------- E. create_epoch 的容量上限与 NULL 入参 ---------- */
+    {
+        lv_arena *aa = new_arena();
+
+        if (aa == NULL) {
+            (void)fprintf(stderr, "SETUP FAILED: arena create\n");
+            return EXIT_FAILURE;
+        }
+        ADV_CHECK(lv_ht_create_epoch(aa, 0u, 5u) == NULL, "create_epoch(cap=0) 必须 NULL");
+        ADV_CHECK(lv_ht_create_epoch(aa, 0x100000u, 5u) == NULL,
+                  "create_epoch(cap=0x100000) 必须显式拒绝（上限 0xFFFFF 仍适用）");
+        ADV_CHECK(lv_ht_create_epoch(NULL, ISO_CAP, 5u) == NULL, "create_epoch(arena=NULL) 必须 NULL");
+        {
+            uint64_t e = lv_ht_epoch(NULL); /* 未定义语义：只要求不崩溃 */
+
+            (void)printf("NOTE: lv_ht_epoch(NULL) -> %llu（契约未定义，仅验证不崩溃）\n",
+                         (unsigned long long)e);
+        }
+        lv_arena_destroy(aa);
+    }
+
+    /* ---------- F. 同值 bump 不得改变 epoch 语义（若成功则 epoch 不变，若有错则状态不变） ---------- */
+    {
+        lv_arena *aa = new_arena();
+        lv_handletab *ta;
+        lv_handle h;
+        uint32_t ty = 0u;
+
+        if (aa == NULL) {
+            (void)fprintf(stderr, "SETUP FAILED: arena create\n");
+            return EXIT_FAILURE;
+        }
+        ta = lv_ht_create_epoch(aa, ISO_CAP, 42u);
+        ADV_CHECK(ta != NULL, "create_epoch(42) 必须成功");
+        if (ta != NULL) {
+            lv_err e;
+
+            ADV_CHECK(lv_ht_insert(ta, KIND_READ, &h) == LV_OK, "insert 必须成功");
+            e = lv_ht_bump_epoch(ta, 42u);
+            if (e == LV_OK) {
+                ADV_CHECK(lv_ht_get(ta, &h, &ty) == E_STALE_HANDLE,
+                          "同值 bump 宣称成功时旧句柄必须失效");
+            } else {
+                ADV_CHECK(lv_ht_get(ta, &h, &ty) == LV_OK,
+                          "同值 bump 被拒绝（err=%d）后原句柄不得失效", (int)e);
+            }
+            ADV_CHECK(lv_ht_epoch(ta) == 42u, "同值 bump 后 epoch 必须仍为 42");
+        }
+        lv_arena_destroy(aa);
+    }
+
+    if (g_bad != 0) {
+        (void)fprintf(stderr, "ADV FAIL: epoch 隔离找到 %d 处反例\n", g_bad);
+        return EXIT_FAILURE;
+    }
+    (void)printf("ADV PASS: 跨表 epoch 隔离（含 0/UINT64_MAX/高位值/同值与 bump 隔离）未找到反例\n");
+    return EXIT_SUCCESS;
+}

@@ -4,11 +4,21 @@
  *   - 句柄形态固定为 {pool_epoch, resource_id, gen, type}；
  *   - 校验：存在 且 epoch 匹配 且 gen 匹配 -> 有效；否则返回 E_STALE_HANDLE，绝不崩溃（I2）；
  *   - remove 后代际递增，旧句柄失效（防 ABA）：同一槽位复用时旧句柄必然失效；
- *   - bump_epoch 使全部已有句柄失效（池重启语义，§7.4）；
+ *   - bump_epoch 使本表全部已有句柄失效（池重启语义，§7.4）；
  *   - 代际级联：父句柄代际递增时，所有派生句柄的代际检查自然失败。
  *     派生句柄与父句柄共享 (resource_id, gen)，只收窄 type —— 这正是规格
  *     “无需新增数据结构”的落地方式；本表不需要父子链接即可让派生的
  *     gen 校验随父槽位的代际递增一起失败。
+ *
+ * 跨池隔离（第二轮修复，协调者裁决）：
+ *   pool_epoch 的唯一意义是区分“池的启动代际”，硬编码成常量等于让该字段失效，
+ *   两张表 (resource_id, gen) 相同的句柄会互相接受。因此：
+ *     - lv_ht_create_epoch 显式接收 pool_epoch（lv_ht_create 是其 epoch=默认值 1 的等价形式）；
+ *     - insert 用【本表】epoch 盖戳，get/remove 必须同时匹配 rid + gen + epoch；
+ *     - 两张不同 epoch 的表互不接受对方句柄（跨池碰撞被拒）。
+ *   注意：句柄结构里没有“表身份”，所以 epoch 相同的表在字段层面不可区分——
+ *   同 epoch 的不同表被定义为“同一个池的两个视图”，互相接受属预期语义；
+ *   调用方必须保证“一个 epoch 只对应一个池实例”，否则会把不同资源别名化。
  *
  * 容量上限（D03 §4.2：LZ2_OBJ_MAX_CAP = 0xFFFFF，20 位索引；OBJ-CAP-CEILING / R264 教训）：
  *   resource_id 为 1-based（0 是哨兵），最多 0xFFFFF 个槽位。
@@ -27,64 +37,93 @@
 /* 20 位索引上限：resource_id 最大 0xFFFFF（1-based） */
 #define LV_HT_MAX_CAPACITY 0xFFFFFu
 
-/* 新槽位初始代际：0 保留给“从未分配/伪造”的槽位，便于诊断 */
+/* 默认池代际：仅供兼容接口 lv_ht_create 使用；新代码应显式给 epoch。
+ * 0 保留给“未初始化/伪造”句柄，默认值取 1。 */
+#define LV_HT_DEFAULT_EPOCH 1u
+
+/* 新槽位初始代际：0 保留给“从未分配”的槽位，便于诊断 */
 #define LV_HT_GEN_INIT 1u
 
 /* 空闲链尾部哨兵。合法槽位索引 <= 0xFFFFE，因此 UINT32_MAX 不会与真实索引撞车。 */
 #define LV_HT_NIL UINT32_MAX
 
-/* 初始池代际：0 保留给“未初始化”的伪造句柄 */
-#define LV_HT_EPOCH_INIT 1u
-
 typedef struct {
-    uint32_t gen;       /* 当前代际；remove/bump_epoch 后递增，防 ABA */
+    uint32_t gen;       /* 当前代际；remove 后递增，防 ABA */
     uint32_t type;      /* 资源类型标签（闭集六值之一，见 lv_kind） */
     uint32_t next_free; /* 空闲链：下一个空闲槽索引；live 时无意义 */
-    uint8_t  live;      /* 1 = 槽位在表；0 = 空闲 */
-    uint8_t  retired;   /* 1 = 代际耗尽，永久退役，绝不复用（防 gen 回绕 ABA） */
+    uint8_t  live;      /* 1 = 槽位在表；0 = 空闲或退役 */
+    uint8_t  retired;   /* 1 = 代际耗尽，永久退役，绝不复用（防 gen 回绕 ABA）；
+                         *   校验路径读它区分“已退役”与“从未分配/空闲” */
 } lv_ht_slot;
 
 struct lv_handletab {
-    lv_ht_slot *slots;    /* arena 内的槽位数组，长度 capacity */
-    uint32_t    capacity; /* 槽位总数，1..LV_HT_MAX_CAPACITY */
-    uint32_t    live;     /* 在表资源数（诊断/断言用途） */
-    uint32_t    used;     /* 曾被分配过的槽位数（含退役）；首次分配游标 */
-    uint32_t    free_head;/* 空闲链头，LV_HT_NIL 表示空 */
-    uint64_t    pool_epoch; /* 池的启动代际；bump_epoch 换新值 */
+    lv_ht_slot *slots;      /* arena 内的槽位数组，长度 capacity */
+    uint32_t    capacity;   /* 槽位总数，1..LV_HT_MAX_CAPACITY */
+    uint32_t    live;       /* 在表资源数（诊断/断言用途） */
+    uint32_t    used;       /* 曾被分配过的槽位数（含退役）；首次分配游标 */
+    uint32_t    free_head;  /* 空闲链头，LV_HT_NIL 表示空 */
+    uint64_t    pool_epoch; /* 池的启动代际；由 create_epoch 给定，bump_epoch 可改 */
 };
 
+/* 内部校验结果：对外一律映射为 E_STALE_HANDLE（I2），但内部路径区分失效原因，
+ * 使“从未分配 / 已退役 / 池代际不符 / 资源代际不符 / 入参非法”可分别诊断。 */
+typedef enum {
+    LV_HT_LOOKUP_OK = 0,
+    LV_HT_LOOKUP_STALE_ARG,      /* ht 或 h 为 NULL */
+    LV_HT_LOOKUP_STALE_BOUNDS,   /* resource_id 为 0 哨兵或超出本表容量 */
+    LV_HT_LOOKUP_STALE_ABSENT,   /* 槽位从未分配或当前空闲：对象不存在 */
+    LV_HT_LOOKUP_STALE_RETIRED,  /* 槽位代际耗尽、永久退役：对象永不存在 */
+    LV_HT_LOOKUP_STALE_EPOCH,    /* 池代际不符：跨池碰撞 / 本表池已重启 */
+    LV_HT_LOOKUP_STALE_GEN       /* 资源代际不符：ABA 旧句柄 / 代际级联 */
+} lv_ht_lookup_result;
+
 /* 三重校验的唯一实现点：存在 且 epoch 匹配 且 gen 匹配。
- * 任一不满足返回 NULL，调用方一律映射为 E_STALE_HANDLE。
  * 对空指针、0 号句柄、越界 resource_id 一概不崩溃（I2）。
  * 注意 resource_id 是 uint64_t，先以 64 位无符号比较判界，再转 32 位索引，
  * 绝不做隐式截断（否则 0x1_0000_0001 会截成 1 而误中真实槽位）。 */
-static lv_ht_slot *lv_ht_lookup(lv_handletab *ht, const lv_handle *h)
+static lv_ht_lookup_result lv_ht_lookup(lv_handletab *ht, const lv_handle *h,
+                                        lv_ht_slot **slot_out)
 {
     uint32_t idx;
     lv_ht_slot *s;
 
-    if (ht == NULL || h == NULL) {
-        return NULL;
+    if (slot_out != NULL) {
+        *slot_out = NULL;
     }
-    /* resource_id 0 是哨兵；> capacity 越界（含 64 位超大值） */
+    if (ht == NULL || h == NULL) {
+        return LV_HT_LOOKUP_STALE_ARG;
+    }
     if (h->resource_id == 0u || h->resource_id > (uint64_t)ht->capacity) {
-        return NULL;
+        return LV_HT_LOOKUP_STALE_BOUNDS;
     }
     idx = (uint32_t)(h->resource_id - 1u);
     s = &ht->slots[idx];
     if (s->live == 0u) {
-        return NULL; /* 槽位空闲/退役：对象不存在 */
+        /* 读 retired：区分“曾分配后代际耗尽而退役”与“从未分配/当前空闲”。
+         * 两者对外都返回 E_STALE_HANDLE，但内部路径不同（诊断可见）。 */
+        return (s->retired != 0u) ? LV_HT_LOOKUP_STALE_RETIRED
+                                  : LV_HT_LOOKUP_STALE_ABSENT;
     }
     if (h->pool_epoch != ht->pool_epoch) {
-        return NULL; /* 池已重启：旧池代际的句柄全部失效 */
+        return LV_HT_LOOKUP_STALE_EPOCH; /* 跨池碰撞 / 本表池已重启 */
     }
     if (h->gen != s->gen) {
-        return NULL; /* 代际不符：ABA 旧句柄 / 父句柄已失效（代际级联） */
+        return LV_HT_LOOKUP_STALE_GEN; /* ABA 旧句柄 / 父句柄已失效（代际级联） */
     }
-    return s;
+    if (slot_out != NULL) {
+        *slot_out = s;
+    }
+    return LV_HT_LOOKUP_OK;
 }
 
+/* 兼容接口：等价于 lv_ht_create_epoch(a, capacity, 1)。
+ * 新代码应使用 lv_ht_create_epoch 显式给 epoch，避免不同池默认同 epoch。 */
 lv_handletab *lv_ht_create(lv_arena *a, uint32_t capacity)
+{
+    return lv_ht_create_epoch(a, capacity, LV_HT_DEFAULT_EPOCH);
+}
+
+lv_handletab *lv_ht_create_epoch(lv_arena *a, uint32_t capacity, uint64_t pool_epoch)
 {
     lv_handletab *ht;
     lv_ht_slot *slots;
@@ -115,8 +154,15 @@ lv_handletab *lv_ht_create(lv_arena *a, uint32_t capacity)
     ht->live = 0u;
     ht->used = 0u;
     ht->free_head = LV_HT_NIL;
-    ht->pool_epoch = LV_HT_EPOCH_INIT;
+    ht->pool_epoch = pool_epoch; /* 由调用方给定：不同池必须给不同 epoch */
     return ht;
+}
+
+uint64_t lv_ht_epoch(const lv_handletab *ht)
+{
+    /* 空指针按 0 返回（0 不分配给真实池，见 LV_HT_DEFAULT_EPOCH 注释），
+     * 与 arena_used(NULL)==0 的空入参约定一致。 */
+    return (ht == NULL) ? 0u : ht->pool_epoch;
 }
 
 lv_err lv_ht_insert(lv_handletab *ht, uint32_t type, lv_handle *out)
@@ -132,6 +178,11 @@ lv_err lv_ht_insert(lv_handletab *ht, uint32_t type, lv_handle *out)
         /* 复用空闲槽：代际已在 remove/bump_epoch 时递增，旧句柄必然失效 */
         idx = ht->free_head;
         s = &ht->slots[idx];
+        if (s->retired != 0u) {
+            /* 读 retired 的不变式守卫：退役槽绝不进入空闲链。
+             * 走到这里说明内部状态被破坏，返回 E_INTERNAL 而不是猜测修复。 */
+            return E_INTERNAL;
+        }
         ht->free_head = s->next_free;
         s->next_free = LV_HT_NIL;
     } else if (ht->used < ht->capacity) {
@@ -149,7 +200,7 @@ lv_err lv_ht_insert(lv_handletab *ht, uint32_t type, lv_handle *out)
     s->live = 1u;
     ht->live += 1u;
 
-    out->pool_epoch = ht->pool_epoch;
+    out->pool_epoch = ht->pool_epoch; /* 用本表 epoch 盖戳（跨池隔离的关键） */
     out->resource_id = (uint64_t)idx + 1u; /* 1-based；0 是哨兵 */
     out->gen = s->gen;
     out->type = type;
@@ -158,24 +209,46 @@ lv_err lv_ht_insert(lv_handletab *ht, uint32_t type, lv_handle *out)
 
 lv_err lv_ht_get(lv_handletab *ht, const lv_handle *h, uint32_t *type_out)
 {
-    lv_ht_slot *s = lv_ht_lookup(ht, h);
+    lv_ht_slot *s = NULL;
+    lv_ht_lookup_result lr = lv_ht_lookup(ht, h, &s);
 
-    if (s == NULL) {
-        return E_STALE_HANDLE; /* I2：句柄失效只返回错误码，绝不崩溃 */
+    /* I2：任何失效只返回 E_STALE_HANDLE，绝不崩溃。内部 lr 区分失效原因，
+     * 但对外码唯一（调用方不得依赖具体失效种类）。 */
+    switch (lr) {
+    case LV_HT_LOOKUP_OK:
+        if (type_out != NULL) {
+            *type_out = s->type; /* 类型以表内记录为准；句柄里的 type 只是标签 */
+        }
+        return LV_OK;
+    case LV_HT_LOOKUP_STALE_ARG:
+    case LV_HT_LOOKUP_STALE_BOUNDS:
+    case LV_HT_LOOKUP_STALE_ABSENT:
+    case LV_HT_LOOKUP_STALE_RETIRED:
+    case LV_HT_LOOKUP_STALE_EPOCH:
+    case LV_HT_LOOKUP_STALE_GEN:
+        return E_STALE_HANDLE;
     }
-    if (type_out != NULL) {
-        *type_out = s->type; /* 类型以表内记录为准；句柄里的 type 只是标签 */
-    }
-    return LV_OK;
+    return E_STALE_HANDLE; /* 不可达；防御性返回，保证所有路径有值 */
 }
 
 lv_err lv_ht_remove(lv_handletab *ht, const lv_handle *h)
 {
-    lv_ht_slot *s = lv_ht_lookup(ht, h);
+    lv_ht_slot *s = NULL;
+    lv_ht_lookup_result lr = lv_ht_lookup(ht, h, &s);
 
-    if (s == NULL) {
-        /* 旧句柄不得移除新资源：先做三重校验，再动状态（防 ABA 杀错对象） */
+    /* 旧句柄不得移除新资源：先做三重校验，再动状态（防 ABA / 跨池杀错对象） */
+    switch (lr) {
+    case LV_HT_LOOKUP_OK:
+        break;
+    case LV_HT_LOOKUP_STALE_ARG:
+    case LV_HT_LOOKUP_STALE_BOUNDS:
+    case LV_HT_LOOKUP_STALE_ABSENT:
+    case LV_HT_LOOKUP_STALE_RETIRED:
+    case LV_HT_LOOKUP_STALE_EPOCH:
+    case LV_HT_LOOKUP_STALE_GEN:
         return E_STALE_HANDLE;
+    default:
+        return E_STALE_HANDLE; /* 不可达；防御性返回 */
     }
 
     s->live = 0u;
@@ -205,9 +278,10 @@ lv_err lv_ht_bump_epoch(lv_handletab *ht, uint64_t new_epoch)
         return E_INTERNAL;
     }
 
-    /* 池重启语义（§7.4）：非元资源全部消失，句柄表按整池清空重新申请。
+    /* 池重启语义（§7.4）：本池非元资源全部消失，本表按整池清空重新申请。
      * 每个在表槽位：代际递增 + 归还空闲链，保证即使未来 epoch 数值回绕，
-     * 旧句柄也不会因 epoch 数值相同而复活（代际级联的第二道闸）。 */
+     * 旧句柄也不会因 epoch 数值相同而复活（代际级联的第二道闸）。
+     * 只影响本表：其他表（不同池）的 epoch 与槽位保持不变。 */
     for (i = 0u; i < ht->used; ++i) {
         lv_ht_slot *s = &ht->slots[i];
 

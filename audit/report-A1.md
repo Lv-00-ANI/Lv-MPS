@@ -11,7 +11,7 @@
 ## 可写文件
 
 - `src/kernel/arena.c` —— 新增。实现 `src/lv_mps.h:77-81` 已声明的 5 个函数（create/destroy/alloc/reset/used），不新增公共类型。
-- `tests/unit/test_arena.c` —— 新增。单元测试，4698 checks / 0 failures。
+- `tests/unit/test_arena.c` —— 新增。单元测试，4708 checks / 0 failures。
 - `tests/negative/neg_arena_overrun.c` —— 新增。必须失败样例。
 - `audit/report-A1.md` —— 本报告。
 - 生成物（`build/` 已被 `.gitignore` 忽略，非交付物；临时验证产物已随后续 `make clean` 清理，按「命令」节可复现）：`build/mutant-arena.c`（变异体验证用；由 `src/kernel/arena.c` 机械删除两处容量检查生成）、`build/mutant-unit.exe`、`build/mutant-neg.exe`、`build/matrix-*.exe`。
@@ -37,13 +37,13 @@ foreach ($cc in @('cc','clang')) {
     & ("build/matrix-" + $cc + $opt + ".exe")
   }
 }
-# 每项 exit 0；输出 test_arena: 4698 checks, 0 failures（六组同）
+# 每项 exit 0；输出 test_arena: 4708 checks, 0 failures（六组同）
 
 # 4 变异体验证（判别力）：由当前 arena.c 机械删除两处容量检查生成 build/mutant-arena.c
 & cc @base tests/unit/test_arena.c build/mutant-arena.c -o build/mutant-unit.exe
 # exit 0
 & build/mutant-unit.exe
-# exit 1；输出 test_arena: 4698 checks, 8 failures
+# exit 1；输出 test_arena: 4708 checks, 9 failures
 & cc @base tests/negative/neg_arena_overrun.c build/mutant-arena.c -o build/mutant-neg.exe
 # exit 0
 & build/mutant-neg.exe
@@ -71,16 +71,16 @@ C:\msys64\usr\bin\sh.exe scripts/check-ascii.sh
 ## 产物证据
 
 ```
-[unit] tests/unit/test_arena.c -> test_arena: 4698 checks, 0 failures
+[unit] tests/unit/test_arena.c -> test_arena: 4708 checks, 0 failures
 [negative] tests/negative/neg_arena_overrun.c -> OK: failed as expected
 [all tests passed]                                (mingw32-make clean test, exit 0)
-mutant(删两处容量检查) x unit      -> test_arena: 4698 checks, 8 failures (exit 1)
+mutant(删两处容量检查) x unit      -> test_arena: 4708 checks, 9 failures (exit 1)
 mutant(同上) x neg_arena_overrun   -> VIOLATION: 耗尽行为异常 granted=8192 capacity=64 (exit 0)
 nm -u build/kernel/arena.o         -> U malloc / U free（仅此两个未定义符号）
 objdump -r .text                   -> malloc@0x15（create）、free@0x41（destroy），仅两条
 objdump -d                         -> create 1x call；destroy 尾跳 free；alloc/reset/used 0x call
-build/liblvmps.a 23724 B 2026-12-08 23:18:25；build/kernel/arena.o 5669 B 23:18:25
-build/test_arena.exe 321713 B 23:18:26；build/neg_arena_overrun.exe 278455 B 23:18:31；源文件：arena.c 4671 B 23:05:13、test_arena.c 13323 B 23:06:43、neg_arena_overrun.c 2878 B 23:07:25
+build/liblvmps.a 24026 B 2026-12-08 23:44:28；build/kernel/arena.o 5669 B 23:44:27
+build/test_arena.exe 324785 B 2026-12-08 23:44:28；build/neg_arena_overrun.exe 278455 B 23:44:33；源文件：arena.c 4640 B 23:44:18、test_arena.c 14291 B 23:44:18、neg_arena_overrun.c 2878 B 23:07:25
 ```
 
 ## 不变量覆盖
@@ -94,9 +94,9 @@ build/test_arena.exe 321713 B 23:18:26；build/neg_arena_overrun.exe 278455 B 23
 
 - 样例文件：`tests/negative/neg_arena_overrun.c`。行为：`capacity=64` 的 arena 用 1 字节请求逐次耗尽后，**继续 `alloc(1,1)` 并断言返回非 NULL**（即被禁止的「arena 满仍发放」）。正确实现返回 NULL，程序退出 1，`mingw32-make test` 打印 `[negative] tests/negative/neg_arena_overrun.c -> OK: failed as expected`。刻意不用 `assert`（NDEBUG 下会失效），用显式分支保证任何编译模式下都如实失败。
 - **判别力证据（变异测试，协调者要求纳入）**：用当前 `src/kernel/arena.c` 机械删除两处容量检查（`aligned > capacity`、`n > capacity - aligned`）生成 `build/mutant-arena.c`，在同一编译参数下：
-  - 变异体 × 单测：`test_arena: 4698 checks, 8 failures`，exit 1 → 单测能杀死变异体（不是恒真）；
+  - 变异体 × 单测：`test_arena: 4708 checks, 9 failures`，exit 1 → 单测能杀死变异体（不是恒真）；
   - 变异体 × 阴性样例：exit 0，输出 `VIOLATION: 耗尽行为异常 granted=8192 capacity=64，alloc 未在容量边界返回 NULL` → 阴性样例在实现退化为「满仍发放」时确实"通过"，`make negative` 会判 `FAIL: unexpectedly passed`。故该样例是**有判别力的检查**，不是恒真断言。
-- 证伪侧（k-verify，非本包文件）：`tests/adversarial/adv_arena_alloc_fail.c` → `ADV PASS: 主张 1（alloc 失败返回 NULL、不崩溃）未找到反例`；`tests/adversarial/adv_arena_reset.c` → `ADV PASS: 主张 2（reset 后 used 归零且可重新分配）未找到反例`（均 exit 0）。
+- 证伪侧（k-verify，非本包文件）：`tests/adversarial/adv_arena_alloc_fail.c` → `ADV PASS: 主张 1（alloc 失败返回 NULL、不崩溃）未找到反例`；`tests/adversarial/adv_arena_reset.c` → `ADV PASS: 主张 2（reset 后 used 归零且可重新分配）未找到反例`；`tests/adversarial/adv_arena_zero_len.c` → `ADV PASS: 零长度分配的对齐填充边界（失败→NULL 且 used 不变）未找到反例`（均 exit 0；第三条正是 A5 触发本次勘误并回归验证的攻击用例）。
 
 ## 未完成
 
@@ -116,3 +116,4 @@ build/test_arena.exe 321713 B 23:18:26；build/neg_arena_overrun.exe 278455 B 23
 6. **非线程安全**：无原子、无锁；与「per-call 单次调用作用域」一致。若后续引入共享 arena，需重新裁决并登记条目债。
 7. **容量上界**：`capacity > SIZE_MAX - 47` 直接返回 NULL（头部 32 B + 对齐余量 15 B 会溢出 size_t）；属防静默截断的显式拒绝，不是静默丢弃。
 8. **平台与工具链**：本机无 `make`（PATH 中只有 `mingw32-make`，MSYS2 mingw-w64），所有构建命令经 `mingw32-make` 执行；规格目标平台 Linux 不受影响（实现无平台相关代码）。
+9. **`n == 0` 勘误（A5 证伪触发，2026-12-08，追加）**：上面第 1 条中「故零长度永不判失败」表述不精确——**行为本身正确**（零长度不推进已用字节），但因对齐填充的需要，零长度请求**仍可能失败**（返回 NULL）。最小反例：`capacity=15` 上 `alloc(12,1)` 后用 `alloc(0,16)`，`align_up(12,16)=16 > 15`，故返回 NULL 且 `used` 保持 12（失败不消耗容量）。已更正 `src/kernel/arena.c:15-17` 注释；并在 `tests/unit/test_arena.c::test_zero_length` 增补一正一反两个边界用例（`cap=15` 失败、`cap=17` 成功，均不推进 `used`）钉住该语义。**实现行为未改**——没有为了「让注释成立」去改行为。单测由 4698 增至 4708 checks（本报告其余证据已同步为 4708 / 变异体 9 failures）。

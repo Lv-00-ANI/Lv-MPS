@@ -444,6 +444,145 @@ static void test_many_cycles(void)
     lv_arena_destroy(a);
 }
 
+/* ---------- 第二轮：显式 pool_epoch 与跨池隔离 ---------- */
+
+static void test_epoch_create_and_query(void)
+{
+    lv_arena *a = make_arena(64u * 1024u);
+    lv_handletab *ht;
+    lv_handletab *legacy;
+    lv_handle h;
+    uint32_t type = 0u;
+
+    if (a == NULL) {
+        return;
+    }
+    CHECK(lv_ht_epoch(NULL) == 0u); /* 空表按 0 返回（0 不分配给真实池） */
+
+    ht = lv_ht_create_epoch(a, 4u, 0xDEADBEEFCAFEull);
+    CHECK(ht != NULL);
+    if (ht != NULL) {
+        CHECK(lv_ht_epoch(ht) == 0xDEADBEEFCAFEull);
+        CHECK_OK(lv_ht_insert(ht, KIND_META, &h));
+        CHECK(h.pool_epoch == 0xDEADBEEFCAFEull); /* insert 用本表 epoch 盖戳 */
+        CHECK_OK(lv_ht_get(ht, &h, &type));
+        CHECK(type == (uint32_t)KIND_META);
+        CHECK_OK(lv_ht_bump_epoch(ht, 0xDEADBEEFCAFEull + 1u));
+        CHECK(lv_ht_epoch(ht) == 0xDEADBEEFCAFEull + 1u);
+        CHECK_ERR(lv_ht_get(ht, &h, &type), E_STALE_HANDLE);
+    }
+
+    /* 兼容接口：lv_ht_create 等价 create_epoch(..., 默认 epoch 1) */
+    legacy = lv_ht_create(a, 2u);
+    CHECK(legacy != NULL);
+    if (legacy != NULL) {
+        CHECK(lv_ht_epoch(legacy) == 1u);
+        CHECK_OK(lv_ht_insert(legacy, KIND_READ, &h));
+        CHECK(h.pool_epoch == 1u);
+    }
+
+    /* create_epoch 的入参校验与 create 一致 */
+    CHECK(lv_ht_create_epoch(NULL, 4u, 9u) == NULL);
+    CHECK(lv_ht_create_epoch(a, 0u, 9u) == NULL);
+    CHECK(lv_ht_create_epoch(a, TEST_MAX_CAPACITY + 1u, 9u) == NULL);
+    lv_arena_destroy(a);
+}
+
+/* 跨池隔离（第二轮缺陷的最小复现）：两张表 rid/gen 完全相同、仅 epoch 不同，
+ * 互相的句柄必须 E_STALE，且不得误删对方资源。 */
+static void test_cross_table_isolation(void)
+{
+    lv_arena *a = make_arena(64u * 1024u);
+    lv_handletab *t1;
+    lv_handletab *t2;
+    lv_handle h1;
+    lv_handle h2;
+    uint32_t type = 0u;
+
+    if (a == NULL) {
+        return;
+    }
+    t1 = lv_ht_create_epoch(a, 4u, 11u);
+    t2 = lv_ht_create_epoch(a, 4u, 22u);
+    CHECK(t1 != NULL && t2 != NULL);
+    if (t1 == NULL || t2 == NULL) {
+        lv_arena_destroy(a);
+        return;
+    }
+
+    CHECK_OK(lv_ht_insert(t1, KIND_READ, &h1));
+    CHECK_OK(lv_ht_insert(t2, KIND_WRITE, &h2));
+    CHECK(h1.resource_id == 1u && h2.resource_id == 1u);
+    CHECK(h1.gen == h2.gen); /* 同 rid/gen，仅 epoch 不同 = 跨池碰撞最小例 */
+    CHECK(h1.pool_epoch == 11u && h2.pool_epoch == 22u);
+
+    CHECK_ERR(lv_ht_get(t2, &h1, &type), E_STALE_HANDLE);
+    CHECK_ERR(lv_ht_remove(t2, &h1), E_STALE_HANDLE);
+    CHECK_OK(lv_ht_get(t2, &h2, &type));
+    CHECK_OK(lv_ht_get(t1, &h1, &type));
+    CHECK_ERR(lv_ht_get(t1, &h2, &type), E_STALE_HANDLE);
+    CHECK_ERR(lv_ht_remove(t1, &h2), E_STALE_HANDLE);
+    CHECK_OK(lv_ht_get(t1, &h1, &type));
+
+    /* t1 池重启：只让 t1 旧句柄失效，t2 与两表 epoch 均不受影响 */
+    CHECK_OK(lv_ht_bump_epoch(t1, 12u));
+    CHECK_ERR(lv_ht_get(t1, &h1, NULL), E_STALE_HANDLE);
+    CHECK_ERR(lv_ht_get(t2, &h1, NULL), E_STALE_HANDLE);
+    CHECK_OK(lv_ht_get(t2, &h2, NULL));
+    CHECK(lv_ht_epoch(t1) == 12u && lv_ht_epoch(t2) == 22u);
+    lv_arena_destroy(a);
+}
+
+/* 设计问题（见 report-A2 第二轮）：同 epoch 的两张表该不该互相接受？
+ * 裁决答案：接受 —— 句柄结构没有“表身份”，同 epoch 在字段层不可区分，
+ * 只能定义为“同一个池的两个视图”：同步视图接受，漂移视图按 存在/gen 校验拒绝。 */
+static void test_same_epoch_views(void)
+{
+    lv_arena *a = make_arena(64u * 1024u);
+    lv_handletab *va;
+    lv_handletab *vb;
+    lv_handletab *vc;
+    lv_handle ha;
+    lv_handle hb;
+    uint32_t type = 0u;
+
+    if (a == NULL) {
+        return;
+    }
+    va = lv_ht_create_epoch(a, 4u, 5u);
+    vb = lv_ht_create_epoch(a, 4u, 5u);
+    vc = lv_ht_create_epoch(a, 4u, 5u); /* 未同步的空视图 */
+    CHECK(va != NULL && vb != NULL && vc != NULL);
+    if (va == NULL || vb == NULL || vc == NULL) {
+        lv_arena_destroy(a);
+        return;
+    }
+
+    CHECK_OK(lv_ht_insert(va, KIND_READ, &ha));
+    CHECK_OK(lv_ht_insert(vb, KIND_READ, &hb));
+    /* 同一池的两个视图：句柄字段完全一致，互相接受（协调者倾向的语义） */
+    CHECK(ha.resource_id == hb.resource_id);
+    CHECK(ha.gen == hb.gen);
+    CHECK(ha.pool_epoch == hb.pool_epoch);
+    CHECK_OK(lv_ht_get(vb, &ha, &type));
+    CHECK_OK(lv_ht_get(va, &hb, &type));
+
+    /* 未同步的空视图：存在校验失败 -> stale（不会凭空接受） */
+    CHECK_ERR(lv_ht_get(vc, &ha, &type), E_STALE_HANDLE);
+    CHECK_ERR(lv_ht_remove(vc, &ha), E_STALE_HANDLE);
+
+    /* 视图漂移：vb 移除自己的资源后 gen 递增，va 的旧句柄在 vb 上按 gen 拒绝 */
+    CHECK_OK(lv_ht_remove(vb, &hb));
+    CHECK_ERR(lv_ht_get(vb, &ha, &type), E_STALE_HANDLE);
+    CHECK_OK(lv_ht_get(va, &ha, &type)); /* va 视图仍持有该资源 */
+
+    /* 一个视图 bump：只影响该视图，同 epoch 的另一视图不受影响 */
+    CHECK_OK(lv_ht_bump_epoch(vb, 6u));
+    CHECK(lv_ht_epoch(vb) == 6u && lv_ht_epoch(va) == 5u);
+    CHECK_OK(lv_ht_get(va, &ha, &type));
+    lv_arena_destroy(a);
+}
+
 /* ---------- 容量上限边界：0xFFFFF 可用，0x100000 显式拒绝 ---------- */
 static void test_max_capacity_boundary(void)
 {
@@ -476,6 +615,9 @@ int main(void)
     test_capacity_full_and_reclaim();
     test_bump_epoch();
     test_cascade_derived();
+    test_epoch_create_and_query();
+    test_cross_table_isolation();
+    test_same_epoch_views();
     test_null_and_corrupt_robustness();
     test_many_cycles();
     test_max_capacity_boundary();

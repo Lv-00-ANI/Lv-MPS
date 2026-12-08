@@ -238,6 +238,30 @@ static void test_zero_length(void)
     CHECK(lv_arena_alloc(a, 0u, 16u) == NULL);
     CHECK(lv_arena_used(a) == 10u);
     lv_arena_destroy(a);
+
+    /* 边界（cap-3 已用 + 16 对齐填充放不下）：零长度仍返回 NULL，且不推进 used */
+    a = lv_arena_create(15u);            /* 12 -> 16 的对齐填充需要 16 > 15 */
+    CHECK(a != NULL);
+    if (a == NULL) {
+        return;
+    }
+    CHECK(lv_arena_alloc(a, 12u, 1u) != NULL);    /* cap - 3 */
+    CHECK(lv_arena_used(a) == 12u);
+    CHECK(lv_arena_alloc(a, 0u, 16u) == NULL);    /* 填充放不下 -> NULL */
+    CHECK(lv_arena_used(a) == 12u);               /* 失败不消耗容量 */
+    lv_arena_destroy(a);
+
+    /* 对照：填充恰好放得下时，零长度成功且不推进 used */
+    a = lv_arena_create(17u);            /* 14 -> 16 的填充 <= 17 */
+    CHECK(a != NULL);
+    if (a == NULL) {
+        return;
+    }
+    CHECK(lv_arena_alloc(a, 14u, 1u) != NULL);    /* cap - 3 */
+    CHECK(lv_arena_used(a) == 14u);
+    CHECK(lv_arena_alloc(a, 0u, 16u) != NULL);
+    CHECK(lv_arena_used(a) == 14u);
+    lv_arena_destroy(a);
 }
 
 /* ---------- used ---------- */
