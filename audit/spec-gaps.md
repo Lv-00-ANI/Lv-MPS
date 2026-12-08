@@ -79,4 +79,7 @@
 | G55 | S9.7 | lv_unresolved_result 无错误通道 | 未知用 RES__COUNT 哨兵 | 已裁定 |
 | G56 | S9.1 | END 幂等与 END 后 append 语义未定 | 重复 END 幂等 LV_OK；END 后 append -> E_NOT_READY | 已裁定 |
 | G57 | S10.4 | task_id 唯一性未定 | 调用方义务 | 待补 |
-| G58 | S9.7 | 待定清单容量上限未写 | 沿用 0xFFFFF | 待补 |
+| G58 | S9.7 | 待定清单容量上限未写 | 沿用 0xFFFFF | 待补 || G59 | S9.7 | 日志重复 op_id 会 seed 失败（E_INTERNAL） | 登记；去重策略归属未定 | 待补 |
+| G60 | S9.1/S9.7 | END 日志在 recover 与 seed 两处口径不一致 | 登记；需统一 | 待补 |
+| G61 | S9.7 | lv_unresolved_add 可绕过 seed 注入任意条目（接口限制） | 调用方义务，登记 | 待补 |
+| G62 | S13.10 | 计数回绕会让非空投影 LEGAL | **裁定 D-021**：饱和到 UINT32_MAX | 已裁定 |
