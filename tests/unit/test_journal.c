@@ -15,11 +15,12 @@
  *   C. 恢复只读：恢复前后条数 / END 标记 / op_id 指针 / 效果快照 / arena 用量
  *      全部不变；连续两次恢复读数完全相同。
  *
- * 四态分派与三态投影（§9.2 / §13.0 / §13.1 / I-R1 / I-R3）：
- *   DONE / NOT_STARTED / HALF -> passes；UNKNOWN -> unknowns；闭集外 ->
- *   unknowns + E_INTERNAL。checked == expected 恒成立；expected=0 时 LEGAL
- *   合法；UNKNOWN 不得降格为失败（project == UNDECIDABLE 而不是 PROBLEM）。
- *   报告判据是「每条索引的实际状态是否已查明」，不是「所有操作是否已完成」。
+ * 四态分派与三态投影（§9.2 / §13.0 / §13.1 / I-R1 / I-R3 / 裁定 D-018）：
+ *   DONE / NOT_STARTED -> passes；HALF -> failures（还有收尾工作没做，
+ *   不是通过）；UNKNOWN -> unknowns；闭集外 -> unknowns + E_INTERNAL。
+ *   checked == expected 恒成立；expected=0 时 LEGAL 合法；UNKNOWN 不得降格
+ *   为失败（project == UNDECIDABLE 而不是 PROBLEM）；全 HALF 必须投影
+ *   PROBLEM（否则是 §13.10 第 2 类假绿：把非空当空）。
  *
  * 待定清单（§9.5 / §9.6 / §9.7）：
  *   唯一来源 = REC_PENDING：用 2x2 四格驱动验证只有右下角进清单；
@@ -505,7 +506,7 @@ static void test_recover_four_state_dispatch(void)
     add_eff(j, "op.2", e2);
     add_eff(j, "op.3", e3);
 
-    /* DONE / NOT_STARTED / HALF 都计入 passes（状态已查明）；UNKNOWN -> unknowns */
+    /* DONE / NOT_STARTED -> passes；HALF -> failures（D-018）；UNKNOWN -> unknowns */
     probe_plan(&ctx, mixed, 4u);
     ctx.want_user = &ctx;
     report_reset(&r);
@@ -518,12 +519,12 @@ static void test_recover_four_state_dispatch(void)
     }
     CHECK(r.expected == 4u);
     CHECK(r.checked == 4u);
-    CHECK(r.passes == 3u);
-    CHECK(r.failures == 0u);
+    CHECK(r.passes == 2u);
+    CHECK(r.failures == 1u);   /* HALF -> failures（D-018） */
     CHECK(r.unknowns == 1u);
     CHECK(r.warnings == 0u);
     CHECK(report_consistent(&r));
-    CHECK(lv_report_project(&r) == TRI_UNDECIDABLE); /* 不降格为 PROBLEM，也不冒充 LEGAL */
+    CHECK(lv_report_project(&r) == TRI_PROBLEM); /* 确定的问题（HALF）支配不确定 */
 
     /* 全 DONE：能确定时必须确定 -> LEGAL */
     probe_plan(&ctx, dones, 4u);
@@ -542,6 +543,48 @@ static void test_recover_four_state_dispatch(void)
     CHECK(r.failures == 0u);
     CHECK(r.checked == 4u);
     CHECK(lv_report_project(&r) == TRI_UNDECIDABLE);
+
+    lv_arena_destroy(a);
+}
+
+/* 裁定 D-018：HALF 是「还有收尾工作没做」，不是通过。
+ * 反例（§13.10 第 2 类假绿：把非空当空）：5 条 HALF、零 unknown 若投影 LEGAL，
+ * 等于宣布「恢复完成」而实际有 5 个半成品没收尾。 */
+static void test_recover_half_is_failure(void)
+{
+    lv_arena   *a = mk_arena();
+    lv_journal *j = mk_journal(a, "task.half");
+    lv_effect   e = eff_in(EFF_ATOMIC_REPLACE, true, true, 1u);
+    const lv_op_state half[5] = {OP_HALF, OP_HALF, OP_HALF, OP_HALF, OP_HALF};
+    const lv_op_state dones[5] = {OP_DONE, OP_DONE, OP_DONE, OP_DONE, OP_DONE};
+    probe_ctx   ctx;
+    lv_report   r;
+    uint32_t    i;
+
+    for (i = 0u; i < 5u; ++i) {
+        char op[16];
+
+        (void)snprintf(op, sizeof op, "op.%u", (unsigned)i);
+        add_eff(j, op, e);
+    }
+
+    probe_plan(&ctx, half, 5u);
+    report_reset(&r);
+    CHECK_ERR(lv_recover(a, j, probe_run, &ctx, &r), LV_OK);
+    CHECK(r.expected == 5u);
+    CHECK(r.checked == 5u);
+    CHECK(r.passes == 0u);
+    CHECK(r.failures == 5u);   /* D-018：HALF -> failures */
+    CHECK(r.unknowns == 0u);
+    CHECK(report_consistent(&r));
+    CHECK(lv_report_project(&r) == TRI_PROBLEM); /* 不得 LEGAL（假绿） */
+
+    /* 对照组：全 DONE 必须 LEGAL（能确定时必须确定，不是无脑 PROBLEM） */
+    probe_plan(&ctx, dones, 5u);
+    report_reset(&r);
+    CHECK_ERR(lv_recover(a, j, probe_run, &ctx, &r), LV_OK);
+    CHECK(r.failures == 0u);
+    CHECK(lv_report_project(&r) == TRI_LEGAL);
 
     lv_arena_destroy(a);
 }
@@ -906,6 +949,7 @@ int main(void)
     test_recover_requires_probe();
     test_recover_zero_entry_and_end();
     test_recover_four_state_dispatch();
+    test_recover_half_is_failure();
     test_recover_illegal_probe_state();
     test_recover_pending_warning();
     test_recover_readonly();

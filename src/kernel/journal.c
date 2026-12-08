@@ -19,14 +19,16 @@
  *   3. 恢复是只读 —— lv_recover 全程 const 读日志：不移动/不删除/不追加条目、
  *      不写日志任何字节、不分配（arena 用量不变）；返回后 lv_journal_count 不变。
  *
- * 四态分派（§9.2 第 3 步；probe 返回值 -> 报告记账）：
- *   OP_DONE        -> passes  （状态已查明；不动作）
- *   OP_NOT_STARTED -> passes  （状态已查明；可以执行，执行属调用方）
- *   OP_HALF        -> passes  （状态已查明；收尾属收尾层，本层只记账）
+ * 四态分派（§9.2 第 3 步；probe 返回值 -> 报告记账；裁定 D-018）：
+ *   OP_DONE        -> passes  （已完成；不动作）
+ *   OP_NOT_STARTED -> passes  （未开始；可以执行，执行属调用方）
+ *   OP_HALF        -> failures（执行一半 = 还有收尾工作没做，不是通过）
  *   OP_UNKNOWN     -> unknowns（不降格为失败：§13.0「无法判定不得降格」）
  *   闭集外造型      -> unknowns + E_INTERNAL（既不当确定状态，也不降格成失败）
- * 报告的判据是「每条索引的实际状态是否已查明」，不是「所有操作是否已完成」；
- * 后者是收尾层（finalize，§9.12）的事，本层不替它下结论。
+ * 报告判据是「恢复是否完成」：DONE/NOT_STARTED 通过；HALF 是「还有工作没做」，
+ * 记 failures —— 否则「5 条 HALF、零 unknown」会投影 LEGAL（宣布恢复完成而实际
+ * 有 5 个半成品），正是 §13.10 第 2 类假绿（把非空当空）。收尾策略仍属收尾层
+ * （§9.12 finalize），本层只记账、不执行收尾。
  *
  * 记账不变量（§13.1 / I-R1 / I-R3）：
  *   expected = 索引条目数（END 日志见下）；checked = 调过 probe 的条目数；
@@ -360,10 +362,14 @@ lv_err lv_recover(lv_arena *a, const lv_journal *j, lv_probe_fn probe,
             switch (st) {
             case OP_DONE:
             case OP_NOT_STARTED:
-            case OP_HALF:
-                /* 三种都是「已查明的确定状态」：计入 checked，不做动作。
-                 * 其中 HALF 需要收尾，但收尾策略属 B7 收尾层，本层只记账。 */
+                /* 已完成 / 未开始：都是「不需要收尾」的确定状态 -> 通过。 */
                 lv_report_pass(rpt);
+                break;
+            case OP_HALF:
+                /* 执行一半：还有收尾工作没做 —— 「还有工作没做」不是通过（D-018）。
+                 * 记 failures 而非 passes，否则全 HALF 的日志会投影 LEGAL
+                 * （§13.10 第 2 类假绿：把非空当空）。收尾动作本身不在本层。 */
+                lv_report_fail(rpt);
                 break;
             case OP_UNKNOWN:
                 /* 状态不明 -> 上报。不得降格为失败（§13.0）。 */
