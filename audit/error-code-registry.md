@@ -31,7 +31,7 @@
 | `E_POOL_FULL` | 42 | pool.c acquire 容量门 | B4 | **已发射** |
 | `E_NOT_POOLABLE` | 43 | pool.c acquire 类型门 | B4 | **已发射** |
 | `E_DEPTH_EXCEEDED` | 50 | 待定：递归深度 | **B3** | 未发射（已排期） |
-| `E_ARENA_FULL` | 51 | `arena.c` alloc 满 / `handle.c` insert 满 / `registry.c` create（arena 不足）/ insert（登记表容量满）/ mg_add_protocol（>64 条或 arena 不足） | B1 / B3 | **已发射** |
+| `E_ARENA_FULL` | 51 | handover.c begin 互斥量分配； `arena.c` alloc 满 / `handle.c` insert 满 / `registry.c` create（arena 不足）/ insert（登记表容量满）/ mg_add_protocol（>64 条或 arena 不足） | B1 / B3 | **已发射** |
 | `E_INTERNAL` | 255 | `registry.c` 非法入参 / id 过长 / 非法 END kind / 非法目标态 / 内部状态损坏 | **B3** | **已发射** |
 
 ---

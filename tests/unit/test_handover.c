@@ -23,11 +23,17 @@
 #include "lv_mps.h"
 #include "meta/handover.h"
 
+#include "kernel/sync.h"
+
+#include <pthread.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 
+/* T4 新增内部诊断点：I-D 的无锁单次读（不是公共头的一部分，测试以 extern 使用）。 */
+extern void        lv_ho_serving_pair(const lv_ho *h, uint32_t *old_out,
+                                      uint32_t *new_out);
 extern size_t      lv_ho_state_bytes(const lv_ho *h, unsigned char *buf, size_t cap);
 extern size_t      lv_ho_snapshot_bytes(const lv_ho *h, unsigned char *buf, size_t cap);
 extern uint64_t    lv_ho_snapshot_digest(const lv_ho *h);
@@ -1587,6 +1593,1053 @@ static void test_cross_object_scope(void)
     lv_arena_destroy(a);
 }
 
+/* ======================================================================
+ * T4 并发测试（D-025 多线程内核；规格 §14.3 的并发版本）
+ *
+ * 判据（派单「必须有的并发测试」四条）：
+ *   1. fence 原子性：N 线程反复读 serving/serving-owner，只能读到
+ *      PK(1,0) 与 PK(0,1) 两个合法组合（无 0/2 中间态）；用「读者线程 +
+ *      单次 fence/abort」的压力方式和「多 fence 线程 gate 同时起跑，恰一个成功」
+ *      的确定性方式各测一遍。
+ *   2. 并发进/出请求下 inflight 精确：8 线程同时 enter -> inflight 恰 8；
+ *      8 线程同时 leave -> DRAINED 且 inflight 0（丢更新会让对象卡在 DRAINING）。
+ *   3. 并发 abort 与 fence 竞争：结果只能落在两个串行序上（abort 先 -> fence
+ *      被拒；fence 先 -> abort 撤销之），最终不存在「fence 的转移 + abort 的相位」
+ *      同时留下的状态，且服务者组合恒合法。
+ *   4. I-F/I-G 并发：提交前 destroy_old 一律被拒、提交后恰一次成功；排空完成后
+ *      old_write 一律 E_DRAINING（并发窗口内的判定由对象锁线性化）。
+ *
+ * 反脆弱纪律（沿用 test_journal / test_sync）：等待都有迭代上限，实现坏掉时报
+ * FAIL 不挂死；测试主线程建/拆对象，工作线程只调 API；跨线程计数走 lv_atomic_u32，
+ * join 之后再读。
+ * ====================================================================== */
+
+#define T4_THREADS      8u
+#define T4_READERS      4u
+#define T4_FENCERS      16u
+#define T4_STRESS_ROUNDS 200u
+#define T4_READ_BUDGET  20000000u
+#define T4_RACE_ROUNDS  200u
+#define T4_LOOP_ITERS   50u
+
+static bool t4_pair_legal(uint32_t old_s, uint32_t new_s)
+{
+    return (old_s == 1u && new_s == 0u) || (old_s == 0u && new_s == 1u);
+}
+
+static void t4_wait_flag(const lv_atomic_u32 *p, uint32_t want)
+{
+    uint32_t i;
+
+    for (i = 0u; i < T4_READ_BUDGET; ++i) {
+        if (lv_a32_load(p) == want) {
+            return;
+        }
+    }
+}
+
+static void t4_busy(uint32_t n)
+{
+    volatile uint32_t i;
+
+    for (i = 0u; i < n; ++i) {
+        /* 空转：只为了让读者线程在 fence/abort 之后多观察几次 */
+    }
+}
+
+/* ---------- 请求记账 worker（enter / leave / enter+leave 循环） ---------- */
+
+typedef struct {
+    lv_ho         *h;
+    const char    *who;
+    bool           is_leave;
+    bool           loop;
+    lv_atomic_u32 *go;
+    lv_atomic_u32 *ok;
+    lv_atomic_u32 *bad;
+} t4_req_arg;
+
+static void *t4_req_worker(void *v)
+{
+    t4_req_arg *a = (t4_req_arg *)v;
+    lv_err      e;
+    uint32_t    i;
+
+    t4_wait_flag(a->go, 1u);
+    if (a->loop) {
+        for (i = 0u; i < T4_LOOP_ITERS; ++i) {
+            e = lv_ho_enter(a->h, a->who);
+            if (e != LV_OK) {
+                (void)lv_a32_add(a->bad, 1u);
+                continue;
+            }
+            (void)lv_a32_add(a->ok, 1u);
+            e = lv_ho_leave(a->h, a->who);
+            if (e != LV_OK) {
+                (void)lv_a32_add(a->bad, 1u);
+                continue;
+            }
+            (void)lv_a32_add(a->ok, 1u);
+        }
+        return NULL;
+    }
+    e = a->is_leave ? lv_ho_leave(a->h, a->who) : lv_ho_enter(a->h, a->who);
+    if (e == LV_OK) {
+        (void)lv_a32_add(a->ok, 1u);
+    } else {
+        (void)lv_a32_add(a->bad, 1u);
+    }
+    return NULL;
+}
+
+/* ---------- 单操作 worker（fence / abort / commit / destroy / note / leave） ---------- */
+
+typedef struct {
+    lv_ho         *h;
+    lv_atomic_u32 *go;
+    lv_err         rc;
+} t4_op_arg;
+
+static void *t4_fence_worker(void *v)
+{
+    t4_op_arg *a = (t4_op_arg *)v;
+
+    t4_wait_flag(a->go, 1u);
+    a->rc = lv_ho_fence(a->h);
+    return NULL;
+}
+
+static void *t4_abort_worker(void *v)
+{
+    t4_op_arg *a = (t4_op_arg *)v;
+
+    t4_wait_flag(a->go, 1u);
+    a->rc = lv_ho_abort(a->h);
+    return NULL;
+}
+
+static void *t4_commit_worker(void *v)
+{
+    t4_op_arg *a = (t4_op_arg *)v;
+
+    t4_wait_flag(a->go, 1u);
+    a->rc = lv_ho_commit(a->h);
+    return NULL;
+}
+
+static void *t4_destroy_worker(void *v)
+{
+    t4_op_arg *a = (t4_op_arg *)v;
+
+    t4_wait_flag(a->go, 1u);
+    a->rc = lv_ho_destroy_old(a->h);
+    return NULL;
+}
+
+static void *t4_note_one_worker(void *v)
+{
+    t4_op_arg *a = (t4_op_arg *)v;
+
+    t4_wait_flag(a->go, 1u);
+    a->rc = lv_ho_note_pending_write(a->h, 1u);
+    return NULL;
+}
+
+static void *t4_leave_old_worker(void *v)
+{
+    t4_op_arg *a = (t4_op_arg *)v;
+
+    t4_wait_flag(a->go, 1u);
+    a->rc = lv_ho_leave(a->h, "old");
+    return NULL;
+}
+
+/* ---------- I-D 无锁读者：只调用 lv_ho_serving_pair（单次 64 位 load） ---------- */
+
+typedef struct {
+    lv_ho         *h;
+    lv_atomic_u32 *go;
+    lv_atomic_u32 *started;
+    lv_atomic_u32 *stop;
+    lv_atomic_u32 *bad;
+    lv_atomic_u32 *seen_old;
+    lv_atomic_u32 *seen_new;
+} t4_reader_arg;
+
+static void *t4_reader_worker(void *v)
+{
+    t4_reader_arg *a = (t4_reader_arg *)v;
+    uint32_t       i;
+
+    t4_wait_flag(a->go, 1u);
+    (void)lv_a32_add(a->started, 1u);
+    for (i = 0u; i < T4_READ_BUDGET; ++i) {
+        uint32_t old_s = 0u;
+        uint32_t new_s = 0u;
+
+        if (lv_a32_load(a->stop) != 0u) {
+            break;
+        }
+        lv_ho_serving_pair(a->h, &old_s, &new_s);
+        if (!t4_pair_legal(old_s, new_s)) {
+            (void)lv_a32_add(a->bad, 1u);
+            continue;
+        }
+        if (old_s == 1u) {
+            (void)lv_a32_add(a->seen_old, 1u);
+        } else {
+            (void)lv_a32_add(a->seen_new, 1u);
+        }
+    }
+    return NULL;
+}
+
+/* ---------- I-G 写者：并发调用 old_write，直到主线程置 stop ---------- */
+
+typedef struct {
+    lv_ho         *h;
+    lv_atomic_u32 *started;
+    lv_atomic_u32 *stop;
+    lv_atomic_u32 *ok;
+    lv_atomic_u32 *drain;
+    lv_atomic_u32 *other;
+} t4_write_arg;
+
+static void *t4_old_write_loop(void *v)
+{
+    t4_write_arg *a = (t4_write_arg *)v;
+    uint32_t      i;
+    bool          first = true;
+
+    for (i = 0u; i < T4_READ_BUDGET; ++i) {
+        lv_err e;
+
+        if (lv_a32_load(a->stop) != 0u) {
+            break;
+        }
+        e = lv_ho_old_write(a->h);
+        if (e == LV_OK) {
+            (void)lv_a32_add(a->ok, 1u);
+        } else if (e == E_DRAINING) {
+            (void)lv_a32_add(a->drain, 1u);
+        } else {
+            (void)lv_a32_add(a->other, 1u);
+        }
+        if (first) {
+            first = false;
+            (void)lv_a32_store(a->started, 1u);
+        }
+    }
+    return NULL;
+}
+
+/* ---------- 1) 诊断点基本语义 ---------- */
+
+static void test_serving_pair_diagnostic(void)
+{
+    lv_arena *a = mk_arena();
+    lv_ho    *h = mk_ho(a, HO_SERIALIZABLE);
+    uint32_t  old_s = 9u;
+    uint32_t  new_s = 9u;
+
+    if (a == NULL || h == NULL) {
+        lv_arena_destroy(a);
+        return;
+    }
+
+    lv_ho_serving_pair(h, &old_s, &new_s);
+    CHECK(old_s == 1u && new_s == 0u);
+    CHECK(lv_ho_serving(h) == old_s + new_s);
+
+    CHECK(goto_drained(h));
+    CHECK_ERR(lv_ho_fence(h), LV_OK);
+    lv_ho_serving_pair(h, &old_s, &new_s);
+    CHECK(old_s == 0u && new_s == 1u);
+    CHECK(lv_ho_serving(h) == 1u);
+    CHECK(lv_ho_phase_of(h) == HO_PHASE_FENCED);
+
+    CHECK_ERR(lv_ho_abort(h), LV_OK);
+    lv_ho_serving_pair(h, &old_s, &new_s);
+    CHECK(old_s == 1u && new_s == 0u);
+    CHECK(lv_ho_serving(h) == 1u);
+    CHECK(lv_ho_phase_of(h) == HO_PHASE_ABORTED);
+
+    old_s = 9u;
+    new_s = 9u;
+    lv_ho_serving_pair(NULL, &old_s, &new_s);
+    CHECK(old_s == 0u && new_s == 0u);
+
+    lv_arena_destroy(a);
+}
+
+/* ---------- 2) 并发进/出：inflight 精确（丢更新会显形） ---------- */
+
+static void test_concurrent_inflight_exact(void)
+{
+    lv_arena      *a = mk_arena();
+    lv_ho         *h = mk_ho(a, HO_SERIALIZABLE);
+    pthread_t      t[T4_THREADS];
+    t4_req_arg     args[T4_THREADS];
+    lv_atomic_u32  go;
+    lv_atomic_u32  ok;
+    lv_atomic_u32  bad;
+    uint32_t       made = 0u;
+    uint32_t       i;
+
+    if (a == NULL || h == NULL) {
+        lv_arena_destroy(a);
+        return;
+    }
+
+    lv_a32_init(&go, 0u);
+    lv_a32_init(&ok, 0u);
+    lv_a32_init(&bad, 0u);
+    (void)memset(args, 0, sizeof args);
+    for (i = 0u; i < T4_THREADS; ++i) {
+        args[i].h = h;
+        args[i].who = "old";
+        args[i].is_leave = false;
+        args[i].loop = false;
+        args[i].go = &go;
+        args[i].ok = &ok;
+        args[i].bad = &bad;
+    }
+    for (i = 0u; i < T4_THREADS; ++i) {
+        if (pthread_create(&t[i], NULL, t4_req_worker, &args[i]) == 0) {
+            made += 1u;
+        }
+    }
+    CHECK(made == T4_THREADS);
+    lv_a32_store(&go, 1u);
+    for (i = 0u; i < made; ++i) {
+        (void)pthread_join(t[i], NULL);
+    }
+    CHECK(lv_a32_load(&bad) == 0u);
+    CHECK(lv_a32_load(&ok) == T4_THREADS);
+    CHECK(lv_ho_inflight(h) == T4_THREADS);
+    CHECK(lv_ho_phase_of(h) == HO_PHASE_INIT);
+
+    CHECK_ERR(lv_ho_drain(h), LV_OK);
+    CHECK(lv_ho_phase_of(h) == HO_PHASE_DRAINING);
+    CHECK(lv_ho_safe_point(h) == TRI_PROBLEM);
+    CHECK_ERR(lv_ho_fence(h), E_NOT_READY);
+
+    lv_a32_init(&go, 0u);
+    lv_a32_init(&ok, 0u);
+    lv_a32_init(&bad, 0u);
+    for (i = 0u; i < T4_THREADS; ++i) {
+        args[i].is_leave = true;
+    }
+    made = 0u;
+    for (i = 0u; i < T4_THREADS; ++i) {
+        if (pthread_create(&t[i], NULL, t4_req_worker, &args[i]) == 0) {
+            made += 1u;
+        }
+    }
+    CHECK(made == T4_THREADS);
+    lv_a32_store(&go, 1u);
+    for (i = 0u; i < made; ++i) {
+        (void)pthread_join(t[i], NULL);
+    }
+    CHECK(lv_a32_load(&bad) == 0u);
+    CHECK(lv_a32_load(&ok) == T4_THREADS);
+    CHECK(lv_ho_inflight(h) == 0u);
+    CHECK(lv_ho_phase_of(h) == HO_PHASE_DRAINED);
+    CHECK(lv_ho_safe_point(h) == TRI_LEGAL);
+    CHECK_ERR(lv_ho_fence(h), LV_OK);
+    CHECK(lv_ho_serving(h) == 1u);
+
+    lv_a32_init(&go, 0u);
+    lv_a32_init(&ok, 0u);
+    lv_a32_init(&bad, 0u);
+    for (i = 0u; i < T4_THREADS; ++i) {
+        args[i].who = "new";
+        args[i].is_leave = false;
+        args[i].loop = true;
+    }
+    made = 0u;
+    for (i = 0u; i < T4_THREADS; ++i) {
+        if (pthread_create(&t[i], NULL, t4_req_worker, &args[i]) == 0) {
+            made += 1u;
+        }
+    }
+    CHECK(made == T4_THREADS);
+    lv_a32_store(&go, 1u);
+    for (i = 0u; i < made; ++i) {
+        (void)pthread_join(t[i], NULL);
+    }
+    CHECK(lv_a32_load(&bad) == 0u);
+    CHECK(lv_a32_load(&ok) == 2u * T4_THREADS * T4_LOOP_ITERS);
+    CHECK(lv_ho_inflight(h) == 0u);
+    CHECK_ERR(lv_ho_enter(h, "old"), E_NOT_READY);
+
+    lv_arena_destroy(a);
+}
+
+/* ---------- 3) fence 线性化点：恰一个赢家 + 读者只看到两端 ---------- */
+
+static void test_concurrent_fence_single_winner(void)
+{
+    lv_arena      *a = mk_arena();
+    lv_ho         *h = mk_ho(a, HO_SERIALIZABLE);
+    pthread_t      readers[T4_READERS];
+    pthread_t      fencers[T4_FENCERS];
+    t4_reader_arg  rargs[T4_READERS];
+    t4_op_arg      fargs[T4_FENCERS];
+    lv_atomic_u32  rgo;
+    lv_atomic_u32  started;
+    lv_atomic_u32  stop;
+    lv_atomic_u32  bad;
+    lv_atomic_u32  seen_old;
+    lv_atomic_u32  seen_new;
+    lv_atomic_u32  fgo;
+    uint32_t       win = 0u;
+    uint32_t       lose = 0u;
+    uint32_t       made;
+    uint32_t       i;
+
+    if (a == NULL || h == NULL) {
+        lv_arena_destroy(a);
+        return;
+    }
+    CHECK(goto_drained(h));
+
+    lv_a32_init(&rgo, 0u);
+    lv_a32_init(&started, 0u);
+    lv_a32_init(&stop, 0u);
+    lv_a32_init(&bad, 0u);
+    lv_a32_init(&seen_old, 0u);
+    lv_a32_init(&seen_new, 0u);
+    (void)memset(rargs, 0, sizeof rargs);
+    for (i = 0u; i < T4_READERS; ++i) {
+        rargs[i].h = h;
+        rargs[i].go = &rgo;
+        rargs[i].started = &started;
+        rargs[i].stop = &stop;
+        rargs[i].bad = &bad;
+        rargs[i].seen_old = &seen_old;
+        rargs[i].seen_new = &seen_new;
+    }
+    made = 0u;
+    for (i = 0u; i < T4_READERS; ++i) {
+        if (pthread_create(&readers[i], NULL, t4_reader_worker, &rargs[i]) == 0) {
+            made += 1u;
+        }
+    }
+    CHECK(made == T4_READERS);
+    lv_a32_store(&rgo, 1u);
+    t4_wait_flag(&started, T4_READERS);
+
+    lv_a32_init(&fgo, 0u);
+    (void)memset(fargs, 0, sizeof fargs);
+    for (i = 0u; i < T4_FENCERS; ++i) {
+        fargs[i].h = h;
+        fargs[i].go = &fgo;
+    }
+    made = 0u;
+    for (i = 0u; i < T4_FENCERS; ++i) {
+        if (pthread_create(&fencers[i], NULL, t4_fence_worker, &fargs[i]) == 0) {
+            made += 1u;
+        }
+    }
+    CHECK(made == T4_FENCERS);
+    lv_a32_store(&fgo, 1u);
+    for (i = 0u; i < made; ++i) {
+        (void)pthread_join(fencers[i], NULL);
+    }
+    for (i = 0u; i < T4_FENCERS; ++i) {
+        if (fargs[i].rc == LV_OK) {
+            win += 1u;
+        } else if (fargs[i].rc == E_NOT_READY) {
+            lose += 1u;
+        }
+    }
+    CHECK(win == 1u);
+    CHECK(lose == T4_FENCERS - 1u);
+    CHECK(win + lose == T4_FENCERS); /* 失败者只允许 E_NOT_READY，不得 E_INTERNAL */
+
+    t4_busy(2000000u);
+    lv_a32_store(&stop, 1u);
+    for (i = 0u; i < made; ++i) {
+        (void)pthread_join(readers[i], NULL);
+    }
+    CHECK(lv_a32_load(&bad) == 0u);
+    CHECK(lv_a32_load(&seen_old) > 0u);
+    CHECK(lv_a32_load(&seen_new) > 0u);
+    CHECK(lv_ho_phase_of(h) == HO_PHASE_FENCED);
+    CHECK(lv_ho_serving(h) == 1u);
+    CHECK_ERR(lv_ho_fence(h), E_NOT_READY);
+
+    lv_arena_destroy(a);
+}
+
+/* ---------- 4) abort 的逆转移：读者只看到 (0,1) 或 (1,0)，无 (1,1) ---------- */
+
+static void test_concurrent_serving_observation_abort(void)
+{
+    lv_arena      *a = mk_arena();
+    lv_ho         *h = mk_ho(a, HO_SERIALIZABLE);
+    pthread_t      readers[T4_READERS];
+    t4_reader_arg  rargs[T4_READERS];
+    lv_atomic_u32  rgo;
+    lv_atomic_u32  started;
+    lv_atomic_u32  stop;
+    lv_atomic_u32  bad;
+    lv_atomic_u32  seen_old;
+    lv_atomic_u32  seen_new;
+    uint32_t       made = 0u;
+    uint32_t       i;
+
+    if (a == NULL || h == NULL) {
+        lv_arena_destroy(a);
+        return;
+    }
+    CHECK(goto_fenced(h));
+
+    lv_a32_init(&rgo, 0u);
+    lv_a32_init(&started, 0u);
+    lv_a32_init(&stop, 0u);
+    lv_a32_init(&bad, 0u);
+    lv_a32_init(&seen_old, 0u);
+    lv_a32_init(&seen_new, 0u);
+    (void)memset(rargs, 0, sizeof rargs);
+    for (i = 0u; i < T4_READERS; ++i) {
+        rargs[i].h = h;
+        rargs[i].go = &rgo;
+        rargs[i].started = &started;
+        rargs[i].stop = &stop;
+        rargs[i].bad = &bad;
+        rargs[i].seen_old = &seen_old;
+        rargs[i].seen_new = &seen_new;
+    }
+    for (i = 0u; i < T4_READERS; ++i) {
+        if (pthread_create(&readers[i], NULL, t4_reader_worker, &rargs[i]) == 0) {
+            made += 1u;
+        }
+    }
+    CHECK(made == T4_READERS);
+    lv_a32_store(&rgo, 1u);
+    t4_wait_flag(&started, T4_READERS);
+
+    CHECK_ERR(lv_ho_abort(h), LV_OK);
+    t4_busy(2000000u);
+    lv_a32_store(&stop, 1u);
+    for (i = 0u; i < made; ++i) {
+        (void)pthread_join(readers[i], NULL);
+    }
+    CHECK(lv_a32_load(&bad) == 0u);
+    CHECK(lv_a32_load(&seen_new) > 0u);
+    CHECK(lv_a32_load(&seen_old) > 0u);
+    CHECK(lv_ho_serving(h) == 1u);
+    CHECK(lv_ho_phase_of(h) == HO_PHASE_ABORTED);
+
+    lv_arena_destroy(a);
+}
+
+/* ---------- 4b) 原子性压力：多轮 fence / abort 与读者交错 ----------
+ *
+ * 单轮 fence 只有一条转移指令，读者撞见中间态的窗口极窄（如果实现退化成两条
+ * store）。把轮数放大到 200（每轮 4 个无锁读者 + 一次转移）后，任何「两条
+ * store」的形态都会以接近必然的概率被读到（临时探针实测：两条 store 的变异体
+ * 单轮命中率约 11%，200 轮≈1-(0.89)^200 ~= 1）。
+ * 真库：200 轮里非法组合必须为 0。 */
+
+static void test_concurrent_fence_atomicity_stress(void)
+{
+    uint32_t total_bad = 0u;
+    uint32_t total_old = 0u;
+    uint32_t total_new = 0u;
+    uint32_t round;
+
+    for (round = 0u; round < T4_STRESS_ROUNDS; ++round) {
+        lv_arena      *a = lv_arena_create(4096u);
+        lv_ho         *h = NULL;
+        pthread_t      readers[T4_READERS];
+        t4_reader_arg  rargs[T4_READERS];
+        lv_atomic_u32  rgo;
+        lv_atomic_u32  started;
+        lv_atomic_u32  stop;
+        lv_atomic_u32  bad;
+        lv_atomic_u32  seen_old;
+        lv_atomic_u32  seen_new;
+        uint32_t       made = 0u;
+        uint32_t       i;
+
+        if (a == NULL) {
+            CHECK(false);
+            return;
+        }
+        if (lv_ho_begin(a, SLOT, HO_SERIALIZABLE, &h) != LV_OK || h == NULL
+            || lv_ho_drain(h) != LV_OK) {
+            CHECK(false);
+            lv_arena_destroy(a);
+            return;
+        }
+        lv_a32_init(&rgo, 0u);
+        lv_a32_init(&started, 0u);
+        lv_a32_init(&stop, 0u);
+        lv_a32_init(&bad, 0u);
+        lv_a32_init(&seen_old, 0u);
+        lv_a32_init(&seen_new, 0u);
+        (void)memset(rargs, 0, sizeof rargs);
+        for (i = 0u; i < T4_READERS; ++i) {
+            rargs[i].h = h;
+            rargs[i].go = &rgo;
+            rargs[i].started = &started;
+            rargs[i].stop = &stop;
+            rargs[i].bad = &bad;
+            rargs[i].seen_old = &seen_old;
+            rargs[i].seen_new = &seen_new;
+        }
+        for (i = 0u; i < T4_READERS; ++i) {
+            if (pthread_create(&readers[i], NULL, t4_reader_worker, &rargs[i]) == 0) {
+                made += 1u;
+            }
+        }
+        CHECK(made == T4_READERS);
+        lv_a32_store(&rgo, 1u);
+        t4_wait_flag(&started, T4_READERS);
+        CHECK_ERR(lv_ho_fence(h), LV_OK);
+        t4_busy(200000u);
+        lv_a32_store(&stop, 1u);
+        for (i = 0u; i < made; ++i) {
+            (void)pthread_join(readers[i], NULL);
+        }
+        total_bad += lv_a32_load(&bad);
+        total_old += lv_a32_load(&seen_old);
+        total_new += lv_a32_load(&seen_new);
+        lv_arena_destroy(a);
+    }
+    CHECK(total_bad == 0u);
+    CHECK(total_old > 0u);
+    CHECK(total_new > 0u);
+}
+
+static void test_concurrent_abort_atomicity_stress(void)
+{
+    uint32_t total_bad = 0u;
+    uint32_t total_old = 0u;
+    uint32_t total_new = 0u;
+    uint32_t round;
+
+    for (round = 0u; round < T4_STRESS_ROUNDS; ++round) {
+        lv_arena      *a = lv_arena_create(4096u);
+        lv_ho         *h = NULL;
+        pthread_t      readers[T4_READERS];
+        t4_reader_arg  rargs[T4_READERS];
+        lv_atomic_u32  rgo;
+        lv_atomic_u32  started;
+        lv_atomic_u32  stop;
+        lv_atomic_u32  bad;
+        lv_atomic_u32  seen_old;
+        lv_atomic_u32  seen_new;
+        uint32_t       made = 0u;
+        uint32_t       i;
+
+        if (a == NULL) {
+            CHECK(false);
+            return;
+        }
+        if (lv_ho_begin(a, SLOT, HO_SERIALIZABLE, &h) != LV_OK || h == NULL
+            || lv_ho_drain(h) != LV_OK || lv_ho_fence(h) != LV_OK) {
+            CHECK(false);
+            lv_arena_destroy(a);
+            return;
+        }
+        lv_a32_init(&rgo, 0u);
+        lv_a32_init(&started, 0u);
+        lv_a32_init(&stop, 0u);
+        lv_a32_init(&bad, 0u);
+        lv_a32_init(&seen_old, 0u);
+        lv_a32_init(&seen_new, 0u);
+        (void)memset(rargs, 0, sizeof rargs);
+        for (i = 0u; i < T4_READERS; ++i) {
+            rargs[i].h = h;
+            rargs[i].go = &rgo;
+            rargs[i].started = &started;
+            rargs[i].stop = &stop;
+            rargs[i].bad = &bad;
+            rargs[i].seen_old = &seen_old;
+            rargs[i].seen_new = &seen_new;
+        }
+        for (i = 0u; i < T4_READERS; ++i) {
+            if (pthread_create(&readers[i], NULL, t4_reader_worker, &rargs[i]) == 0) {
+                made += 1u;
+            }
+        }
+        CHECK(made == T4_READERS);
+        lv_a32_store(&rgo, 1u);
+        t4_wait_flag(&started, T4_READERS);
+        CHECK_ERR(lv_ho_abort(h), LV_OK);
+        t4_busy(200000u);
+        lv_a32_store(&stop, 1u);
+        for (i = 0u; i < made; ++i) {
+            (void)pthread_join(readers[i], NULL);
+        }
+        total_bad += lv_a32_load(&bad);
+        total_old += lv_a32_load(&seen_old);
+        total_new += lv_a32_load(&seen_new);
+        lv_arena_destroy(a);
+    }
+    CHECK(total_bad == 0u);
+    CHECK(total_old > 0u);
+    CHECK(total_new > 0u);
+}
+
+/* ---------- 5) 并发 abort 与 fence：两个串行序，不得效果并存 ---------- */
+
+static void test_concurrent_abort_fence_race(void)
+{
+    uint32_t round;
+
+    for (round = 0u; round < T4_RACE_ROUNDS; ++round) {
+        lv_arena     *a = lv_arena_create(4096u);
+        lv_ho        *h = NULL;
+        unsigned char begin_state[12];
+        unsigned char after_state[12];
+        pthread_t     tf;
+        pthread_t     ta;
+        t4_op_arg     af;
+        t4_op_arg     aa;
+        lv_atomic_u32 go;
+
+        if (a == NULL) {
+            CHECK(false);
+            return;
+        }
+        if (lv_ho_begin(a, SLOT, HO_SERIALIZABLE, &h) != LV_OK || h == NULL) {
+            CHECK(false);
+            lv_arena_destroy(a);
+            return;
+        }
+        CHECK(goto_drained(h));
+        (void)lv_ho_state_bytes(h, begin_state, sizeof begin_state);
+
+        lv_a32_init(&go, 0u);
+        (void)memset(&af, 0, sizeof af);
+        (void)memset(&aa, 0, sizeof aa);
+        af.h = h;
+        af.go = &go;
+        aa.h = h;
+        aa.go = &go;
+        if (pthread_create(&tf, NULL, t4_fence_worker, &af) != 0) {
+            CHECK(false);
+            lv_arena_destroy(a);
+            return;
+        }
+        if (pthread_create(&ta, NULL, t4_abort_worker, &aa) != 0) {
+            (void)pthread_join(tf, NULL);
+            CHECK(false);
+            lv_arena_destroy(a);
+            return;
+        }
+        lv_a32_store(&go, 1u);
+        (void)pthread_join(tf, NULL);
+        (void)pthread_join(ta, NULL);
+
+        CHECK(aa.rc == LV_OK);
+        CHECK(af.rc == LV_OK || af.rc == E_NOT_READY);
+        CHECK(lv_ho_phase_of(h) == HO_PHASE_ABORTED);
+        CHECK(lv_ho_serving(h) == 1u);
+        {
+            uint32_t old_s = 0u;
+            uint32_t new_s = 0u;
+
+            lv_ho_serving_pair(h, &old_s, &new_s);
+            CHECK(old_s == 1u && new_s == 0u);
+        }
+        (void)lv_ho_state_bytes(h, after_state, sizeof after_state);
+        CHECK(memcmp(after_state, begin_state, 12u) == 0);
+        lv_arena_destroy(a);
+    }
+}
+
+/* ---------- 6) I-F 并发：提交前 destroy 全拒、提交后恰一次成功 ---------- */
+
+static void test_concurrent_commit_destroy_if(void)
+{
+    lv_arena      *a = mk_arena();
+    lv_ho         *h = mk_ho(a, HO_SERIALIZABLE);
+    pthread_t      t[T4_THREADS];
+    t4_op_arg      args[T4_THREADS];
+    lv_atomic_u32  go;
+    uint32_t       made = 0u;
+    uint32_t       i;
+
+    if (a == NULL || h == NULL) {
+        lv_arena_destroy(a);
+        return;
+    }
+    CHECK(goto_fenced(h));
+
+    lv_a32_init(&go, 0u);
+    (void)memset(args, 0, sizeof args);
+    for (i = 0u; i < T4_THREADS; ++i) {
+        args[i].h = h;
+        args[i].go = &go;
+    }
+    for (i = 0u; i < T4_THREADS; ++i) {
+        if (pthread_create(&t[i], NULL, t4_destroy_worker, &args[i]) == 0) {
+            made += 1u;
+        }
+    }
+    CHECK(made == T4_THREADS);
+    lv_a32_store(&go, 1u);
+    for (i = 0u; i < made; ++i) {
+        (void)pthread_join(t[i], NULL);
+    }
+    for (i = 0u; i < T4_THREADS; ++i) {
+        CHECK(args[i].rc == E_NOT_READY);
+    }
+
+    CHECK_ERR(lv_ho_commit(h), LV_OK);
+    CHECK_ERR(lv_ho_destroy_old(h), LV_OK);
+    CHECK_ERR(lv_ho_destroy_old(h), E_DESTROYED);
+
+    {
+        lv_ho *g = mk_ho(a, HO_SERIALIZABLE);
+        pthread_t tc;
+        t4_op_arg ac;
+        uint32_t ok2 = 0u;
+
+        CHECK(g != NULL);
+        if (g != NULL) {
+            CHECK(goto_fenced(g));
+            lv_a32_init(&go, 0u);
+            (void)memset(args, 0, sizeof args);
+            for (i = 0u; i < T4_THREADS; ++i) {
+                args[i].h = g;
+                args[i].go = &go;
+            }
+            (void)memset(&ac, 0, sizeof ac);
+            ac.h = g;
+            ac.go = &go;
+            made = 0u;
+            for (i = 0u; i < T4_THREADS; ++i) {
+                if (pthread_create(&t[i], NULL, t4_destroy_worker, &args[i]) == 0) {
+                    made += 1u;
+                }
+            }
+            if (pthread_create(&tc, NULL, t4_commit_worker, &ac) != 0) {
+                CHECK(false);
+            }
+            lv_a32_store(&go, 1u);
+            (void)pthread_join(tc, NULL);
+            for (i = 0u; i < made; ++i) {
+                (void)pthread_join(t[i], NULL);
+            }
+            CHECK(ac.rc == LV_OK);
+            for (i = 0u; i < T4_THREADS; ++i) {
+                if (args[i].rc == LV_OK) {
+                    ok2 += 1u;
+                } else {
+                    CHECK(args[i].rc == E_NOT_READY || args[i].rc == E_DESTROYED);
+                }
+            }
+            CHECK(ok2 <= 1u);
+            CHECK(lv_ho_phase_of(g) == HO_PHASE_COMMITTED);
+            /* 若竞态中已成功销毁一次，第一次 destroy 必 E_DESTROYED；否则
+             * 它成功、第二次才 E_DESTROYED。两条断言在各分支下都是恒定的两条，
+             * 保证检查计数不随竞态结果变化。 */
+            {
+                lv_err want_first = (ok2 == 1u) ? E_DESTROYED : LV_OK;
+
+                CHECK_ERR(lv_ho_destroy_old(g), want_first);
+                CHECK_ERR(lv_ho_destroy_old(g), E_DESTROYED);
+            }
+        }
+    }
+
+    lv_arena_destroy(a);
+}
+
+/* ---------- 7) I-G 并发：排空完成后 old_write 一律 E_DRAINING ---------- */
+
+static void test_concurrent_ig_old_write(void)
+{
+    lv_arena      *a = mk_arena();
+    lv_ho         *h = mk_ho(a, HO_SERIALIZABLE);
+    pthread_t      tw;
+    t4_write_arg   wa;
+    lv_atomic_u32  started;
+    lv_atomic_u32  stop;
+    lv_atomic_u32  ok;
+    lv_atomic_u32  drain;
+    lv_atomic_u32  other;
+    uint32_t       i;
+    uint32_t       bad = 0u;
+
+    if (a == NULL || h == NULL) {
+        lv_arena_destroy(a);
+        return;
+    }
+
+    lv_a32_init(&started, 0u);
+    lv_a32_init(&stop, 0u);
+    lv_a32_init(&ok, 0u);
+    lv_a32_init(&drain, 0u);
+    lv_a32_init(&other, 0u);
+    CHECK_ERR(lv_ho_enter(h, "old"), LV_OK);
+    CHECK(goto_drain_declared(h));
+    CHECK(lv_ho_phase_of(h) == HO_PHASE_DRAINING);
+
+    (void)memset(&wa, 0, sizeof wa);
+    wa.h = h;
+    wa.started = &started;
+    wa.stop = &stop;
+    wa.ok = &ok;
+    wa.drain = &drain;
+    wa.other = &other;
+    if (pthread_create(&tw, NULL, t4_old_write_loop, &wa) != 0) {
+        CHECK(false);
+        lv_arena_destroy(a);
+        return;
+    }
+    t4_wait_flag(&started, 1u);
+    CHECK_ERR(lv_ho_leave(h, "old"), LV_OK);
+    CHECK(lv_ho_phase_of(h) == HO_PHASE_DRAINED);
+    lv_a32_store(&stop, 1u);
+    (void)pthread_join(tw, NULL);
+
+    CHECK(lv_a32_load(&ok) > 0u);
+    CHECK(lv_a32_load(&other) == 0u);
+    CHECK(lv_ho_phase_of(h) == HO_PHASE_DRAINED);
+    for (i = 0u; i < 1000u; ++i) {
+        if (lv_ho_old_write(h) != E_DRAINING) {
+            bad += 1u;
+        }
+    }
+    CHECK(bad == 0u);
+    CHECK(lv_ho_inflight(h) == 0u);
+    CHECK_ERR(lv_ho_enter(h, "old"), E_NOT_READY);
+
+    lv_arena_destroy(a);
+}
+
+/* ---------- 8) DRAINED 推进与记账 store 的互斥（混合读的判别面） ---------- */
+
+static void test_concurrent_drain_transition_atomic(void)
+{
+    uint32_t round;
+
+    for (round = 0u; round < T4_RACE_ROUNDS; ++round) {
+        lv_arena      *a = lv_arena_create(4096u);
+        lv_ho         *h = NULL;
+        pthread_t      tl;
+        pthread_t      tn;
+        t4_op_arg      al;
+        t4_op_arg      an;
+        lv_atomic_u32  go;
+        uint32_t       pending;
+        lv_ho_phase    phase;
+
+        if (a == NULL) {
+            CHECK(false);
+            return;
+        }
+        if (lv_ho_begin(a, SLOT, HO_SERIALIZABLE, &h) != LV_OK || h == NULL) {
+            CHECK(false);
+            lv_arena_destroy(a);
+            return;
+        }
+        CHECK_ERR(lv_ho_enter(h, "old"), LV_OK);
+        CHECK_ERR(lv_ho_drain(h), LV_OK);
+        CHECK(lv_ho_phase_of(h) == HO_PHASE_DRAINING);
+
+        lv_a32_init(&go, 0u);
+        (void)memset(&al, 0, sizeof al);
+        (void)memset(&an, 0, sizeof an);
+        al.h = h;
+        al.go = &go;
+        an.h = h;
+        an.go = &go;
+        if (pthread_create(&tl, NULL, t4_leave_old_worker, &al) != 0) {
+            CHECK(false);
+            lv_arena_destroy(a);
+            return;
+        }
+        if (pthread_create(&tn, NULL, t4_note_one_worker, &an) != 0) {
+            (void)pthread_join(tl, NULL);
+            CHECK(false);
+            lv_arena_destroy(a);
+            return;
+        }
+        lv_a32_store(&go, 1u);
+        (void)pthread_join(tl, NULL);
+        (void)pthread_join(tn, NULL);
+
+        CHECK(al.rc == LV_OK);
+        CHECK(an.rc == LV_OK || an.rc == E_DRAINING);
+        pending = lv_ho_pending_writes(h);
+        phase = lv_ho_phase_of(h);
+        if (pending != 0u) {
+            CHECK(pending == 1u);
+            CHECK(phase == HO_PHASE_DRAINING);
+            CHECK(lv_ho_safe_point(h) == TRI_PROBLEM);
+            CHECK_ERR(lv_ho_fence(h), E_NOT_READY);
+            CHECK_ERR(lv_ho_note_pending_write(h, 0u), LV_OK);
+            CHECK(lv_ho_phase_of(h) == HO_PHASE_DRAINED);
+        } else {
+            CHECK(phase == HO_PHASE_DRAINED);
+            CHECK(lv_ho_safe_point(h) == TRI_LEGAL);
+            CHECK(an.rc == E_DRAINING);
+        }
+        CHECK_ERR(lv_ho_fence(h), LV_OK);
+        CHECK(lv_ho_phase_of(h) == HO_PHASE_FENCED);
+        lv_arena_destroy(a);
+    }
+}
+
+/* ---------- 9) enter/leave 压力下 I-D 字保持恒 1（记账不改服务者） ---------- */
+
+static void test_concurrent_serving_word_under_requests(void)
+{
+    lv_arena      *a = mk_arena();
+    lv_ho         *h = mk_ho(a, HO_SERIALIZABLE);
+    pthread_t      t[T4_THREADS];
+    t4_req_arg     args[T4_THREADS];
+    lv_atomic_u32  go;
+    lv_atomic_u32  ok;
+    lv_atomic_u32  bad;
+    uint32_t       made = 0u;
+    uint32_t       i;
+
+    if (a == NULL || h == NULL) {
+        lv_arena_destroy(a);
+        return;
+    }
+    lv_a32_init(&go, 0u);
+    lv_a32_init(&ok, 0u);
+    lv_a32_init(&bad, 0u);
+    (void)memset(args, 0, sizeof args);
+    for (i = 0u; i < T4_THREADS; ++i) {
+        args[i].h = h;
+        args[i].who = "old";
+        args[i].is_leave = false;
+        args[i].loop = true;
+        args[i].go = &go;
+        args[i].ok = &ok;
+        args[i].bad = &bad;
+    }
+    for (i = 0u; i < T4_THREADS; ++i) {
+        if (pthread_create(&t[i], NULL, t4_req_worker, &args[i]) == 0) {
+            made += 1u;
+        }
+    }
+    CHECK(made == T4_THREADS);
+    lv_a32_store(&go, 1u);
+    for (i = 0u; i < made; ++i) {
+        (void)pthread_join(t[i], NULL);
+    }
+    CHECK(lv_a32_load(&bad) == 0u);
+    CHECK(lv_a32_load(&ok) == 2u * T4_THREADS * T4_LOOP_ITERS);
+    CHECK(lv_ho_inflight(h) == 0u);
+    CHECK(lv_ho_serving(h) == 1u);
+    CHECK(lv_ho_safe_point(h) == TRI_UNDECIDABLE);
+
+    lv_arena_destroy(a);
+}
+
 /* ------------------------------------------------------------------ main */
 
 int main(void)
@@ -1622,6 +2675,18 @@ int main(void)
     test_abort_ie_keeps_inflight();
     test_abort_all_classes();
     test_abort_rules();
+
+    test_serving_pair_diagnostic();
+    test_concurrent_inflight_exact();
+    test_concurrent_fence_single_winner();
+    test_concurrent_fence_atomicity_stress();
+    test_concurrent_serving_observation_abort();
+    test_concurrent_abort_atomicity_stress();
+    test_concurrent_abort_fence_race();
+    test_concurrent_commit_destroy_if();
+    test_concurrent_ig_old_write();
+    test_concurrent_drain_transition_atomic();
+    test_concurrent_serving_word_under_requests();
 
     test_serving_always_one();
     test_hot_path_zero_alloc();
