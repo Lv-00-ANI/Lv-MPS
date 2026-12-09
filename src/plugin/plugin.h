@@ -31,8 +31,12 @@ typedef struct {
     void      *host;
 } lv_plugin_ctx;
 
-/* 插件必须导出三项，缺一即拒绝注册。 */
+/* 插件必须导出五项（含两项 ABI 版本），缺一即拒绝注册。 */
 typedef struct {
+    /* 插件自报的 ABI 版本。没有这两个字段，lv_host_check_abi 就没有输入 ——
+     * 调用方能传任意值，而插件本身根本没声明自己是哪个版本（B8v U-2）。 */
+    uint32_t    abi_major;
+    uint32_t    abi_minor;
     const char *id;
     lv_err (*init)(lv_plugin_ctx *ctx);
     lv_err (*fini)(lv_plugin_ctx *ctx);
@@ -58,7 +62,13 @@ lv_err lv_host_init(lv_host *h, const char *id);
 lv_err lv_host_call(lv_host *h, const char *id, uint64_t op, uint64_t arg);
 lv_err lv_host_fini(lv_host *h, const char *id);
 
-/* 卸载 = fini + 注销。未 fini 就 unregister 必须被拒（E_NOT_READY）。 */
+/* 卸载 = fini + 注销。未 fini 就 unregister 必须被拒（E_NOT_READY）。
+ *
+ * **FAILED 态也必须能 fini**（B8v U-1 修正）：
+ * 否则插件可用「init 取资源后返回错误」把状态推进 FAILED，使 fini 不可达，
+ * 然后 unregister 成功 —— partial effect 被静默丢弃。
+ * 这与 R-1「无处置不效果」直接冲突：init 已发生的效果必须有处置路径。
+ * 所以 fini 的合法前置是 {READY, FAILED}，不是只有 READY。 */
 lv_err lv_host_unregister(lv_host *h, const char *id);
 
 typedef enum {

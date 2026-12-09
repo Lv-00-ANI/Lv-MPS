@@ -49,7 +49,20 @@ lv_err lv_bridge_transfer_in(lv_bridge *b, const char *lang, const lv_handle *h)
 lv_err lv_bridge_transfer_out(lv_bridge *b, const char *lang, const lv_handle *h);
 
 /* 桥的生命周期：attach 后才能 transfer；detach 前必须所有引用计数归零。
- *   detach 时仍有人持有 -> E_NOT_READY（不静默丢弃） */
+ *   detach 时仍有人持有 -> E_NOT_READY（不静默丢弃）
+ *
+ * **记账必须按句柄分别记**（B8v U-3）：
+ *   桥侧为每个 (lang, handle) 记一个 outstanding 计数，
+ *   detach 要求**所有** handle 的 outstanding 为 0，而不是只看总数。
+ * 理由：若只看总数，语言侧 release 不校验句柄身份时，
+ *   in h0 / out h1 会让总数归零而 h0 真实引用仍为 1 ——
+ *   结果是「成功 + 泄漏 + 无痕迹」，这是桥最坏的失效形态。
+ *
+ * **失败必须是零效果**（B8v U-4）：
+ *   retain / release 失败时不得改变记账。先校验、后修改。
+ * 理由：若先 -1 再报错，outstanding 永久 +1，后续平衡 in/out 无法修复，
+ *   detach 永不可达，而 check_constraints 仍返回 LEGAL。
+ */
 lv_err lv_bridge_attach(lv_bridge *b, const char *lang);
 lv_err lv_bridge_detach(lv_bridge *b, const char *lang);
 
