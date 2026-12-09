@@ -37,9 +37,13 @@ typedef struct lv_bridge lv_bridge;
 lv_bridge *lv_bridge_create(lv_arena *a, uint32_t capacity);
 lv_err lv_bridge_register(lv_bridge *b, const lv_bridge_ops *ops);
 
-/* 句柄搬运：跨语言只传 lv_handle。
- * 目标语言未注册 -> E_TYPE_MISMATCH；句柄无效 -> E_STALE_HANDLE。
- * 搬运成功即 retain 一次（引用计数 +1）。 */
+/* 句柄搬运：跨语言只传 lv_handle。方向决定计数，**两个方向不对称**：
+ *   transfer_in  内核 -> 语言：成功即 retain 一次（+1）
+ *   transfer_out 语言 -> 内核：成功即 release 一次（-1）
+ * 原注释写「搬运成功即 retain」挂在两个方向上，字面自相矛盾（进出都在 +1，永远减不到零）。
+ *
+ * 目标语言未注册 -> E_TYPE_MISMATCH。
+ * 句柄是否有效**不在本层判断**（本层没有句柄表）：见下方说明。
 lv_err lv_bridge_transfer_in(lv_bridge *b, const char *lang, const lv_handle *h);
 lv_err lv_bridge_transfer_out(lv_bridge *b, const char *lang, const lv_handle *h);
 
@@ -47,6 +51,12 @@ lv_err lv_bridge_transfer_out(lv_bridge *b, const char *lang, const lv_handle *h
  *   detach 时仍有人持有 -> E_NOT_READY（不静默丢弃） */
 lv_err lv_bridge_attach(lv_bridge *b, const char *lang);
 lv_err lv_bridge_detach(lv_bridge *b, const char *lang);
+
+/* 关于「句柄是否有效」：本层**没有句柄表**，无法判断 rid/gen/epoch。
+ * 因此 transfer 不做有效性校验，只做「非 NULL + 目标语言已注册」。
+ * 有效性由内核句柄表在调用方一侧保证；语言侧的 retain/release 失败会向上传播。
+ * 这是接口能力的真实边界，登记为缺口，不在本层发明句柄表。
+ */
 
 /* 三约束的可测判据：
  *   C1 只搬句柄：ops 函数表里没有语言对象指针参数（类型上不可能）
