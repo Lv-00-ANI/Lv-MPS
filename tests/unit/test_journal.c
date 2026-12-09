@@ -37,7 +37,9 @@
  */
 #include "lv_mps.h"
 #include "kernel/recovery.h"
+#include "kernel/sync.h"
 
+#include <pthread.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -1098,10 +1100,253 @@ static void test_zero_alloc_observers(void)
     lv_arena_destroy(a);
 }
 
+/* ======================================================================
+ * T3 并发测试：每写入者子账（规格 §10.5 / D-025 分片所有权）
+ *
+ * 判据（派单「必须有的并发测试」第 1 条）：
+ *   1. 8 个写入者各写 100 条 -> 总数**恰 800**（不是「接近」）；
+ *   2. **无撕裂条目**：每条 op_id 串完整、效果声明快照逐字段与写入时一致；
+ *   3. **归并读看到全部写入者**：lv_recover 的 expected == 800，且每条恰探一次；
+ *   4. **结构**：归并顺序 = 每写入者一段连续（子账之间零共享写）。
+ *
+ * 反脆弱纪律（沿用 test_sync / test_registry）：等待有迭代上限，实现坏掉时报 FAIL
+ * 不挂死；测试主线程建/拆日志，工作线程只调 API，跨线程计数走 lv_atomic_u32。
+ * ====================================================================== */
+
+#define JCONC_THREADS     8u
+#define JCONC_PER_THREAD  100u
+#define JCONC_TOTAL       (JCONC_THREADS * JCONC_PER_THREAD)
+#define JCONC_SPIN_BUDGET 200000000u
+
+static lv_atomic_u32 g_jconc_go;
+
+static void jconc_gate_wait(void)
+{
+    uint32_t i;
+
+    for (i = 0u; i < JCONC_SPIN_BUDGET; ++i) {
+        if (lv_a32_load(&g_jconc_go) != 0u) {
+            return;
+        }
+    }
+}
+
+static void jconc_op(char *buf, size_t cap, uint32_t tid, uint32_t i)
+{
+    (void)snprintf(buf, cap, "w%u-%u", (unsigned)tid, (unsigned)i);
+}
+
+/* 每条的内容都可独立验证：impact 编码 (tid, i)，queryable/idempotent 由 i 的两位导出。
+ * 任何撕裂（半写）、错位、串改都会在下面的逐条复核里被抓到。 */
+static lv_effect jconc_eff(uint32_t tid, uint32_t i)
+{
+    return eff_in(EFF_ATOMIC_REPLACE, (i & 1u) != 0u, (i & 2u) != 0u,
+                  tid * JCONC_PER_THREAD + i + 1u);
+}
+
+typedef struct {
+    lv_journal    *j;
+    lv_atomic_u32 *go;
+    lv_atomic_u32 *ok;
+    lv_atomic_u32 *bad;
+    uint32_t       tid;
+} jconc_arg;
+
+static void *jconc_worker(void *v)
+{
+    jconc_arg *a = (jconc_arg *)v;
+    char       op[32];
+    uint32_t   i;
+
+    jconc_gate_wait();
+    for (i = 0u; i < JCONC_PER_THREAD; ++i) {
+        lv_effect e = jconc_eff(a->tid, i);
+
+        jconc_op(op, sizeof op, a->tid, i);
+        if (lv_journal_append(a->j, op, &e) == LV_OK) {
+            (void)lv_a32_add(a->ok, 1u);
+        } else {
+            (void)lv_a32_add(a->bad, 1u);
+        }
+    }
+    return NULL;
+}
+
+/* 解析 "w<tid>-<i>"；失败返回 false。 */
+static bool jconc_parse(const char *op, uint32_t *tid_out, uint32_t *i_out)
+{
+    uint32_t v = 0u;
+    size_t   k = 1u;
+
+    if (op == NULL || op[0] != 'w') {
+        return false;
+    }
+    if (op[k] < '0' || op[k] > '9') {
+        return false;
+    }
+    while (op[k] >= '0' && op[k] <= '9') {
+        v = v * 10u + (uint32_t)(op[k] - '0');
+        ++k;
+    }
+    if (op[k] != '-') {
+        return false;
+    }
+    ++k;
+    if (op[k] < '0' || op[k] > '9') {
+        return false;
+    }
+    *tid_out = v;
+    v = 0u;
+    while (op[k] >= '0' && op[k] <= '9') {
+        v = v * 10u + (uint32_t)(op[k] - '0');
+        ++k;
+    }
+    if (op[k] != '\0') {
+        return false;
+    }
+    *i_out = v;
+    return true;
+}
+
+/* 恢复用 probe：对每条都返回 OP_DONE，只累计调用数（证明「每条恰探一次」）。 */
+static lv_op_state probe_all_done(const char *op_id, void *user)
+{
+    probe_ctx *c = (probe_ctx *)user;
+
+    if (c != NULL) {
+        if (c->calls < PROBE_MAX) {
+            c->seen[c->calls] = op_id;
+        }
+        ++c->calls;
+    }
+    return OP_DONE;
+}
+
+static void test_journal_concurrent_writers(void)
+{
+    lv_arena     *a = mk_arena();
+    lv_journal   *j = mk_journal(a, "task.conc");
+    pthread_t     t[JCONC_THREADS];
+    jconc_arg     args[JCONC_THREADS];
+    lv_atomic_u32 ok;
+    lv_atomic_u32 bad;
+    uint8_t       seen[JCONC_THREADS][JCONC_PER_THREAD];
+    probe_ctx     ctx;
+    lv_report     r;
+    uint32_t      made = 0u;
+    uint32_t      ok_total = 0u;
+    uint32_t      i;
+    uint32_t      k;
+    uint32_t      run_len = 0u;
+    uint32_t      run_count = 0u;
+    uint32_t      last_tid = UINT32_MAX;
+    uint32_t      last_i = 0u;
+    bool          bad_run = false;
+
+    lv_a32_init(&g_jconc_go, 0u);
+    lv_a32_init(&ok, 0u);
+    lv_a32_init(&bad, 0u);
+    (void)memset(seen, 0, sizeof seen);
+    (void)memset(args, 0, sizeof args);
+    for (i = 0u; i < JCONC_THREADS; ++i) {
+        args[i].j = j;
+        args[i].go = &g_jconc_go;
+        args[i].ok = &ok;
+        args[i].bad = &bad;
+        args[i].tid = i;
+    }
+    for (i = 0u; i < JCONC_THREADS; ++i) {
+        if (pthread_create(&t[i], NULL, jconc_worker, &args[i]) != 0) {
+            break;
+        }
+        made += 1u;
+    }
+    CHECK(made == JCONC_THREADS);
+    lv_a32_store(&g_jconc_go, 1u); /* 同时起跑：把并发窗口拉到最大 */
+    for (i = 0u; i < made; ++i) {
+        (void)pthread_join(t[i], NULL);
+    }
+
+    /* 1) 总数**恰** 800：不是「接近」，也没有任何一条被丢/被覆盖 */
+    CHECK(lv_a32_load(&bad) == 0u);
+    ok_total = lv_a32_load(&ok);
+    CHECK(ok_total == JCONC_TOTAL);
+    CHECK(lv_journal_count(j) == JCONC_TOTAL);
+    CHECK(!lv_journal_has_end(j));
+
+    /* 2) 无撕裂：逐条复核串与效果快照；每条 (tid, i) 恰好出现一次。
+     *    3) 结构：归并顺序 = 每写入者一段连续（子进程内子账的归并顺序）。 */
+    for (k = 0u; k < JCONC_TOTAL; ++k) {
+        const char      *op = lv_journal_op_at(j, k);
+        const lv_effect *eff = lv_journal_effect_at(j, k);
+        char             want[32];
+        lv_effect        want_eff;
+        uint32_t         tid = 0u;
+        uint32_t         idx = 0u;
+
+        CHECK(op != NULL);
+        CHECK(eff != NULL);
+        if (op == NULL || eff == NULL) {
+            continue;
+        }
+        CHECK(jconc_parse(op, &tid, &idx));
+        if (tid >= JCONC_THREADS || idx >= JCONC_PER_THREAD) {
+            CHECK(false);
+            continue;
+        }
+        jconc_op(want, sizeof want, tid, idx);
+        CHECK(strcmp(op, want) == 0); /* 串完整（没有半写/串位） */
+        want_eff = jconc_eff(tid, idx);
+        CHECK(eff_eq(eff, &want_eff)); /* 效果快照逐字段一致 */
+        CHECK(seen[tid][idx] == 0u);  /* 同一条不得出现两次 */
+        seen[tid][idx] += 1u;
+
+        if (tid != last_tid) {
+            if (last_tid != UINT32_MAX) {
+                CHECK(run_len == JCONC_PER_THREAD); /* 上一个写入者必须整段 100 条 */
+                run_len = 0u;
+            }
+            run_count += 1u;
+            last_tid = tid;
+            if (idx != 0u) {
+                bad_run = true; /* 每段必须从序号 0 开始 */
+            }
+        } else if (idx != last_i + 1u) {
+            bad_run = true; /* 段内序号必须连续递增 */
+        }
+        last_i = idx;
+        run_len += 1u;
+    }
+    CHECK(bad_run == false);
+    CHECK(run_len == JCONC_PER_THREAD);
+    CHECK(run_count == JCONC_THREADS);
+    CHECK(lv_journal_op_at(j, JCONC_TOTAL) == NULL);
+    CHECK(lv_journal_effect_at(j, JCONC_TOTAL) == NULL);
+    for (i = 0u; i < JCONC_THREADS; ++i) {
+        for (k = 0u; k < JCONC_PER_THREAD; ++k) {
+            CHECK(seen[i][k] == 1u);
+        }
+    }
+
+    /* 4) 恢复看到全部写入者：expected == 800、每条恰探一次、投影 LEGAL */
+    probe_init(&ctx, NULL);
+    report_reset(&r);
+    CHECK_ERR(lv_recover(a, j, probe_all_done, &ctx, &r), LV_OK);
+    CHECK(r.expected == JCONC_TOTAL);
+    CHECK(r.checked == JCONC_TOTAL);
+    CHECK(r.passes == JCONC_TOTAL);
+    CHECK(r.failures == 0u);
+    CHECK(r.unknowns == 0u);
+    CHECK(ctx.calls == JCONC_TOTAL);
+    CHECK(lv_report_project(&r) == TRI_LEGAL);
+    lv_arena_destroy(a);
+}
+
 /* ------------------------------------------------------------------ main */
 
 int main(void)
 {
+    test_journal_open_validation();
     test_journal_open_validation();
     test_append_and_observers();
     test_append_registration_gate();
@@ -1125,6 +1370,7 @@ int main(void)
     test_seed_end_short_circuit();
     test_op_state_names();
     test_zero_alloc_observers();
+    test_journal_concurrent_writers();
 
     (void)printf("test_journal: %d checks, %d failed\n", g_checks, g_failures);
     return g_failures ? 1 : 0;

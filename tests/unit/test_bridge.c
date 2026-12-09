@@ -26,8 +26,10 @@
  * 期望值不抄 bridge.c 的实现（实现与期望两个来源，否则测的是自己）。
  */
 #include "bridge/bridge.h"
+#include "kernel/sync.h"
 #include "lv_mps.h"
 
+#include <pthread.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -1411,6 +1413,369 @@ static void test_required_negative_expectations(void)
     }
 }
 
+/* ======================================================================
+ * T3 并发测试：桥的 (lang, handle) 记账原子化 + 记账表锁（D-025 表第 6 项）
+ *
+ * 判据（派单「必须有的并发测试」第 2 条）：
+ *   1. 8 线程并发 retain/release **同一 handle** -> 最终计数精确归零；
+ *   2. 中途账面必须精确：8 次并发搬入后 detach 必须被拒（少记一笔就会成功）；
+ *   3. 语言侧观察到的 retain/release 次数与桥侧记账双向一致（无丢更新、无幽灵引用）。
+ *
+ * 为什么「最终归零」要用 detach 证明：本层没有 outstanding 观测接口，而 detach 的
+ * 前置恰好是「该语言没有任何句柄的记账项」（U-3）。所以 detach 成功 = 账面归零的
+ * 可判定证据；detach 被拒 = 确实还有在途账。
+ *
+ * 反脆弱纪律：等待有迭代上限；工作线程只调 API，断言在主线程 join 后做。
+ * ====================================================================== */
+
+#define BCONC_THREADS     8u
+#define BCONC_PER_THREAD  100u
+#define BCONC_SPIN_BUDGET 200000000u
+
+/* 并发测试专用语言桩：计数器必须是原子的 —— 否则被测的是测试自己的数据竞争，
+ * 而不是桥的记账。语言侧自身引用计数也用原子（它模拟「语言运行时」的账）。 */
+typedef struct {
+    lv_atomic_u32 attach_calls;
+    lv_atomic_u32 detach_calls;
+    lv_atomic_u32 retain_calls;
+    lv_atomic_u32 release_calls;
+    lv_atomic_u32 lang_ok;      /* 语言侧自持引用数（模拟运行时引用计数） */
+    lv_atomic_u32 block;        /* 1 = retain 回调停在窗口里（供 detach 竞争测试） */
+    lv_atomic_u32 block_entered;/* 已进入被阻塞 retain 的线程数 */
+    lv_atomic_u32 block_release;/* 1 = 放行被阻塞的 retain */
+} bconc_stub;
+
+static bconc_stub   g_bconc;
+static lv_atomic_u32 g_bconc_go;
+
+static lv_err bconc_attach(void **out_rt)
+{
+    (void)lv_a32_add(&g_bconc.attach_calls, 1u);
+    if (out_rt != NULL) {
+        *out_rt = (void *)&g_bconc; /* 不透明令牌 */
+    }
+    return LV_OK;
+}
+
+static lv_err bconc_detach(void *rt)
+{
+    if (rt != (void *)&g_bconc) {
+        return E_INTERNAL; /* 逆必须收到 attach 交出的同一个令牌 */
+    }
+    (void)lv_a32_add(&g_bconc.detach_calls, 1u);
+    return LV_OK;
+}
+
+static lv_err bconc_retain(const lv_handle *h)
+{
+    (void)h;
+    (void)lv_a32_add(&g_bconc.retain_calls, 1u);
+    if (lv_a32_load(&g_bconc.block) != 0u) {
+        uint32_t i;
+
+        (void)lv_a32_add(&g_bconc.block_entered, 1u);
+        /* 把「语言侧调用在途」做成稳定窗口：主线程在此时尝试 detach */
+        for (i = 0u; i < BCONC_SPIN_BUDGET; ++i) {
+            if (lv_a32_load(&g_bconc.block_release) != 0u) {
+                break;
+            }
+        }
+    }
+    (void)lv_a32_add(&g_bconc.lang_ok, 1u);
+    return LV_OK;
+}
+
+static lv_err bconc_release(const lv_handle *h)
+{
+    (void)h;
+    (void)lv_a32_add(&g_bconc.release_calls, 1u);
+    (void)lv_a32_sub(&g_bconc.lang_ok, 1u);
+    return LV_OK;
+}
+
+static const lv_bridge_ops g_ops_conc = { "conc", bconc_attach, bconc_detach, bconc_retain,
+                                          bconc_release, NULL };
+
+static void bconc_reset(void)
+{
+    lv_a32_init(&g_bconc.attach_calls, 0u);
+    lv_a32_init(&g_bconc.detach_calls, 0u);
+    lv_a32_init(&g_bconc.retain_calls, 0u);
+    lv_a32_init(&g_bconc.release_calls, 0u);
+    lv_a32_init(&g_bconc.lang_ok, 0u);
+    lv_a32_init(&g_bconc.block, 0u);
+    lv_a32_init(&g_bconc.block_entered, 0u);
+    lv_a32_init(&g_bconc.block_release, 0u);
+    lv_a32_init(&g_bconc_go, 0u);
+}
+
+static void bconc_gate_wait(void)
+{
+    uint32_t i;
+
+    for (i = 0u; i < BCONC_SPIN_BUDGET; ++i) {
+        if (lv_a32_load(&g_bconc_go) != 0u) {
+            return;
+        }
+    }
+}
+
+/* 每个线程做 rounds 次搬入、再 rounds 次搬出（同一 handle）。 */
+typedef struct {
+    lv_bridge      *b;
+    const lv_handle *h;
+    uint32_t        rounds;
+    lv_atomic_u32  *in_ok;
+    lv_atomic_u32  *out_ok;
+    lv_atomic_u32  *bad;
+} bconc_arg;
+
+static void *bconc_worker(void *v)
+{
+    bconc_arg *a = (bconc_arg *)v;
+    uint32_t   i;
+
+    bconc_gate_wait();
+    for (i = 0u; i < a->rounds; ++i) {
+        if (lv_bridge_transfer_in(a->b, "conc", a->h) == LV_OK) {
+            (void)lv_a32_add(a->in_ok, 1u);
+        } else {
+            (void)lv_a32_add(a->bad, 1u);
+        }
+    }
+    for (i = 0u; i < a->rounds; ++i) {
+        if (lv_bridge_transfer_out(a->b, "conc", a->h) == LV_OK) {
+            (void)lv_a32_add(a->out_ok, 1u);
+        } else {
+            (void)lv_a32_add(a->bad, 1u);
+        }
+    }
+    return NULL;
+}
+
+/* 判据 1：8 线程 x 100 次 retain/release 同一 handle -> 最终计数精确归零。 */
+static void test_bridge_concurrent_same_handle(void)
+{
+    lv_bridge      *b = make_bridge(2u);
+    pthread_t       t[BCONC_THREADS];
+    bconc_arg       args[BCONC_THREADS];
+    lv_atomic_u32   in_ok;
+    lv_atomic_u32   out_ok;
+    lv_atomic_u32   bad;
+    lv_handle       h;
+    uint32_t        made = 0u;
+    uint32_t        i;
+
+    fresh();
+    bconc_reset();
+    CHECK_ERR_EQ(lv_bridge_register(b, &g_ops_conc), LV_OK);
+    if (!handle_new(&h)) {
+        return;
+    }
+    CHECK_ERR_EQ(lv_bridge_attach(b, "conc"), LV_OK);
+
+    lv_a32_init(&in_ok, 0u);
+    lv_a32_init(&out_ok, 0u);
+    lv_a32_init(&bad, 0u);
+    (void)memset(args, 0, sizeof args);
+    for (i = 0u; i < BCONC_THREADS; ++i) {
+        args[i].b = b;
+        args[i].h = &h;
+        args[i].rounds = BCONC_PER_THREAD;
+        args[i].in_ok = &in_ok;
+        args[i].out_ok = &out_ok;
+        args[i].bad = &bad;
+    }
+    for (i = 0u; i < BCONC_THREADS; ++i) {
+        if (pthread_create(&t[i], NULL, bconc_worker, &args[i]) != 0) {
+            break;
+        }
+        made += 1u;
+    }
+    CHECK_TRUE(made == BCONC_THREADS);
+    lv_a32_store(&g_bconc_go, 1u); /* 同时起跑 */
+    for (i = 0u; i < made; ++i) {
+        (void)pthread_join(t[i], NULL);
+    }
+
+    /* 每一笔搬入/搬出都必须成功（记账表不因并发而满/丢项） */
+    CHECK_U32_EQ(lv_a32_load(&in_ok), BCONC_THREADS * BCONC_PER_THREAD);
+    CHECK_U32_EQ(lv_a32_load(&out_ok), BCONC_THREADS * BCONC_PER_THREAD);
+    CHECK_U32_EQ(lv_a32_load(&bad), 0u);
+    /* 桥侧发出的 +1/-1 与语言侧收到的次数严格相等（无丢更新、无幽灵调用） */
+    CHECK_U32_EQ(lv_a32_load(&g_bconc.retain_calls), BCONC_THREADS * BCONC_PER_THREAD);
+    CHECK_U32_EQ(lv_a32_load(&g_bconc.release_calls), BCONC_THREADS * BCONC_PER_THREAD);
+    CHECK_U32_EQ(lv_a32_load(&g_bconc.lang_ok), 0u);
+
+    /* 精确归零的最强证据：detach 的前置是「该语言没有任何句柄记账项」（U-3） */
+    CHECK_ERR_EQ(lv_bridge_detach(b, "conc"), LV_OK);
+    CHECK_U32_EQ(lv_a32_load(&g_bconc.detach_calls), 1u);
+    /* 重新 attach 后：账面上已无 h 的记账项（残留会在这里暴露）。
+     * 先看第一道门：该语言账目全空 -> E_NOT_READY（U-3 的生命周期式拒绝）。 */
+    CHECK_ERR_EQ(lv_bridge_attach(b, "conc"), LV_OK);
+    CHECK_ERR_EQ(lv_bridge_transfer_out(b, "conc", &h), E_NOT_READY);
+    /* 给同语言的**另一个**句柄记一笔，使账目非空；此时对 h 的搬出必须 E_STALE_HANDLE
+     * —— 若 h 还有残留记账项，这里会变成 LV_OK（静默泄漏的痕迹）。 */
+    {
+        lv_handle h2;
+
+        if (handle_new(&h2)) {
+            CHECK_ERR_EQ(lv_bridge_transfer_in(b, "conc", &h2), LV_OK);
+            CHECK_ERR_EQ(lv_bridge_transfer_out(b, "conc", &h), E_STALE_HANDLE);
+            CHECK_ERR_EQ(lv_bridge_transfer_out(b, "conc", &h2), LV_OK);
+        }
+    }
+    CHECK_ERR_EQ(lv_bridge_detach(b, "conc"), LV_OK);
+}
+
+/* 判据 2：并发「各搬入一次」后账面必须精确为 8 —— 少记一笔 detach 就会成功。 */
+typedef struct {
+    lv_bridge       *b;
+    const lv_handle *h;
+    bool             is_in;   /* true = transfer_in，false = transfer_out */
+    lv_err           rc;
+} bconc_once_arg;
+
+static void *bconc_once_worker(void *v)
+{
+    bconc_once_arg *a = (bconc_once_arg *)v;
+
+    bconc_gate_wait();
+    if (a->is_in) {
+        a->rc = lv_bridge_transfer_in(a->b, "conc", a->h);
+    } else {
+        a->rc = lv_bridge_transfer_out(a->b, "conc", a->h);
+    }
+    return NULL;
+}
+
+static uint32_t bconc_run_once(const lv_bridge *b, const lv_handle *h, bool is_in)
+{
+    pthread_t      t[BCONC_THREADS];
+    bconc_once_arg args[BCONC_THREADS];
+    uint32_t       made = 0u;
+    uint32_t       ok = 0u;
+    uint32_t       i;
+
+    (void)memset(args, 0, sizeof args);
+    for (i = 0u; i < BCONC_THREADS; ++i) {
+        args[i].b = (lv_bridge *)(void *)b;
+        args[i].h = h;
+        args[i].is_in = is_in;
+        args[i].rc = E_INTERNAL;
+    }
+    lv_a32_store(&g_bconc_go, 0u);
+    for (i = 0u; i < BCONC_THREADS; ++i) {
+        if (pthread_create(&t[i], NULL, bconc_once_worker, &args[i]) != 0) {
+            break;
+        }
+        made += 1u;
+    }
+    CHECK_TRUE(made == BCONC_THREADS);
+    lv_a32_store(&g_bconc_go, 1u);
+    for (i = 0u; i < made; ++i) {
+        (void)pthread_join(t[i], NULL);
+    }
+    for (i = 0u; i < BCONC_THREADS; ++i) {
+        if (args[i].rc == LV_OK) {
+            ok += 1u;
+        } else {
+            CHECK_ERR_EQ(args[i].rc, is_in ? E_ARENA_FULL : E_NOT_READY);
+        }
+    }
+    return ok;
+}
+
+static void test_bridge_concurrent_outstanding_exact(void)
+{
+    lv_bridge *b = make_bridge(2u);
+    lv_handle  h;
+
+    fresh();
+    bconc_reset();
+    CHECK_ERR_EQ(lv_bridge_register(b, &g_ops_conc), LV_OK);
+    if (!handle_new(&h)) {
+        return;
+    }
+    CHECK_ERR_EQ(lv_bridge_attach(b, "conc"), LV_OK);
+
+    /* 8 笔并发搬入：账面必须恰好 8（少一笔 detach 就会"成功"并静默泄漏） */
+    CHECK_U32_EQ(bconc_run_once(b, &h, true), BCONC_THREADS);
+    CHECK_ERR_EQ(lv_bridge_detach(b, "conc"), E_NOT_READY);
+    CHECK_U32_EQ(lv_a32_load(&g_bconc.detach_calls), 0u);
+
+    /* 8 笔并发搬出：账面精确归零 */
+    CHECK_U32_EQ(bconc_run_once(b, &h, false), BCONC_THREADS);
+    CHECK_ERR_EQ(lv_bridge_detach(b, "conc"), LV_OK);
+    CHECK_U32_EQ(lv_a32_load(&g_bconc.lang_ok), 0u);
+}
+
+/* 判据 3（U-3 的并发形态）：transfer_in 在语言侧调用在途时，记账必须**已经**发生，
+ * 否则并发的 detach 会看到「账面为 0」并成功 —— 那正是「成功 + 泄漏 + 无痕迹」。
+ * 本测试用「retain 回调停在窗口里」把这一刻做成稳定状态：
+ *   在途 retain -> detach 必须被拒 -> 放行 -> 搬入成功 -> 账面 1 笔 -> 归还 -> detach 成功。
+ * 反例面：若实现改成「先调语言侧、成功后才记账」，这里 detach 会在在途窗口里成功。 */
+typedef struct {
+    lv_bridge       *b;
+    const lv_handle *h;
+    lv_err           rc;
+} bconc_block_arg;
+
+static void *bconc_block_worker(void *v)
+{
+    bconc_block_arg *a = (bconc_block_arg *)v;
+
+    a->rc = lv_bridge_transfer_in(a->b, "conc", a->h);
+    return NULL;
+}
+
+static void test_bridge_concurrent_detach_vs_transfer(void)
+{
+    lv_bridge       *b = make_bridge(2u);
+    bconc_block_arg  a;
+    pthread_t        t;
+    lv_handle        h;
+    uint32_t         made = 0u;
+    uint32_t         i;
+
+    fresh();
+    bconc_reset();
+    CHECK_ERR_EQ(lv_bridge_register(b, &g_ops_conc), LV_OK);
+    if (!handle_new(&h)) {
+        return;
+    }
+    CHECK_ERR_EQ(lv_bridge_attach(b, "conc"), LV_OK);
+
+    lv_a32_store(&g_bconc.block, 1u); /* 让下一次 retain 停在窗口里 */
+    a.b = b;
+    a.h = &h;
+    a.rc = E_INTERNAL;
+    if (pthread_create(&t, NULL, bconc_block_worker, &a) == 0) {
+        made = 1u;
+    }
+    CHECK_TRUE(made == 1u);
+    for (i = 0u; i < BCONC_SPIN_BUDGET; ++i) {
+        if (lv_a32_load(&g_bconc.block_entered) != 0u) {
+            break;
+        }
+    }
+    CHECK_U32_EQ(lv_a32_load(&g_bconc.block_entered), 1u); /* 确实停在窗口里 */
+
+    /* 关键断言：语言侧调用在途时账面必须非零 -> detach 必须被拒 */
+    CHECK_ERR_EQ(lv_bridge_detach(b, "conc"), E_NOT_READY);
+    CHECK_U32_EQ(lv_a32_load(&g_bconc.detach_calls), 0u); /* 语言侧 detach 一次都没被调 */
+
+    lv_a32_store(&g_bconc.block_release, 1u); /* 放行在途 retain */
+    if (made == 1u) {
+        (void)pthread_join(t, NULL);
+    }
+    CHECK_ERR_EQ(a.rc, LV_OK);
+    CHECK_ERR_EQ(lv_bridge_detach(b, "conc"), E_NOT_READY); /* 账面 1 笔 */
+    CHECK_ERR_EQ(lv_bridge_transfer_out(b, "conc", &h), LV_OK);
+    CHECK_ERR_EQ(lv_bridge_detach(b, "conc"), LV_OK);
+    CHECK_U32_EQ(lv_a32_load(&g_bconc.lang_ok), 0u);
+}
+
 /* ================================================================ main */
 
 int main(void)
@@ -1451,6 +1816,9 @@ int main(void)
     test_zero_alloc_hot_path();
     test_c1_type_witness();
     test_required_negative_expectations();
+    test_bridge_concurrent_same_handle();
+    test_bridge_concurrent_outstanding_exact();
+    test_bridge_concurrent_detach_vs_transfer();
 
     lv_arena_destroy(g_arena);
 

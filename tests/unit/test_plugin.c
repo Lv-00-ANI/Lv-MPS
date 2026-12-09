@@ -19,7 +19,9 @@
  * 期望值不抄 host.c 的实现（实现与期望两个来源，否则测的是自己）。
  */
 #include "plugin/plugin.h"
+#include "kernel/sync.h"
 
+#include <pthread.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -1033,6 +1035,409 @@ static void test_required_negative_expectations_are_false(void)
         { 2u, 0u, "abi2", other_init, other_fini, other_call }) == E_TYPE_MISMATCH);
 }
 
+/* ======================================================================
+ * T3 并发测试：插件三态（每插件锁 / D-025 表第 7 项）
+ *
+ * 判据（派单「必须有的并发测试」第 3、4 条）：
+ *   3. 16 线程并发 init 同一插件 -> **恰 1 个成功**，其余 E_NOT_READY，
+ *      init 回调恰好执行一次（逆义务不得被重复建立）；
+ *   4. 并发 call 与 unregister -> 不出现「已注销却 call 成功」：
+ *      (a) 有 call 在途时 unregister 必须被拒；
+ *      (b) 注销成功后任何 call 都只能拿 E_STALE_HANDLE。
+ *
+ * 反脆弱纪律：等待有迭代上限；工作线程只写自己的字段 / 原子计数；
+ * 断言在主线程 join 之后做。
+ * ====================================================================== */
+
+#define PCONC_INIT_THREADS 16u
+#define PCONC_CALL_THREADS 8u
+#define PCONC_CALLS_EACH   100u
+#define PCONC_SPIN_BUDGET  200000000u
+
+static lv_atomic_u32 g_pconc_init_wait;   /* >0：init 回调等这么多线程就位（放大窗口） */
+static lv_atomic_u32 g_pconc_init_started;
+static lv_atomic_u32 g_pconc_init_calls;
+static lv_atomic_u32 g_pconc_fini_calls;
+static lv_atomic_u32 g_pconc_call_calls;
+static lv_atomic_u32 g_pconc_inflight;    /* 当前在 call 回调里的线程数 */
+static lv_atomic_u32 g_pconc_release;     /* >0：放行 call 回调 */
+static lv_atomic_u32 g_pconc_fini_block;  /* >0：fini 回调停在窗口里 */
+static lv_atomic_u32 g_pconc_fini_release;/* >0：放行 fini 回调 */
+
+static void pconc_spin_until(const lv_atomic_u32 *a, uint32_t want)
+{
+    uint32_t i;
+
+    for (i = 0u; i < PCONC_SPIN_BUDGET; ++i) {
+        if (lv_a32_load(a) >= want) {
+            return;
+        }
+    }
+}
+
+/* 并发 init 的夹具：把「16 线程同时 init」的窗口撑到最大。若实现用普通整数做
+ * 「读态 -> 判定」而不互斥，多个线程会同时通过判定并各自执行 init 回调。 */
+static lv_err pconc_init(lv_plugin_ctx *ctx)
+{
+    uint32_t wait = lv_a32_load(&g_pconc_init_wait);
+
+    (void)ctx;
+    (void)lv_a32_add(&g_pconc_init_calls, 1u);
+    if (wait > 0u) {
+        pconc_spin_until(&g_pconc_init_started, wait);
+    }
+    return LV_OK;
+}
+
+static lv_err pconc_fini(lv_plugin_ctx *ctx)
+{
+    (void)ctx;
+    (void)lv_a32_add(&g_pconc_fini_calls, 1u);
+    if (lv_a32_load(&g_pconc_fini_block) != 0u) {
+        /* 把「fini 回调在途」做成稳定窗口：供 call-vs-fini 并发测试观察 */
+        pconc_spin_until(&g_pconc_fini_release, 1u);
+    }
+    return LV_OK;
+}
+
+/* 并发 call 的夹具：release == 0 时回调停在「在途」窗口里（用来构造稳定的
+ * 「call 正在执行」时刻，供主线程在那时尝试 unregister）。 */
+static lv_err pconc_call(lv_plugin_ctx *ctx, uint64_t op, uint64_t arg)
+{
+    (void)ctx;
+    (void)op;
+    (void)arg;
+    (void)lv_a32_add(&g_pconc_call_calls, 1u);
+    (void)lv_a32_add(&g_pconc_inflight, 1u);
+    pconc_spin_until(&g_pconc_release, 1u);
+    (void)lv_a32_sub(&g_pconc_inflight, 1u);
+    return LV_OK;
+}
+
+static const lv_plugin_vtable g_vt_conc = {
+    LV_PLUGIN_ABI_MAJOR, LV_PLUGIN_ABI_MINOR, "conc",
+    pconc_init, pconc_fini, pconc_call
+};
+
+static void pconc_reset(void)
+{
+    lv_a32_init(&g_pconc_init_wait, 0u);
+    lv_a32_init(&g_pconc_init_started, 0u);
+    lv_a32_init(&g_pconc_init_calls, 0u);
+    lv_a32_init(&g_pconc_fini_calls, 0u);
+    lv_a32_init(&g_pconc_call_calls, 0u);
+    lv_a32_init(&g_pconc_inflight, 0u);
+    lv_a32_init(&g_pconc_release, 0u);
+    lv_a32_init(&g_pconc_fini_block, 0u);
+    lv_a32_init(&g_pconc_fini_release, 0u);
+}
+
+/* ---------- 判据 3：16 线程并发 init 同一插件，恰 1 个成功 ---------- */
+
+typedef struct {
+    lv_host *h;
+    lv_err   rc; /* 各线程只写自己的字段；join 后读 */
+} pconc_init_arg;
+
+static void *pconc_init_worker(void *v)
+{
+    pconc_init_arg *a = (pconc_init_arg *)v;
+
+    (void)lv_a32_add(&g_pconc_init_started, 1u); /* 先就位，再调用 */
+    a->rc = lv_host_init(a->h, "conc");
+    return NULL;
+}
+
+static void test_plugin_concurrent_init_single_winner(void)
+{
+    lv_host         *h = make_host(8u);
+    pthread_t        t[PCONC_INIT_THREADS];
+    pconc_init_arg   args[PCONC_INIT_THREADS];
+    uint32_t         made = 0u;
+    uint32_t         ok = 0u;
+    uint32_t         notready = 0u;
+    uint32_t         other = 0u;
+    uint32_t         i;
+    bool             found = false;
+
+    fx_reset();
+    pconc_reset();
+    CHECK_TRUE(h != NULL);
+    if (h == NULL) {
+        return;
+    }
+    lv_a32_store(&g_pconc_init_wait, PCONC_INIT_THREADS); /* 放大并发窗口 */
+    CHECK_ERR_EQ(lv_host_register(h, &g_vt_conc), LV_OK);
+
+    (void)memset(args, 0, sizeof args);
+    for (i = 0u; i < PCONC_INIT_THREADS; ++i) {
+        args[i].h = h;
+        args[i].rc = E_INTERNAL;
+    }
+    for (i = 0u; i < PCONC_INIT_THREADS; ++i) {
+        if (pthread_create(&t[i], NULL, pconc_init_worker, &args[i]) != 0) {
+            break;
+        }
+        made += 1u;
+    }
+    CHECK_TRUE(made == PCONC_INIT_THREADS);
+    for (i = 0u; i < made; ++i) {
+        (void)pthread_join(t[i], NULL);
+    }
+    for (i = 0u; i < PCONC_INIT_THREADS; ++i) {
+        if (args[i].rc == LV_OK) {
+            ok += 1u;
+        } else if (args[i].rc == E_NOT_READY) {
+            notready += 1u;
+        } else {
+            other += 1u;
+        }
+    }
+    /* 精确判据：恰 1 成功、其余 E_NOT_READY、0 个其它错误 */
+    CHECK_U32_EQ(ok, 1u);
+    CHECK_U32_EQ(notready, PCONC_INIT_THREADS - 1u);
+    CHECK_U32_EQ(other, 0u);
+    /* 恰一个成功 => init 回调恰一次（逆义务不被重复建立） */
+    CHECK_U32_EQ(lv_a32_load(&g_pconc_init_calls), 1u);
+    CHECK_STATE_EQ(state_of(h, "conc", &found), PLUGIN_READY);
+    CHECK_TRUE(found == true);
+    /* 收尾路径仍正常：fini + unregister 成功（没有半转移残留） */
+    CHECK_ERR_EQ(lv_host_fini(h, "conc"), LV_OK);
+    CHECK_U32_EQ(lv_a32_load(&g_pconc_fini_calls), 1u);
+    CHECK_ERR_EQ(lv_host_unregister(h, "conc"), LV_OK);
+    CHECK_U32_EQ(lv_host_count(h), 0u);
+}
+
+/* ---------- 判据 4：并发 call 与 unregister ---------- */
+
+typedef struct {
+    lv_host       *h;
+    uint32_t       rounds;
+    lv_atomic_u32 *ok;
+    lv_atomic_u32 *stale;
+    lv_atomic_u32 *other;
+} pconc_call_arg;
+
+static void *pconc_call_worker(void *v)
+{
+    pconc_call_arg *a = (pconc_call_arg *)v;
+    uint32_t        i;
+
+    for (i = 0u; i < a->rounds; ++i) {
+        lv_err rc = lv_host_call(a->h, "conc", 1u, 2u);
+
+        if (rc == LV_OK) {
+            (void)lv_a32_add(a->ok, 1u);
+        } else if (rc == E_STALE_HANDLE) {
+            (void)lv_a32_add(a->stale, 1u);
+        } else {
+            (void)lv_a32_add(a->other, 1u);
+        }
+    }
+    return NULL;
+}
+
+static void pconc_run_calls(lv_host *h, uint32_t rounds, lv_atomic_u32 *ok,
+                            lv_atomic_u32 *stale, lv_atomic_u32 *other)
+{
+    pthread_t      t[PCONC_CALL_THREADS];
+    pconc_call_arg args[PCONC_CALL_THREADS];
+    uint32_t       made = 0u;
+    uint32_t       i;
+
+    (void)memset(args, 0, sizeof args);
+    for (i = 0u; i < PCONC_CALL_THREADS; ++i) {
+        args[i].h = h;
+        args[i].rounds = rounds;
+        args[i].ok = ok;
+        args[i].stale = stale;
+        args[i].other = other;
+    }
+    for (i = 0u; i < PCONC_CALL_THREADS; ++i) {
+        if (pthread_create(&t[i], NULL, pconc_call_worker, &args[i]) != 0) {
+            break;
+        }
+        made += 1u;
+    }
+    CHECK_TRUE(made == PCONC_CALL_THREADS);
+    for (i = 0u; i < made; ++i) {
+        (void)pthread_join(t[i], NULL);
+    }
+}
+
+static void test_plugin_concurrent_call_vs_unregister(void)
+{
+    lv_host         *h = make_host(8u);
+    pthread_t        cb;
+    pconc_call_arg   blocker;
+    lv_atomic_u32    ok;
+    lv_atomic_u32    stale;
+    lv_atomic_u32    other;
+    bool             found = false;
+    uint32_t         made = 0u;
+
+    fx_reset();
+    pconc_reset();
+    CHECK_TRUE(h != NULL);
+    if (h == NULL) {
+        return;
+    }
+    CHECK_ERR_EQ(lv_host_register(h, &g_vt_conc), LV_OK);
+    CHECK_ERR_EQ(lv_host_init(h, "conc"), LV_OK);
+
+    /* (a) 一个 call 停在回调里（release == 0）：这是一个稳定的「call 在途」时刻。
+     * 此刻尝试 unregister 必须被拒 —— 否则「注销成功」与「在途 call 成功」并行成立。 */
+    lv_a32_init(&ok, 0u);
+    lv_a32_init(&stale, 0u);
+    lv_a32_init(&other, 0u);
+    blocker.h = h;
+    blocker.rounds = 1u;
+    blocker.ok = &ok;
+    blocker.stale = &stale;
+    blocker.other = &other;
+    if (pthread_create(&cb, NULL, pconc_call_worker, &blocker) == 0) {
+        made = 1u;
+    }
+    CHECK_TRUE(made == 1u);
+    pconc_spin_until(&g_pconc_inflight, 1u); /* 等到回调确实在途 */
+    CHECK_U32_EQ(lv_a32_load(&g_pconc_inflight), 1u);
+    CHECK_ERR_EQ(lv_host_unregister(h, "conc"), E_NOT_READY);
+    CHECK_U32_EQ(lv_host_count(h), 1u); /* 登记项还在：拒绝是零效果 */
+    CHECK_STATE_EQ(state_of(h, "conc", &found), PLUGIN_READY);
+    CHECK_TRUE(found == true);
+    lv_a32_store(&g_pconc_release, 1u); /* 放行在途回调 */
+    if (made == 1u) {
+        (void)pthread_join(cb, NULL);
+    }
+    CHECK_U32_EQ(lv_a32_load(&ok), 1u);
+    CHECK_U32_EQ(lv_a32_load(&g_pconc_inflight), 0u);
+
+    /* (b) 8 线程并发 call：每插件锁把回调串行化，所有 800 次都必须成功，
+     *     且宿主状态不被并发改写（READY 保持、count 不变）。 */
+    lv_a32_init(&ok, 0u);
+    lv_a32_init(&stale, 0u);
+    lv_a32_init(&other, 0u);
+    pconc_run_calls(h, PCONC_CALLS_EACH, &ok, &stale, &other);
+    CHECK_U32_EQ(lv_a32_load(&ok), PCONC_CALL_THREADS * PCONC_CALLS_EACH);
+    CHECK_U32_EQ(lv_a32_load(&stale), 0u);
+    CHECK_U32_EQ(lv_a32_load(&other), 0u);
+    CHECK_U32_EQ(lv_a32_load(&g_pconc_call_calls),
+                 PCONC_CALL_THREADS * PCONC_CALLS_EACH + 1u);
+    CHECK_U32_EQ(lv_a32_load(&g_pconc_inflight), 0u);
+    CHECK_STATE_EQ(state_of(h, "conc", &found), PLUGIN_READY);
+
+    /* (c) 全部在途调用结束后：fini 成功（逆）之后注销成功。
+     * 未 fini 就注销会被状态门拒绝（README/C-7 的 3 态闭集），那是另一条判据。 */
+    CHECK_ERR_EQ(lv_host_fini(h, "conc"), LV_OK);
+    CHECK_U32_EQ(lv_a32_load(&g_pconc_fini_calls), 1u);
+    CHECK_ERR_EQ(lv_host_unregister(h, "conc"), LV_OK);
+    CHECK_U32_EQ(lv_host_count(h), 0u);
+    CHECK_STATE_EQ(state_of(h, "conc", &found), PLUGIN__COUNT);
+    CHECK_TRUE(found == false);
+
+    /* (d) 注销后 8 线程并发 call：一律 E_STALE_HANDLE，成功数必须为 0
+     *     —— 「已注销却 call 成功」在结构上不可达。 */
+    lv_a32_init(&ok, 0u);
+    lv_a32_init(&stale, 0u);
+    lv_a32_init(&other, 0u);
+    pconc_run_calls(h, 10u, &ok, &stale, &other);
+    CHECK_U32_EQ(lv_a32_load(&ok), 0u);
+    CHECK_U32_EQ(lv_a32_load(&stale), PCONC_CALL_THREADS * 10u);
+    CHECK_U32_EQ(lv_a32_load(&other), 0u);
+}
+
+/* 判据 5（每插件锁的真正判别面）：**fini 的在途回调与 call 不得同时执行**。
+ *
+ * 为什么这条是「原子三态」与「每插件锁」的分水岭：
+ *   - 全局重入门（depth）只拦 register/init/fini/unregister，**call 不拦**（嵌套 call 是
+ *     合法组合）。因此「fini 正在撤销实例」与「另一个线程 call 同一实例」只能靠
+ *     **每插件锁**排除 —— 纯原子三态方案（状态字 + 全局 depth 门）在这里会让 call
+ *     看到一个仍是 READY 的旧态并进入回调，而 fini 正在释放该回调依赖的资源。
+ *   - 本测试把 fini 回调停在窗口里：正确实现下并发的 call 被插件锁挡住（call 回调
+ *     一次都不执行），fini 完成后 call 只能看到 REGISTERED 并拿 E_NOT_READY。
+ *     没有每插件锁的实现会在这个窗口里执行 call 回调（旧态 READY 未变）。
+ *
+ * 反脆弱：等待有上限；call 的「窗口观察」是一段有界自旋（给实现足够时间暴露问题），
+ * 断言只依赖「call 回调是否被执行」这个离散事实。 */
+typedef struct {
+    lv_host *h;
+    lv_err   rc;
+    bool     is_fini; /* true = fini，false = call */
+} pconc_pair_arg;
+
+static void *pconc_pair_worker(void *v)
+{
+    pconc_pair_arg *a = (pconc_pair_arg *)v;
+
+    a->rc = a->is_fini ? lv_host_fini(a->h, "conc") : lv_host_call(a->h, "conc", 9u, 9u);
+    return NULL;
+}
+
+static void test_plugin_concurrent_call_vs_fini(void)
+{
+    lv_host         *h = make_host(8u);
+    pthread_t        tf;
+    pthread_t        tc;
+    pconc_pair_arg   af;
+    pconc_pair_arg   ac;
+    uint32_t         made = 0u;
+    uint32_t         spin;
+    bool             found = false;
+
+    fx_reset();
+    pconc_reset();
+    CHECK_TRUE(h != NULL);
+    if (h == NULL) {
+        return;
+    }
+    CHECK_ERR_EQ(lv_host_register(h, &g_vt_conc), LV_OK);
+    CHECK_ERR_EQ(lv_host_init(h, "conc"), LV_OK);
+
+    lv_a32_store(&g_pconc_fini_block, 1u);   /* 让 fini 回调整停在途 */
+    lv_a32_store(&g_pconc_release, 1u);      /* call 回调若被错误地执行则立即返回 */
+
+    af.h = h;
+    af.rc = E_INTERNAL;
+    af.is_fini = true;
+    if (pthread_create(&tf, NULL, pconc_pair_worker, &af) == 0) {
+        made = 1u;
+    }
+    CHECK_TRUE(made == 1u);
+    pconc_spin_until(&g_pconc_fini_calls, 1u); /* 等 fini 回调确实在途 */
+    CHECK_U32_EQ(lv_a32_load(&g_pconc_fini_calls), 1u);
+
+    ac.h = h;
+    ac.rc = E_INTERNAL;
+    ac.is_fini = false;
+    if (pthread_create(&tc, NULL, pconc_pair_worker, &ac) == 0) {
+        made += 1u;
+    }
+    CHECK_TRUE(made == 2u);
+
+    /* 窗口观察：fini 在途时，call 回调**一次都不得开始**。
+     * 正确实现：call 线程被挡在插件锁外（离散事实：call_calls 保持 0）。 */
+    for (spin = 0u; spin < 20000000u; ++spin) {
+        if (lv_a32_load(&g_pconc_call_calls) != 0u) {
+            break;
+        }
+    }
+    CHECK_U32_EQ(lv_a32_load(&g_pconc_call_calls), 0u);
+
+    lv_a32_store(&g_pconc_fini_release, 1u); /* 放行 fini */
+    (void)pthread_join(tf, NULL);
+    (void)pthread_join(tc, NULL);
+    CHECK_ERR_EQ(af.rc, LV_OK);              /* fini 成功（逆完成） */
+    CHECK_ERR_EQ(ac.rc, E_NOT_READY);        /* fini 之后 call 看到 REGISTERED -> 拒绝 */
+    CHECK_U32_EQ(lv_a32_load(&g_pconc_call_calls), 0u);
+    CHECK_STATE_EQ(state_of(h, "conc", &found), PLUGIN_REGISTERED);
+    CHECK_TRUE(found == true);
+
+    /* 对照组：重新 init 后 call 正常执行（证明上面的拒绝不是"一律拒绝"的假象） */
+    CHECK_ERR_EQ(lv_host_init(h, "conc"), LV_OK);
+    CHECK_ERR_EQ(lv_host_call(h, "conc", 1u, 1u), LV_OK);
+    CHECK_U32_EQ(lv_a32_load(&g_pconc_call_calls), 1u);
+}
+
 /* ---------- main ---------- */
 
 int main(void)
@@ -1067,6 +1472,9 @@ int main(void)
     test_null_and_unknown_inputs();
     test_zero_alloc_hot_path();
     test_required_negative_expectations_are_false();
+    test_plugin_concurrent_init_single_winner();
+    test_plugin_concurrent_call_vs_unregister();
+    test_plugin_concurrent_call_vs_fini();
 
     lv_arena_destroy(g_arena);
 
