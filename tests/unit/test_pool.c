@@ -16,9 +16,15 @@
  *   - 热路径零 malloc：操作前后 arena_used 不变；
  *   - I2：空指针 / 伪造句柄 / 64 位超大 resource_id 只返回错误码，绝不崩溃。
  */
+#ifndef _POSIX_C_SOURCE
+#define _POSIX_C_SOURCE 200809L
+#endif
+
 #include "lv_mps.h"
 #include "kernel/pool.h"
+#include "kernel/sync.h"
 
+#include <pthread.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -895,6 +901,325 @@ static void test_many_cycles(void)
     lv_arena_destroy(a);
 }
 
+
+/* ======================================================================
+ * T2 并发测试（D-025 分片所有权模型 / 槽位按 resource_id 分片 + 声明按 type 分片 /
+ * 方案 A 原子总数）
+ *
+ * 判据（派单「必须有的并发测试」4 + 声明表并发）：
+ *   4. N 线程各 acquire M 次 -> 总数**精确**；并发释放后 in_use 归零；
+ *   5. 并发 declare_type：64 条全局声明上限精确、同值声明幂等。
+ *
+ * 反脆弱纪律：每个等待都有迭代上限；池只在主线程 create/destroy。
+ * ====================================================================== */
+
+/* 8 线程 x 500 = 4000 次 acquire（原 8x50）：非原子槽位领取的"读-写"窗口只有两条
+ * 指令宽，400 次领取在变异测试里 10/10 都撞不出来；4000 次后稳定撞出。
+ * 这是"判别力优先"，与 report-T1b §3 对 M2 的处置同法。 */
+#define PCONC_THREADS 8u
+#define PCONC_PER     500u
+#define PCONC_TOTAL   (PCONC_THREADS * PCONC_PER) /* 4000 = 容量，两个方向都精确 */
+#define PCONC_SPIN_BUDGET 200000000u
+
+static void pool_gate_wait(const lv_atomic_u32 *go)
+{
+    uint32_t i;
+
+    for (i = 0u; i < PCONC_SPIN_BUDGET; ++i) {
+        if (lv_a32_load(go) != 0u) {
+            return;
+        }
+    }
+}
+
+typedef struct {
+    lv_pool       *p;
+    lv_atomic_u32 *go;
+    lv_atomic_u32 *failures;
+    uint32_t       tid;
+    lv_handle      hs[PCONC_PER];
+    uint32_t       produced; /* 仅本线程写；join 后读 */
+} pool_conc_arg;
+
+static void *pool_conc_acquire_worker(void *v)
+{
+    pool_conc_arg *a = (pool_conc_arg *)v;
+    uint32_t i;
+
+    pool_gate_wait(a->go);
+    for (i = 0u; i < PCONC_PER; ++i) {
+        if (lv_pool_acquire(a->p, a->tid + 1u, &a->hs[i]) == LV_OK) {
+            a->produced += 1u;
+        } else {
+            (void)lv_a32_add(a->failures, 1u);
+        }
+    }
+    return NULL;
+}
+
+static void *pool_conc_validate_worker(void *v)
+{
+    pool_conc_arg *a = (pool_conc_arg *)v;
+    uint32_t i;
+
+    pool_gate_wait(a->go);
+    for (i = 0u; i < a->produced; ++i) {
+        if (lv_pool_validate(a->p, &a->hs[i]) != LV_OK) {
+            (void)lv_a32_add(a->failures, 1u);
+        }
+    }
+    return NULL;
+}
+
+static void *pool_conc_release_worker(void *v)
+{
+    pool_conc_arg *a = (pool_conc_arg *)v;
+    uint32_t i;
+
+    pool_gate_wait(a->go);
+    for (i = 0u; i < a->produced; ++i) {
+        if (lv_pool_release(a->p, &a->hs[i]) != LV_OK) {
+            (void)lv_a32_add(a->failures, 1u);
+        }
+    }
+    return NULL;
+}
+
+/* 跑一个阶段的 N 线程门控任务；返回实际创建的线程数。 */
+static uint32_t pool_conc_run(pthread_t *t, pool_conc_arg *args, uint32_t nthreads,
+                              lv_atomic_u32 *go,
+                              void *(*fn)(void *))
+{
+    uint32_t made = 0u;
+    uint32_t i;
+
+    lv_a32_store(go, 0u);
+    for (i = 0u; i < nthreads; ++i) {
+        if (pthread_create(&t[i], NULL, fn, &args[i]) != 0) {
+            break;
+        }
+        made += 1u;
+    }
+    lv_a32_store(go, 1u); /* 同时起跑 */
+    for (i = 0u; i < made; ++i) {
+        (void)pthread_join(t[i], NULL);
+    }
+    return made;
+}
+
+static void test_pool_concurrent_acquire_release_exact(void)
+{
+    lv_arena *a = make_arena(4u * 1024u * 1024u);
+    lv_pool *p;
+    pthread_t t[PCONC_THREADS];
+    pool_conc_arg args[PCONC_THREADS];
+    lv_atomic_u32 go;
+    lv_atomic_u32 failures;
+    lv_handle all[PCONC_TOTAL];
+    uint8_t seen[PCONC_TOTAL + 1u];
+    uint32_t made;
+    uint32_t total_ok = 0u;
+    uint32_t dup = 0u;
+    uint32_t oor = 0u;
+    uint32_t missing = 0u;
+    uint32_t i;
+
+    if (a == NULL) {
+        return;
+    }
+    p = make_pool(a, PCONC_TOTAL, 0x544F3254ull); /* 容量 = 精确总数 */
+    if (p == NULL) {
+        lv_arena_destroy(a);
+        return;
+    }
+    for (i = 0u; i < PCONC_THREADS; ++i) {
+        declare_all(p, i + 1u);
+    }
+    lv_a32_init(&go, 0u);
+    lv_a32_init(&failures, 0u);
+    (void)memset(args, 0, sizeof args);
+    for (i = 0u; i < PCONC_THREADS; ++i) {
+        args[i].p = p;
+        args[i].go = &go;
+        args[i].failures = &failures;
+        args[i].tid = i;
+    }
+
+    /* ---- 阶段 1：8 线程各 acquire 500 次，总数必须精确 = 4000 ---- */
+    made = pool_conc_run(t, args, PCONC_THREADS, &go, pool_conc_acquire_worker);
+    CHECK_TRUE(made == PCONC_THREADS);
+    for (i = 0u; i < PCONC_THREADS; ++i) {
+        CHECK_TRUE(args[i].produced == PCONC_PER);
+        total_ok += args[i].produced;
+    }
+    CHECK_TRUE(total_ok == PCONC_TOTAL);
+    CHECK_TRUE(lv_a32_load(&failures) == 0u);
+    CHECK_TRUE(lv_pool_in_use(p) == PCONC_TOTAL);
+
+    /* 资源 id 精确：恰好 1..4000 各一次（没有 double issue，没有越界，没有漏发） */
+    (void)memset(seen, 0, sizeof seen);
+    for (i = 0u; i < PCONC_THREADS; ++i) {
+        uint32_t k;
+
+        for (k = 0u; k < args[i].produced; ++k) {
+            uint64_t rid = args[i].hs[k].resource_id;
+
+            if (rid == 0u || rid > (uint64_t)PCONC_TOTAL) {
+                oor += 1u;
+            } else if (seen[rid] != 0u) {
+                dup += 1u;
+            } else {
+                seen[rid] = 1u;
+            }
+        }
+    }
+    for (i = 1u; i <= PCONC_TOTAL; ++i) {
+        if (seen[i] == 0u) {
+            missing += 1u;
+        }
+    }
+    CHECK_TRUE(oor == 0u);
+    CHECK_TRUE(dup == 0u);
+    CHECK_TRUE(missing == 0u);
+
+    /* ---- 阶段 2：并发 validate（只验不取，不消耗句柄） ---- */
+    made = pool_conc_run(t, args, PCONC_THREADS, &go, pool_conc_validate_worker);
+    CHECK_TRUE(made == PCONC_THREADS);
+    CHECK_TRUE(lv_a32_load(&failures) == 0u);
+    CHECK_TRUE(lv_pool_in_use(p) == PCONC_TOTAL);
+
+    /* ---- 阶段 3：并发 release，之后 in_use 必须归零 ---- */
+    made = pool_conc_run(t, args, PCONC_THREADS, &go, pool_conc_release_worker);
+    CHECK_TRUE(made == PCONC_THREADS);
+    CHECK_TRUE(lv_a32_load(&failures) == 0u);
+    CHECK_TRUE(lv_pool_in_use(p) == 0u);
+
+    /* ---- 阶段 4：顺序重取满容量（并发释放的槽位被全局复用，不出现分片假满） ---- */
+    for (i = 0u; i < PCONC_TOTAL; ++i) {
+        CHECK_OK(lv_pool_acquire(p, 1u, &all[i]));
+    }
+    CHECK_TRUE(lv_pool_in_use(p) == PCONC_TOTAL);
+    {
+        lv_handle extra;
+
+        CHECK_ERR(lv_pool_acquire(p, 1u, &extra), E_POOL_FULL); /* 容量精确 */
+    }
+    CHECK_TRUE(lv_pool_in_use(p) == PCONC_TOTAL);
+    for (i = 0u; i < PCONC_TOTAL; ++i) {
+        CHECK_OK(lv_pool_validate(p, &all[i]));
+        CHECK_OK(lv_pool_release(p, &all[i]));
+    }
+    CHECK_TRUE(lv_pool_in_use(p) == 0u);
+
+    lv_pool_destroy(p);
+    lv_arena_destroy(a);
+}
+
+/* ---------- 判据 5：并发 declare_type（全局 64 条上限 + 同值幂等） ---------- */
+
+#define PDECL_PER_THREAD 8u
+#define PDECL_TOTAL      (PCONC_THREADS * PDECL_PER_THREAD) /* 64 = 全局上限 */
+
+typedef struct {
+    lv_pool       *p;
+    lv_atomic_u32 *go;
+    lv_atomic_u32 *ok;
+    lv_atomic_u32 *failures;
+    uint32_t       tid;
+} pool_decl_arg;
+
+static void *pool_decl_worker(void *v)
+{
+    pool_decl_arg *a = (pool_decl_arg *)v;
+    uint32_t k;
+
+    pool_gate_wait(a->go);
+    for (k = 0u; k < PDECL_PER_THREAD; ++k) {
+        uint32_t type = 100u + a->tid * PDECL_PER_THREAD + k;
+
+        if (lv_pool_declare_type(a->p, type, true, true, true) == LV_OK) {
+            (void)lv_a32_add(a->ok, 1u);
+        } else {
+            (void)lv_a32_add(a->failures, 1u);
+        }
+        /* 同值重复声明幂等：并发下也必须放行（不得变成"第二个人报错"） */
+        if (lv_pool_declare_type(a->p, type, true, true, true) != LV_OK) {
+            (void)lv_a32_add(a->failures, 1u);
+        }
+        /* 异值重声明必须 E_TYPE_MISMATCH（身份只绑定一次） */
+        if (lv_pool_declare_type(a->p, type, false, false, false) != E_TYPE_MISMATCH) {
+            (void)lv_a32_add(a->failures, 1u);
+        }
+    }
+    return NULL;
+}
+
+static void test_pool_concurrent_declare_exact_capacity(void)
+{
+    lv_arena *a = make_arena(1024u * 1024u);
+    lv_pool *p;
+    pthread_t t[PCONC_THREADS];
+    pool_decl_arg args[PCONC_THREADS];
+    lv_atomic_u32 go;
+    lv_atomic_u32 ok;
+    lv_atomic_u32 failures;
+    lv_handle h;
+    uint32_t made = 0u;
+    uint32_t type;
+    uint32_t i;
+
+    if (a == NULL) {
+        return;
+    }
+    p = make_pool(a, PDECL_TOTAL, 7u);
+    if (p == NULL) {
+        lv_arena_destroy(a);
+        return;
+    }
+    lv_a32_init(&go, 0u);
+    lv_a32_init(&ok, 0u);
+    lv_a32_init(&failures, 0u);
+    (void)memset(args, 0, sizeof args);
+    for (i = 0u; i < PCONC_THREADS; ++i) {
+        args[i].p = p;
+        args[i].go = &go;
+        args[i].ok = &ok;
+        args[i].failures = &failures;
+        args[i].tid = i;
+    }
+    for (i = 0u; i < PCONC_THREADS; ++i) {
+        if (pthread_create(&t[i], NULL, pool_decl_worker, &args[i]) != 0) {
+            break;
+        }
+        made += 1u;
+    }
+    CHECK_TRUE(made == PCONC_THREADS);
+    lv_a32_store(&go, 1u);
+    for (i = 0u; i < made; ++i) {
+        (void)pthread_join(t[i], NULL);
+    }
+
+    /* 64 条声明精确：成功数 = 64（不是"最多 64"），失败数 = 0 */
+    CHECK_TRUE(lv_a32_load(&ok) == PDECL_TOTAL);
+    CHECK_TRUE(lv_a32_load(&failures) == 0u);
+    for (i = 0u; i < PDECL_TOTAL; ++i) {
+        type = 100u + i;
+        CHECK_TRUE(lv_pool_is_poolable(p, type) == TRI_LEGAL);
+    }
+    /* 第 65 条：E_ARENA_FULL（全局上限，不是每片 64*8=512） */
+    CHECK_ERR(lv_pool_declare_type(p, 5000u, true, true, true), E_ARENA_FULL);
+    CHECK_TRUE(lv_pool_is_poolable(p, 5000u) == TRI_UNDECIDABLE);
+
+    /* 声明并发正确后，每类型各取一个资源（跨类型分片） */
+    for (i = 0u; i < PDECL_TOTAL; ++i) {
+        CHECK_OK(lv_pool_acquire(p, 100u + i, &h));
+    }
+    CHECK_TRUE(lv_pool_in_use(p) == PDECL_TOTAL);
+    lv_pool_destroy(p);
+    CHECK_TRUE(lv_pool_in_use(p) == 0u);
+    lv_arena_destroy(a);
+}
+
 int main(void)
 {
     test_create_bounds_and_queries();
@@ -914,6 +1239,8 @@ int main(void)
     test_no_alloc_hot_path();
     test_max_capacity_boundary();
     test_many_cycles();
+    test_pool_concurrent_acquire_release_exact();
+    test_pool_concurrent_declare_exact_capacity();
 
     if (g_failures == 0u) {
         (void)printf("test_pool: %u checks passed\n", g_checks);

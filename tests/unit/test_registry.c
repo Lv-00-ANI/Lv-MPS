@@ -15,11 +15,17 @@
  * 判据来源：audit/domain-registry.md 的转移闭集表与「终止态」说明（逐行抄录，
  * 不从 registry.c 复制 —— 实现与期望必须两个来源，否则测的是自己）。
  */
+#ifndef _POSIX_C_SOURCE
+#define _POSIX_C_SOURCE 200809L
+#endif
+
+#include <pthread.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 
 #include "kernel/registry.h"
+#include "kernel/sync.h"
 
 /* ---------- 记账 ---------- */
 
@@ -1199,6 +1205,456 @@ static void test_required_negative_expectations_are_false(void)
     }
 }
 
+
+/* ======================================================================
+ * T2 并发测试（D-025 分片所有权模型 / 8 分片 + 每片锁 / 方案 A 原子总数）
+ *
+ * 三条判据（派单「必须有的并发测试」1..3）：
+ *   1. N 线程各登记 M 个不同 id -> 总数必须**精确**等于 N*M（不是"接近"）；
+ *   2. N 线程对**同一 id** 竞争登记 -> **恰好 1 个成功**，其余 E_TYPE_MISMATCH；
+ *   3. 并发 insert/lookup/transition/end 混合 -> 最终 active_count 与真实状态一致
+ *      （方案 A 的语义：单条原子 load 的线性化点上精确）。
+ *
+ * 反脆弱纪律（沿用 test_sync.c / test_handle.c）：每个等待都有迭代上限，
+ * 实现坏掉时报 FAIL，不挂死；测试只在主线程建/拆 registry，工作线程只调 API。
+ * ====================================================================== */
+
+#define CONC_THREADS        8u
+#define CONC_IDS_PER_THREAD 100u
+#define CONC_TOTAL_IDS      (CONC_THREADS * CONC_IDS_PER_THREAD)
+#define CONC_SPIN_BUDGET    200000000u
+
+/* 同时起跑的门：有上限自旋，实现坏掉时报 FAIL，不挂死。 */
+static void gate_wait(const lv_atomic_u32 *go)
+{
+    uint32_t i;
+
+    for (i = 0u; i < CONC_SPIN_BUDGET; ++i) {
+        if (lv_a32_load(go) != 0u) {
+            return;
+        }
+    }
+}
+
+/* 并发 id：唯一、长度 < 64。本轮实测：'r<tid>-<i>' 的 FNV-1a 低位在 8 个分片上
+ * 恰好各 100 个（见 audit/report-T2.md §2），故并发测试不是"撞运气的分布"。 */
+static void conc_id(char *buf, size_t cap, uint32_t tid, uint32_t i)
+{
+    (void)snprintf(buf, cap, "r%u-%u", (unsigned)tid, (unsigned)i);
+}
+
+/* ---------- 判据 1：N 线程各登记 M 个不同 id，总数精确 = N*M ---------- */
+
+typedef struct {
+    lv_registry   *r;
+    lv_atomic_u32 *go;
+    lv_atomic_u32 *failures;
+    uint32_t       tid;
+    uint32_t       ok; /* 仅本线程写；join 后读（无数据竞争） */
+} conc_insert_arg;
+
+static void *conc_insert_worker(void *v)
+{
+    conc_insert_arg *a = (conc_insert_arg *)v;
+    char id[32];
+    uint32_t i;
+
+    gate_wait(a->go);
+    for (i = 0u; i < CONC_IDS_PER_THREAD; ++i) {
+        conc_id(id, sizeof id, a->tid, i);
+        if (lv_reg_insert(a->r, id, a->tid + 1u) == LV_OK) {
+            a->ok += 1u;
+        } else {
+            (void)lv_a32_add(a->failures, 1u);
+        }
+    }
+    return NULL;
+}
+
+static void test_reg_concurrent_insert_exact_total(void)
+{
+    pthread_t t[CONC_THREADS];
+    conc_insert_arg args[CONC_THREADS];
+    lv_atomic_u32 go;
+    lv_atomic_u32 failures;
+    lv_registry *r;
+    uint32_t made = 0u;
+    uint32_t ok_total = 0u;
+    uint32_t missing = 0u;
+    uint32_t i;
+
+    lv_arena_reset(g_arena);
+    /* 容量取**精确总数**：既不许少登记，也不许超额登记（两个方向都由精确断言钉住）。 */
+    r = lv_reg_create(g_arena, CONC_TOTAL_IDS);
+    CHECK_TRUE(r != NULL);
+    if (r == NULL) {
+        return;
+    }
+    lv_a32_init(&go, 0u);
+    lv_a32_init(&failures, 0u);
+    (void)memset(args, 0, sizeof args);
+    for (i = 0u; i < CONC_THREADS; ++i) {
+        args[i].r = r;
+        args[i].go = &go;
+        args[i].failures = &failures;
+        args[i].tid = i;
+    }
+    for (i = 0u; i < CONC_THREADS; ++i) {
+        if (pthread_create(&t[i], NULL, conc_insert_worker, &args[i]) != 0) {
+            break;
+        }
+        made += 1u;
+    }
+    CHECK_TRUE(made == CONC_THREADS);
+    lv_a32_store(&go, 1u); /* 同时起跑 */
+    for (i = 0u; i < made; ++i) {
+        (void)pthread_join(t[i], NULL);
+    }
+
+    for (i = 0u; i < CONC_THREADS; ++i) {
+        CHECK_U32_EQ(args[i].ok, CONC_IDS_PER_THREAD);
+        ok_total += args[i].ok;
+    }
+    /* 精确判据：成功数 = 800（一条不多、一条不少） */
+    CHECK_U32_EQ(ok_total, CONC_TOTAL_IDS);
+    CHECK_U32_EQ(lv_a32_load(&failures), 0u);
+    CHECK_U32_EQ(lv_reg_active_count(r), 0u); /* 全部 CREATED，都不是可服务态 */
+
+    /* 逐条复核：800 个 id 全部可查（登记项没有互相覆盖/丢失） */
+    for (i = 0u; i < CONC_THREADS; ++i) {
+        uint32_t k;
+
+        for (k = 0u; k < CONC_IDS_PER_THREAD; ++k) {
+            char id[32];
+
+            conc_id(id, sizeof id, i, k);
+            if (lv_reg_lookup(r, id, NULL, NULL) != LV_OK) {
+                missing += 1u;
+            }
+        }
+    }
+    CHECK_U32_EQ(missing, 0u);
+
+    /* 容量精确：再登记一个必须 E_ARENA_FULL（不是假满，也不是超额接受） */
+    CHECK_ERR_EQ(lv_reg_insert(r, "overflow-probe", 1u), E_ARENA_FULL);
+    /* 释放一个槽位后必须能**跨分片**复用它：新 id 的哈希分片通常与旧 id 不同，
+     * 只有"全局槽位供给"才能让这次登记成功（分片各留空闲链会在这里假满）。 */
+    {
+        lv_end_record rec;
+
+        CHECK_ERR_EQ(lv_reg_end(r, "r0-0", END_RELEASE, &rec), LV_OK);
+        CHECK_ERR_EQ(lv_reg_insert(r, "overflow-probe", 1u), LV_OK);
+        CHECK_ERR_EQ(lv_reg_insert(r, "overflow-probe-2", 1u), E_ARENA_FULL);
+    }
+}
+
+/* ---------- 判据 2：N 线程对同一 id 竞争登记，恰好 1 个成功 ---------- */
+
+#define CONC_RACE_ROUNDS 25u
+
+typedef struct {
+    lv_registry   *r;
+    lv_atomic_u32 *go;
+    lv_atomic_u32 *ok;
+    lv_atomic_u32 *mismatch;
+    lv_atomic_u32 *failures;
+    const char    *id;
+    uint32_t       tid;
+    lv_err         result; /* 仅本线程写；join 后读 */
+} conc_race_arg;
+
+static void *conc_race_worker(void *v)
+{
+    conc_race_arg *a = (conc_race_arg *)v;
+    lv_err e;
+
+    gate_wait(a->go);
+    e = lv_reg_insert(a->r, a->id, a->tid + 1u);
+    a->result = e;
+    if (e == LV_OK) {
+        (void)lv_a32_add(a->ok, 1u);
+    } else if (e == E_TYPE_MISMATCH) {
+        (void)lv_a32_add(a->mismatch, 1u);
+    } else {
+        (void)lv_a32_add(a->failures, 1u);
+    }
+    return NULL;
+}
+
+static void test_reg_concurrent_same_id_exactly_one_winner(void)
+{
+    uint32_t round;
+
+    for (round = 0u; round < CONC_RACE_ROUNDS; ++round) {
+        pthread_t t[CONC_THREADS];
+        conc_race_arg args[CONC_THREADS];
+        lv_atomic_u32 go;
+        lv_atomic_u32 ok;
+        lv_atomic_u32 mismatch;
+        lv_atomic_u32 failures;
+        lv_registry *r;
+        char id[32];
+        lv_state st = ST__COUNT;
+        uint32_t ty = 0u;
+        uint32_t made = 0u;
+        uint32_t winner = UINT32_MAX;
+        uint32_t i;
+
+        lv_arena_reset(g_arena);
+        r = lv_reg_create(g_arena, CONC_THREADS);
+        CHECK_TRUE(r != NULL);
+        if (r == NULL) {
+            return;
+        }
+        (void)snprintf(id, sizeof id, "race-%u", (unsigned)round);
+        lv_a32_init(&go, 0u);
+        lv_a32_init(&ok, 0u);
+        lv_a32_init(&mismatch, 0u);
+        lv_a32_init(&failures, 0u);
+        (void)memset(args, 0, sizeof args);
+        for (i = 0u; i < CONC_THREADS; ++i) {
+            args[i].r = r;
+            args[i].go = &go;
+            args[i].ok = &ok;
+            args[i].mismatch = &mismatch;
+            args[i].failures = &failures;
+            args[i].id = id;
+            args[i].tid = i;
+            args[i].result = E_INTERNAL;
+        }
+        for (i = 0u; i < CONC_THREADS; ++i) {
+            if (pthread_create(&t[i], NULL, conc_race_worker, &args[i]) != 0) {
+                break;
+            }
+            made += 1u;
+        }
+        CHECK_TRUE(made == CONC_THREADS);
+        lv_a32_store(&go, 1u);
+        for (i = 0u; i < made; ++i) {
+            (void)pthread_join(t[i], NULL);
+        }
+
+        /* 精确判据：恰好 1 个 LV_OK、7 个 E_TYPE_MISMATCH、0 个其它错误 */
+        CHECK_U32_EQ(lv_a32_load(&ok), 1u);
+        CHECK_U32_EQ(lv_a32_load(&mismatch), CONC_THREADS - 1u);
+        CHECK_U32_EQ(lv_a32_load(&failures), 0u);
+        for (i = 0u; i < CONC_THREADS; ++i) {
+            if (args[i].result == LV_OK) {
+                CHECK_TRUE(winner == UINT32_MAX); /* 至多一个赢家 */
+                winner = i;
+            }
+        }
+        CHECK_TRUE(winner != UINT32_MAX);
+        /* 赢家的 type 必须被登记表保留（输家不得覆盖赢家的登记项） */
+        if (winner != UINT32_MAX) {
+            CHECK_ERR_EQ(lv_reg_lookup(r, id, &st, &ty), LV_OK);
+            CHECK_STATE_EQ(st, ST_CREATED);
+            CHECK_U32_EQ(ty, winner + 1u);
+        }
+        CHECK_U32_EQ(lv_reg_active_count(r), 0u);
+    }
+}
+
+/* ---------- 判据 3：并发混合操作后 active_count 与真实状态一致 ---------- */
+
+/* 每线程 200 个 id（48 -> 200 是在变异测试里逼出来的：非原子 active 计数的丢更新窗口
+ * 只有几条指令宽，144 次"进入可服务态"只能 4/5 撞出错误；600 次后稳定撞出。
+ * 这是"判别力优先于跑得快"，与 report-T1b §3 对 M2 的处置同法）。 */
+#define MIX_PER_THREAD 200u
+#define MIX_TOTAL      (CONC_THREADS * MIX_PER_THREAD)
+#define MIX_ACTIVE_PER_THREAD 75u /* 见下 mix_expect：mode1 的 50 个 + mode2 保留的 25 个 */
+#define MIX_ACTIVE_TOTAL (CONC_THREADS * MIX_ACTIVE_PER_THREAD)
+#define MIX_ENDED_PER_THREAD 25u /* mode2 中 (i/4)%2==0 的 25 个被 END 移除 */
+
+/* 本线程第 i 个 id 在全部操作后的期望：(是否存在, 状态)。
+ *   模式 0（i%4==0）：CREATED->LOADING->READY->RUNNING->DRAINING->DRAINED（存在、不可服务）
+ *   模式 1（i%4==1）：...->READY->RUNNING（存在、可服务）
+ *   模式 2（i%4==2）：...->READY；其中 (i/4)%2==0 的 25 个被 END 移除（不存在），其余 25 个可服务
+ *   模式 3（i%4==3）：CREATED->LOADING->FAILED（存在、不可服务） */
+static void mix_expect(uint32_t i, bool *present_out, lv_state *state_out)
+{
+    uint32_t mode = i % 4u;
+
+    if (mode == 0u) {
+        *present_out = true;
+        *state_out = ST_DRAINED;
+    } else if (mode == 1u) {
+        *present_out = true;
+        *state_out = ST_RUNNING;
+    } else if (mode == 2u) {
+        *present_out = ((i / 4u) % 2u) != 0u;
+        *state_out = ST_READY;
+    } else {
+        *present_out = true;
+        *state_out = ST_FAILED;
+    }
+}
+
+typedef struct {
+    lv_registry   *r;
+    lv_atomic_u32 *go;
+    lv_atomic_u32 *failures;
+    uint32_t       tid;
+    uint32_t       active; /* 本线程最终可服务实例数；join 后读 */
+} conc_mix_arg;
+
+static void mix_fail(lv_atomic_u32 *failures)
+{
+    (void)lv_a32_add(failures, 1u);
+}
+
+static void *conc_mix_worker(void *v)
+{
+    conc_mix_arg *a = (conc_mix_arg *)v;
+    uint32_t i;
+
+    gate_wait(a->go);
+    for (i = 0u; i < MIX_PER_THREAD; ++i) {
+        char id[32];
+        uint32_t mode = i % 4u;
+        lv_state st = ST__COUNT;
+        bool present = false;
+        lv_state expect_st = ST__COUNT;
+
+        conc_id(id, sizeof id, a->tid, i);
+        if (lv_reg_insert(a->r, id, 1u) != LV_OK) {
+            mix_fail(a->failures);
+            continue;
+        }
+        /* 并发 lookup：别的线程在别处 insert/end，本 id 只有本线程操作 -> 结果确定 */
+        if (lv_reg_lookup(a->r, id, &st, NULL) != LV_OK || st != ST_CREATED) {
+            mix_fail(a->failures);
+        }
+        if (mode == 3u) {
+            if (lv_reg_transition(a->r, id, ST_LOADING) != LV_OK ||
+                lv_reg_transition(a->r, id, ST_FAILED) != LV_OK) {
+                mix_fail(a->failures);
+            }
+        } else {
+            if (lv_reg_transition(a->r, id, ST_LOADING) != LV_OK ||
+                lv_reg_transition(a->r, id, ST_READY) != LV_OK) {
+                mix_fail(a->failures);
+            }
+            if (mode == 0u) {
+                if (lv_reg_transition(a->r, id, ST_RUNNING) != LV_OK ||
+                    lv_reg_transition(a->r, id, ST_DRAINING) != LV_OK ||
+                    lv_reg_transition(a->r, id, ST_DRAINED) != LV_OK) {
+                    mix_fail(a->failures);
+                }
+            } else if (mode == 1u) {
+                if (lv_reg_transition(a->r, id, ST_RUNNING) != LV_OK) {
+                    mix_fail(a->failures);
+                }
+            } else { /* mode 2：一半 END 掉（与 insert 并发地删登记项） */
+                if (((i / 4u) % 2u) == 0u) {
+                    lv_end_record rec;
+
+                    if (lv_reg_end(a->r, id, END_RELEASE, &rec) != LV_OK) {
+                        mix_fail(a->failures);
+                    }
+                }
+            }
+        }
+        mix_expect(i, &present, &expect_st);
+        if (present) {
+            if (lv_reg_lookup(a->r, id, &st, NULL) != LV_OK || st != expect_st) {
+                mix_fail(a->failures);
+            }
+            if (expect_st == ST_READY || expect_st == ST_RUNNING) {
+                a->active += 1u;
+            }
+        } else if (lv_reg_lookup(a->r, id, NULL, NULL) != E_STALE_HANDLE) {
+            mix_fail(a->failures);
+        }
+    }
+    return NULL;
+}
+
+static void test_reg_concurrent_mixed_active_truth(void)
+{
+    pthread_t t[CONC_THREADS];
+    conc_mix_arg args[CONC_THREADS];
+    lv_atomic_u32 go;
+    lv_atomic_u32 failures;
+    lv_registry *r;
+    uint32_t made = 0u;
+    uint32_t expected_active = 0u;
+    uint32_t present = 0u;
+    uint32_t active_scan = 0u;
+    uint32_t mismatches = 0u;
+    uint32_t i;
+
+    lv_arena_reset(g_arena);
+    r = lv_reg_create(g_arena, MIX_TOTAL);
+    CHECK_TRUE(r != NULL);
+    if (r == NULL) {
+        return;
+    }
+    lv_a32_init(&go, 0u);
+    lv_a32_init(&failures, 0u);
+    (void)memset(args, 0, sizeof args);
+    for (i = 0u; i < CONC_THREADS; ++i) {
+        args[i].r = r;
+        args[i].go = &go;
+        args[i].failures = &failures;
+        args[i].tid = i;
+    }
+    for (i = 0u; i < CONC_THREADS; ++i) {
+        if (pthread_create(&t[i], NULL, conc_mix_worker, &args[i]) != 0) {
+            break;
+        }
+        made += 1u;
+    }
+    CHECK_TRUE(made == CONC_THREADS);
+    lv_a32_store(&go, 1u);
+    for (i = 0u; i < made; ++i) {
+        (void)pthread_join(t[i], NULL);
+    }
+
+    CHECK_U32_EQ(lv_a32_load(&failures), 0u);
+    for (i = 0u; i < CONC_THREADS; ++i) {
+        CHECK_U32_EQ(args[i].active, MIX_ACTIVE_PER_THREAD);
+        expected_active += args[i].active;
+    }
+    /* 判据（方案 A 语义）：并发混合操作结束后，active_count 必须等于真实可服务数 */
+    CHECK_U32_EQ(expected_active, MIX_ACTIVE_TOTAL);
+    CHECK_U32_EQ(lv_reg_active_count(r), expected_active);
+
+    /* 真值扫描：用公共 lookup 逐条复核（期望表 mix_expect 与实现无关，来自设计） */
+    for (i = 0u; i < CONC_THREADS; ++i) {
+        uint32_t k;
+
+        for (k = 0u; k < MIX_PER_THREAD; ++k) {
+            char id[32];
+            bool expect_present = false;
+            lv_state expect_st = ST__COUNT;
+            lv_state st = ST__COUNT;
+            lv_err e;
+
+            conc_id(id, sizeof id, i, k);
+            mix_expect(k, &expect_present, &expect_st);
+            e = lv_reg_lookup(r, id, &st, NULL);
+            if (expect_present) {
+                if (e != LV_OK || st != expect_st) {
+                    mismatches += 1u;
+                } else {
+                    present += 1u;
+                    if (expect_st == ST_READY || expect_st == ST_RUNNING) {
+                        active_scan += 1u;
+                    }
+                }
+            } else if (e != E_STALE_HANDLE) {
+                mismatches += 1u;
+            }
+        }
+    }
+    CHECK_U32_EQ(mismatches, 0u);
+    CHECK_U32_EQ(present, MIX_TOTAL - CONC_THREADS * MIX_ENDED_PER_THREAD);
+    /* 最终：active_count == 真实扫描值 == 设计期望值（三者一致才叫"与真实状态一致"） */
+    CHECK_U32_EQ(active_scan, MIX_ACTIVE_TOTAL);
+    CHECK_U32_EQ(lv_reg_active_count(r), active_scan);
+}
+
 /* ---------- main ---------- */
 
 int main(void)
@@ -1244,6 +1700,9 @@ int main(void)
     test_mg_classify_no_allocation_and_deterministic();
     test_state_names();
     test_end_kind_names();
+    test_reg_concurrent_insert_exact_total();
+    test_reg_concurrent_same_id_exactly_one_winner();
+    test_reg_concurrent_mixed_active_truth();
     test_required_negative_expectations_are_false();
 
     lv_arena_destroy(g_arena);

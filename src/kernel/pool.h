@@ -49,4 +49,12 @@ uint32_t lv_pool_in_use(const lv_pool *p);
 uint32_t lv_pool_capacity(const lv_pool *p);
 uint64_t lv_pool_epoch(const lv_pool *p);
 
+/* 并发契约（D-027）：
+ *   - 槽位按 resource_id 分 8 片，声明表按 type 分 8 片，每片一把锁
+ *   - **槽位不按 type 分片**：handle.type 不是有效性谓词（§7.3 只校验存在+epoch+gen），
+ *     按 type 选片会误杀合法句柄
+ *   - 所有接口线程安全；峰值持锁数 <= 1
+ *   - in_use 走原子总数（方案 A），单次调用精确
+ */
+
 #endif /* LV_MPS_POOL_H */

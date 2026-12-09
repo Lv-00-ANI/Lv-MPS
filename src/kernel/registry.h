@@ -74,4 +74,12 @@ lv_tri lv_mg_classify(const lv_module_group *mg,
 const char *lv_end_kind_name(lv_end_kind k);
 const char *lv_state_name(lv_state s);
 
+/* 并发契约（D-027，T2 后）：
+ *   - 按 id 哈希 8 分片，每片一把锁；同一 id 永远落同一分片
+ *   - 所有接口**线程安全**，可被任意线程并发调用
+ *   - 峰值持锁数 <= 1（无跨片双锁路径）
+ *   - active_count 走原子总数（方案 A）：单次调用精确，
+ *     但与分片的可见性不在同一时刻（外部观察者可能看到极短滞后）
+ */
+
 #endif /* LV_MPS_REGISTRY_H */
