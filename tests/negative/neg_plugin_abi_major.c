@@ -22,8 +22,8 @@ static lv_err abi2_call(lv_plugin_ctx *ctx, uint64_t op, uint64_t arg)
     (void)ctx; (void)op; (void)arg; return LV_OK;
 }
 
-/* 这个插件按 ABI 2 编写：只对主版本 2 暴露 vtable */
-static const lv_plugin_vtable g_abi2_vt = { "abi2.plugin", abi2_init, abi2_fini, abi2_call };
+/* 这个插件按 ABI 2 编写：vtable 自报 2.0，且只对主版本 2 暴露 vtable */
+static const lv_plugin_vtable g_abi2_vt = { 2u, 0u, "abi2.plugin", abi2_init, abi2_fini, abi2_call };
 
 static const lv_plugin_vtable *abi2_entry(uint32_t major, uint32_t minor)
 {

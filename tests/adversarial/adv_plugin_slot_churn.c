@@ -54,6 +54,8 @@ static lv_plugin_vtable make_vt(const char *id)
 {
     lv_plugin_vtable vt;
 
+    vt.abi_major = LV_PLUGIN_ABI_MAJOR; /* B8v U-2 / G76: vtable self-reports its ABI */
+    vt.abi_minor = LV_PLUGIN_ABI_MINOR;
     vt.id = id;
     vt.init = noop_init;
     vt.fini = noop_fini;

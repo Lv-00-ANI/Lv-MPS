@@ -43,7 +43,7 @@ static lv_err cb_call(lv_plugin_ctx *ctx, uint64_t op, uint64_t arg)
     ++g_call_calls;
     return g_call_rc;
 }
-static const lv_plugin_vtable g_vt = { "err_probe", cb_init, cb_fini, cb_call };
+static const lv_plugin_vtable g_vt = { LV_PLUGIN_ABI_MAJOR, LV_PLUGIN_ABI_MINOR, "err_probe", cb_init, cb_fini, cb_call };
 
 static lv_arena *g_arena;
 

@@ -17,9 +17,9 @@ static lv_err ok_call(lv_plugin_ctx *ctx, uint64_t op, uint64_t arg)
     (void)ctx; (void)op; (void)arg; return LV_OK;
 }
 
-static const lv_plugin_vtable g_vt_a = { "cap_a", ok_init, ok_fini, ok_call };
-static const lv_plugin_vtable g_vt_b = { "cap_b", ok_init, ok_fini, ok_call };
-static const lv_plugin_vtable g_vt_c = { "cap_c", ok_init, ok_fini, ok_call };
+static const lv_plugin_vtable g_vt_a = { LV_PLUGIN_ABI_MAJOR, LV_PLUGIN_ABI_MINOR, "cap_a", ok_init, ok_fini, ok_call };
+static const lv_plugin_vtable g_vt_b = { LV_PLUGIN_ABI_MAJOR, LV_PLUGIN_ABI_MINOR, "cap_b", ok_init, ok_fini, ok_call };
+static const lv_plugin_vtable g_vt_c = { LV_PLUGIN_ABI_MAJOR, LV_PLUGIN_ABI_MINOR, "cap_c", ok_init, ok_fini, ok_call };
 
 int main(void)
 {

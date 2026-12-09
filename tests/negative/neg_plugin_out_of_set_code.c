@@ -22,10 +22,10 @@ static lv_err p_call(lv_plugin_ctx *ctx, uint64_t op, uint64_t arg)
     (void)ctx; (void)op; (void)arg; return (lv_err)BOGUS_CALL;
 }
 
-static const lv_plugin_vtable g_vt = { "bogus", p_init, p_fini, p_call };
+static const lv_plugin_vtable g_vt = { LV_PLUGIN_ABI_MAJOR, LV_PLUGIN_ABI_MINOR, "bogus", p_init, p_fini, p_call };
 
 static lv_err good_init(lv_plugin_ctx *ctx) { (void)ctx; return LV_OK; }
-static const lv_plugin_vtable g_vt_good = { "bogus2", good_init, p_fini, p_call };
+static const lv_plugin_vtable g_vt_good = { LV_PLUGIN_ABI_MAJOR, LV_PLUGIN_ABI_MINOR, "bogus2", good_init, p_fini, p_call };
 
 int main(void)
 {
@@ -47,7 +47,13 @@ int main(void)
     if (lv_host_state(h, "bogus", &found) != PLUGIN_FAILED) {
         BAD("failing init did not end in FAILED");
     }
-    if (lv_host_unregister(h, "bogus") != LV_OK) { BAD("cleanup unregister failed"); }
+    /* B8v U-1 / G75：FAILED 不能直接注销；必须先 fini（这里同样验归一化后的失败态
+     * 走的是义务路径，不是静默丢弃路径） */
+    if (lv_host_unregister(h, "bogus") == LV_OK) {
+        BAD("FAILED unregister bypassed the required fini (U-1 regression)");
+    }
+    if (lv_host_fini(h, "bogus") != LV_OK) { BAD("fini from FAILED not reachable"); }
+    if (lv_host_unregister(h, "bogus") != LV_OK) { BAD("cleanup unregister after fini failed"); }
 
     /* call 侧同样归一化，且不改变生命周期态 */
     if (lv_host_register(h, &g_vt_good) != LV_OK) { BAD("register good failed"); }

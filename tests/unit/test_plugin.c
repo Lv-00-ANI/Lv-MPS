@@ -151,21 +151,21 @@ static lv_err other_call(lv_plugin_ctx *ctx, uint64_t op, uint64_t arg);
 
 /* ---------- vtable 表 ---------- */
 
-static const lv_plugin_vtable g_vt_probe  = { "probe",  probe_init,  probe_fini,  probe_call  };
-static const lv_plugin_vtable g_vt_other  = { "other",  other_init,  other_fini,  other_call  };
-static const lv_plugin_vtable g_vt_cap_a  = { "cap_a",  other_init,  other_fini,  other_call  };
-static const lv_plugin_vtable g_vt_cap_b  = { "cap_b",  other_init,  other_fini,  other_call  };
-static const lv_plugin_vtable g_vt_cap_c  = { "cap_c",  other_init,  other_fini,  other_call  };
+static const lv_plugin_vtable g_vt_probe  = { LV_PLUGIN_ABI_MAJOR, LV_PLUGIN_ABI_MINOR, "probe",  probe_init,  probe_fini,  probe_call  };
+static const lv_plugin_vtable g_vt_other  = { LV_PLUGIN_ABI_MAJOR, LV_PLUGIN_ABI_MINOR, "other",  other_init,  other_fini,  other_call  };
+static const lv_plugin_vtable g_vt_cap_a  = { LV_PLUGIN_ABI_MAJOR, LV_PLUGIN_ABI_MINOR, "cap_a",  other_init,  other_fini,  other_call  };
+static const lv_plugin_vtable g_vt_cap_b  = { LV_PLUGIN_ABI_MAJOR, LV_PLUGIN_ABI_MINOR, "cap_b",  other_init,  other_fini,  other_call  };
+static const lv_plugin_vtable g_vt_cap_c  = { LV_PLUGIN_ABI_MAJOR, LV_PLUGIN_ABI_MINOR, "cap_c",  other_init,  other_fini,  other_call  };
 
 /* 缺成员 / 缺 id 的 vtable：注册必须被拒 */
-static const lv_plugin_vtable g_vt_null_init = { "null_init", NULL,       other_fini, other_call };
-static const lv_plugin_vtable g_vt_null_fini = { "null_fini", other_init, NULL,       other_call };
-static const lv_plugin_vtable g_vt_null_call = { "null_call", other_init, other_fini, NULL       };
-static const lv_plugin_vtable g_vt_null_id   = { NULL,        other_init, other_fini, other_call };
+static const lv_plugin_vtable g_vt_null_init = { LV_PLUGIN_ABI_MAJOR, LV_PLUGIN_ABI_MINOR, "null_init", NULL,       other_fini, other_call };
+static const lv_plugin_vtable g_vt_null_fini = { LV_PLUGIN_ABI_MAJOR, LV_PLUGIN_ABI_MINOR, "null_fini", other_init, NULL,       other_call };
+static const lv_plugin_vtable g_vt_null_call = { LV_PLUGIN_ABI_MAJOR, LV_PLUGIN_ABI_MINOR, "null_call", other_init, other_fini, NULL       };
+static const lv_plugin_vtable g_vt_null_id   = { LV_PLUGIN_ABI_MAJOR, LV_PLUGIN_ABI_MINOR, NULL,        other_init, other_fini, other_call };
 
 /* 可改的 id 缓冲：验证注册时复制 id、63/64 字符边界 */
 static char g_id_buf[80];
-static const lv_plugin_vtable g_vt_mutable_id = { g_id_buf, other_init, other_fini, other_call };
+static const lv_plugin_vtable g_vt_mutable_id = { LV_PLUGIN_ABI_MAJOR, LV_PLUGIN_ABI_MINOR, g_id_buf, other_init, other_fini, other_call };
 
 static void set_id(char *buf, size_t len, char ch)
 {
@@ -385,10 +385,10 @@ static void test_register_rejects_invalid(void)
     CHECK_ERR_EQ(lv_host_register(h, &g_vt_null_id), E_INTERNAL);
     /* 空 id 不是身份 */
     CHECK_TRUE(h != NULL);
-    CHECK_ERR_EQ(lv_host_register(h, &(const lv_plugin_vtable){ "", other_init, other_fini, other_call }), E_INTERNAL);
+    CHECK_ERR_EQ(lv_host_register(h, &(const lv_plugin_vtable){ LV_PLUGIN_ABI_MAJOR, LV_PLUGIN_ABI_MINOR, "", other_init, other_fini, other_call }), E_INTERNAL);
     /* 64 字符 id 无法内联承载（63 + NUL 上限） */
     set_id(id64, 64u, 'x');
-    CHECK_ERR_EQ(lv_host_register(h, &(const lv_plugin_vtable){ id64, other_init, other_fini, other_call }), E_INTERNAL);
+    CHECK_ERR_EQ(lv_host_register(h, &(const lv_plugin_vtable){ LV_PLUGIN_ABI_MAJOR, LV_PLUGIN_ABI_MINOR, id64, other_init, other_fini, other_call }), E_INTERNAL);
     CHECK_U32_EQ(lv_host_count(h), 0u); /* 拒绝不留下登记项 */
     CHECK_TRI_EQ(lv_host_consistency(h), TRI_LEGAL);
 }
@@ -405,6 +405,29 @@ static void test_register_rejects_null_members(void)
     CHECK_U32_EQ(lv_host_count(h), 0u);
     /* 拒绝的码不得与「调用方编程错误」混用：三成员缺失属 ABI 契约不符 */
     CHECK_TRUE(lv_host_register(h, &g_vt_null_init) != E_INTERNAL);
+}
+
+static void test_register_version_gate(void)
+{
+    static const lv_plugin_vtable vt_abi2 =
+        { 2u, 0u, "abi2", other_init, other_fini, other_call };
+    static const lv_plugin_vtable vt_abi0 =
+        { 0u, 0u, "abi0", other_init, other_fini, other_call };
+    static const lv_plugin_vtable vt_newer =
+        { LV_PLUGIN_ABI_MAJOR, LV_PLUGIN_ABI_MINOR + 1u, "newer", other_init, other_fini, other_call };
+    lv_host *h = make_host(8u);
+
+    fx_reset();
+    CHECK_TRUE(h != NULL);
+    /* 注册门用**插件自报的版本**（B8v U-2 / G76）：主版本 2 必须被拒 */
+    CHECK_ERR_EQ(lv_host_register(h, &vt_abi2), E_TYPE_MISMATCH);
+    CHECK_ERR_EQ(lv_host_register(h, &vt_abi0), E_TYPE_MISMATCH);
+    /* 插件要求的次版本高于宿主：拒绝 */
+    CHECK_ERR_EQ(lv_host_register(h, &vt_newer), E_TYPE_MISMATCH);
+    CHECK_U32_EQ(lv_host_count(h), 0u);
+    /* 自报 1.0 的插件被接受：版本门不是一律拒绝 */
+    CHECK_ERR_EQ(lv_host_register(h, &g_vt_other), LV_OK);
+    CHECK_U32_EQ(lv_host_count(h), 1u);
 }
 
 static void test_register_happy_and_duplicate(void)
@@ -424,7 +447,7 @@ static void test_register_happy_and_duplicate(void)
     CHECK_TRUE(found == true);
     /* id 是身份：重复注册必须被拒，且不覆盖原登记项 */
     CHECK_ERR_EQ(lv_host_register(h, &g_vt_probe), E_TYPE_MISMATCH);
-    CHECK_ERR_EQ(lv_host_register(h, &(const lv_plugin_vtable){ "probe", other_init, other_fini, other_call }), E_TYPE_MISMATCH);
+    CHECK_ERR_EQ(lv_host_register(h, &(const lv_plugin_vtable){ LV_PLUGIN_ABI_MAJOR, LV_PLUGIN_ABI_MINOR, "probe", other_init, other_fini, other_call }), E_TYPE_MISMATCH);
     CHECK_U32_EQ(lv_host_count(h), 1u);
     CHECK_STATE_EQ(state_of(h, "probe", &found), PLUGIN_REGISTERED);
     CHECK_TRUE(found == true);
@@ -573,14 +596,19 @@ static void test_failed_init_path(void)
     CHECK_ERR_EQ(lv_host_init(h, "probe"), E_INTERNAL);
     CHECK_U32_EQ(g_fx.init_calls, 1u);
     CHECK_STATE_EQ(state_of(h, "probe", &found), PLUGIN_FAILED);
-    /* FAILED：init/fini/call 全部不可走（不可复活到服务态） */
+    /* FAILED：init / call 仍不可走（不可复活到服务态） */
     CHECK_ERR_EQ(lv_host_init(h, "probe"), E_NOT_READY);
-    CHECK_ERR_EQ(lv_host_fini(h, "probe"), E_NOT_READY);
     CHECK_ERR_EQ(lv_host_call(h, "probe", 1u, 1u), E_NOT_READY);
     CHECK_U32_EQ(g_fx.init_calls, 1u);
-    CHECK_U32_EQ(g_fx.fini_calls, 0u);
     CHECK_U32_EQ(g_fx.call_calls, 0u);
-    /* FAILED 的唯一出口是注销（清理入口，与 registry FAILED->DESTROYED 同构） */
+    /* B8v U-1 / G75：必须先 fini，直接注销被拒（partial effect 不得静默丢弃） */
+    CHECK_ERR_EQ(lv_host_unregister(h, "probe"), E_NOT_READY);
+    CHECK_U32_EQ(lv_host_count(h), 1u);
+    CHECK_STATE_EQ(state_of(h, "probe", &found), PLUGIN_FAILED);
+    /* 成功的 fini 清理 partial effect 并回到注册态 -> 可以注销 */
+    CHECK_ERR_EQ(lv_host_fini(h, "probe"), LV_OK);
+    CHECK_U32_EQ(g_fx.fini_calls, 1u);
+    CHECK_STATE_EQ(state_of(h, "probe", &found), PLUGIN_REGISTERED);
     CHECK_ERR_EQ(lv_host_unregister(h, "probe"), LV_OK);
     CHECK_U32_EQ(lv_host_count(h), 0u);
 }
@@ -597,11 +625,20 @@ static void test_failed_fini_path(void)
     CHECK_ERR_EQ(lv_host_init(h, "probe"), LV_OK);
     CHECK_ERR_EQ(lv_host_fini(h, "probe"), E_DRAINING);
     CHECK_STATE_EQ(state_of(h, "probe", &found), PLUGIN_FAILED);
-    /* 逆未完成：不得假装回到注册态（否则可静默注销掉未撤销的效果） */
+    /* 逆未完成：不得假装回到注册态，也不能直接注销 */
     CHECK_ERR_EQ(lv_host_init(h, "probe"), E_NOT_READY);
-    CHECK_ERR_EQ(lv_host_fini(h, "probe"), E_NOT_READY);
     CHECK_ERR_EQ(lv_host_call(h, "probe", 1u, 1u), E_NOT_READY);
-    CHECK_U32_EQ(g_fx.fini_calls, 1u);
+    CHECK_ERR_EQ(lv_host_unregister(h, "probe"), E_NOT_READY);
+    CHECK_U32_EQ(lv_host_count(h), 1u);
+    /* B8v U-1 / G75：FAILED 允许重试 fini（逆义务留了可达路径） */
+    CHECK_ERR_EQ(lv_host_fini(h, "probe"), E_DRAINING);
+    CHECK_U32_EQ(g_fx.fini_calls, 2u);
+    CHECK_STATE_EQ(state_of(h, "probe", &found), PLUGIN_FAILED);
+    CHECK_STATE_EQ(g_fx.state_in_fini, PLUGIN_FAILED); /* 回调期间仍是迁移前态 */
+    g_fx.fini_rc = LV_OK;
+    CHECK_ERR_EQ(lv_host_fini(h, "probe"), LV_OK);
+    CHECK_U32_EQ(g_fx.fini_calls, 3u);
+    CHECK_STATE_EQ(state_of(h, "probe", &found), PLUGIN_REGISTERED);
     CHECK_ERR_EQ(lv_host_unregister(h, "probe"), LV_OK);
 }
 
@@ -650,16 +687,17 @@ static void test_ops_x_states_exhaustive(void)
             if (h == NULL) {
                 continue;
             }
-            /* 期望由「状态机语义」写出，不抄实现表：
-             *   INIT 仅在 REGISTERED；FINI/CALL 仅在 READY；
-             *   UNREGISTER 在 REGISTERED 与 FAILED。 */
+            /* 期望由「状态机语义」写出，不抄实现表（B8v U-1/G75 新前置集）：
+             *   INIT 仅在 REGISTERED；FINI 在 READY 与 FAILED；CALL 仅在 READY；
+             *   UNREGISTER 仅在 REGISTERED（FAILED 必须先 fini）。 */
             switch (op) {
             case 0u: /* init */
                 expected = (st == (uint32_t)PLUGIN_REGISTERED) ? LV_OK : E_NOT_READY;
                 rc = lv_host_init(h, "probe");
                 break;
             case 1u: /* fini */
-                expected = (st == (uint32_t)PLUGIN_READY) ? LV_OK : E_NOT_READY;
+                expected = (st == (uint32_t)PLUGIN_READY || st == (uint32_t)PLUGIN_FAILED)
+                               ? LV_OK : E_NOT_READY;
                 rc = lv_host_fini(h, "probe");
                 break;
             case 2u: /* call */
@@ -667,7 +705,7 @@ static void test_ops_x_states_exhaustive(void)
                 rc = lv_host_call(h, "probe", 0u, 0u);
                 break;
             default: /* unregister */
-                expected = (st == (uint32_t)PLUGIN_READY) ? E_NOT_READY : LV_OK;
+                expected = (st == (uint32_t)PLUGIN_REGISTERED) ? LV_OK : E_NOT_READY;
                 rc = lv_host_unregister(h, "probe");
                 break;
             }
@@ -706,6 +744,10 @@ static void test_plugin_rc_normalization(void)
     g_fx.init_rc = (lv_err)7;
     CHECK_ERR_EQ(lv_host_init(h, "probe"), E_INTERNAL);
     CHECK_STATE_EQ(state_of(h, "probe", &found), PLUGIN_FAILED);
+    /* U-1/G75：FAILED 必须先 fini 才能注销 */
+    CHECK_ERR_EQ(lv_host_unregister(h, "probe"), E_NOT_READY);
+    g_fx.init_rc = LV_OK;
+    CHECK_ERR_EQ(lv_host_fini(h, "probe"), LV_OK);
     CHECK_ERR_EQ(lv_host_unregister(h, "probe"), LV_OK);
 
     /* call 返回闭集外值：归一化 E_INTERNAL，但不改变生命周期态 */
@@ -779,6 +821,11 @@ static void test_state_and_count(void)
 
     /* 计数含不可服务态（登记表口径，不是可服务口径） */
     CHECK_U32_EQ(lv_host_count(h), 3u);
+    /* U-1/G75：FAILED 不能直接注销；fini 后回到 REGISTERED 才可注销 */
+    CHECK_ERR_EQ(lv_host_unregister(h, "other"), E_NOT_READY);
+    CHECK_U32_EQ(lv_host_count(h), 3u);
+    g_fx2.init_rc = LV_OK;
+    CHECK_ERR_EQ(lv_host_fini(h, "other"), LV_OK);
     CHECK_ERR_EQ(lv_host_unregister(h, "other"), LV_OK);
     CHECK_U32_EQ(lv_host_count(h), 2u);
 
@@ -970,6 +1017,20 @@ static void test_required_negative_expectations_are_false(void)
     CHECK_TRUE(lv_host_unregister(h, "other") == E_NOT_READY);
     CHECK_STATE_EQ(state_of(h, "other", &found), PLUGIN_READY);
     CHECK_TRUE(found == true);
+    /* U-1/G75：FAILED 不能直接注销；fini 必须可达（负例 failed_unfini_unregister /
+     * failed_fini_unreachable） */
+    CHECK_ERR_EQ(lv_host_fini(h, "other"), LV_OK);
+    CHECK_ERR_EQ(lv_host_unregister(h, "other"), LV_OK);
+    g_fx2.init_rc = E_INTERNAL;
+    CHECK_ERR_EQ(lv_host_register(h, &g_vt_other), LV_OK);
+    CHECK_ERR_EQ(lv_host_init(h, "other"), E_INTERNAL);
+    CHECK_TRUE(lv_host_unregister(h, "other") == E_NOT_READY);
+    g_fx2.init_rc = LV_OK;
+    CHECK_TRUE(lv_host_fini(h, "other") == LV_OK);
+    CHECK_ERR_EQ(lv_host_unregister(h, "other"), LV_OK);
+    /* U-2/G76：自报 major-2 的 vtable 被注册门拒绝（负例 self_abi_mismatch） */
+    CHECK_TRUE(lv_host_register(h, &(const lv_plugin_vtable)
+        { 2u, 0u, "abi2", other_init, other_fini, other_call }) == E_TYPE_MISMATCH);
 }
 
 /* ---------- main ---------- */
@@ -989,6 +1050,7 @@ int main(void)
     test_create_arena_exhaustion();
     test_register_rejects_invalid();
     test_register_rejects_null_members();
+    test_register_version_gate();
     test_register_happy_and_duplicate();
     test_register_id_copy_semantics();
     test_register_capacity_full_and_slot_reuse();

@@ -1,11 +1,18 @@
 /* adv_plugin_lifecycle_gate_matrix.c -- B8v falsification: 4 ops x 3 states = 12 cells
  *
- * Claim under attack (B8-a / plugin.h:51-62): lifecycle timing is a total function of
- * (operation, current state): init only from REGISTERED, fini/call only from READY,
- * unregister only from REGISTERED/FAILED. A rejected operation must be E_NOT_READY,
- * must NOT invoke the plugin callback, and must NOT change the state or the count.
- * Covers: call-before-init, call-after-fini, unregister-without-fini, repeated init,
- * all phase combinations.
+ * Claim under attack (B8-a / plugin.h:51-73, after B8v U-1 / G75): lifecycle timing is a
+ * total function of (operation, current state):
+ *   init       only from REGISTERED;
+ *   fini       from READY and from FAILED (G75: the inverse must stay reachable even
+ *              when init or a previous fini failed, otherwise "init returns an error"
+ *              becomes a way to evade the inverse obligation);
+ *   call       only from READY;
+ *   unregister only from REGISTERED (READY = unfini'd service; FAILED = unfinished
+ *              inverse: both must be refused until a successful fini).
+ * A rejected operation must be E_NOT_READY, must NOT invoke the plugin callback, and
+ * must NOT change the state or the count.
+ * Covers: call-before-init, call-after-fini, unregister-before-fini (READY and FAILED),
+ * fini-from-FAILED, repeated init, all phase combinations.
  *
  * Independent oracle: expected code / post-state / callback count are derived from the
  * state-machine contract written below, not from src/plugin/host.c. Only public API used.
@@ -33,7 +40,7 @@ static lv_err probe_call(lv_plugin_ctx *ctx, uint64_t op, uint64_t arg)
     return g_call_rc;
 }
 
-static const lv_plugin_vtable g_vt = { "probe", probe_init, probe_fini, probe_call };
+static const lv_plugin_vtable g_vt = { LV_PLUGIN_ABI_MAJOR, LV_PLUGIN_ABI_MINOR, "probe", probe_init, probe_fini, probe_call };
 
 enum { PS_REGISTERED = 0, PS_READY = 1, PS_FAILED = 2 };
 enum { OP_INIT = 0, OP_FINI = 1, OP_CALL = 2, OP_UNREG = 3, OP__COUNT = 4 };
@@ -61,17 +68,22 @@ static void reset_counters(void)
     g_call_rc = LV_OK;
 }
 
-/* independent expectation: which operations are legal in which state */
+/* independent expectation: which operations are legal in which state (post-G75) */
 static int op_allowed(int state, int op)
 {
     if (op == OP_INIT) {
         return state == PS_REGISTERED;
     }
-    if (op == OP_FINI || op == OP_CALL) {
+    if (op == OP_FINI) {
+        /* B8v U-1 / G75: an unfinished inverse must remain retryable in FAILED */
+        return state == PS_READY || state == PS_FAILED;
+    }
+    if (op == OP_CALL) {
         return state == PS_READY;
     }
-    /* unregister: READY is the only state that must be refused (not fini'd yet) */
-    return state != PS_READY;
+    /* unregister: only REGISTERED. READY (service not inverted) and FAILED
+     * (inverse not completed) are both refused. */
+    return state == PS_REGISTERED;
 }
 
 static lv_err expected_rc(int state, int op)

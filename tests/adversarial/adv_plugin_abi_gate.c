@@ -47,10 +47,10 @@ static lv_err ok_call(lv_plugin_ctx *ctx, uint64_t op, uint64_t arg)
     return LV_OK;
 }
 
-static const lv_plugin_vtable g_vt = { "abi_probe", ok_init, ok_fini, ok_call };
-static const lv_plugin_vtable g_vt_null_init = { "abi_ni", NULL, ok_fini, ok_call };
-static const lv_plugin_vtable g_vt_null_fini = { "abi_nf", ok_init, NULL, ok_call };
-static const lv_plugin_vtable g_vt_null_call = { "abi_nc", ok_init, ok_fini, NULL };
+static const lv_plugin_vtable g_vt = { LV_PLUGIN_ABI_MAJOR, LV_PLUGIN_ABI_MINOR, "abi_probe", ok_init, ok_fini, ok_call };
+static const lv_plugin_vtable g_vt_null_init = { LV_PLUGIN_ABI_MAJOR, LV_PLUGIN_ABI_MINOR, "abi_ni", NULL, ok_fini, ok_call };
+static const lv_plugin_vtable g_vt_null_fini = { LV_PLUGIN_ABI_MAJOR, LV_PLUGIN_ABI_MINOR, "abi_nf", ok_init, NULL, ok_call };
+static const lv_plugin_vtable g_vt_null_call = { LV_PLUGIN_ABI_MAJOR, LV_PLUGIN_ABI_MINOR, "abi_nc", ok_init, ok_fini, NULL };
 
 /* the entry handshake from plugin.h: the plugin refuses to hand out a vtable unless
  * the host speaks exactly the ABI it was built for. */

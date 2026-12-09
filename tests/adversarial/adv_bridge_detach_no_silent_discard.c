@@ -9,11 +9,11 @@
  * Part 1 (strict language side, the claimed contract): leak patterns across handles and
  * languages; detach must be E_NOT_READY with zero language detach/release calls, the
  * language-side counts must be unchanged, and the bridge must remain usable afterwards.
- * Part 2 (lenient language side): a language whose release accepts a mismatched handle
- * lets the bridge bookkeeping reach zero while a real reference remains - detach returns
- * LV_OK and drops it. That is the conditional counterexample reported as the limit of
- * the claim (registered boundary G72 / G-B8b-5: per-handle pairing is a language-side
- * obligation).
+ * Part 2 (lenient language side): a language whose release accepts a mismatched handle.
+ * After 裁定 U-3 (per-(lang,handle) accounting, bridge.h:51-67) this attack is CLOSED:
+ * the bridge refuses the mismatched out itself (no book entry for that handle) and detach
+ * stays E_NOT_READY. The attack construction is unchanged; only the expected values are
+ * updated per the adjudication (审计留痕：期望值可改、攻击构造不可改).
  */
 #include "bridge/bridge.h"
 #include "lv_mps.h"
@@ -224,7 +224,9 @@ int main(void)
     ADV(lv_bridge_detach(b, "python") == LV_OK);
     ADV(total_refs() == 0u);
 
-    /* ================= Part 2: lenient language side (conditional counterexample) === */
+    /* ============ Part 2: lenient language side, after U-3 (per-handle books) ==========
+     * Attack construction unchanged (in h0, out h1 with a language that accepts any
+     * handle); expected values updated per 裁定 U-3. */
     reset();
     g_lenient = 1;
     b = lv_bridge_create(g_arena, 2u);
@@ -237,18 +239,32 @@ int main(void)
     ADV(lv_bridge_attach(b, "python") == LV_OK);
     /* real reference is taken on h0 ... */
     ADV(lv_bridge_transfer_in(b, "python", &g_h[0]) == LV_OK);
-    /* ... but the out call names a different handle and the language says OK anyway */
-    ADV(lv_bridge_transfer_out(b, "python", &g_h[1]) == LV_OK);
-    /* the bridge now believes zero outstanding; detach succeeds ... */
-    ADV(lv_bridge_detach(b, "python") == LV_OK);
-    ADV(g_detach_calls == 1u);
-    /* ... while h0 is still referenced. Silent discard. */
+    {
+        unsigned release_before = g_release_calls;
+        /* ... and the out call names a different handle. U-3: the bridge refuses it
+         * itself because (python, h1) has no book entry - it does not delegate the
+         * pairing check to the (lenient) language side. */
+        ADV(lv_bridge_transfer_out(b, "python", &g_h[1]) == E_STALE_HANDLE);
+        ADV(g_release_calls == release_before);
+    }
+    /* detach must stay refused: h0's real reference is still outstanding */
+    ADV(lv_bridge_detach(b, "python") == E_NOT_READY);
+    ADV(g_detach_calls == 0u);
     ADV(stub_refcount(&g_h[0]) == 1u);
     ADV(total_refs() == 1u);
+    /* paired out closes the bridge-side book, exactly as with the strict language side.
+     * The lenient stub never decrements its own counter (by construction), so the
+     * language-side book stays at 1; what matters here is that the bridge accounting is
+     * per (lang,handle) and detach is decided on the bridge book. */
+    ADV(lv_bridge_transfer_out(b, "python", &g_h[0]) == LV_OK);
+    ADV(g_release_calls == 1u);
+    ADV(lv_bridge_detach(b, "python") == LV_OK);
+    ADV(g_detach_calls == 1u);
 
     lv_arena_destroy(g_arena);
-    (void)printf("ADV PASS: detach refuses outstanding refs without silent release (strict); "
-                 "lenient language side lets a real ref be silently dropped, %d checks\n",
+    (void)printf("ADV PASS: detach refuses outstanding refs without silent release, strict and "
+                 "lenient language side (U-3 per-handle books closed the silent leak), "
+                 "%d checks\n",
                  g_checks);
     return g_bad == 0 ? 0 : 1;
 }

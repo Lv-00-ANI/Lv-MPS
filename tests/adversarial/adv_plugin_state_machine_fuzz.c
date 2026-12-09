@@ -1,9 +1,17 @@
 /* adv_plugin_state_machine_fuzz.c -- B8v falsification: randomized state-machine differential
  *
- * Claim under attack (plugin.h:64-69; B8-a claim rows 3/5 and the 4x3 transition table):
- * the host is exactly the 3-state machine REGISTERED/READY/FAILED with the 4 operations
- * INIT/FINI/CALL/UNREGISTER, no hidden branch, no hidden state; a plugin id is an identity
- * and a plugin's callback returning LV_OK always performs the documented transition.
+ * Claim under attack (plugin.h:64-79; B8-a claim rows 3/5 and the 4x3 transition table,
+ * after B8v U-1 / G75): the host is exactly the 3-state machine REGISTERED/READY/FAILED
+ * with the 4 operations INIT/FINI/CALL/UNREGISTER, no hidden branch, no hidden state;
+ * a plugin id is an identity and a plugin's callback returning LV_OK always performs the
+ * documented transition.
+ *
+ * Reachability note: all callbacks in this fuzz return LV_OK, so the random walk only
+ * reaches {absent, REGISTERED, READY}; the new FAILED edges (fini-from-FAILED allowed,
+ * unregister-from-FAILED refused) are deliberately not reachable here and are covered by
+ * the deterministic probes adv_plugin_lifecycle_gate_matrix / adv_plugin_failed_cleanup_bypass.
+ * The oracle below is still written against the post-G75 contract so that the reachable
+ * expectations stay a faithful subset of it.
  *
  * Independent oracle: this file re-derives the expected answer and the expected post-state
  * for every operation from the state-machine text (not from src/plugin/host.c), drives
@@ -163,7 +171,7 @@ int main(void)
     }
     for (i = 0u; i < NIDS; ++i) {
         (void)snprintf(g_ids[i], sizeof g_ids[i], "f%u", i);
-        g_vts[i] = (lv_plugin_vtable){ g_ids[i], noop_init, noop_fini, noop_call };
+        g_vts[i] = (lv_plugin_vtable){ LV_PLUGIN_ABI_MAJOR, LV_PLUGIN_ABI_MINOR, g_ids[i], noop_init, noop_fini, noop_call };
         g_model[i] = M_NONE;
     }
 

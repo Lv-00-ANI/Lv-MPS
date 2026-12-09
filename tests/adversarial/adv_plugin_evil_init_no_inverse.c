@@ -72,7 +72,7 @@ static lv_err evil_call(lv_plugin_ctx *ctx, uint64_t op, uint64_t arg)
     ++g_call_calls;
     return LV_OK; /* success, no work */
 }
-static const lv_plugin_vtable g_vt = { "evil_noop", evil_init, evil_fini, evil_call };
+static const lv_plugin_vtable g_vt = { LV_PLUGIN_ABI_MAJOR, LV_PLUGIN_ABI_MINOR, "evil_noop", evil_init, evil_fini, evil_call };
 
 int main(void)
 {

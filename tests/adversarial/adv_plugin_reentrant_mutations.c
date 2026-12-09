@@ -102,8 +102,8 @@ static lv_err other_call(lv_plugin_ctx *ctx, uint64_t op, uint64_t arg)
     return LV_OK;
 }
 
-static const lv_plugin_vtable g_self_vt = { "probe", self_init, self_fini, self_call };
-static const lv_plugin_vtable g_other_vt = { "other", other_init, other_fini, other_call };
+static const lv_plugin_vtable g_self_vt = { LV_PLUGIN_ABI_MAJOR, LV_PLUGIN_ABI_MINOR, "probe", self_init, self_fini, self_call };
+static const lv_plugin_vtable g_other_vt = { LV_PLUGIN_ABI_MAJOR, LV_PLUGIN_ABI_MINOR, "other", other_init, other_fini, other_call };
 
 static void reset_observed(void)
 {

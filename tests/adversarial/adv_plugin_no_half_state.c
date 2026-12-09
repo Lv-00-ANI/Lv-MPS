@@ -111,8 +111,8 @@ static lv_err q_call(lv_plugin_ctx *ctx, uint64_t op, uint64_t arg)
     return LV_OK;
 }
 
-static const lv_plugin_vtable g_p_vt = { "p", p_init, p_fini, p_call };
-static const lv_plugin_vtable g_q_vt = { "q", q_init, q_fini, q_call };
+static const lv_plugin_vtable g_p_vt = { LV_PLUGIN_ABI_MAJOR, LV_PLUGIN_ABI_MINOR, "p", p_init, p_fini, p_call };
+static const lv_plugin_vtable g_q_vt = { LV_PLUGIN_ABI_MAJOR, LV_PLUGIN_ABI_MINOR, "q", q_init, q_fini, q_call };
 
 static void reset_observers(void)
 {
@@ -190,9 +190,18 @@ int main(void)
     ADV(lv_host_state(g_host, "p", &found) == PLUGIN_FAILED);
     ADV(found);
     ADV(lv_host_consistency(g_host) == TRI_LEGAL); /* false-green note: FAILED counts as legal */
+    /* B8v U-1 / G75: FAILED cannot be unregistered before fini; fini stays reachable
+     * and observes the pre-transition FAILED state (no half state during cleanup). */
+    ADV(lv_host_unregister(g_host, "p") == E_NOT_READY);
+    reset_observers();
+    ADV(lv_host_fini(g_host, "p") == LV_OK);
+    ADV(g_p_self_state_fini == PLUGIN_FAILED); /* pre-transition during cleanup fini */
+    ADV(g_p_self_found_fini == 1);
+    ADV(lv_host_state(g_host, "p", &found) == PLUGIN_REGISTERED);
+    ADV(found);
     ADV(lv_host_unregister(g_host, "p") == LV_OK);
 
-    /* ---------- 4. failed fini edge ---------- */
+    /* ---------- 4. failed fini edge: retry is reachable (G75), then cleanup ---------- */
     reset_observers();
     ADV(lv_host_register(g_host, &g_p_vt) == LV_OK);
     ADV(lv_host_init(g_host, "p") == LV_OK);
@@ -202,9 +211,25 @@ int main(void)
     ADV(lv_host_state(g_host, "p", &found) == PLUGIN_FAILED);
     ADV(found);
     ADV(lv_host_consistency(g_host) == TRI_LEGAL);
+    ADV(lv_host_unregister(g_host, "p") == E_NOT_READY); /* unfinished inverse: no discard */
+    reset_observers();
+    g_p_fini_rc = LV_OK; /* transient failure fixed */
+    ADV(lv_host_fini(g_host, "p") == LV_OK); /* retry from FAILED is legal */
+    ADV(g_p_self_state_fini == PLUGIN_FAILED); /* pre-transition during the retry */
+    ADV(lv_host_state(g_host, "p", &found) == PLUGIN_REGISTERED);
+    ADV(found);
     ADV(lv_host_unregister(g_host, "p") == LV_OK);
 
-    /* ---------- 5. every state value ever observed is inside the three-value closed set ---------- */
+    /* ---------- 5. every state value ever observed is inside the three-value closed set ----------
+     * B8v U-1 / G75 re-sync: the FAILED cleanup path resets the observers twice, so the
+     * slots from section 4 may hold the reset sentinel. Re-observe both callback-time
+     * values on one clean registration before the closed-set assertion (no coverage is
+     * removed: init-in-callback and fini-in-callback are observed again here). */
+    reset_observers();
+    ADV(lv_host_register(g_host, &g_p_vt) == LV_OK);
+    ADV(lv_host_init(g_host, "p") == LV_OK);
+    ADV(lv_host_fini(g_host, "p") == LV_OK);
+    ADV(lv_host_unregister(g_host, "p") == LV_OK);
     {
         const lv_plugin_state seen[2] = { g_p_self_state_init, g_p_self_state_fini };
         unsigned i;

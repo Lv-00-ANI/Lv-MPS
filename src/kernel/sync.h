@@ -11,14 +11,18 @@
 #define LV_MPS_SYNC_H
 
 #include "lv_mps.h"
+#include <stdatomic.h>
 
 /* ---------- 原子 u64（用于 epoch 计数器等） ---------- */
-typedef struct { volatile uint64_t v; } lv_atomic_u64;
-typedef struct { volatile uint32_t v; } lv_atomic_u32;
+/* 载体用 C11 _Atomic（B8v 序）：volatile 不是原子类型，对非原子对象做原子访问是 UB。
+ * 实现可以用 stdatomic 宏，也可以用 __atomic_* 内建（两者对 _Atomic 对象都合法）。 */
+typedef struct { _Atomic uint64_t v; } lv_atomic_u64;
+typedef struct { _Atomic uint32_t v; } lv_atomic_u32;
 
 void     lv_a64_init(lv_atomic_u64 *a, uint64_t v);
 uint64_t lv_a64_load(const lv_atomic_u64 *a);
 void     lv_a64_store(lv_atomic_u64 *a, uint64_t v);
+/* lv_a64_add / lv_a32_add / lv_a32_sub 返回**运算后的新值**（不是旧值，不是增量）。 */
 /* 返回旧值；失败（cas 不匹配）时返回当时读到的值，调用方需比对期望 */
 uint64_t lv_a64_cas(lv_atomic_u64 *a, uint64_t expected, uint64_t desired);
 uint64_t lv_a64_add(lv_atomic_u64 *a, uint64_t delta);
@@ -28,6 +32,8 @@ uint32_t lv_a32_load(const lv_atomic_u32 *a);
 void     lv_a32_store(lv_atomic_u32 *a, uint32_t v);
 uint32_t lv_a32_add(lv_atomic_u32 *a, uint32_t delta);
 uint32_t lv_a32_sub(lv_atomic_u32 *a, uint32_t delta);
+/* lv_a32_dec_to_zero：返回「本次减一是否使值为 0」。
+ * 语义关键：只有让值变成 0 的那一次返回 true，其它返回 false。 */
 bool     lv_a32_dec_to_zero(lv_atomic_u32 *a);
 
 /* ---------- 互斥量与读写锁 ---------- */
@@ -51,7 +57,9 @@ lv_tid lv_thread_id(void);
  * 这把「单写者」从纪律变成可执行检查。 */
 typedef struct { lv_tid owner; } lv_owner_guard;
 
-void lv_owner_bind(lv_owner_guard *g);      /* 绑定到当前线程 */
-bool lv_owner_check(const lv_owner_guard *g); /* 当前线程是否为 owner */
+/* 单写者断言。**check 失败不崩溃、返回 false**，由调用方决定处置（拒绝/记录/中止）。
+ * 为什么不崩溃：内核的崩溃域不能因为一个断言而整片失效（与 I2 同源）。 */
+void lv_owner_bind(lv_owner_guard *g);
+bool lv_owner_check(const lv_owner_guard *g);
 
 #endif /* LV_MPS_SYNC_H */

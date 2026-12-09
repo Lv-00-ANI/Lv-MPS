@@ -18,6 +18,7 @@
 #include "meta/handover.h"
 #include "meta/boot.h"
 #include "plugin/plugin.h"
+#include "kernel/sync.h"
 
 #include <stdio.h>
 

@@ -22,7 +22,7 @@ static lv_err other_call(lv_plugin_ctx *ctx, uint64_t op, uint64_t arg)
 {
     (void)ctx; (void)op; (void)arg; return LV_OK;
 }
-static const lv_plugin_vtable g_vt_other = { "other", other_init, other_fini, other_call };
+static const lv_plugin_vtable g_vt_other = { LV_PLUGIN_ABI_MAJOR, LV_PLUGIN_ABI_MINOR, "other", other_init, other_fini, other_call };
 
 static int g_ctx_ok;
 static int g_host_equals_arena;
@@ -47,7 +47,7 @@ static lv_err probe_call(lv_plugin_ctx *ctx, uint64_t op, uint64_t arg)
     g_re_unregister_rc = lv_host_unregister((lv_host *)ctx->host, "other");
     return LV_OK;
 }
-static const lv_plugin_vtable g_vt_probe = { "probe", probe_init, probe_fini, probe_call };
+static const lv_plugin_vtable g_vt_probe = { LV_PLUGIN_ABI_MAJOR, LV_PLUGIN_ABI_MINOR, "probe", probe_init, probe_fini, probe_call };
 
 int main(void)
 {

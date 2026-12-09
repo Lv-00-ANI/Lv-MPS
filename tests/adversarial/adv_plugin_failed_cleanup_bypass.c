@@ -1,25 +1,26 @@
-/* adv_plugin_failed_cleanup_bypass.c -- B8v falsification: can a plugin evade
- * "unregister without fini is refused" by failing?
+/* adv_plugin_failed_cleanup_bypass.c -- B8v U-1 / G75 REGRESSION PIN
  *
- * Claim under attack (plugin.h:61: "卸载 = fini + 注销。未 fini 就 unregister 必须被拒
- * (E_NOT_READY)"; B8-a claim row "未 fini 就 unregister 必须被拒"). The host's state
- * machine refuses unregister only in READY; FAILED (reached by a failing init OR a
- * failing fini) is a legal unregister state. A plugin therefore gets a cleanup path
- * that runs NO inverse at all.
+ * Claim under attack (plugin.h:65-73 "卸载 = fini + 注销; 未 fini 就 unregister 必须被拒",
+ * plus the G75 ruling "fini 的合法前置是 {READY, FAILED}"): a plugin must NOT be able to
+ * evade the inverse obligation by failing. Before G75 the host had exactly that hole:
+ *   init allocates + returns E_INTERNAL  ->  FAILED
+ *   fini was unreachable (E_NOT_READY)   ->  inverse never ran
+ *   unregister succeeded (LV_OK)         ->  partial effect silently discarded
+ * The ruling closes it: FAILED must be fini-able, and unregister in FAILED (before fini)
+ * must be refused.
  *
- * Counterexample construction:
- *   A. init allocates a resource and then returns E_INTERNAL  -> FAILED
- *      -> fini is refused (E_NOT_READY) and never runs
- *      -> unregister succeeds (LV_OK): the partial effect is silently discarded.
- *   B. init succeeds, fini fails transiently (E_DRAINING)    -> FAILED
- *      -> fini cannot be retried, init cannot be retried, call is refused
- *      -> unregister succeeds (LV_OK): the unfinished inverse is silently discarded.
- *   C. control: the READY gate itself is intact (unregister without fini -> E_NOT_READY).
+ * THIS TEST IS NOW A REGRESSION PIN, NOT A COUNTEREXAMPLE.
+ * It still constructs the exact same attack (a plugin takes a resource in init and then
+ * fails; a transient failing fini); if the old hole ever comes back, the ADV()s fail.
  *
- * The host reports TRI_LEGAL in both A and B. This test PASSES by pinning the observed
- * dispatch; report-B8v.md records it as a counterexample to the literal claim (the
- * FAILED cleanup exit is argued in report-B8a section 3 but is not registered in
- * spec-gaps; the claim text is stronger than the implementation).
+ *   A. init takes a resource then returns E_INTERNAL -> FAILED
+ *      -> unregister without fini must be E_NOT_READY (old defect: LV_OK)
+ *      -> fini must be reachable (LV_OK, callback entered) -> REGISTERED
+ *      -> unregister now succeeds; the host never silently discarded the partial effect.
+ *   B. init succeeds, fini fails transiently (E_DRAINING) -> FAILED
+ *      -> unregister without a successful fini must be E_NOT_READY
+ *      -> fini retry must be legal (G75) -> REGISTERED -> unregister LV_OK.
+ *   C. control: the READY gate itself stays intact (unregister without fini -> E_NOT_READY).
  */
 #include "plugin/plugin.h"
 
@@ -33,7 +34,7 @@ static int g_bad;
     do {                                                                       \
         ++g_checks;                                                            \
         if (!(cond)) {                                                         \
-            (void)fprintf(stderr, "COUNTEREXAMPLE %s:%d: %s\n", __FILE__,      \
+            (void)fprintf(stderr, "REGRESSION %s:%d: %s\n", __FILE__,           \
                           __LINE__, #cond);                                    \
             ++g_bad;                                                           \
         }                                                                      \
@@ -68,7 +69,8 @@ static lv_err evil_call(lv_plugin_ctx *ctx, uint64_t op, uint64_t arg)
     ++g_call_calls;
     return g_call_rc;
 }
-static const lv_plugin_vtable g_vt = { "evil", evil_init, evil_fini, evil_call };
+static const lv_plugin_vtable g_vt =
+    { LV_PLUGIN_ABI_MAJOR, LV_PLUGIN_ABI_MINOR, "evil", evil_init, evil_fini, evil_call };
 
 static void reset(void)
 {
@@ -112,23 +114,27 @@ int main(void)
     ADV(g_used_after >= g_used_before + 128u);
     ADV(lv_host_state(h, "evil", &found) == PLUGIN_FAILED);
     ADV(found);
-    ADV(lv_host_consistency(h) == TRI_LEGAL);   /* the host calls this state "legal" */
+    ADV(lv_host_consistency(h) == TRI_LEGAL);
 
-    /* no inverse can be run: fini is not reachable from FAILED */
-    ADV(lv_host_fini(h, "evil") == E_NOT_READY);
+    /* G75: the partial effect cannot be discarded by unregistering in FAILED */
+    ADV(lv_host_unregister(h, "evil") == E_NOT_READY);
     ADV(g_fini_calls == 0u);
-    ADV(lv_host_init(h, "evil") == E_NOT_READY);
-    ADV(lv_host_call(h, "evil", 1u, 1u) == E_NOT_READY);
-    ADV(g_call_calls == 0u);
+    ADV(lv_host_count(h) == 1u);
+    ADV(lv_host_state(h, "evil", &found) == PLUGIN_FAILED);
 
-    /* ... yet unregister succeeds: the claim "no unregister before fini" is bypassed */
+    /* G75: the inverse stays reachable from FAILED; the plugin's fini runs */
+    ADV(lv_host_fini(h, "evil") == LV_OK);
+    ADV(g_fini_calls == 1u);
+    ADV(lv_host_state(h, "evil", &found) == PLUGIN_REGISTERED);
+    ADV(found);
+
+    /* now the cleanup path is the honest one: fini already ran, unregister succeeds */
     ADV(lv_host_unregister(h, "evil") == LV_OK);
-    ADV(g_fini_calls == 0u);               /* still zero: no inverse ever ran */
     ADV(lv_host_count(h) == 0u);
     ADV(lv_host_state(h, "evil", &found) == PLUGIN__COUNT);
     ADV(!found);
-    ADV(lv_host_consistency(h) == TRI_LEGAL);
-    /* the resource is gone from the register but still charged against the arena */
+    /* the resource is still charged against the caller's arena (no per-effect registry:
+     * registered boundary C-6 / G64) -- but the host did force the inverse path to run */
     ADV(lv_arena_used(g_arena) >= used_at_register + 128u);
 
     /* ---------------- B: init succeeds, fini fails transiently ---------------- */
@@ -147,15 +153,19 @@ int main(void)
     ADV(lv_host_state(h, "evil", &found) == PLUGIN_FAILED);
     ADV(found);
     ADV(lv_host_consistency(h) == TRI_LEGAL);
-    /* the inverse is unfinished, but FAILED has no "retry fini" or "retry init" exit */
-    ADV(lv_host_fini(h, "evil") == E_NOT_READY);
+
+    /* the unfinished inverse cannot be silently discarded ... */
+    ADV(lv_host_unregister(h, "evil") == E_NOT_READY);
     ADV(g_fini_calls == 1u);
+    ADV(lv_host_count(h) == 1u);
+    /* ... and the retry path exists (G75) */
     ADV(lv_host_init(h, "evil") == E_NOT_READY);
-    ADV(g_init_calls == 1u);
     ADV(lv_host_call(h, "evil", 1u, 1u) == E_NOT_READY);
-    /* only exit: discard the failed registration without completing the inverse */
+    g_fini_rc = LV_OK;
+    ADV(lv_host_fini(h, "evil") == LV_OK);
+    ADV(g_fini_calls == 2u);
+    ADV(lv_host_state(h, "evil", &found) == PLUGIN_REGISTERED);
     ADV(lv_host_unregister(h, "evil") == LV_OK);
-    ADV(g_fini_calls == 1u);
     ADV(lv_host_count(h) == 0u);
     ADV(lv_host_state(h, "evil", &found) == PLUGIN__COUNT);
     ADV(!found);
@@ -180,7 +190,7 @@ int main(void)
     ADV(lv_host_unregister(h, "evil") == LV_OK);
 
     lv_arena_destroy(g_arena);
-    (void)printf("ADV PASS: FAILED state bypasses 'no unregister before fini' (claim text vs "
-                 "implementation), %d checks\n", g_checks);
+    (void)printf("ADV PASS (regression pin, B8v U-1/G75 closed): FAILED cannot bypass fini; "
+                 "fini is reachable; %d checks\n", g_checks);
     return g_bad == 0 ? 0 : 1;
 }

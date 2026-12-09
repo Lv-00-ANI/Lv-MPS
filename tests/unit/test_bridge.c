@@ -9,6 +9,9 @@
  * 这里没有 CPython，只有桩运行时 —— 语言侧 5 个 ops 函数由本文件实现，
  * 用来观测桥协议本身：三约束、句柄搬运、引用计数、attach/detach 时序。
  *
+ * 记账（B8v U-3/U-4，bridge.h 契约）：按 (lang,handle) 分别记账；detach 要求全部句柄归零；
+ * 语言侧 retain/release 失败必须零效果（先校验后修改）。这两条在 15b/15c/15d 有专门用例。
+ *
  * 三层覆盖（与 test_registry / test_plugin 同法）：
  *   等价类：必填/可选成员、已注册/未注册语言、attached/detached、有/无在途引用、
  *           闭集内/外返回码、合法/伪造/语法无效句柄、三态的全部三值；
@@ -32,14 +35,14 @@
 #include <string.h>
 
 /* 测试专用内部符号：定义在 src/bridge/bridge.c，不进公共头，不是 ABI 面
- * （与 B8-a 的 lv_host__inject_state 同法、同裁定）。 */
+ * （与 B8-a 的 lv_host__inject_state、B8v 的注入入口同法、同裁定）。 */
 extern lv_err lv_bridge__inject(lv_bridge *b, const char *lang, int which);
+extern lv_err lv_bridge__inject_ref_sat(lv_bridge *b, const char *lang, const lv_handle *h);
 
 /* 注入码：必须与 src/bridge/bridge.c 里的 LV_BRIDGE_INJ_* 一致（不能共享宏，故在此注明）。 */
 #define INJ_C1_NO_HANDLE_OPS 1
 #define INJ_C2_RETAINED_RT   2
 #define INJ_C3_NO_ARENA      3
-#define INJ_OUTSTANDING_SAT  4
 
 /* ---------- 记账 ---------- */
 
@@ -128,7 +131,7 @@ _Static_assert(sizeof(lv_bridge_ops) == 6u * sizeof(void *),
  *   - 桥是否把内核对象指针交给语言侧（C2 的运行时见证）；
  *   - 语言侧到零释放（frees）。
  */
-#define STUB_MAX_REFS 16u
+#define STUB_MAX_REFS 64u
 #define STUB_MAX_SEEN 64u
 
 typedef struct {
@@ -767,11 +770,11 @@ static void test_transfer_increments_refcount(void)
     CHECK_TRUE(memcmp(&g_py.last_release, &h1, sizeof(h1)) == 0);
     CHECK_U32_EQ(py_refcount(&h2), 1u);
 
-    /* 第三次 out h1：h1 已无引用，但桥只记「本语言未归还总数」（h2 还有 1 笔），
-     * 桥自己不判句柄级配对，于是把 release 转给语言侧；语言侧拒绝把计数减成负 ->
-     * 错误原样透传，桥侧账不减少（G-B8b-5：句柄级配对是语言侧义务）。 */
+    /* 第三次 out h1：h1 的记账项已出表（计数到零即移除），但 h2 还有 1 笔在途。
+     * U-3 之后桥按 (lang,handle) 记账：h1 没有记账项 -> 桥直接 E_STALE_HANDLE，
+     * 不把 release 转给语言侧（不靠语言侧「宽松返回 OK」兜底）。 */
     CHECK_ERR_EQ(lv_bridge_transfer_out(b, "python", &h1), E_STALE_HANDLE);
-    CHECK_U32_EQ(g_py.release_calls, 3u);
+    CHECK_U32_EQ(g_py.release_calls, 2u);
     CHECK_U32_EQ(py_refcount(&h1), 0u);
     CHECK_ERR_EQ(lv_bridge_detach(b, "python"), E_NOT_READY); /* h2 那笔还在途 */
 
@@ -988,7 +991,7 @@ static void test_check_constraints_three_state(void)
     }
 }
 
-/* 15. 记账饱和：不得回绕把「有在途」变成「无在途」 */
+/* 15. 记账饱和：不得回绕把「有在途」变成「无在途」（按句柄饱和） */
 static void test_outstanding_saturation(void)
 {
     lv_bridge *b;
@@ -1005,16 +1008,153 @@ static void test_outstanding_saturation(void)
         return;
     }
 
-    CHECK_ERR_EQ(lv_bridge__inject(b, "python", INJ_OUTSTANDING_SAT), LV_OK);
+    CHECK_ERR_EQ(lv_bridge__inject_ref_sat(b, "python", &h), LV_OK);
     /* 饱和不是约束违反：它仍是可解释的状态 */
     CHECK_TRI_EQ(lv_bridge_check_constraints(b, "python"), TRI_LEGAL);
     /* 额度耗尽：显式拒绝，且不得调语言侧产生无法记账的引用 */
     CHECK_ERR_EQ(lv_bridge_transfer_in(b, "python", &h), E_ARENA_FULL);
     CHECK_U32_EQ(g_py.retain_calls, 0u);
-    CHECK_U32_EQ(py_refcount(&h), 0u);
+    CHECK_U32_EQ(g_py.refcount_calls, 0u);
     /* 有在途账（饱和）时 detach 必须被拒 */
     CHECK_ERR_EQ(lv_bridge_detach(b, "python"), E_NOT_READY);
     CHECK_U32_EQ(g_py.detach_calls, 0u);
+    /* 注入入口自己的入参域 */
+    CHECK_ERR_EQ(lv_bridge__inject_ref_sat(NULL, "python", &h), E_INTERNAL);
+    CHECK_ERR_EQ(lv_bridge__inject_ref_sat(b, NULL, &h), E_INTERNAL);
+    CHECK_ERR_EQ(lv_bridge__inject_ref_sat(b, "python", NULL), E_INTERNAL);
+    CHECK_ERR_EQ(lv_bridge__inject_ref_sat(b, "ruby", &h), E_STALE_HANDLE);
+}
+
+/* 15b. U-3：按 (lang, handle) 分别记账 —— 错配搬出不能抵账 */
+static void test_per_handle_accounting(void)
+{
+    lv_bridge *b;
+    lv_handle h1;
+    lv_handle h2;
+
+    fresh();
+    b = make_bridge(2u);
+    if (b == NULL || !handle_new(&h1) || !handle_new(&h2)) {
+        return;
+    }
+    CHECK_ERR_EQ(lv_bridge_register(b, &g_ops_py), LV_OK);
+    CHECK_ERR_EQ(lv_bridge_attach(b, "python"), LV_OK);
+
+    /* in h1：只有 h1 有账 */
+    CHECK_ERR_EQ(lv_bridge_transfer_in(b, "python", &h1), LV_OK);
+    CHECK_U32_EQ(g_py.retain_calls, 1u);
+
+    /* out h2：h2 从未搬入 -> 桥自己拒绝（不调语言侧，不靠语言侧兜底） */
+    CHECK_ERR_EQ(lv_bridge_transfer_out(b, "python", &h2), E_STALE_HANDLE);
+    CHECK_U32_EQ(g_py.release_calls, 0u);
+    CHECK_U32_EQ(py_refcount(&h2), 0u);
+
+    /* 错配搬出之后 detach 仍被拒：h1 的账还在（关键：不能只看总数） */
+    CHECK_ERR_EQ(lv_bridge_detach(b, "python"), E_NOT_READY);
+    CHECK_U32_EQ(g_py.detach_calls, 0u);
+    CHECK_U32_EQ(py_refcount(&h1), 1u);
+    CHECK_TRI_EQ(lv_bridge_check_constraints(b, "python"), TRI_LEGAL);
+
+    /* 配对归还后 detach 才成功 */
+    CHECK_ERR_EQ(lv_bridge_transfer_out(b, "python", &h1), LV_OK);
+    CHECK_U32_EQ(py_refcount(&h1), 0u);
+    CHECK_ERR_EQ(lv_bridge_detach(b, "python"), LV_OK);
+
+    /* 两个语言对同一句柄各自记账，互不抵消 */
+    fresh();
+    b = make_bridge(2u);
+    if (b == NULL) {
+        return;
+    }
+    CHECK_ERR_EQ(lv_bridge_register(b, &g_ops_py), LV_OK);
+    CHECK_ERR_EQ(lv_bridge_register(b, &g_ops_lua), LV_OK);
+    CHECK_ERR_EQ(lv_bridge_attach(b, "python"), LV_OK);
+    CHECK_ERR_EQ(lv_bridge_attach(b, "lua"), LV_OK);
+    CHECK_ERR_EQ(lv_bridge_transfer_in(b, "python", &h1), LV_OK);
+    CHECK_ERR_EQ(lv_bridge_transfer_out(b, "lua", &h1), E_NOT_READY); /* lua 无账 */
+    CHECK_ERR_EQ(lv_bridge_detach(b, "lua"), LV_OK);                  /* lua 可单独 detach */
+    CHECK_ERR_EQ(lv_bridge_detach(b, "python"), E_NOT_READY);         /* python 的账还在 */
+    CHECK_ERR_EQ(lv_bridge_transfer_out(b, "python", &h1), LV_OK);
+    CHECK_ERR_EQ(lv_bridge_detach(b, "python"), LV_OK);
+}
+
+/* 15c. U-4：语言侧失败必须零效果（先校验、后修改） */
+static void test_failure_zero_effect(void)
+{
+    lv_bridge *b;
+    lv_handle h1;
+    lv_handle h2;
+
+    fresh();
+    b = make_bridge(2u);
+    if (b == NULL || !handle_new(&h1) || !handle_new(&h2)) {
+        return;
+    }
+    CHECK_ERR_EQ(lv_bridge_register(b, &g_ops_py), LV_OK);
+    CHECK_ERR_EQ(lv_bridge_attach(b, "python"), LV_OK);
+
+    /* release 失败：账不得被吞掉（否则 detach 提前放行 = 静默丢弃） */
+    CHECK_ERR_EQ(lv_bridge_transfer_in(b, "python", &h1), LV_OK);
+    g_py.release_rc = E_ARENA_FULL;
+    CHECK_ERR_EQ(lv_bridge_transfer_out(b, "python", &h1), E_ARENA_FULL);
+    CHECK_U32_EQ(py_refcount(&h1), 1u);
+    CHECK_U32_EQ(g_py.release_calls, 1u);
+    CHECK_ERR_EQ(lv_bridge_detach(b, "python"), E_NOT_READY); /* 账原样保留 */
+    /* 语言侧修复后可重试 */
+    g_py.release_rc = LV_OK;
+    CHECK_ERR_EQ(lv_bridge_transfer_out(b, "python", &h1), LV_OK);
+    CHECK_ERR_EQ(lv_bridge_detach(b, "python"), LV_OK);
+
+    /* retain 失败：新句柄不得留下记账项（否则 detach 永不可达） */
+    CHECK_ERR_EQ(lv_bridge_attach(b, "python"), LV_OK);
+    g_py.retain_rc = E_ARENA_FULL;
+    CHECK_ERR_EQ(lv_bridge_transfer_in(b, "python", &h2), E_ARENA_FULL);
+    CHECK_ERR_EQ(lv_bridge_detach(b, "python"), LV_OK); /* 失败零效果 */
+    /* 闭集外码同样零效果（归一化后仍不记账） */
+    CHECK_ERR_EQ(lv_bridge_attach(b, "python"), LV_OK);
+    g_py.retain_rc = (lv_err)200;
+    CHECK_ERR_EQ(lv_bridge_transfer_in(b, "python", &h2), E_INTERNAL);
+    CHECK_ERR_EQ(lv_bridge_detach(b, "python"), LV_OK);
+    g_py.retain_rc = LV_OK;
+    g_py.release_rc = LV_OK;
+}
+
+/* 15d. 记账表扩容：不同句柄数超过初始容量后仍逐句柄记账 */
+static void test_ref_table_growth(void)
+{
+    lv_bridge *b;
+    lv_handle hs[24];
+    uint32_t i;
+    bool ok = true;
+
+    fresh();
+    b = make_bridge(2u);
+    if (b == NULL) {
+        return;
+    }
+    CHECK_ERR_EQ(lv_bridge_register(b, &g_ops_py), LV_OK);
+    CHECK_ERR_EQ(lv_bridge_attach(b, "python"), LV_OK);
+    for (i = 0u; i < 24u; ++i) {
+        if (!handle_new(&hs[i])) {
+            ok = false;
+            break;
+        }
+    }
+    CHECK_TRUE(ok);
+    if (!ok) {
+        return;
+    }
+    for (i = 0u; i < 24u; ++i) {
+        CHECK_ERR_EQ(lv_bridge_transfer_in(b, "python", &hs[i]), LV_OK);
+    }
+    CHECK_U32_EQ(g_py.retain_calls, 24u);
+    CHECK_ERR_EQ(lv_bridge_detach(b, "python"), E_NOT_READY); /* 24 笔在途 */
+    for (i = 0u; i < 24u; ++i) {
+        CHECK_ERR_EQ(lv_bridge_transfer_out(b, "python", &hs[i]), LV_OK);
+    }
+    CHECK_U32_EQ(g_py.release_calls, 24u);
+    CHECK_U32_EQ(g_py.frees, 24u);
+    CHECK_ERR_EQ(lv_bridge_detach(b, "python"), LV_OK);
 }
 
 /* 16. 语言侧收到的指针：只有自己的 rt 与 const lv_handle*（C2 运行时见证） */
@@ -1231,6 +1371,9 @@ int main(void)
     test_handle_syntactic_validity();
     test_check_constraints_three_state();
     test_outstanding_saturation();
+    test_per_handle_accounting();
+    test_failure_zero_effect();
+    test_ref_table_growth();
     test_c2_no_kernel_pointer_reaches_language();
     test_count_and_lang_at();
     test_zero_alloc_hot_path();

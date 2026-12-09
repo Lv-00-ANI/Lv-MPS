@@ -13,7 +13,7 @@
 static lv_err ok_init(lv_plugin_ctx *ctx) { (void)ctx; return LV_OK; }
 static lv_err ok_fini(lv_plugin_ctx *ctx) { (void)ctx; return LV_OK; }
 
-static const lv_plugin_vtable g_vt = { "missing.call", ok_init, ok_fini, NULL };
+static const lv_plugin_vtable g_vt = { LV_PLUGIN_ABI_MAJOR, LV_PLUGIN_ABI_MINOR, "missing.call", ok_init, ok_fini, NULL };
 
 int main(void)
 {

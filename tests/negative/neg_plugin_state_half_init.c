@@ -29,10 +29,10 @@ static lv_err probe_call(lv_plugin_ctx *ctx, uint64_t op, uint64_t arg)
 {
     (void)ctx; (void)op; (void)arg; return LV_OK;
 }
-static const lv_plugin_vtable g_vt_probe = { "probe", probe_init, probe_fini, probe_call };
+static const lv_plugin_vtable g_vt_probe = { LV_PLUGIN_ABI_MAJOR, LV_PLUGIN_ABI_MINOR, "probe", probe_init, probe_fini, probe_call };
 
 static lv_err fail_init(lv_plugin_ctx *ctx) { (void)ctx; return E_INTERNAL; }
-static const lv_plugin_vtable g_vt_fail = { "fail", fail_init, probe_fini, probe_call };
+static const lv_plugin_vtable g_vt_fail = { LV_PLUGIN_ABI_MAJOR, LV_PLUGIN_ABI_MINOR, "fail", fail_init, probe_fini, probe_call };
 
 int main(void)
 {

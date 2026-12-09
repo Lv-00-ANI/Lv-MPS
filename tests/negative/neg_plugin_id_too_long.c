@@ -20,7 +20,7 @@ static lv_err ok_call(lv_plugin_ctx *ctx, uint64_t op, uint64_t arg)
     (void)ctx; (void)op; (void)arg; return LV_OK;
 }
 
-static const lv_plugin_vtable g_vt = { g_id, ok_init, ok_fini, ok_call };
+static const lv_plugin_vtable g_vt = { LV_PLUGIN_ABI_MAJOR, LV_PLUGIN_ABI_MINOR, g_id, ok_init, ok_fini, ok_call };
 
 int main(void)
 {
