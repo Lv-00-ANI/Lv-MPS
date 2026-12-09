@@ -18,6 +18,14 @@ CFLAGS  += -D_POSIX_C_SOURCE=200809L
 # objects and produces a stale-ABI library (false-positive test failures).
 DEPFLAGS := -MMD -MP
 INC     := -Isrc
+
+# CPython embedding (real bridge, not a stub).
+# NOTE: -lpython3.14 gets mangled by this shell into '-lpython3' + '.14',
+# so the import library is passed by FULL PATH instead.
+PY_INC  := -IC:/msys64/mingw64/include/python3.14
+PY_LIB  := C:/msys64/mingw64/lib/libpython3.14.dll.a
+PY_SRC  := $(wildcard src/bridge/python*.c)
+PY_OBJ  := $(patsubst src/%.c,$(BUILD)/%.o,$(PY_SRC))
 BUILD   := build
 LOCK    := .buildlock
 LOCK_SECS ?= 180
@@ -45,6 +53,10 @@ all:
 
 lib-only: $(LIB)
 	@echo "[ok] $(LIB)"
+
+$(BUILD)/bridge/python%.o: src/bridge/python%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $(DEPFLAGS) $(INC) $(PY_INC) -c $< -o $@
 
 $(BUILD)/%.o: src/%.c src/lv_mps.h
 	@mkdir -p $(dir $@)
