@@ -1157,6 +1157,77 @@ static void test_ref_table_growth(void)
     CHECK_ERR_EQ(lv_bridge_detach(b, "python"), LV_OK);
 }
 
+/* 15e. 记账表扩容失败：E_ARENA_FULL 且零效果（容量路径） */
+static void test_ref_table_growth_failure(void)
+{
+    /* 用探测 arena 量出 create 的精确占用，再用「刚好够 create + 64 B」的 arena 重建桥：
+     * 第 17 个不同句柄需要 16 -> 32 项扩容（1024 B），必然分配失败。句柄表用独立 arena。 */
+    lv_arena *ht_arena = lv_arena_create((size_t)1u << 20);
+    lv_handletab *ht = NULL;
+    lv_arena *probe = NULL;
+    lv_arena *a = NULL;
+    lv_bridge *b = NULL;
+    lv_handle hs[17];
+    size_t need;
+    uint32_t i;
+    unsigned retain_before;
+
+    fresh();
+    if (ht_arena == NULL) {
+        return;
+    }
+    ht = lv_ht_create(ht_arena, 64u);
+    if (ht == NULL) {
+        lv_arena_destroy(ht_arena);
+        return;
+    }
+    for (i = 0u; i < 17u; ++i) {
+        if (lv_ht_insert(ht, KIND_READ, &hs[i]) != LV_OK) {
+            lv_arena_destroy(ht_arena);
+            return;
+        }
+    }
+    probe = lv_arena_create(4096u);
+    if (probe == NULL) {
+        lv_arena_destroy(ht_arena);
+        return;
+    }
+    b = lv_bridge_create(probe, 1u);
+    if (b == NULL) {
+        lv_arena_destroy(probe);
+        lv_arena_destroy(ht_arena);
+        return;
+    }
+    need = lv_arena_used(probe);
+    lv_arena_destroy(probe);
+
+    a = lv_arena_create(need + 64u);
+    if (a == NULL) {
+        lv_arena_destroy(ht_arena);
+        return;
+    }
+    b = lv_bridge_create(a, 1u);
+    CHECK_TRUE(b != NULL);
+    if (b != NULL) {
+        CHECK_ERR_EQ(lv_bridge_register(b, &g_ops_py), LV_OK);
+        CHECK_ERR_EQ(lv_bridge_attach(b, "python"), LV_OK);
+        for (i = 0u; i < 16u; ++i) {
+            CHECK_ERR_EQ(lv_bridge_transfer_in(b, "python", &hs[i]), LV_OK);
+        }
+        retain_before = g_py.retain_calls;
+        /* 扩容失败：显式拒绝、不调语言侧（零效果） */
+        CHECK_ERR_EQ(lv_bridge_transfer_in(b, "python", &hs[16]), E_ARENA_FULL);
+        CHECK_U32_EQ(g_py.retain_calls, retain_before);
+        CHECK_ERR_EQ(lv_bridge_detach(b, "python"), E_NOT_READY);
+        for (i = 0u; i < 16u; ++i) {
+            CHECK_ERR_EQ(lv_bridge_transfer_out(b, "python", &hs[i]), LV_OK);
+        }
+        CHECK_ERR_EQ(lv_bridge_detach(b, "python"), LV_OK);
+    }
+    lv_arena_destroy(a);
+    lv_arena_destroy(ht_arena);
+}
+
 /* 16. 语言侧收到的指针：只有自己的 rt 与 const lv_handle*（C2 运行时见证） */
 static void test_c2_no_kernel_pointer_reaches_language(void)
 {
@@ -1374,6 +1445,7 @@ int main(void)
     test_per_handle_accounting();
     test_failure_zero_effect();
     test_ref_table_growth();
+    test_ref_table_growth_failure();
     test_c2_no_kernel_pointer_reaches_language();
     test_count_and_lang_at();
     test_zero_alloc_hot_path();

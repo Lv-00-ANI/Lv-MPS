@@ -43,7 +43,10 @@ lv_err lv_bridge_register(lv_bridge *b, const lv_bridge_ops *ops);
  * 原注释写「搬运成功即 retain」挂在两个方向上，字面自相矛盾（进出都在 +1，永远减不到零）。
  *
  * 目标语言未注册 -> E_TYPE_MISMATCH。
- * 句柄是否有效**不在本层判断**（本层没有句柄表）：见下方说明。
+ * 句柄检查分两级，本层只做第一级：
+ *   语法合法（判）：非 NULL、rid != 0、gen != 0 —— 这些不需要句柄表就能判。
+ *   身份有效（不判）：该 rid/gen/epoch 是否指向真实资源 —— 需要句柄表，本层没有。
+ * 所以 transfer 对语法非法返回 E_STALE_HANDLE，对身份失效**不做判断**，由调用方保证。
  */
 lv_err lv_bridge_transfer_in(lv_bridge *b, const char *lang, const lv_handle *h);
 lv_err lv_bridge_transfer_out(lv_bridge *b, const char *lang, const lv_handle *h);

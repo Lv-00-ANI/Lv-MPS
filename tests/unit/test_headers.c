@@ -19,6 +19,7 @@
 #include "meta/boot.h"
 #include "plugin/plugin.h"
 #include "kernel/sync.h"
+#include "bridge/bridge.h"
 
 #include <stdio.h>
 
