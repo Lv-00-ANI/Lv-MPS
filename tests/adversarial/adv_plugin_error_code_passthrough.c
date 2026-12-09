@@ -6,9 +6,11 @@
  * the same for both classes: failing init -> FAILED, failing fini -> FAILED, failing call
  * -> state unchanged (READY).
  *
- * Independent enumeration: all 18 values of the closed set x 3 callbacks, plus 12
+ * Independent enumeration: all 16 values of the closed set x 3 callbacks, plus 16
  * out-of-set values x 3 callbacks, with the expected code/state computed by this file.
- * No source file is consulted for the list; the list is the spec 14.7 enumeration.
+ * No source file is consulted for the list; the list is the spec 14.7 enumeration minus
+ * the two codes deleted by the closing batch (22 / 50, audit/spec-gaps.md G79), which are
+ * now out-of-set values and must be normalised to E_INTERNAL.
  */
 #include "plugin/plugin.h"
 
@@ -71,7 +73,7 @@ static lv_host *fresh_host(void)
     return h;
 }
 
-/* the spec 14.7 closed set (18 values, including LV_OK) */
+/* the spec 14.7 closed set (16 values, including LV_OK; 22/50 deleted, G79) */
 static void closed_set_case(lv_err code)
 {
     int expect_ok = (code == LV_OK) ? 1 : 0;
@@ -177,13 +179,15 @@ int main(void)
     static const lv_err closed[] = {
         LV_OK,
         E_STALE_HANDLE, E_TYPE_MISMATCH, E_OWNER_MISMATCH,
-        E_OUT_OF_SCOPE, E_UNJUDGED, E_CONSTRAINT_CHANGED, E_LEASE_EXPIRED,
+        E_OUT_OF_SCOPE, E_UNJUDGED, E_LEASE_EXPIRED,
         E_NOT_READY, E_DRAINING, E_DESTROYED,
         E_POOL_GONE, E_POOL_EPOCH, E_POOL_FULL, E_NOT_POOLABLE,
-        E_DEPTH_EXCEEDED, E_ARENA_FULL, E_INTERNAL
+        E_ARENA_FULL, E_INTERNAL
     };
-    static const int out_of_set[] = { 1, 2, 7, 13, 19, 33, 52, 99, 128, 254, 256, 1000, -1,
-                                      0x7fffffff };
+    /* 22 / 50 = 已删除码（收尾批次任务 A，见 audit/spec-gaps.md G79）：
+     * 它们已不在闭集内，插件返回这两个值时必须被归一化为 E_INTERNAL。 */
+    static const int out_of_set[] = { 1, 2, 7, 13, 19, 22, 33, 50, 52, 99, 128, 254, 256, 1000,
+                                      -1, 0x7fffffff };
     unsigned i;
 
     g_arena = lv_arena_create((size_t)2u << 20);
@@ -200,7 +204,7 @@ int main(void)
     }
 
     lv_arena_destroy(g_arena);
-    (void)printf("ADV PASS: 18 closed-set + %u out-of-set plugin return codes over 3 callbacks, "
+    (void)printf("ADV PASS: 16 closed-set + %u out-of-set plugin return codes over 3 callbacks, "
                  "%d checks\n", (unsigned)(sizeof out_of_set / sizeof out_of_set[0]), g_checks);
     return g_bad == 0 ? 0 : 1;
 }

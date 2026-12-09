@@ -184,8 +184,8 @@ int main(void)
     ADV(lv_bridge_attach(b, "python") == LV_OK);
 
     /* ---- 6. detach failure: stays attached, retry works ---- */
-    g_detach_rc = E_CONSTRAINT_CHANGED;
-    ADV(lv_bridge_detach(b, "python") == E_CONSTRAINT_CHANGED);
+    g_detach_rc = E_OUT_OF_SCOPE; /* 任意闭集内失败码；E_CONSTRAINT_CHANGED 已删除（G79） */
+    ADV(lv_bridge_detach(b, "python") == E_OUT_OF_SCOPE);
     ADV(lv_bridge_transfer_in(b, "python", &g_h[0]) == LV_OK); /* still attached */
     ADV(lv_bridge_transfer_out(b, "python", &g_h[0]) == LV_OK);
     g_detach_rc = LV_OK;

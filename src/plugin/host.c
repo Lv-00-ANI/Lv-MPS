@@ -313,7 +313,6 @@ static bool lv_host_err_is_closed(lv_err e)
     case E_OWNER_MISMATCH:
     case E_OUT_OF_SCOPE:
     case E_UNJUDGED:
-    case E_CONSTRAINT_CHANGED:
     case E_LEASE_EXPIRED:
     case E_NOT_READY:
     case E_DRAINING:
@@ -322,7 +321,6 @@ static bool lv_host_err_is_closed(lv_err e)
     case E_POOL_EPOCH:
     case E_POOL_FULL:
     case E_NOT_POOLABLE:
-    case E_DEPTH_EXCEEDED:
     case E_ARENA_FULL:
     case E_INTERNAL:
         return true;

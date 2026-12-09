@@ -10,6 +10,11 @@
  *
  * 攻击方向：闭集内每个码的精确名称、0/255/负数强转/INT_MIN/INT_MAX/任意随机值、
  *            连续大范围扫描、三态名称函数（扩展检查）。
+ *
+ * 收尾批次任务 A 后：闭集从 17 码减为 15 码（删除无发射点的 22 E_CONSTRAINT_CHANGED /
+ * 50 E_DEPTH_EXCEEDED，见 audit/spec-gaps.md G79）。本用例相应缩减已知表，
+ * 并新增「已删除码值必须回落到 E_UNKNOWN_CODE」的独立断言 —— 删除不等于改个名字，
+ * 而是这两个值不再是闭集成员。
  */
 #include "lv_mps.h"
 
@@ -52,7 +57,6 @@ int main(void)
         {E_OWNER_MISMATCH, "E_OWNER_MISMATCH"},
         {E_OUT_OF_SCOPE, "E_OUT_OF_SCOPE"},
         {E_UNJUDGED, "E_UNJUDGED"},
-        {E_CONSTRAINT_CHANGED, "E_CONSTRAINT_CHANGED"},
         {E_LEASE_EXPIRED, "E_LEASE_EXPIRED"},
         {E_NOT_READY, "E_NOT_READY"},
         {E_DRAINING, "E_DRAINING"},
@@ -61,7 +65,6 @@ int main(void)
         {E_POOL_EPOCH, "E_POOL_EPOCH"},
         {E_POOL_FULL, "E_POOL_FULL"},
         {E_NOT_POOLABLE, "E_NOT_POOLABLE"},
-        {E_DEPTH_EXCEEDED, "E_DEPTH_EXCEEDED"},
         {E_ARENA_FULL, "E_ARENA_FULL"},
         {E_INTERNAL, "E_INTERNAL"},
     };
@@ -78,6 +81,26 @@ int main(void)
         ADV_CHECK(strcmp(s, known[i].name) == 0,
                   "错误码 %d 的名称应为 %s，实际 %s",
                   (int)known[i].code, known[i].name, s);
+    }
+
+    /* ---------- 1b. 已删除码（22 / 50）：必须回落到未知哨兵，不得冒名旧名 ---------- */
+    {
+        static const struct { int value; const char *old_name; } deleted[] = {
+            {22, "E_CONSTRAINT_CHANGED"},
+            {50, "E_DEPTH_EXCEEDED"},
+        };
+        size_t k;
+
+        for (k = 0u; k < sizeof(deleted) / sizeof(deleted[0]); ++k) {
+            const char *s = lv_err_name((lv_err)deleted[k].value);
+
+            ADV_CHECK(s != NULL && strcmp(s, "E_UNKNOWN_CODE") == 0,
+                      "已删除码 %d 的 name 应为 E_UNKNOWN_CODE，实际 %s",
+                      deleted[k].value, s == NULL ? "NULL" : s);
+            ADV_CHECK(s == NULL || strcmp(s, deleted[k].old_name) != 0,
+                      "已删除码 %d 仍被名称表认领为旧名 %s",
+                      deleted[k].value, deleted[k].old_name);
+        }
     }
 
     /* ---------- 2. 未知码：0 以外全范围扫描 + 极端强转，必须非 NULL、非空、不崩溃 ---------- */

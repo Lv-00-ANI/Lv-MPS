@@ -8,6 +8,12 @@
  *   - 用 switch 显式穷举全部枚举值：头文件新增枚举值而此表未同步时，-Wswitch-enum 直接报错。
  *   - 未知码/未知三态返回稳定哨兵字符串，绝不返回 NULL、绝不崩溃。
  *   - 无分配、无系统调用（规格 §1.2）；返回的均是静态字符串。
+ *
+ * 已删除的两个码（值保留为空洞，不重排历史码值；依据 audit/spec-gaps.md G79）：
+ *   22 E_CONSTRAINT_CHANGED -- 约束集变更事件无载体，从未发射；
+ *   50 E_DEPTH_EXCEEDED     -- 递归深度检查属 CIC 前端，Owner 已移出范围，
+ *                             解析器的深度上限返回 TRI_PROBLEM 而非 lv_err。
+ * 这两个值因此走 default 分支返回 E_UNKNOWN_CODE（不是名称表漏项）。
  */
 #include "lv_mps.h"
 
@@ -27,7 +33,6 @@ const char *lv_err_name(lv_err e)
     /* 约束 */
     case E_OUT_OF_SCOPE:     return "E_OUT_OF_SCOPE";
     case E_UNJUDGED:         return "E_UNJUDGED";
-    case E_CONSTRAINT_CHANGED: return "E_CONSTRAINT_CHANGED";
     case E_LEASE_EXPIRED:    return "E_LEASE_EXPIRED";
 
     /* 生命周期 */
@@ -42,7 +47,6 @@ const char *lv_err_name(lv_err e)
     case E_NOT_POOLABLE:     return "E_NOT_POOLABLE";
 
     /* 判定 */
-    case E_DEPTH_EXCEEDED:   return "E_DEPTH_EXCEEDED";
     case E_ARENA_FULL:       return "E_ARENA_FULL";
     case E_INTERNAL:         return "E_INTERNAL";
     }

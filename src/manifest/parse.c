@@ -1181,7 +1181,7 @@ static lv_doc *parse_flow_map(lv_psr *p, uint32_t depth)
 
     if (depth > LV_DOC_MAX_DEPTH) {
         psr_problem(p, open_pos,
-                    "E_DEPTH_EXCEEDED: container nesting depth %u exceeds limit %u",
+                    "container nesting depth %u exceeds parser limit %u",
                     depth, LV_DOC_MAX_DEPTH);
         return NULL;
     }
@@ -1305,7 +1305,7 @@ static lv_doc *parse_flow_seq(lv_psr *p, uint32_t depth)
 
     if (depth > LV_DOC_MAX_DEPTH) {
         psr_problem(p, open_pos,
-                    "E_DEPTH_EXCEEDED: container nesting depth %u exceeds limit %u",
+                    "container nesting depth %u exceeds parser limit %u",
                     depth, LV_DOC_MAX_DEPTH);
         return NULL;
     }
@@ -1648,7 +1648,7 @@ static lv_doc *parse_block_map(lv_psr *p, uint32_t indent, uint32_t depth)
     }
     if (depth > LV_DOC_MAX_DEPTH) {
         psr_problem(p, p->has_pending ? p->pend_pos : psr_here(p),
-                    "E_DEPTH_EXCEEDED: container nesting depth %u exceeds limit %u",
+                    "container nesting depth %u exceeds parser limit %u",
                     depth, LV_DOC_MAX_DEPTH);
         return NULL;
     }
@@ -1708,7 +1708,7 @@ static lv_doc *parse_block_seq(lv_psr *p, uint32_t indent, uint32_t depth)
     }
     if (depth > LV_DOC_MAX_DEPTH) {
         psr_problem(p, p->has_pending ? p->pend_pos : psr_here(p),
-                    "E_DEPTH_EXCEEDED: container nesting depth %u exceeds limit %u",
+                    "container nesting depth %u exceeds parser limit %u",
                     depth, LV_DOC_MAX_DEPTH);
         return NULL;
     }

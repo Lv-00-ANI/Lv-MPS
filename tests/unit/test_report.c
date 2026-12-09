@@ -427,7 +427,6 @@ static const struct err_name_case {
     { E_OWNER_MISMATCH,        "E_OWNER_MISMATCH" },
     { E_OUT_OF_SCOPE,          "E_OUT_OF_SCOPE" },
     { E_UNJUDGED,              "E_UNJUDGED" },
-    { E_CONSTRAINT_CHANGED,    "E_CONSTRAINT_CHANGED" },
     { E_LEASE_EXPIRED,         "E_LEASE_EXPIRED" },
     { E_NOT_READY,             "E_NOT_READY" },
     { E_DRAINING,              "E_DRAINING" },
@@ -436,7 +435,6 @@ static const struct err_name_case {
     { E_POOL_EPOCH,            "E_POOL_EPOCH" },
     { E_POOL_FULL,             "E_POOL_FULL" },
     { E_NOT_POOLABLE,          "E_NOT_POOLABLE" },
-    { E_DEPTH_EXCEEDED,        "E_DEPTH_EXCEEDED" },
     { E_ARENA_FULL,            "E_ARENA_FULL" },
     { E_INTERNAL,              "E_INTERNAL" }
 };
@@ -481,7 +479,9 @@ static void test_lv_err_name_names_are_distinct(void)
 
 static void test_lv_err_name_unknown_code(void)
 {
-    static const int k_out_of_set[] = { 1, 7, 13, 99, 100, 200, 254, -1, INT_MAX };
+    /* 22 / 50 = 已删除码（收尾批次任务 A，见 audit/spec-gaps.md G79）：
+     * 它们不再是闭集成员，旧值必须回落到未知哨兵 —— 不得被名称表认领。 */
+    static const int k_out_of_set[] = { 1, 7, 13, 22, 50, 99, 100, 200, 254, -1, INT_MAX };
     size_t n = sizeof k_err_cases / sizeof k_err_cases[0];
     size_t m = sizeof k_out_of_set / sizeof k_out_of_set[0];
 
@@ -494,6 +494,26 @@ static void test_lv_err_name_unknown_code(void)
             CHECK_TRUE(strcmp(name, lv_err_name(k_err_cases[j].code)) != 0);
         }
     }
+}
+
+/* ---------- 已删除码保留空洞（收尾批次任务 A；spec-gaps G79） ---------- */
+
+static void test_lv_err_deleted_codes_keep_holes(void)
+{
+    /* 判据 1：删除不得重排历史码值 —— 否则日志里的旧码会被错误解释。
+     * 空洞两侧的原值必须逐字保留（枚举是显式赋值的，重排只能靠人改错）。 */
+    CHECK_TRUE((int)E_UNJUDGED == 21);
+    CHECK_TRUE((int)E_LEASE_EXPIRED == 23);   /* 22 是空洞 */
+    CHECK_TRUE((int)E_POOL_EPOCH == 41);
+    CHECK_TRUE((int)E_ARENA_FULL == 51);      /* 50 是空洞 */
+    CHECK_TRUE((int)E_INTERNAL == 255);
+
+    /* 判据 2：22 / 50 已不是 §14.7 闭集成员：名称表必须回落到未知哨兵，
+     * 不得冒名为被删除的旧名（旧名不是「预留」，是「不存在」）。 */
+    CHECK_STR_EQ(lv_err_name((lv_err)22), "E_UNKNOWN_CODE");
+    CHECK_STR_EQ(lv_err_name((lv_err)50), "E_UNKNOWN_CODE");
+    CHECK_TRUE(strcmp(lv_err_name((lv_err)22), "E_CONSTRAINT_CHANGED") != 0);
+    CHECK_TRUE(strcmp(lv_err_name((lv_err)50), "E_DEPTH_EXCEEDED") != 0);
 }
 
  /* ---------- lv_tri_name：§13.0 三值闭集 ---------- */
@@ -593,6 +613,7 @@ int main(void)
     test_lv_err_name_is_stable();
     test_lv_err_name_names_are_distinct();
     test_lv_err_name_unknown_code();
+    test_lv_err_deleted_codes_keep_holes();
     test_lv_tri_name_closed_set();
     test_lv_tri_name_is_stable();
     test_lv_tri_name_names_are_distinct();

@@ -155,7 +155,6 @@ static bool lv_bridge_rc_in_closed_set(lv_err rc)
     /* 约束 */
     case E_OUT_OF_SCOPE:
     case E_UNJUDGED:
-    case E_CONSTRAINT_CHANGED:
     case E_LEASE_EXPIRED:      return true;
     /* 生命周期 */
     case E_NOT_READY:
@@ -167,7 +166,6 @@ static bool lv_bridge_rc_in_closed_set(lv_err rc)
     case E_POOL_FULL:
     case E_NOT_POOLABLE:       return true;
     /* 判定 */
-    case E_DEPTH_EXCEEDED:
     case E_ARENA_FULL:
     case E_INTERNAL:           return true;
     }

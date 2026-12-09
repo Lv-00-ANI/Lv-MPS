@@ -29,7 +29,6 @@ typedef enum {
     /* 约束 */
     E_OUT_OF_SCOPE       = 20,
     E_UNJUDGED           = 21,
-    E_CONSTRAINT_CHANGED = 22,
     E_LEASE_EXPIRED      = 23,
 
     /* 生命周期 */
@@ -44,7 +43,6 @@ typedef enum {
     E_NOT_POOLABLE = 43,
 
     /* 判定 */
-    E_DEPTH_EXCEEDED = 50,
     E_ARENA_FULL     = 51,
     E_INTERNAL       = 255
 } lv_err;

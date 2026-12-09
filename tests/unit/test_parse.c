@@ -1325,7 +1325,7 @@ static void test_depth_limit(void)
     build_nested_maps(buf, sizeof buf, 65u);
     r = parse(buf);
     expect_problem(&r);
-    check_msg_contains(&r, "E_DEPTH_EXCEEDED");
+    check_msg_contains(&r, "container nesting depth");
     parsed_drop(&r);
 
     build_nested_seq_inline(buf, sizeof buf, 64u);
@@ -1337,7 +1337,7 @@ static void test_depth_limit(void)
     build_nested_seq_inline(buf, sizeof buf, 65u);
     r = parse(buf);
     expect_problem(&r);
-    check_msg_contains(&r, "E_DEPTH_EXCEEDED");
+    check_msg_contains(&r, "container nesting depth");
     parsed_drop(&r);
 
     build_nested_flow(buf, sizeof buf, 64u);
@@ -1349,7 +1349,7 @@ static void test_depth_limit(void)
     build_nested_flow(buf, sizeof buf, 65u);
     r = parse(buf);
     expect_problem(&r);
-    check_msg_contains(&r, "E_DEPTH_EXCEEDED");
+    check_msg_contains(&r, "container nesting depth");
     parsed_drop(&r);
 
     /* 混合嵌套：块 map 62 层 + flow 序列 3 层 = 65 层 -> 拒绝 */
@@ -1363,7 +1363,7 @@ static void test_depth_limit(void)
     }
     r = parse(buf);
     expect_problem(&r);
-    check_msg_contains(&r, "E_DEPTH_EXCEEDED");
+    check_msg_contains(&r, "container nesting depth");
     parsed_drop(&r);
 }
 /* ---------- API 健壮性：arena 耗尽 / 空指针 / BOM ---------- */

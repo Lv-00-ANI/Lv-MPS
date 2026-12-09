@@ -21,7 +21,7 @@
 | `E_OWNER_MISMATCH` | 12 | handle.c 4 处（非 owner 线程调用表操作） | T1-b | **已发射** |
 | `E_OUT_OF_SCOPE` | 20 | constraint.c `lv_cs_judge`（键存在但掩码不足） | B4 | **已发射** |
 | `E_UNJUDGED` | 21 | constraint.c `lv_cs_judge`（键不存在 = 未覆盖） | B4 | **已发射** |
-| `E_CONSTRAINT_CHANGED` | 22 | handover/boot 均不涉及约束集变更 | **B7** | 未发射（已排期） |
+| `E_CONSTRAINT_CHANGED` | 22 | **无**（约束集变更事件无载体；B4 改排 B7，B7 未做） | —（原 B7 未落地） | **已删除（依据 spec-gaps G79，2026-12-10）** |
 | `E_LEASE_EXPIRED` | 23 | constraint.c `lv_lease_issue`（拒绝签发过期租约） | B4 | **已发射** |
 | `E_NOT_READY` | 30 | `registry.c` transition（合法闭集之外的转移） | **B3** | **已发射** |
 | `E_DRAINING` | 31 | handover.c 排空完成后的 old_write 写屏障 | B5 | **已发射** |
@@ -30,7 +30,7 @@
 | `E_POOL_EPOCH` | 41 | pool.c lookup 的 epoch 分支 | B4 | **已发射** |
 | `E_POOL_FULL` | 42 | pool.c acquire 容量门 | B4 | **已发射** |
 | `E_NOT_POOLABLE` | 43 | pool.c acquire 类型门 | B4 | **已发射** |
-| `E_DEPTH_EXCEEDED` | 50 | 待定：递归深度 | **B3** | 未发射（已排期） |
+| `E_DEPTH_EXCEEDED` | 50 | **无**（类型递归深度检查属 CIC 前端，Owner 已移出范围；解析器深度上限返回 `TRI_PROBLEM` 而非 `lv_err`） | —（原 B3 未落地） | **已删除（依据 spec-gaps G79，2026-12-10）** |
 | `E_ARENA_FULL` | 51 | handover.c begin 互斥量分配； `arena.c` alloc 满 / `handle.c` insert 满 / `registry.c` create（arena 不足）/ insert（登记表容量满）/ mg_add_protocol（>64 条或 arena 不足） | B1 / B3 | **已发射** |
 | `E_INTERNAL` | 255 | `registry.c` 非法入参 / id 过长 / 非法 END kind / 非法目标态 / 内部状态损坏 | **B3** | **已发射** |
 
@@ -58,3 +58,18 @@
 ```
 
 **「已排期」不是免责。** B9 时若批次已过而仍未发射，按违规处理。
+
+---
+
+## 已删除码（收尾批次，2026-12-10）
+
+| 码 | 值 | 删除依据 | 保留的痕迹 |
+|---|---|---|---|
+| `E_CONSTRAINT_CHANGED` | 22 | 约束集变更事件从未有载体（B4 登记改排 B7，B7 未做）；再保留就是 §14.7 点名的「装饰」 | 数值保留为空洞，不重排；`lv_err_name(22)` 回落 `E_UNKNOWN_CODE`（test_report / adv_report_err_name 钉住） |
+| `E_DEPTH_EXCEEDED` | 50 | 类型递归深度检查属 CIC 前端，Owner 已明确移出范围；解析器深度上限返回 `TRI_PROBLEM`，与 `lv_err` 码闭集无发射关系（接口类型不匹配） | 数值保留为空洞；`lv_err_name(50)` 回落 `E_UNKNOWN_CODE`；`spec-gaps.md` G79 登记「将来落地时重新引入」 |
+
+**删除后闭集规模**：错误码 17 个 -> **15 个**（`LV_OK` 不在该计数内；枚举项 18 -> 16）。全量发射点复核见 `audit/report-Closing.md`。
+
+**空洞纪律**：删除**不得重排**其余枚举值 —— 历史日志/持久化记录里的旧码值仍按原值解释；
+空洞是可追溯的「已删除」而不是「未定义」。判据：`test_report.c` 的
+`test_lv_err_deleted_codes_keep_holes`（`E_UNJUDGED==21` / `E_LEASE_EXPIRED==23` / `E_POOL_EPOCH==41` / `E_ARENA_FULL==51` / `E_INTERNAL==255`）。
