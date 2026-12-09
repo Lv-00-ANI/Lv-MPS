@@ -18,7 +18,7 @@
 | `LV_OK` | 0 | 处处（成功返回） | B1 | **已发射** |
 | `E_STALE_HANDLE` | 10 | `handle.c` get（rid/gen/epoch 不匹配）；`registry.c` lookup/transition/end（未登记 id） | B1 / B3 | **已发射** |
 | `E_TYPE_MISMATCH` | 11 | `registry.c` insert（type==0 / 同 id 重复登记）；`registry.c` mg_add_protocol（重复协议 id） | **B3** | **已发射** |
-| `E_OWNER_MISMATCH` | 12 | 待定：所有权校验 | **B4** | 未发射（已排期） |
+| `E_OWNER_MISMATCH` | 12 | handle.c 4 处（非 owner 线程调用表操作） | T1-b | **已发射** |
 | `E_OUT_OF_SCOPE` | 20 | constraint.c `lv_cs_judge`（键存在但掩码不足） | B4 | **已发射** |
 | `E_UNJUDGED` | 21 | constraint.c `lv_cs_judge`（键不存在 = 未覆盖） | B4 | **已发射** |
 | `E_CONSTRAINT_CHANGED` | 22 | handover/boot 均不涉及约束集变更 | **B7** | 未发射（已排期） |

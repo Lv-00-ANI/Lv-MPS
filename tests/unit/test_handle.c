@@ -9,12 +9,32 @@
  *   - 代际级联：派生句柄（与父共享 resource_id/gen、收窄 type）随父失效而失效；
  *   - 容量上限 0xFFFFF：满则 E_ARENA_FULL；超限 create 显式拒绝（不静默截断）；
  *   - I2：空指针 / 伪造句柄 / 64 位超大 resource_id 只返回错误码，绝不崩溃。
+ *
+ * T1-b 并发（D-025 分片所有权模型）：
+ *   - 8 线程 × 100 张表：每轮 800 个自动 epoch **两两不同**（排序后严格递增，
+ *     精确断言而非"大概率"）；3 轮共 2400 个同样两两不同；
+ *   - 并发下显式 epoch 仍推进计数器：create_epoch(E) 返回后的自动分配 epoch > E，
+ *     且 200 个显式 + 200 个自动 epoch 两两不同；
+ *   - 单写者断言：非 owner 线程的 insert/get/remove/bump_epoch 一律
+ *     E_OWNER_MISMATCH(12)，epoch 查询返回 0，表状态不被破坏、不崩溃
+ *     （两个方向：主线程建表/worker 访问、worker 建表/主线程访问）；
+ *   - epoch 配额耗尽：计数器到 UINT64_MAX 后 lv_ht_create 一律 NULL（绝不回绕），
+ *     8 线程各 100 次并发请求也全部 NULL；显式 UINT64_MAX 仍合法。
+ *
+ * 反脆弱纪律（沿用 test_sync.c）：每个等待都有迭代上限；实现坏掉时报 FAIL，
+ * 不挂死。
  */
+#ifndef _POSIX_C_SOURCE
+#define _POSIX_C_SOURCE 200809L
+#endif
 #include "lv_mps.h"
 #include "kernel/internal.h"
+#include "kernel/sync.h"
 
+#include <pthread.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 /* 内部测试入口的声明统一在 src/kernel/internal.h（非 ABI 面，不受接口冻结约束）；
@@ -848,6 +868,601 @@ static void test_max_capacity_boundary(void)
     lv_arena_destroy(a);
 }
 
+
+/* ============================================================================
+ * T1-b：并发 epoch 分配与单写者断言
+ *
+ * 判据来源：audit/concurrency-model.md（D-025 分片所有权）+ 派单 T1-b 六条要求。
+ * 测试纪律：所有并发等待都有迭代上限；断言只写精确值（两两不同 / 严格大于）。
+ * ============================================================================ */
+
+#define CONC_THREADS            8u
+#define CONC_TABLES_PER_THREAD  100u
+#define CONC_ROUNDS             5u
+#define CONC_TABLES_TOTAL       (CONC_THREADS * CONC_TABLES_PER_THREAD * CONC_ROUNDS)
+#define SPIN_BUDGET             200000000u
+
+/* 同时起跑的门：主线程 spawn 完所有 worker 后置 1。
+ * 有上限自旋：门不开时 worker 到上限继续跑（随后断言失败），不挂死。 */
+static void gate_wait(const lv_atomic_u32 *go)
+{
+    uint32_t i;
+
+    for (i = 0u; i < SPIN_BUDGET; i++) {
+        if (lv_a32_load(go) != 0u) {
+            return;
+        }
+    }
+}
+
+/* 有上限自旋等待一个条件，返回是否在预算内满足 */
+static bool spin_until(const lv_atomic_u32 *flag, uint32_t want)
+{
+    uint32_t i;
+
+    for (i = 0u; i < SPIN_BUDGET; i++) {
+        if (lv_a32_load(flag) == want) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static int cmp_u64(const void *pa, const void *pb)
+{
+    uint64_t a = *(const uint64_t *)pa;
+    uint64_t b = *(const uint64_t *)pb;
+
+    if (a < b) {
+        return -1;
+    }
+    if (a > b) {
+        return 1;
+    }
+    return 0;
+}
+
+/* 断言一组 epoch 两两不同：排序后必须严格递增（与"两两不同"精确等价）。
+ * 同时断言没有 0 —— 0 是"未初始化/伪造"哨兵，自动分配不得发放。 */
+static void check_epochs_pairwise_distinct(const uint64_t *epochs, uint32_t n,
+                                           const char *what)
+{
+    uint64_t *sorted = (uint64_t *)malloc((size_t)n * sizeof(*sorted));
+    uint32_t i;
+
+    CHECK(sorted != NULL);
+    if (sorted == NULL) {
+        return;
+    }
+    memcpy(sorted, epochs, (size_t)n * sizeof(*sorted));
+    qsort(sorted, n, sizeof(*sorted), cmp_u64);
+    for (i = 0u; i < n; ++i) {
+        CHECK(sorted[i] != 0u);
+        if (i > 0u && sorted[i] <= sorted[i - 1u]) {
+            g_failures += 1;
+            fprintf(stderr,
+                    "FAIL %s: epoch 重复或乱序 at [%u]: %llu <= %llu\n",
+                    what, (unsigned)i, (unsigned long long)sorted[i],
+                    (unsigned long long)sorted[i - 1u]);
+        }
+        g_checks += 1;
+    }
+    free(sorted);
+}
+
+/* ---------- 判据 1/2：8 线程各建 100 张表，800 个 epoch 两两不同 ---------- */
+
+typedef struct {
+    lv_atomic_u32 *go;
+    lv_atomic_u32 *failures;
+    uint64_t epochs[CONC_TABLES_PER_THREAD];
+    uint32_t produced;
+} conc_epoch_arg;
+
+static void *conc_epoch_worker(void *p)
+{
+    conc_epoch_arg *arg = (conc_epoch_arg *)p;
+    lv_arena *a;
+    uint32_t i;
+
+    /* per-thread arena：arena 分配器不是线程安全的（见报告"会破坏的三种情况"②），
+     * 本测试只让"epoch 计数器"这一个全局状态被并发访问。 */
+    a = lv_arena_create(256u * 1024u);
+    if (a == NULL) {
+        (void)lv_a32_add(arg->failures, 1u);
+        return NULL;
+    }
+    gate_wait(arg->go);
+    /* 紧循环建表：不夹带别的操作，让 8 个线程尽可能同时压在 epoch 发号上。
+     * 这是把"读 -> CAS 窗口重叠"拉到最大的做法（判别力优先于"看起来更像真实用法"）。 */
+    for (i = 0u; i < CONC_TABLES_PER_THREAD; ++i) {
+        lv_handletab *ht = lv_ht_create(a, 2u);
+
+        if (ht == NULL) {
+            (void)lv_a32_add(arg->failures, 1u);
+            break;
+        }
+        arg->epochs[i] = lv_ht_epoch(ht);
+        if (arg->epochs[i] == 0u) {
+            (void)lv_a32_add(arg->failures, 1u);
+        }
+        arg->produced += 1u;
+    }
+    /* 建表完成后在同一 owner 线程内做一次插入/查询/删除：表在"无锁 + 单 owner"下可用 */
+    {
+        lv_handletab *last = (arg->produced > 0u)
+                                 ? lv_ht_create_epoch(a, 2u, arg->epochs[arg->produced - 1u])
+                                 : NULL;
+        lv_handle h;
+        uint32_t type = 0u;
+
+        if (last == NULL || lv_ht_insert(last, KIND_READ, &h) != LV_OK ||
+            lv_ht_get(last, &h, &type) != LV_OK || type != (uint32_t)KIND_READ ||
+            lv_ht_remove(last, &h) != LV_OK) {
+            (void)lv_a32_add(arg->failures, 1u);
+        }
+    }
+    lv_arena_destroy(a);
+    return NULL;
+}
+
+static void test_concurrent_epoch_unique(void)
+{
+    pthread_t t[CONC_THREADS];
+    conc_epoch_arg args[CONC_THREADS];
+    uint64_t all[CONC_TABLES_TOTAL];
+    lv_atomic_u32 go;
+    lv_atomic_u32 failures;
+    uint32_t r;
+    uint32_t i;
+    uint32_t j;
+    uint32_t n = 0u;
+
+    lv_a32_init(&go, 0u);
+    lv_a32_init(&failures, 0u);
+    for (r = 0u; r < CONC_ROUNDS; ++r) {
+        uint32_t made = 0u;
+
+        memset(args, 0, sizeof(args));
+        for (i = 0u; i < CONC_THREADS; ++i) {
+            args[i].go = &go;
+            args[i].failures = &failures;
+        }
+        lv_a32_store(&go, 0u);
+        for (i = 0u; i < CONC_THREADS; ++i) {
+            if (pthread_create(&t[i], NULL, conc_epoch_worker, &args[i]) != 0) {
+                break;
+            }
+            made += 1u;
+        }
+        CHECK(made == CONC_THREADS);
+        lv_a32_store(&go, 1u); /* 同时起跑：把并发窗口拉到最大 */
+        for (i = 0u; i < made; ++i) {
+            (void)pthread_join(t[i], NULL);
+        }
+        for (i = 0u; i < CONC_THREADS; ++i) {
+            CHECK(args[i].produced == CONC_TABLES_PER_THREAD);
+            for (j = 0u; j < args[i].produced && n < CONC_TABLES_TOTAL; ++j) {
+                all[n] = args[i].epochs[j];
+                n += 1u;
+            }
+        }
+    }
+    CHECK(lv_a32_load(&failures) == 0u);
+    CHECK(n == CONC_TABLES_TOTAL);
+    if (n == CONC_TABLES_TOTAL) {
+        /* 核心判据：100*8 个 epoch 两两不同（精确断言，不是"大概率"） */
+        check_epochs_pairwise_distinct(all, n, "concurrent epoch uniqueness");
+    }
+}
+
+/* ---------- 判据 4：并发下显式 epoch 仍推进计数器 ---------- */
+
+#define EXPL_BASE   0x0100000000000000ull /* 2^56：远高于其它测试段推到的值 */
+#define EXPL_ROUNDS 25u
+#define EXPL_STRIDE_TID 1000000ull
+#define EXPL_STRIDE_RND 10000ull
+
+typedef struct {
+    uint32_t tid;
+    lv_atomic_u32 *go;
+    lv_atomic_u32 *failures;
+    uint64_t explicit_epochs[EXPL_ROUNDS];
+    uint64_t auto_epochs[EXPL_ROUNDS];
+    uint32_t produced;
+} conc_expl_arg;
+
+static void *conc_expl_worker(void *p)
+{
+    conc_expl_arg *arg = (conc_expl_arg *)p;
+    lv_arena *a = lv_arena_create(256u * 1024u);
+    uint32_t r;
+
+    if (a == NULL) {
+        (void)lv_a32_add(arg->failures, 1u);
+        return NULL;
+    }
+    gate_wait(arg->go);
+    for (r = 0u; r < EXPL_ROUNDS; ++r) {
+        uint64_t e = EXPL_BASE + (uint64_t)arg->tid * EXPL_STRIDE_TID +
+                     (uint64_t)r * EXPL_STRIDE_RND;
+        lv_handletab *ht = lv_ht_create_epoch(a, 2u, e);
+        lv_handletab *auto_ht;
+
+        if (ht == NULL || lv_ht_epoch(ht) != e) {
+            (void)lv_a32_add(arg->failures, 1u);
+            break;
+        }
+        arg->explicit_epochs[r] = e;
+        /* 显式 epoch 成功后计数器必须已推进：
+         * 本线程紧接着的自动分配 epoch 必须严格大于 e（原语义"避免混用撞值"）。 */
+        auto_ht = lv_ht_create(a, 2u);
+        if (auto_ht == NULL) {
+            (void)lv_a32_add(arg->failures, 1u);
+            break;
+        }
+        arg->auto_epochs[r] = lv_ht_epoch(auto_ht);
+        if (arg->auto_epochs[r] == 0u || arg->auto_epochs[r] <= e) {
+            (void)lv_a32_add(arg->failures, 1u);
+        }
+        arg->produced += 1u;
+    }
+    lv_arena_destroy(a);
+    return NULL;
+}
+
+static void test_concurrent_explicit_advances_counter(void)
+{
+    pthread_t t[CONC_THREADS];
+    conc_expl_arg args[CONC_THREADS];
+    uint64_t all[CONC_THREADS * EXPL_ROUNDS * 2u];
+    lv_atomic_u32 go;
+    lv_atomic_u32 failures;
+    uint32_t made = 0u;
+    uint32_t i;
+    uint32_t r;
+    uint32_t n = 0u;
+
+    lv_a32_init(&go, 0u);
+    lv_a32_init(&failures, 0u);
+    memset(args, 0, sizeof(args));
+    for (i = 0u; i < CONC_THREADS; ++i) {
+        args[i].tid = i;
+        args[i].go = &go;
+        args[i].failures = &failures;
+    }
+    for (i = 0u; i < CONC_THREADS; ++i) {
+        if (pthread_create(&t[i], NULL, conc_expl_worker, &args[i]) != 0) {
+            break;
+        }
+        made += 1u;
+    }
+    CHECK(made == CONC_THREADS);
+    lv_a32_store(&go, 1u);
+    for (i = 0u; i < made; ++i) {
+        (void)pthread_join(t[i], NULL);
+    }
+    CHECK(lv_a32_load(&failures) == 0u);
+    for (i = 0u; i < CONC_THREADS; ++i) {
+        CHECK(args[i].produced == EXPL_ROUNDS);
+        for (r = 0u; r < args[i].produced; ++r) {
+            g_checks += 1;
+            if (!(args[i].auto_epochs[r] > args[i].explicit_epochs[r])) {
+                g_failures += 1;
+                fprintf(stderr,
+                        "FAIL explicit→auto: auto=%llu explicit=%llu\n",
+                        (unsigned long long)args[i].auto_epochs[r],
+                        (unsigned long long)args[i].explicit_epochs[r]);
+            }
+            if (n + 2u <= (uint32_t)(sizeof(all) / sizeof(all[0]))) {
+                all[n] = args[i].explicit_epochs[r];
+                all[n + 1u] = args[i].auto_epochs[r];
+                n += 2u;
+            }
+        }
+    }
+    if (n > 0u) {
+        check_epochs_pairwise_distinct(all, n, "explicit+auto epoch set");
+    }
+}
+
+
+/* ---------- 判据 5/6：单写者断言（跨线程访问拒绝、不崩溃） ---------- */
+
+static lv_owner_guard g_owner_guard;
+
+typedef struct {
+    lv_handletab *ht;
+    lv_handle h;
+    lv_owner_guard *guard;
+    lv_err insert_r;
+    lv_err get_r;
+    lv_err remove_r;
+    lv_err bump_r;
+    uint64_t epoch;
+    bool guard_ok;
+} cross_arg;
+
+static void *cross_worker(void *p)
+{
+    cross_arg *c = (cross_arg *)p;
+    lv_handle out;
+    uint32_t type = 0u;
+
+    memset(&out, 0, sizeof(out));
+    /* 五个入口全部必须被单写者断言拒绝；任何一个"继续执行"都是违规 */
+    c->insert_r = lv_ht_insert(c->ht, KIND_WRITE, &out);
+    c->get_r = lv_ht_get(c->ht, &c->h, &type);
+    c->remove_r = lv_ht_remove(c->ht, &c->h);
+    c->bump_r = lv_ht_bump_epoch(c->ht, 0x5A5A5A5A5A5A5A5Aull);
+    c->epoch = lv_ht_epoch(c->ht);
+    c->guard_ok = lv_owner_check(c->guard); /* 裸 guard 也必须返回 false */
+    return NULL;
+}
+
+/* 反向方向：worker 建表、主线程访问（验证 owner 绑定的是"创建线程"而不是"主线程"） */
+static lv_handletab *g_pub_ht;
+static lv_atomic_u32 g_pub_ready;
+static lv_atomic_u32 g_pub_done;
+
+static void *publisher_worker(void *p)
+{
+    lv_arena *a = lv_arena_create(64u * 1024u);
+    lv_handletab *ht;
+
+    (void)p;
+    if (a == NULL) {
+        return NULL;
+    }
+    ht = lv_ht_create(a, 2u);
+    g_pub_ht = ht; /* 先写表指针，再 store ready（seq_cst 发布） */
+    lv_a32_store(&g_pub_ready, 1u);
+    (void)spin_until(&g_pub_done, 1u); /* 有上限；主线程测完置 1 */
+    lv_arena_destroy(a);
+    return NULL;
+}
+
+static void test_owner_guard_cross_thread(void)
+{
+    lv_arena *a = make_arena(64u * 1024u);
+    lv_handletab *ht;
+    lv_handle h;
+    lv_handle h2;
+    uint64_t epoch;
+    cross_arg c;
+    pthread_t t;
+
+    if (a == NULL) {
+        return;
+    }
+    ht = lv_ht_create(a, 4u);
+    CHECK(ht != NULL);
+    if (ht == NULL) {
+        lv_arena_destroy(a);
+        return;
+    }
+    CHECK_OK(lv_ht_insert(ht, KIND_READ, &h));
+    epoch = lv_ht_epoch(ht);
+    CHECK(epoch != 0u);
+
+    /* ---- 方向 A：主线程建表 -> worker 访问 ---- */
+    lv_owner_bind(&g_owner_guard);
+    memset(&c, 0, sizeof(c));
+    c.ht = ht;
+    c.h = h;
+    c.guard = &g_owner_guard;
+    if (pthread_create(&t, NULL, cross_worker, &c) == 0) {
+        (void)pthread_join(t, NULL);
+    } else {
+        CHECK(false); /* 环境起不了线程：报失败而不是静默跳过 */
+    }
+    CHECK(c.insert_r == E_OWNER_MISMATCH);
+    CHECK(c.get_r == E_OWNER_MISMATCH);
+    CHECK(c.remove_r == E_OWNER_MISMATCH);
+    CHECK(c.bump_r == E_OWNER_MISMATCH);
+    CHECK(c.epoch == 0u);
+    CHECK(c.guard_ok == false);
+    /* 主线程自己的访问仍然有效；表状态没有被跨线程操作破坏（不崩溃、不半更新） */
+    CHECK(lv_owner_check(&g_owner_guard));
+    CHECK_OK(lv_ht_get(ht, &h, NULL));
+    CHECK(lv_ht_epoch(ht) == epoch);
+    CHECK_OK(lv_ht_insert(ht, KIND_META, &h2));
+    CHECK_OK(lv_ht_remove(ht, &h2));
+    CHECK_OK(lv_ht_get(ht, &h, NULL));
+    lv_arena_destroy(a);
+
+    /* ---- 方向 B：worker 建表 -> 主线程访问 ---- */
+    g_pub_ht = NULL;
+    lv_a32_init(&g_pub_ready, 0u);
+    lv_a32_init(&g_pub_done, 0u);
+    if (pthread_create(&t, NULL, publisher_worker, NULL) == 0) {
+        CHECK(spin_until(&g_pub_ready, 1u));
+        if (g_pub_ht != NULL) {
+            lv_handle out;
+            lv_handle fake;
+            uint32_t type = 0u;
+
+            memset(&out, 0, sizeof(out));
+            memset(&fake, 0, sizeof(fake));
+            CHECK(lv_ht_insert(g_pub_ht, KIND_READ, &out) == E_OWNER_MISMATCH);
+            CHECK(lv_ht_get(g_pub_ht, &fake, &type) == E_OWNER_MISMATCH);
+            CHECK(lv_ht_remove(g_pub_ht, &fake) == E_OWNER_MISMATCH);
+            CHECK(lv_ht_bump_epoch(g_pub_ht, 7u) == E_OWNER_MISMATCH);
+            CHECK(lv_ht_epoch(g_pub_ht) == 0u);
+        } else {
+            CHECK(false);
+        }
+        lv_a32_store(&g_pub_done, 1u);
+        (void)pthread_join(t, NULL);
+    } else {
+        CHECK(false);
+    }
+}
+
+/* ---------- 判据 3：配额耗尽显式拒绝、绝不回绕（并发下同样成立） ---------- */
+
+typedef struct {
+    lv_atomic_u32 *go;
+    lv_atomic_u32 *nulls;
+    lv_atomic_u32 *nonnull;
+} conc_exhaust_arg;
+
+static void *conc_exhaust_worker(void *p)
+{
+    conc_exhaust_arg *arg = (conc_exhaust_arg *)p;
+    lv_arena *a = lv_arena_create(64u * 1024u);
+    uint32_t i;
+
+    if (a == NULL) {
+        (void)lv_a32_add(arg->nonnull, 1u); /* 环境失败也记违规：不允许静默跳过 */
+        return NULL;
+    }
+    gate_wait(arg->go);
+    for (i = 0u; i < CONC_TABLES_PER_THREAD; ++i) {
+        lv_handletab *ht = lv_ht_create(a, 1u);
+
+        if (ht == NULL) {
+            (void)lv_a32_add(arg->nulls, 1u);
+        } else {
+            (void)lv_a32_add(arg->nonnull, 1u);
+        }
+    }
+    lv_arena_destroy(a);
+    return NULL;
+}
+
+/* 最后一个 epoch 的并发边界：计数器 == UINT64_MAX-1 时，8 线程各请求 1 张表，
+ * 必须**恰好 1 个成功**（领到 MAX-1）、其余 7 个 NULL —— 精确计数，不是"最多一个"。 */
+typedef struct {
+    lv_atomic_u32 *go;
+    lv_atomic_u32 *success;
+    lv_atomic_u32 *nulls;
+    uint64_t epoch;
+} conc_last_arg;
+
+static void *conc_last_worker(void *p)
+{
+    conc_last_arg *arg = (conc_last_arg *)p;
+    lv_arena *a = lv_arena_create(64u * 1024u);
+    lv_handletab *ht;
+
+    if (a == NULL) {
+        (void)lv_a32_add(arg->nulls, 1u); /* 环境失败也记 NULL：会让断言红 */
+        return NULL;
+    }
+    gate_wait(arg->go);
+    ht = lv_ht_create(a, 1u);
+    if (ht != NULL) {
+        arg->epoch = lv_ht_epoch(ht);
+        (void)lv_a32_add(arg->success, 1u);
+    } else {
+        (void)lv_a32_add(arg->nulls, 1u);
+    }
+    lv_arena_destroy(a);
+    return NULL;
+}
+
+/* 注意：本测试会**永久耗尽**进程级自动 epoch 配额（计数器推到 UINT64_MAX 且不可逆），
+ * 因此必须放在 main 的最后。 */
+static void test_epoch_quota_exhaustion_atomic(void)
+{
+    lv_arena *a = make_arena(64u * 1024u);
+    pthread_t t[CONC_THREADS];
+    conc_exhaust_arg args[CONC_THREADS];
+    lv_atomic_u32 go;
+    lv_atomic_u32 nulls;
+    lv_atomic_u32 nonnull;
+    uint32_t made = 0u;
+    uint32_t i;
+
+    if (a == NULL) {
+        return;
+    }
+    lv_a32_init(&go, 0u);
+    lv_a32_init(&nulls, 0u);
+    lv_a32_init(&nonnull, 0u);
+
+    /* 0. 把计数器推到 UINT64_MAX-1：create_epoch(MAX-2) 成功后计数器 = MAX-1
+     *（"显式值也推进计数器"）。这是把"最后一个 epoch"变成可执行覆盖的手段：
+     *  无需构造 2^64 张表，也不依赖任何私有符号。 */
+    {
+        lv_handletab *pin = lv_ht_create_epoch(a, 1u, UINT64_MAX - 2u);
+        pthread_t lt[CONC_THREADS];
+        conc_last_arg la[CONC_THREADS];
+        lv_atomic_u32 go2;
+        lv_atomic_u32 succ2;
+        lv_atomic_u32 null2;
+        uint32_t lm = 0u;
+        uint32_t j;
+
+        CHECK(pin != NULL);
+        if (pin != NULL) {
+            CHECK(lv_ht_epoch(pin) == UINT64_MAX - 2u);
+        }
+        /* 8 线程各请求 1 张自动表：恰好 1 个领到最后一个 epoch（MAX-1），其余 7 个 NULL。
+         * 线性化点仍是那条 CAS —— 成功数必须精确为 1，不允许"两个线程都得到 MAX-1"。 */
+        lv_a32_init(&go2, 0u);
+        lv_a32_init(&succ2, 0u);
+        lv_a32_init(&null2, 0u);
+        memset(la, 0, sizeof(la));
+        for (j = 0u; j < CONC_THREADS; ++j) {
+            la[j].go = &go2;
+            la[j].success = &succ2;
+            la[j].nulls = &null2;
+            if (pthread_create(&lt[j], NULL, conc_last_worker, &la[j]) != 0) {
+                break;
+            }
+            lm += 1u;
+        }
+        CHECK(lm == CONC_THREADS);
+        lv_a32_store(&go2, 1u);
+        for (j = 0u; j < lm; ++j) {
+            (void)pthread_join(lt[j], NULL);
+        }
+        CHECK(lv_a32_load(&succ2) == 1u);
+        CHECK(lv_a32_load(&null2) == CONC_THREADS - 1u);
+        for (j = 0u; j < CONC_THREADS; ++j) {
+            if (la[j].epoch != 0u) {
+                CHECK(la[j].epoch == UINT64_MAX - 1u);
+            }
+        }
+        /* 此块结束时计数器 = UINT64_MAX（最后一个自动 epoch 已被领走）。 */
+    }
+    /* 1. 到顶：自动分配显式拒绝，绝不回绕 */
+    CHECK(lv_ht_create(a, 1u) == NULL);
+    CHECK(lv_ht_create(a, 1u) == NULL);
+    /* 3. 并发下同样一律 NULL：8 线程 × 100 次自动分配 */
+    for (i = 0u; i < CONC_THREADS; ++i) {
+        args[i].go = &go;
+        args[i].nulls = &nulls;
+        args[i].nonnull = &nonnull;
+        if (pthread_create(&t[i], NULL, conc_exhaust_worker, &args[i]) != 0) {
+            break;
+        }
+        made += 1u;
+    }
+    CHECK(made == CONC_THREADS);
+    lv_a32_store(&go, 1u);
+    for (i = 0u; i < made; ++i) {
+        (void)pthread_join(t[i], NULL);
+    }
+    CHECK(lv_a32_load(&nonnull) == 0u);
+    CHECK(lv_a32_load(&nulls) == CONC_THREADS * CONC_TABLES_PER_THREAD);
+    /* 4. 仍然耗尽：没有因为一次失败而"恢复"，更没有回绕 */
+    CHECK(lv_ht_create(a, 1u) == NULL);
+    /* 5. 显式 epoch 仍可用（create_epoch 不依赖自动域），且不改变耗尽状态 */
+    {
+        lv_handletab *mx = lv_ht_create_epoch(a, 1u, UINT64_MAX);
+
+        CHECK(mx != NULL);
+        if (mx != NULL) {
+            CHECK(lv_ht_epoch(mx) == UINT64_MAX);
+        }
+    }
+    CHECK(lv_ht_create(a, 1u) == NULL);
+    lv_arena_destroy(a);
+}
+
 int main(void)
 {
     test_create_bounds();
@@ -866,6 +1481,13 @@ int main(void)
     test_null_and_corrupt_robustness();
     test_many_cycles();
     test_max_capacity_boundary();
+
+    /* T1-b 并发（D-025）：epoch 原子分配 / 显式推进 / 单写者断言 / 配额耗尽。
+     * 最后一项会永久耗尽自动配额，必须排在所有自动建表测试之后。 */
+    test_concurrent_epoch_unique();
+    test_concurrent_explicit_advances_counter();
+    test_owner_guard_cross_thread();
+    test_epoch_quota_exhaustion_atomic();
 
     if (g_failures == 0) {
         printf("test_handle: %d checks passed\n", g_checks);

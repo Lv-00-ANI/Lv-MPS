@@ -80,7 +80,16 @@ void     *lv_arena_alloc(lv_arena *a, size_t n, size_t align);
 void      lv_arena_reset(lv_arena *a);
 size_t    lv_arena_used(const lv_arena *a);
 
-/* ---------- 句柄表（规格 §7.3 代际级联） ---------- */
+/* ---------- 句柄表（规格 §7.3 代际级联） ----------
+ *
+ * 并发/所有权契约（D-026，多线程内核）：
+ *   - 一张 lv_handletab **只属于创建它的线程**（单 owner）
+ *   - 跨线程只传 lv_handle 纯值，不传表指针
+ *   - 非 owner 线程调用表操作 -> E_OWNER_MISMATCH（不崩溃、不静默放行）
+ *   - epoch 命名空间是全局的（CAS 发号器），表对象不是
+ * 选择单 owner 无锁而非加锁的理由：热路径每次 insert/get 不能有表级争用点；
+ * 且锁本身要从非线程安全的 arena 分配，会形成循环依赖。
+ */
 typedef struct lv_handletab lv_handletab;
 
 /* 每张句柄表携带自己的 pool_epoch；insert 时写入句柄，get 时必须匹配。
