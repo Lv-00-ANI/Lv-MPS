@@ -1843,3 +1843,50 @@ import sys OK
 
 桩桥的产物不浪费：它验证的是「与语言无关的桥协议」，真桥验证的是「CPython 集成」。
 两者是不同层次，都要。
+
+---
+
+## B8-py 完成：真实 CPython 桥
+
+| 项 | 值 |
+|---|---|
+| `python_bridge.c` | 1212 行 |
+| `test_python_bridge` | **259 checks** |
+| 负例 | 4 个 |
+| 全量 | unit 20 / negative 207 / adversarial 48，exit 0 |
+
+**日志里有真实解释器版本行**：
+
+```
+[python_bridge] embedded CPython: 3.14.6 (main, Jun 11 2026, 17:35:29) [MINGW GCC 16.1.0 64 bit (AMD64)]
+```
+
+这是「真桥」与「桩桥」的分界线：**桩桥只会打印自己编的字符串，真桥打印的是 Py_GetVersion 的返回值。**
+
+### 一个特别有说服力的负例
+
+`neg_pybridge_ungil_access`：不持 GIL 就操作 PyObject -> 进程 **0xC0000005 崩溃**。
+
+`make negative` 判它 OK（负例语义就是「必须失败」）。
+
+**这个负例的价值在于：它证明 GIL 纪律不是靠我们自觉——CPython 自己会打死违规者。**
+这与「结构上做不到」是同一种强度的保证。
+
+### 关键实现的三个点
+
+| 点 | 做法 |
+|---|---|
+| GIL | attach 末尾 `PyEval_SaveThread` 交还；每个 PyObject 操作 `PyGILState_Ensure/Release` |
+| 句柄承载 | 24 字节小端线格式 -> `PyLong` |
+| 记账 | 语言侧 `dict[handle -> count]` 按句柄计数，**失败零效果** |
+
+### 三种破坏情况（它诚实登记的）
+
+| # | 内容 |
+|---:|---|
+| 1 | 跨进程「一个语言一个桥」仍不成立（G71 同源） |
+| 2 | 语言侧 handle 数值副本（不经 bind/retain）不可见 |
+| 3 | **detach 的 `Py_FinalizeEx` 会拆掉同进程其它 Python 消费者** |
+
+**第 3 条是真问题**：嵌入的解释器是进程级的，我们的桥 detach 时会把别人的 Python 一起拆掉。
+已登记；处置方向是「引用计数式初始化」或「不退解释器只退 GIL」，但那是 B8-py2 的范围。

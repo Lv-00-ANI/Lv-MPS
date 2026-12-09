@@ -76,7 +76,7 @@ unit:
 	  [ -e "$$t" ] || continue; \
 	  n=$$(basename "$$t" .c); \
 	  echo "[unit] $$t"; \
-	  $(CC) $(CFLAGS) $(INC) "$$t" $(LIB) -o "$(BUILD)/$$n" || { fail=1; continue; }; \
+	  $(CC) $(CFLAGS) $(INC) "$$t" $(LIB) $(PY_LIB) -o "$(BUILD)/$$n" || { fail=1; continue; }; \
 	  "$(BUILD)/$$n" || fail=1; \
 	done; \
 	exit $$fail
@@ -90,7 +90,7 @@ negative:
 	  [ -e "$$t" ] || continue; \
 	  n=$$(basename "$$t" .c); \
 	  echo "[negative] $$t"; \
-	  $(CC) $(CFLAGS) $(INC) "$$t" $(LIB) -o "$(BUILD)/$$n" || { fail=1; continue; }; \
+	  $(CC) $(CFLAGS) $(INC) "$$t" $(LIB) $(PY_LIB) -o "$(BUILD)/$$n" || { fail=1; continue; }; \
 	  if "$(BUILD)/$$n" >/dev/null 2>&1; then fail=1; echo "  FAIL: unexpectedly passed"; \
 	  else echo "  OK: failed as expected"; fi; \
 	done; \
@@ -105,7 +105,7 @@ adversarial:
 	  [ -e "$$t" ] || continue; \
 	  n=$$(basename "$$t" .c); \
 	  echo "[adversarial] $$t"; \
-	  $(CC) $(CFLAGS) $(INC) "$$t" $(LIB) -o "$(BUILD)/$$n" || { fail=1; continue; }; \
+	  $(CC) $(CFLAGS) $(INC) "$$t" $(LIB) $(PY_LIB) -o "$(BUILD)/$$n" || { fail=1; continue; }; \
 	  "$(BUILD)/$$n" || { echo "  BUG FOUND by $$t"; fail=1; }; \
 	done; \
 	exit $$fail
@@ -121,7 +121,7 @@ test:
 	  n=$$(basename "$$t" .c); \
 	  case "$$t" in tests/unit/*) d=unit;; tests/negative/*) d=negative;; *) d=adversarial;; esac; \
 	  echo "[$$d] $$t"; \
-	  $(CC) $(CFLAGS) $(INC) "$$t" $(LIB) -o "$(BUILD)/$$n" || { fail=1; continue; }; \
+	  $(CC) $(CFLAGS) $(INC) "$$t" $(LIB) $(PY_LIB) -o "$(BUILD)/$$n" || { fail=1; continue; }; \
 	  if [ "$$d" = "negative" ]; then \
 	    if "$(BUILD)/$$n" >/dev/null 2>&1; then fail=1; echo "  FAIL: unexpectedly passed"; \
 	    else echo "  OK: failed as expected"; fi; \
