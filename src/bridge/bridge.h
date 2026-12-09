@@ -44,6 +44,7 @@ lv_err lv_bridge_register(lv_bridge *b, const lv_bridge_ops *ops);
  *
  * 目标语言未注册 -> E_TYPE_MISMATCH。
  * 句柄是否有效**不在本层判断**（本层没有句柄表）：见下方说明。
+ */
 lv_err lv_bridge_transfer_in(lv_bridge *b, const char *lang, const lv_handle *h);
 lv_err lv_bridge_transfer_out(lv_bridge *b, const char *lang, const lv_handle *h);
 
