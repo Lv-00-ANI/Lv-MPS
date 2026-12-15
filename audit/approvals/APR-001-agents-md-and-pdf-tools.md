@@ -1,0 +1,32 @@
+# APR-001：落盘 AGENTS.md、审批流程说明与 D13 PDF 渲染工具
+
+- 状态：待审（lead 初审 → 用户审批）
+- 提出者 / 日期：lead / 2026-12-16
+- 关联任务 / 提案：AGENTS.md 草案（用户 2026-12-16 已确认“可以 落吧”）；docs/proposals/register.md 当前无待审提案
+- 变更目的与范围：
+  - 落盘根目录 `AGENTS.md`（用户已确认的终版内容）；
+  - 建立 `audit/approvals/` 审批说明与模板；
+  - 把 D13 PDF 渲染器纳入 `docs/tools/`，使“文档重建与校验”可复现。
+  - 不改 D13/理论/SDG/代码/既有 PDF；不改变当前生效设计。
+- 修改文件（路径 + 摘要）：
+  - `AGENTS.md`：项目要求与代理协作契约（用户确认版）；
+  - `docs/tools/README.md`：工具目录说明；
+  - `docs/tools/d13-pdf/template.html`：D13 v1.6 分页模板（来自既有重建工具，随入库版本同步）；
+  - `docs/tools/d13-pdf/render.cjs`：Markdown→HTML→headless Chrome PDF 渲染脚本；自动剥离待审块、检查 Markdown/模板版本一致；
+  - `docs/tools/d13-pdf/package.json`、`package-lock.json`、`.gitignore`：markdown-it 依赖与忽略 node_modules；
+  - `docs/tools/d13-pdf/README.md`：使用与校验说明；
+  - `audit/approvals/README.md`、`audit/approvals/APR-001-agents-md-and-pdf-tools.md`。
+- 验证证据（命令、退出码、关键输出或日志路径）：
+  - `npm.cmd install --no-fund --no-audit --ignore-scripts`（在 `docs/tools/d13-pdf/`）：exit 0，added 7 packages；生成 package-lock.json；node_modules 被本地 `.gitignore` 忽略。
+  - `node --check render.cjs`：exit 0。
+  - `node render.cjs ../../design/D13-engineering-design.md $TEMP/lv-mps-d13-tool-check.pdf`：exit 0；输出 `"bytes":2033090,"version":"1.6"`；未覆盖仓库中的 docs/design PDF。
+  - `pdfinfo $TEMP/lv-mps-d13-tool-check.pdf`：Title `lv-MPS 系统工程设计说明书 v1.6`，Pages 69。
+  - `pypdf` 校验：pages 69、目录链接 24、替换字符 0、无 PENDING/待审文本。
+  - 既有生效 PDF 未改动（`git status` 仅显示新增文件）。
+- 影响评估 / 风险 / 未覆盖项：
+  - 仅新增文档/工具/审批记录，不改生效设计、代码与既有 PDF；
+  - 渲染依赖 Node + `markdown-it` + 本机 Chrome/Chromium（可用 `CHROME_PATH` 指定）；模板内封面/页脚/章节与要求数为静态文本，版本升级时必须同步模板（脚本会检查版本号一致）；
+  - 未在 Linux 环境重建 PDF；当前按既有 D13 PDF 生成方式在 Windows 主机 Chrome 上验证，已核对页数/目录链接/无溢出/无缺字/无待审块；
+  - 未新增自动化测试脚本；渲染校验以工具 README 中命令为准。
+- lead 初步审查结论：通过。范围符合用户确认的 AGENTS.md 与工具入库要求；改动均为新增，不触碰生效正文/代码/旧 PDF；渲染器已实跑并由 pypdf/PDF 信息复核（69 页、24 链接、无缺字/待审）。
+- 用户决定：接受（2026-12-16，用户回复“接受”）；批准以本 APR 所列文件做本地提交

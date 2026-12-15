@@ -1,0 +1,12 @@
+{
+  "name": "lv-mps-d13-pdf",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Render lv-MPS D13 engineering design Markdown to PDF via HTML and headless Chrome.",
+  "scripts": {
+    "render": "node render.cjs ../../design/D13-engineering-design.md ../../design/D13-engineering-design.pdf"
+  },
+  "dependencies": {
+    "markdown-it": "^14.3.3"
+  }
+}
