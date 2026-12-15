@@ -48,8 +48,9 @@ D01–D12 与 extracts 已归档至 [archive/pre-d13-design](../archive/README.m
 |---|---|---|---|
 | [P-001](proposals/P-001-unified-cell-model.md) | **已采纳（v0.2）** | D13 v1.3 | 统一执行域（Cell）、开放组合与完整安全能力 |
 | [P-002](proposals/P-002-kernel-plugins-git.md) | **已采纳** | D13 v1.3 | 底层固定点、C 内核插件化与 git 版本控制 |
+| [P-003](proposals/P-003-authority-ownership.md) | **待审** | D13（拟并入第19章） | 授权、约束与所有权统一模型（含内核插件显式授权、子域授权链） |
 
-所有提案在所有者审核前不生效；P-001、P-002 已按授权并入 D13 v1.3。工作规则见 [proposals/README.md](proposals/README.md)，完整状态见 [register.md](proposals/register.md)。
+所有提案在所有者审核前不生效；P-001、P-002 已按授权并入 D13 v1.3；P-003 为待审提案。工作规则见 [proposals/README.md](proposals/README.md)，完整状态见 [register.md](proposals/register.md)。
 
 ## archive/ — 归档
 
