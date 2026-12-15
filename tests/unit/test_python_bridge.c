@@ -274,7 +274,14 @@ static void test_execute_python(void)
     /* 版本来自真解释器，而不是写死常量（防「假装已初始化」） */
     version[0] = '\0';
     CHECK_ERR_EQ(lv_pybridge__version(version, sizeof version), LV_OK);
-    CHECK_TRUE(strncmp(version, "3.14", 4) == 0);
+ CHECK_ERR_EQ(lv_pybridge__exec("lv_mps.bind(-1,2,3,4)",errbuf,sizeof errbuf),E_INTERNAL);
+ CHECK_ERR_EQ(lv_pybridge__exec("lv_mps.bind(1,2**64+1,3,4)",errbuf,sizeof errbuf),E_INTERNAL);
+ CHECK_ERR_EQ(lv_pybridge__exec("lv_mps.bind(1,2,3,2**32)",errbuf,sizeof errbuf),E_INTERNAL);
+ CHECK_ERR_EQ(lv_pybridge__exec("assert lv_mps.bind(2**64-1,2**64-1,2**32-1,2**32-1).fields()==(2**64-1,2**64-1,2**32-1,2**32-1)",errbuf,sizeof errbuf),LV_OK);
+ CHECK_ERR_EQ(lv_pybridge__eval_int("__import__('sys').version_info.minor", &value), LV_OK);
+ char expected[32];
+ snprintf(expected, sizeof expected, "3.%lld.", value);
+ CHECK_TRUE(strncmp(version, expected, strlen(expected)) ==0);
     /* 真桥证据：输出的是被嵌入的 CPython 自己的版本串（不是桩、不是常量）。 */
     (void)printf("[python_bridge] embedded CPython: %s\n", version);
 

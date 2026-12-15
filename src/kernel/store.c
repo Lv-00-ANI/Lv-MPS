@@ -911,8 +911,8 @@ static void st_commit_name(char *buf, size_t cap, const char *seg, uint32_t seq)
 }
 
 /* 读并解一条提交记录（读时校验 crc 与内容标识）。 */
-static lv_err st_read_record(lv_store *s, const char *seg_name, uint32_t seq,
-                             st_rec_view *out)
+static lv_err st_read_record_checked(lv_store *s, const char *seg_name, uint32_t seq,
+                             st_rec_view *out, bool *decoded)
 {
     char name[ST_NAME_BUF];
     uint8_t *buf = NULL;
@@ -924,8 +924,16 @@ static lv_err st_read_record(lv_store *s, const char *seg_name, uint32_t seq,
     if (e != LV_OK) {
         return e;
     }
-    return st_rec_decode(buf, len, out);
+    *decoded = true;
+ return st_rec_decode(buf, len, out);
 }
+static lv_err st_read_record(lv_store *s, const char *seg_name, uint32_t seq,
+                             st_rec_view *out)
+{
+ bool decoded=false;
+ return st_read_record_checked(s,seg_name,seq,out,&decoded);
+}
+
 
 /* ---------------------------------------------------------------- 打开：扫描 / 链接 */
 
@@ -1042,7 +1050,9 @@ static lv_err st_scan_segment(lv_store *s, st_open_seg *os)
     os->anchor[0] = '\0';
     for (expect = 0u; expect <= os->max_seq; ++expect) {
         st_rec_view rv;
-        lv_err e = st_read_record(s, os->name, expect, &rv);
+        bool decoded=false;
+ lv_err e = st_read_record_checked(s,os->name,expect,&rv,&decoded);
+ if(!decoded)return e; /* A failed IO is not a torn record. */
 
         if (e == LV_OK) {
             if (rv.seq != expect) {
@@ -2317,14 +2327,25 @@ lv_err lv_store_cache_inspect(const uint8_t *bytes, size_t len,
 }
 
 /* 重建核心：只读「快照 + 注册表」，产出规范缓存字节（不读 cache/）。 */
+lv_err lv_store_constraints(lv_store *s, lv_arena *scratch, const char *hash,
+                            lv_cs **out) {
+  const uint8_t *snap = NULL;
+  size_t snap_len = 0;
+  if (!s || !scratch || !hash || !out)
+    return E_INTERNAL;
+  *out = NULL;
+  lv_err e = st_load_snapshot(s, hash, &snap, &snap_len);
+  if (e != LV_OK)
+    return e;
+  return st_snap_build_constraints(scratch, snap, snap_len, out);
+}
+
 static lv_err st_cache_make(lv_store *s, lv_arena *scratch,
                             const lv_store_registry *registry,
                             const char *instance_id,
                             uint8_t **out, size_t *out_len)
 {
     lv_store_instance inst;
-    const uint8_t    *snap = NULL;
-    size_t            snap_len = 0u;
     lv_cs            *merged = NULL;
     lv_err            e;
 
@@ -2338,14 +2359,9 @@ static lv_err st_cache_make(lv_store *s, lv_arena *scratch,
     if (e != LV_OK) {
         return e; /* 实例不在注册表：缓存没有可重建的来源 */
     }
-    e = st_load_snapshot(s, inst.snapshot_hash, &snap, &snap_len);
-    if (e != LV_OK) {
-        return e;
-    }
-    e = st_snap_build_constraints(scratch, snap, snap_len, &merged);
-    if (e != LV_OK) {
-        return e;
-    }
+    e = lv_store_constraints(s, scratch, inst.snapshot_hash, &merged);
+    if (e != LV_OK)
+      return e;
     return st_cache_encode(scratch, &inst, merged, out, out_len);
 }
 

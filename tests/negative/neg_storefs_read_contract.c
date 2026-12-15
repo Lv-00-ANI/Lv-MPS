@@ -18,10 +18,9 @@
 #include "lv_mps.h"
 #include "kernel/store_internal.h"
 
-#include <direct.h>
+#include <unistd.h>
 #include <dirent.h>
 #include <errno.h>
-#include <process.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -66,14 +65,14 @@ static void remove_tree(const char *path)
         if (n <= 0 || (size_t)n >= sizeof child) {
             continue;
         }
-        if (stat(child, &st) == 0 && S_ISDIR(st.st_mode)) {
+        if (lstat(child, &st) == 0 && S_ISDIR(st.st_mode)) {
             remove_tree(child);
         } else {
             (void)remove(child);
         }
     }
     (void)closedir(d);
-    (void)_rmdir(path);
+    (void)rmdir(path);
 }
 
 /* ---------------- 对照组 ---------------- */
@@ -218,15 +217,14 @@ int main(void)
     int control;
     int mutant;
 
-    if (_mkdir("build") != 0 && errno != EEXIST) {
+    if (mkdir("/tmp",0700) != 0 && errno != EEXIST) {
         return 1;
     }
-    if (snprintf(g_root, sizeof g_root, "build/negfs_read_%ld",
-                 (long)_getpid()) <= 0) {
+    if (snprintf(g_root, sizeof g_root, "/tmp/negfs_read_%ld",
+                 (long)getpid()) <= 0) {
         return 1;
     }
-    remove_tree(g_root);
-    if (_mkdir(g_root) != 0) {
+    if (mkdir(g_root,0700) != 0) {
         return 1;
     }
 

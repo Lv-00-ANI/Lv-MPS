@@ -1,0 +1,471 @@
+PASS test_arena 0 test_arena: 4708 checks, 0 failures
+PASS test_blocks 0 test_blocks: 515 checks, 0 failed
+test_blocks PASS (515 checks)
+PASS test_boot 0 test_boot: 302 checks, 0 failed
+test_boot PASS (302 checks)
+PASS test_bridge 0 unit test_bridge: 533 checks, 0 failed
+RESULT: PASS
+PASS test_cold_start 0 fail-stop: cold start rebuilt Cp, no old grants, corrupt cache quarantined
+PASS test_constraint 0 unit test_constraint: 1034 checks, 0 failed
+RESULT: PASS
+PASS test_effect 0 unit test_effect: 967 checks, 0 failed
+PASS test_handle 0 test_handle: 15563 checks passed
+PASS test_handover 0 test_handover: 5965 checks, 0 failures
+PASS test_handover_corrupt 0 test_handover_corrupt: 348 checks, 0 failures
+PASS test_headers 0 ok: all headers includable and types visible
+test_headers: 0 failures
+PASS test_integration_handover 0 unit test_integration_handover: 406 checks, 0 failed
+RESULT: PASS
+PASS test_journal 0 test_journal: 6490 checks, 0 failed
+PASS test_parse 0 unit test_parse: 2491 checks, 0 failed
+RESULT: PASS
+PASS test_plugin 0 unit test_plugin: 416 checks, 0 failed
+RESULT: PASS
+PASS test_pool 0 test_pool: 26615 checks passed
+PASS test_protocols 0 protocol plugin composition, scoped withdraw, reclassification, manager succession OK
+PASS test_python_bridge 0 [python_bridge] embedded CPython: 3.10.12 (main, Aug 31 2026, 10:18:17) [GCC 11.4.0]
+unit test_python_bridge: 264 checks, 0 failed
+RESULT: PASS
+PASS test_registry 0 unit test_registry: 1658 checks, 0 failed
+RESULT: PASS
+PASS test_report 0 unit test_report: 2915 checks, 0 failed
+RESULT: PASS
+PASS test_runtime 0 C/Python commit+abort, isolation, dependency replacement, revoked in-flight=1, borrowed interpreter OK
+PASS test_schema 0 unit test_schema: 956 checks, 0 failed
+RESULT: PASS
+PASS test_schema_fixtures 0 schema fixtures: 49 份，语境 CTX-1（modules=2, protocols=3）
+[ 1/49] OK tests/fixtures/manifests/module/minimal.yaml                   LEGAL       code=-                      checked=10 (p=10 f=0 u=0)
+[ 2/49] OK tests/fixtures/manifests/module/full.yaml                      LEGAL       code=-                      checked=28 (p=28 f=0 u=0)
+[ 3/49] OK tests/fixtures/manifests/module/boundary-64-protocols.yaml     LEGAL       code=-                      checked=330 (p=330 f=0 u=0)
+[ 4/49] OK tests/fixtures/manifests/module/bad_missing_module.yaml        PROBLEM     code=mod_name               checked=10 (p=9 f=1 u=0)
+[ 5/49] OK tests/fixtures/manifests/module/bad_module_empty.yaml          PROBLEM     code=mod_name               checked=10 (p=9 f=1 u=0)
+[ 6/49] OK tests/fixtures/manifests/module/bad_module_uppercase.yaml      PROBLEM     code=mod_name               checked=10 (p=9 f=1 u=0)
+[ 7/49] OK tests/fixtures/manifests/module/bad_namespace_uppercase.yaml   PROBLEM     code=ns_form                checked=10 (p=9 f=1 u=0)
+[ 8/49] OK tests/fixtures/manifests/module/bad_protocol_id_form.yaml      PROBLEM     code=proto_id               checked=15 (p=13 f=1 u=1)
+[ 9/49] OK tests/fixtures/manifests/module/bad_protocol_dup.yaml          PROBLEM     code=proto_dup              checked=20 (p=19 f=1 u=0)
+[10/49] OK tests/fixtures/manifests/module/bad_protocol_version_four_segments.yaml PROBLEM     code=-                      checked=15 (p=13 f=1 u=1)
+[11/49] OK tests/fixtures/manifests/module/bad_requires_cycle.yaml        PROBLEM     code=dep_cycle              checked=13 (p=12 f=1 u=0)
+[12/49] OK tests/fixtures/manifests/module/bad_requires_unknown.yaml      PROBLEM     code=dep_unknown            checked=13 (p=12 f=1 u=0)
+[13/49] OK tests/fixtures/manifests/module/bad_protocols_65.yaml          PROBLEM     code=-                      checked=335 (p=333 f=1 u=1)
+[14/49] OK tests/fixtures/manifests/module/undecidable_upgrade_value.yaml UNDECIDABLE code=-                      checked=10 (p=9 f=0 u=1)
+[15/49] OK tests/fixtures/manifests/plugin/minimal.yaml                   LEGAL       code=-                      checked=25 (p=25 f=0 u=0)
+[16/49] OK tests/fixtures/manifests/plugin/full.yaml                      LEGAL       code=-                      checked=32 (p=32 f=0 u=0)
+[17/49] OK tests/fixtures/manifests/plugin/standalone-with-note.yaml      LEGAL       code=-                      checked=25 (p=25 f=0 u=0)
+[18/49] OK tests/fixtures/manifests/plugin/json-equivalent.json           LEGAL       code=-                      checked=32 (p=32 f=0 u=0)
+[19/49] OK tests/fixtures/manifests/plugin/bad_id_uppercase.yaml          PROBLEM     code=req_id                 checked=25 (p=24 f=1 u=0)
+[20/49] OK tests/fixtures/manifests/plugin/bad_id_too_long.yaml           PROBLEM     code=req_id                 checked=25 (p=24 f=1 u=0)
+[21/49] OK tests/fixtures/manifests/plugin/bad_id_empty.yaml              PROBLEM     code=req_id                 checked=25 (p=24 f=1 u=0)
+[22/49] OK tests/fixtures/manifests/plugin/bad_id_missing.yaml            PROBLEM     code=req_id                 checked=25 (p=24 f=1 u=0)
+[23/49] OK tests/fixtures/manifests/plugin/bad_version_four_segments.yaml PROBLEM     code=req_version            checked=25 (p=24 f=1 u=0)
+[24/49] OK tests/fixtures/manifests/plugin/bad_version_non_numeric.yaml   PROBLEM     code=req_version            checked=25 (p=24 f=1 u=0)
+[25/49] OK tests/fixtures/manifests/plugin/bad_version_empty.yaml         PROBLEM     code=req_version            checked=25 (p=24 f=1 u=0)
+[26/49] OK tests/fixtures/manifests/plugin/bad_version_missing.yaml       PROBLEM     code=req_version            checked=25 (p=24 f=1 u=0)
+[27/49] OK tests/fixtures/manifests/plugin/bad_interface_hash_short.yaml  PROBLEM     code=iface_hash             checked=25 (p=24 f=1 u=0)
+[28/49] OK tests/fixtures/manifests/plugin/bad_interface_hash_non_hex.yaml PROBLEM     code=iface_hash             checked=25 (p=24 f=1 u=0)
+[29/49] OK tests/fixtures/manifests/plugin/bad_interface_hash_missing.yaml PROBLEM     code=iface_hash             checked=25 (p=24 f=1 u=0)
+[30/49] OK tests/fixtures/manifests/plugin/bad_handover_class_enum.yaml   PROBLEM     code=handover_class         checked=25 (p=24 f=1 u=0)
+[31/49] OK tests/fixtures/manifests/plugin/bad_handover_class_missing.yaml PROBLEM     code=handover_class         checked=25 (p=24 f=1 u=0)
+[32/49] OK tests/fixtures/manifests/plugin/bad_realm_form.yaml            PROBLEM     code=realm_form             checked=25 (p=24 f=1 u=0)
+[33/49] OK tests/fixtures/manifests/plugin/bad_realm_too_long.yaml        PROBLEM     code=realm_form             checked=25 (p=24 f=1 u=0)
+[34/49] OK tests/fixtures/manifests/plugin/bad_priority_range.yaml        PROBLEM     code=priority_range         checked=25 (p=24 f=1 u=0)
+[35/49] OK tests/fixtures/manifests/plugin/bad_capability_bits.yaml       PROBLEM     code=capability_bits        checked=25 (p=24 f=1 u=0)
+[36/49] OK tests/fixtures/manifests/plugin/bad_params_not_mapping.yaml    PROBLEM     code=param_spec             checked=25 (p=24 f=1 u=0)
+[37/49] OK tests/fixtures/manifests/plugin/bad_files_parent_dir.yaml      PROBLEM     code=files_path             checked=25 (p=24 f=1 u=0)
+[38/49] OK tests/fixtures/manifests/plugin/bad_entry_missing.yaml         PROBLEM     code=entry_missing          checked=25 (p=24 f=1 u=0)
+[39/49] OK tests/fixtures/manifests/plugin/bad_integration_standalone_note_missing.yaml PROBLEM     code=integration_note_missing checked=25 (p=24 f=1 u=0)
+[40/49] OK tests/fixtures/manifests/plugin/bad_implements_unknown_protocol.yaml PROBLEM     code=bad_ref                checked=27 (p=26 f=1 u=0)
+[41/49] OK tests/fixtures/manifests/plugin/bad_implements_duplicate.yaml  PROBLEM     code=dup_impl               checked=29 (p=28 f=1 u=0)
+[42/49] OK tests/fixtures/manifests/plugin/bad_implements_alias_only.yaml PROBLEM     code=bad_ref                checked=27 (p=26 f=1 u=0)
+[43/49] OK tests/fixtures/manifests/plugin/bad_implements_major_mismatch.yaml PROBLEM     code=bad_ref                checked=27 (p=26 f=1 u=0)
+[44/49] OK tests/fixtures/manifests/plugin/bad_requires_self_req.yaml     PROBLEM     code=self_req               checked=30 (p=29 f=1 u=0)
+[45/49] OK tests/fixtures/manifests/plugin/bad_dup_provides.yaml          PROBLEM     code=dup_provides           checked=27 (p=26 f=1 u=0)
+[46/49] OK tests/fixtures/manifests/plugin/undecidable_scope_value.yaml   UNDECIDABLE code=-                      checked=25 (p=24 f=0 u=1)
+[47/49] OK tests/fixtures/manifests/plugin/undecidable_integration_value.yaml UNDECIDABLE code=-                      checked=25 (p=24 f=0 u=1)
+[48/49] OK tests/fixtures/manifests/plugin/undecidable_unlisted_key.yaml  UNDECIDABLE code=plugin_unlisted        checked=25 (p=24 f=0 u=1)
+[49/49] OK tests/fixtures/manifests/plugin/undecidable_non_utf8.yaml      UNDECIDABLE code=-                      checked=0 (p=0 f=0 u=0)
+[ctx-empty] OK tests/fixtures/manifests/plugin/bad_implements_unknown_protocol.yaml UNDECIDABLE（语境为空不降格）
+[ctx-empty] OK tests/fixtures/manifests/module/bad_requires_unknown.yaml      UNDECIDABLE（语境为空不降格）
+[ctx-empty] OK tests/fixtures/manifests/plugin/bad_implements_major_mismatch.yaml UNDECIDABLE（语境为空不降格）
+[json-eq] OK full.yaml 与 json-equivalent.json 同树（SAME_TREE）
+schema fixtures: 49/49 对齐（期望表逐行一致）
+RESULT: PASS
+PASS test_slots 0 unit test_slots: 1452 checks, 0 failed
+RESULT: PASS
+PASS test_store 0 test_store: 901 checks, 0 failed
+PASS test_store_fs 0 race: reads=1781294 transient_open_fail=0
+unit test_store_fs: 359 checks, 0 failed
+RESULT: PASS
+PASS test_sync 0 test_sync: 140 checks, 0 failed
+unit 27
+PASS neg_arena_overrun 1 neg_arena_overrun: arena 已满（used=64/64），alloc 返回 NULL，契约成立；本样例断言的是被禁止的行为，故如期失败。
+PASS neg_blocks_activation_order 1 OK: activation order is orthogonal to load order and invalid activations are rejected; this sample fails as expected.
+PASS neg_blocks_duplicate 1 OK: identity uniqueness enforced (no overwrite/alias); this sample fails as expected.
+PASS neg_blocks_handover 1 OK: handover byte-equality, I-D and service revert enforced; this sample fails as expected.
+PASS neg_blocks_i0_no_inverse 1 OK: no-inverse-no-effect (I0/R-2) enforced; this sample fails as expected.
+PASS neg_blocks_load_order 1 OK: load order (protocol before implementation) enforced; this sample fails as expected.
+PASS neg_blocks_rollback_foreign 1 OK: rollback is scoped to this action group; this sample fails as expected.
+PASS neg_blocks_schema_gate 1 OK: schema gate (PROBLEM rejects, UNDECIDABLE does not degrade); this sample fails as expected.
+PASS neg_blocks_selfcheck_false_green 1 OK: selfcheck false-green forbidden; this sample fails as expected.
+PASS neg_blocks_unload_lifo 1 OK: unload LIFO discipline and non-unloadable kinds enforced; this sample fails as expected.
+PASS neg_blocks_unload_residual 1 OK: unload residual forbidden; unload is the inverse of load, so this sample fails as expected.
+PASS neg_boot_a0_false_green 1 OK: A0 evidence discipline enforced; this sample fails as expected.
+PASS neg_boot_a1_false_green 1 OK: A1 evidence discipline enforced; this sample fails as expected.
+PASS neg_boot_a2_false_green 1 OK: A2 external-input rule and A2/A3 separation enforced; this sample fails as expected.
+PASS neg_boot_a3_false_green 1 OK: A3 digest comparison + governed-state gate enforced; this sample fails as expected.
+PASS neg_boot_abort_after_commit 1 OK: commit is the registration point; this sample fails as expected.
+PASS neg_boot_abort_residue 1 OK: abort is a full inverse to start values; this sample fails as expected.
+PASS neg_boot_state_ungoverned 1 OK: governed state S recorded and gated; this sample fails as expected.
+PASS neg_boot_step_skip 1 OK: six-step ordering and commit freeze enforced; this sample fails as expected.
+PASS neg_bridge_capacity_full 1 OK: capacity overflow rejected with E_ARENA_FULL
+PASS neg_bridge_concurrent_refcount_plain 1 VIOLATION: 普通整数计数下 8 笔并发 retain 只记成 1 笔；4 笔并发 release 把账面减到 0，而语言侧仍有 4 笔真实引用。
+VIOLATION: detach 门只看桥侧账面（= 0）就会成功 —— 「成功 + 泄漏 + 无痕迹」，U-3 被破坏。样例如期失败。
+PASS neg_bridge_constraint_c1 1 OK: C1 carrier corruption detected as TRI_PROBLEM
+PASS neg_bridge_constraint_c2 1 OK: C2 carrier corruption detected as TRI_PROBLEM
+PASS neg_bridge_constraint_c3 1 OK: C3 carrier corruption detected as TRI_PROBLEM
+PASS neg_bridge_detach_inverse 1 OK: detach hands back the exact rt of attach
+PASS neg_bridge_detach_twice 1 OK: repeated detach rejected with E_NOT_READY
+PASS neg_bridge_detach_with_refs 1 OK: detach with outstanding refs rejected with E_NOT_READY
+PASS neg_bridge_double_attach 1 OK: double attach rejected with E_NOT_READY
+PASS neg_bridge_duplicate_lang 1 OK: duplicate language rejected with E_TYPE_MISMATCH
+PASS neg_bridge_empty_lang 1 OK: NULL/empty/overlong language names rejected with E_INTERNAL
+PASS neg_bridge_hot_path_alloc 1 OK: no arena allocation after create
+PASS neg_bridge_lang_identity 1 OK: language name matching is byte-exact
+PASS neg_bridge_ops_aliasing 1 OK: registration copies ops and language name by value
+PASS neg_bridge_ops_failure_no_state 1 OK: ops failure leaves zero state change and retry works
+PASS neg_bridge_ops_null_attach 1 OK: attach=NULL rejected with E_TYPE_MISMATCH
+PASS neg_bridge_ops_null_detach 1 OK: detach=NULL rejected with E_TYPE_MISMATCH
+PASS neg_bridge_ops_null_release 1 OK: release=NULL rejected with E_TYPE_MISMATCH
+PASS neg_bridge_ops_null_retain 1 OK: retain=NULL rejected with E_TYPE_MISMATCH
+PASS neg_bridge_out_of_set_code 1 OK: out-of-set codes normalized to E_INTERNAL
+PASS neg_bridge_per_handle_accounting 1 OK: per-(lang,handle) accounting: mismatched out cannot pay for h0; detach refuses
+PASS neg_bridge_ref_table_grow_fail 1 OK: ref-table growth failure is explicit E_ARENA_FULL and zero-effect
+PASS neg_bridge_refcount_saturation 1 OK: per-handle outstanding counter saturates instead of wrapping
+PASS neg_bridge_release_error_zero_effect 1 OK: retain/release failure is zero-effect: accounting unchanged, retry works
+PASS neg_bridge_release_unbalanced 1 OK: unbalanced transfer_out rejected with E_NOT_READY
+PASS neg_bridge_transfer_before_attach 1 OK: transfer before attach rejected with E_NOT_READY
+PASS neg_bridge_transfer_no_retain 1 OK: transfer retains exactly once and releases exactly once
+PASS neg_bridge_unregistered_lang 1 OK: unregistered language rejected with E_TYPE_MISMATCH
+PASS neg_bridge_zero_handle 1 OK: syntactically invalid handles rejected with E_STALE_HANDLE
+PASS neg_constraint_capacity_full 1 OK: set beyond capacity rejected
+PASS neg_constraint_create_overlimit 1 OK: create(0xFFFFF+1) rejected
+PASS neg_constraint_create_zero 1 OK: create(capacity=0) rejected
+PASS neg_constraint_duplicate_key 1 OK: duplicate key rejected and original preserved
+PASS neg_constraint_explicit_violation_is_unjudged 1 OK: explicit violation is E_OUT_OF_SCOPE
+PASS neg_constraint_judge_partial_ok 1 OK: partially covered request rejected
+PASS neg_constraint_lease_active_boundary 1 OK: lease boundary is exact: [now, expires)
+PASS neg_constraint_lease_expired_active 1 OK: expired lease is TRI_PROBLEM
+PASS neg_constraint_lease_issue_equal 1 OK: issue with zero-length interval rejected
+PASS neg_constraint_lease_issue_past 1 OK: issue with past expiry rejected
+PASS neg_constraint_lease_renew_backward 1 OK: backward / non-advancing renew rejected
+PASS neg_constraint_lease_renew_expired 1 OK: renew of expired lease rejected
+PASS neg_constraint_lease_unissued_active 1 OK: unissued lease is TRI_UNDECIDABLE
+PASS neg_constraint_m2_order_dependence 1 OK: merge result independent of feed order (M2 holds)
+PASS neg_constraint_m3_associativity 1 OK: merge is associative over re-merge (M3 holds)
+PASS neg_constraint_merge_input_mutated 1 OK: merge input unmodified
+PASS neg_constraint_merge_low_priority_wins 1 OK: higher-priority segment wins (M1 holds)
+PASS neg_constraint_merge_null_layer 1 OK: NULL layer element rejected
+PASS neg_constraint_merge_provenance_loser 1 OK: provenance points at final provider
+PASS neg_constraint_on_expiry_name_aliasing 1 OK: on_expiry names are distinct and out-of-set has a sentinel
+PASS neg_constraint_provenance_absent 1 OK: provenance of absent key is NULL
+PASS neg_constraint_set_null_layer 1 OK: NULL layer rejected
+PASS neg_constraint_subset_empty_legal 1 OK: subset(empty, empty) is TRI_UNDECIDABLE
+PASS neg_constraint_subset_mask_escape_legal 1 OK: subset with escaping bits is not LEGAL
+PASS neg_constraint_subset_missing_key_legal 1 OK: subset with missing key is not LEGAL
+PASS neg_constraint_subset_missing_key_problem 1 OK: subset with uncovered key is not PROBLEM
+PASS neg_constraint_unjudged_is_out_of_scope 1 OK: uncovered key is E_UNJUDGED
+PASS neg_effect_closed_set_accept 1 OK: closed set: out-of-set kind/boundary rejected
+PASS neg_effect_in_boundary_compensation 1 OK: R2-reverse: in-boundary compensation rejected
+PASS neg_effect_invalid_as_scope 1 OK: code separation: invalid parameter is not reported as out-of-scope
+PASS neg_effect_out_boundary_no_compensation 1 OK: R2: out-of-boundary effect without compensation rejected
+PASS neg_effect_pending_not_unique 1 OK: REC_PENDING is the unique policy of (!queryable && !idempotent)
+PASS neg_effect_policy_null_any 1 OK: NULL effect returns an out-of-set sentinel, not a policy
+PASS neg_effect_r1_out_boundary_undo 1 OK: R1/R2: out-of-boundary undo evidence rejected
+PASS neg_effect_r2_out_boundary_impact 1 OK: R2: out-of-boundary undo evidence rejected regardless of impact
+PASS neg_effect_r3_in_boundary_no_proof 1 OK: R3: in-boundary effect without undo proof rejected
+PASS neg_effect_rollback_null_downgrade 1 OK: NULL rollback report is UNDECIDABLE
+PASS neg_effect_rollback_refused_legal 1 OK: refused > 0 with residual == 0 is not LEGAL
+PASS neg_effect_rollback_residual_legal 1 OK: residual > 0 is not LEGAL
+PASS neg_effect_rollback_saturation 1 OK: counters saturate at UINT32_MAX; non-empty never projects as LEGAL
+PASS neg_effect_rollback_skipped_legal 1 OK: skipped > 0 with residual == 0 is not LEGAL
+PASS neg_effect_rollback_undone_problem 1 OK: undone does not change the verdict
+PASS neg_effect_table_downgrade 1 OK: decision table: only (queryable && idempotent) is REC_ANY
+PASS neg_err_deleted_code_still_known 1 neg_err_deleted_code_still_known: 22/50 均回落 E_UNKNOWN_CODE 且码值未漂移；删除契约成立，本样例如期失败。
+PASS neg_handle_aba 1 负例成立：容量 1048575 用尽后 insert 返回 51（E_ARENA_FULL=51），"断言成功" 失败 -> 程序非零退出
+PASS neg_handle_concurrent_no_cas_retry 1 VIOLATION: 不重试的 CAS 产生 700 对重复 epoch（每轮 8 线程必有多线程拿到被抢走的号）；样例如期失败。
+PASS neg_handle_concurrent_owner_unchecked 1 VIOLATION: 去掉 owner 断言后，非 owner 线程对表的 insert/get/remove/bump_epoch 全部被接受并改写了非原子状态（本负例对照组中库全部返回 E_OWNER_MISMATCH）；样例如期失败。
+PASS neg_handle_concurrent_plain_epoch 1 VIOLATION: 裸 ++ 发号产生 700 对重复 epoch（8 线程 × 100 张表，期望两两不同）；样例如期失败。
+PASS neg_handle_epoch_collision 1 负例成立：显式 epoch(1/2) 与两张 legacy 表的跨池碰撞均返回 E_STALE，“接受跨池句柄”断言失败 -> 程序非零退出
+PASS neg_handle_epoch_overflow_wrap 1 VIOLATION: 计数器到 UINT64_MAX 后回绕到 0（发号序列 MAX-1,MAX,0），自动 0 号表与显式 0 号池互相接受句柄 -> 跨池别名；样例如期失败。
+PASS neg_handover_abort_clear 1 neg_handover_abort_clear: abort 恢复旧值而不是清空；契约成立，本样例如期失败。
+PASS neg_handover_abort_restore 1 neg_handover_abort_restore: abort 切回原服务者、丢弃新实例、保留在途记账；契约成立，本样例如期失败。
+PASS neg_handover_background_task 1 neg_handover_background_task: 后台任务非零时安全点判不安全、fence 被拒；契约成立，本样例如期失败。
+PASS neg_handover_concurrent_abort_fence 1 neg_handover_concurrent_abort_fence: 真库的 I-D 转移/逆是单条 CAS（最终只能落在 abort 端点、效果不并存）；plain 状态的变异体展示了 serving=0/2 与效果并存。契约成立，本样例如期失败。
+MUTANT 窗口 1：fence 两条 store 之间 -> serving=0
+MUTANT 窗口 2：abort 两条赋值之间 -> serving=2
+MUTANT 终态：两个操作效果并存 -> pair=(1,1) phase=3
+PASS neg_handover_concurrent_destroy_write 1 neg_handover_concurrent_destroy_write: 真库的 I-F（提交前拒销毁、至多一次成功）与 I-G（排空完成后拒写）在并发下成立；三个变异体分别展示了提交前销毁、重复销毁、排空后写。契约成立，本样例如期失败。
+MUTANT I-F 无相位门：phase=FENCED 时 destroy -> LV_OK
+MUTANT I-F 重复销毁：两线程同读 alive=1 -> 成功 2 次（应至多 1）
+MUTANT I-G 无触发点：phase=DRAINED 时 old_write -> E_OK
+PASS neg_handover_concurrent_fence_split 1 neg_handover_concurrent_fence_split: 真库的 I-D 转移是单字原子（读者只看到两端、恰一个 fence 成功）；两条 store 的变异体展示了 serving=0/2 中间态。契约成立，本样例如期失败。
+MUTANT A: fence 两条 store 之间 -> serving=0（I-D 要求恰为 1）
+MUTANT B: abort 两条赋值之间 -> serving=2（I-D 要求恰为 1）
+PASS neg_handover_concurrent_inflight_lost 1 neg_handover_concurrent_inflight_lost: 真库 8 并发 enter/leave 精确（inflight 恰 8 -> 0，排空与 fence 判定正确）；普通读改写的变异体丢掉了更新。契约成立，本样例如期失败。
+MUTANT: 8 个并发 enter 用普通读改写 -> inflight=1（正确应为 8）
+PASS neg_handover_destroy_before_commit 1 neg_handover_destroy_before_commit: 提交前各相位 destroy_old 全被拒；契约成立，本样例如期失败。
+PASS neg_handover_hot_path_alloc 1 neg_handover_hot_path_alloc: begin 之后全部路径零分配；契约成立，本样例如期失败。
+PASS neg_handover_inflight_safe 1 neg_handover_inflight_safe: 有在途请求时安全点判不安全；契约成立，本样例如期失败。
+PASS neg_handover_new_before_fence 1 neg_handover_new_before_fence: fence 前 new 接请求被拒、fence 后 old 接请求被拒；契约成立，本样例如期失败。
+PASS neg_handover_old_write 1 neg_handover_old_write: DRAINING 中在途任务可写、DRAINED 起拒写；契约成立，本样例如期失败。
+PASS neg_handover_out_of_phase 1 neg_handover_out_of_phase: 跳跃/重复的阶段转移全部被拒；契约成立，本样例如期失败。
+PASS neg_handover_pending_write 1 neg_handover_pending_write: 在途归零但有待写缓冲时安全点判不安全；契约成立，本样例如期失败。
+PASS neg_handover_phase_closed_set 1 neg_handover_phase_closed_set: 闭集外相位被全部修改入口拒绝且字节不变；契约成立，本样例如期失败。
+PASS neg_handover_serving_two 1 neg_handover_serving_two: 全路径 serving 恒为 1（永不 2、永不 0）；契约成立，本样例如期失败。
+PASS neg_integration_handover_two_servers 1 VIOLATION DEMO (mutant: no dispatch gate): at FENCED both instances served a call (old + new)
+neg_integration_handover_two_servers: 分发门对照组全绿（任何相位都没有两个实例同时 call 成功）；变异体展示了缺门时的违规。契约成立，本样例如期失败。
+PASS neg_journal_append_after_end 1 OK: append after END rejected; this sample fails as expected.
+PASS neg_journal_checked_mismatch 1 OK: checked/expected accounting enforced; this sample fails as expected.
+PASS neg_journal_concurrent_lost_entry 1 VIOLATION: 单写者假设下 8 个写入者各 100 条，只落地 100 条（应为 800）；共享 used/计数用普通整数读改写，丢条目 700 条。样例如期失败。
+VIOLATION: 确定性窗口里 8 次追加只落地 1 条（共用同一 used 槽号）。
+PASS neg_journal_end_ignored 1 OK: END short-circuit honored; this sample fails as expected.
+PASS neg_journal_error_legal 1 OK: error returns never leave a LEGAL report (D-019); sample fails as expected.
+PASS neg_journal_half_false_green 1 OK: HALF is a failure (D-018); this sample fails as expected.
+PASS neg_journal_log_as_fact 1 OK: probe state (not the journal) decides completion; log-as-fact fake judged violating; sample fails as expected.
+PASS neg_journal_no_probe 1 OK: probe is structurally required; this sample fails as expected.
+PASS neg_journal_pending_no_impact 1 OK: pending entries require impact; this sample fails as expected.
+PASS neg_journal_probe_mutation 1 OK: journal mutation during probe detected (D-020); sample fails as expected.
+PASS neg_journal_readonly 1 OK: recovery is read-only; this sample fails as expected.
+PASS neg_journal_seed_end 1 OK: END journal seeds nothing (D-022); this sample fails as expected.
+PASS neg_journal_seed_source 1 OK: pending list source is REC_PENDING only; this sample fails as expected.
+PASS neg_journal_unknown_downgrade 1 OK: OP_UNKNOWN stays UNDECIDABLE; this sample fails as expected.
+PASS neg_parse_anchor_alias 1 neg_parse_anchor_alias: rejected as required for input [base: &x 1
+copy: *x
+] (tri=PROBLEM pos=1:7 msg=anchors are not supported)
+neg_parse_anchor_alias: rejected as required for input [value: *x
+] (tri=PROBLEM pos=1:8 msg=aliases are not supported)
+neg_parse_anchor_alias: anchors and aliases rejected as required; this sample asserts the forbidden behaviour, so it fails as expected.
+PASS neg_parse_depth 1 neg_parse_depth: nesting [block_map] rejected as required (tri=PROBLEM pos=65:129 msg=container nesting depth 65 exceeds parser limit 64)
+neg_parse_depth: nesting [flow_seq] rejected as required (tri=PROBLEM pos=1:65 msg=container nesting depth 65 exceeds parser limit 64)
+neg_parse_depth: depth limit enforced as required; this sample asserts the forbidden behaviour, so it fails as expected.
+PASS neg_parse_duplicate_key 1 neg_parse_duplicate_key: input [top_level] rejected as required (tri=PROBLEM pos=2:1 msg=duplicate key "a" at 2:1 (first occurrence at 1:1))
+neg_parse_duplicate_key: input [nested] rejected as required (tri=PROBLEM pos=3:3 msg=duplicate key "k" at 3:3 (first occurrence at 2:3))
+neg_parse_duplicate_key: input [quoted_vs_plain] rejected as required (tri=PROBLEM pos=2:1 msg=duplicate key "a" at 2:1 (first occurrence at 1:1))
+neg_parse_duplicate_key: duplicate keys rejected as required; this sample asserts the forbidden behaviour, so it fails as expected.
+PASS neg_parse_indent_mismatch 1 neg_parse_indent_mismatch: input [map] rejected as required (tri=PROBLEM pos=2:3 msg=inconsistent indentation at 2:3: expected column 1 matching first entry at 1:1, got column 3)
+neg_parse_indent_mismatch: input [seq] rejected as required (tri=PROBLEM pos=2:4 msg=inconsistent indentation at 2:4: expected column 1 matching first item at 1:1, got column 4)
+neg_parse_indent_mismatch: input [nested] rejected as required (tri=PROBLEM pos=3:5 msg=inconsistent indentation at 3:5: expected column 3 matching first entry at 2:3, got column 5)
+neg_parse_indent_mismatch: inconsistent indentation rejected as required; this sample asserts the forbidden behaviour, so it fails as expected.
+PASS neg_parse_multi_doc 1 neg_parse_multi_doc: input [second_doc] rejected as required (tri=PROBLEM pos=2:1 msg=multi-document stream marker '---' at 2:1 is not supported (exactly one document expected))
+neg_parse_multi_doc: input [leading_marker] rejected as required (tri=PROBLEM pos=1:1 msg=multi-document stream marker '---' at 1:1 is not supported (exactly one document expected))
+neg_parse_multi_doc: input [trailing_marker] rejected as required (tri=PROBLEM pos=2:1 msg=multi-document stream marker '---' at 2:1 is not supported (exactly one document expected))
+neg_parse_multi_doc: '---' rejected as required; this sample asserts the forbidden behaviour, so it fails as expected.
+PASS neg_parse_non_utf8 1 neg_parse_non_utf8: bytes [lead_ff] rejected as required (tri=UNDECIDABLE pos=1:4 msg=input is not valid UTF-8 (illegal lead byte))
+neg_parse_non_utf8: bytes [stray_cont] rejected as required (tri=UNDECIDABLE pos=1:4 msg=input is not valid UTF-8 (illegal lead byte))
+neg_parse_non_utf8: bytes [truncated] rejected as required (tri=UNDECIDABLE pos=1:4 msg=input is not valid UTF-8 (truncated multi-byte sequence))
+neg_parse_non_utf8: bytes [overlong] rejected as required (tri=UNDECIDABLE pos=1:1 msg=input is not valid UTF-8 (illegal lead byte))
+neg_parse_non_utf8: bytes [surrogate] rejected as required (tri=UNDECIDABLE pos=1:1 msg=input is not valid UTF-8 (overlong, surrogate or out-of-range code point))
+neg_parse_non_utf8: invalid UTF-8 rejected as required; this sample asserts the forbidden behaviour, so it fails as expected.
+PASS neg_parse_tab_indent 1 neg_parse_tab_indent: tab indentation rejected as required (tri=PROBLEM pos=2:1 msg=tab character at 2:1 is not allowed as indentation (use spaces only)); this sample asserts the forbidden behaviour, so it fails as expected.
+PASS neg_parse_unterminated_quote 1 neg_parse_unterminated_quote: input [double] rejected as required (tri=PROBLEM pos=1:4 msg=unterminated double-quoted scalar (opened at 1:4, quoted scalars may not span lines))
+neg_parse_unterminated_quote: input [single] rejected as required (tri=PROBLEM pos=1:4 msg=unterminated single-quoted scalar (opened at 1:4, quoted scalars may not span lines))
+neg_parse_unterminated_quote: input [span_line] rejected as required (tri=PROBLEM pos=1:4 msg=unterminated double-quoted scalar (opened at 1:4, quoted scalars may not span lines))
+neg_parse_unterminated_quote: input [root_double] rejected as required (tri=PROBLEM pos=1:1 msg=unterminated double-quoted scalar (opened at 1:1))
+neg_parse_unterminated_quote: input [escape_end] rejected as required (tri=PROBLEM pos=1:4 msg=unterminated double-quoted scalar (opened at 1:4))
+neg_parse_unterminated_quote: unterminated quotes rejected as required; this sample asserts the forbidden behaviour, so it fails as expected.
+PASS neg_plugin_abi_major 1 OK: ABI major 2 rejected at handshake (no compatibility layer)
+PASS neg_plugin_attack_no_inverse 1 OK: evil plugin (allocation without inverse) cannot be unregistered before fini
+PASS neg_plugin_call_after_fini 1 OK: call after fini rejected with E_NOT_READY
+PASS neg_plugin_call_before_init 1 OK: call before init rejected with E_NOT_READY
+PASS neg_plugin_capacity_full 1 OK: registration beyond capacity rejected with E_ARENA_FULL
+PASS neg_plugin_concurrent_state_plain 1 VIOLATION: 普通 uint8 三态 + check-then-act 下，16 个线程同时把同一格判成 REGISTERED 并各自执行 init —— 转移动不是原子的，逆义务被重复建立。样例如期失败。
+PASS neg_plugin_consistency_half_state 1 OK: consistency flags half-initialized (out-of-set) state as PROBLEM
+PASS neg_plugin_ctx_narrow 1 OK: ctx is narrow; opaque host handle grants no mutation during callbacks
+PASS neg_plugin_duplicate_id 1 OK: duplicate plugin id rejected; original identity preserved
+PASS neg_plugin_failed_fini_unreachable 1 OK: fini reachable from FAILED; callback ran; registration cleanly unregisterable
+PASS neg_plugin_failed_unfini_unregister 1 OK: FAILED unregister before fini rejected with E_NOT_READY (U-1 closed)
+PASS neg_plugin_fini_before_init 1 OK: fini before init rejected with E_NOT_READY
+PASS neg_plugin_fini_twice 1 OK: repeated fini rejected with E_NOT_READY
+PASS neg_plugin_id_too_long 1 OK: overlong plugin id rejected with E_INTERNAL
+PASS neg_plugin_out_of_set_code 1 OK: out-of-set plugin return codes normalized to E_INTERNAL
+PASS neg_plugin_self_abi_mismatch 1 OK: self-reported ABI major 2 (and newer minor) rejected at registration
+PASS neg_plugin_state_half_init 1 OK: no half-initialized intermediate state observable
+PASS neg_plugin_unknown_id 1 OK: unregistered id rejected with E_STALE_HANDLE
+PASS neg_plugin_unregister_unfini 1 OK: unregister before fini rejected with E_NOT_READY
+PASS neg_plugin_vtable_null_call 1 OK: vtable with NULL call rejected
+PASS neg_plugin_vtable_null_fini 1 OK: vtable with NULL fini rejected
+PASS neg_plugin_vtable_null_init 1 OK: vtable with NULL init rejected
+PASS neg_pool_aba 1 OK: ABA / double-release rejected with E_STALE_HANDLE
+PASS neg_pool_concurrent_double_issue 1 VIOLATION: 非原子槽位计数器让 4000 次 acquire 只得到 500 个不同 resource_id（重复颁发 3500 次）；句柄唯一性被破坏。样例如期失败。
+PASS neg_pool_concurrent_type_shard 1 VIOLATION: 按 handle.type 选分片时，伪造 type(0xFFFFFFFF) 的**合法**句柄 被误报 E_STALE_HANDLE=10；而按 rid 选分片（(rid-1)&1=0）与槽位所在分片 一致。§7.3「校验只有存在/epoch/gen」被破坏。样例如期失败。
+（对照组的真库实现：同一句柄 validate/release 都是 LV_OK）
+PASS neg_pool_create_bounds 1 OK: invalid create arguments rejected with NULL
+PASS neg_pool_epoch 1 OK: pool epoch isolated and distinguishable from stale handles
+PASS neg_pool_full 1 OK: pool full rejected with E_POOL_FULL, no truncation/eviction
+PASS neg_pool_gone 1 OK: destroyed pool returns E_POOL_GONE for all error-returning operations
+PASS neg_pool_hot_path_alloc 1 OK: hot path performs zero arena allocation
+PASS neg_pool_not_poolable 1 OK: non-poolable types rejected with E_NOT_POOLABLE
+PASS neg_pool_redeclare 1 OK: conflicting redeclaration rejected with E_TYPE_MISMATCH
+PASS neg_pool_tri_downgrade 1 OK: tri-state mapping preserved (LEGAL/PROBLEM/UNDECIDABLE)
+PASS neg_pool_truncation 1 OK: 64-bit resource_id bounds checked without truncation
+PASS neg_pool_undeclared 1 OK: undeclared types are not poolable by default
+PASS neg_pool_validate_mutates 1 OK: validate is read-only (does not consume or mutate)
+PASS neg_pybridge_detach_with_refs 1 OK: detach with outstanding refs rejected with E_NOT_READY; interpreter stays alive
+PASS neg_pybridge_nonhandle 1 OK: non-lv_handle structures rejected at type level and at the syntactic gate
+PASS neg_pybridge_release_zero_effect 1 OK: release failure is zero-effect: refcount/table/release-events unchanged, retry works
+PASS neg_pybridge_ungil_access 1 GIL: bare=0 callback=1 returned=0
+PASS neg_registry_active_count 1 OK: only READY/RUNNING counted
+PASS neg_registry_capacity_ceiling 1 OK: capacity ceiling rejected
+PASS neg_registry_capacity_full 1 OK: capacity full rejected
+PASS neg_registry_classify_false_legal 1 OK: empty intersection is not LEGAL
+PASS neg_registry_classify_missing_input 1 OK: missing input is not PROBLEM
+PASS neg_registry_concurrent_active_plain 1 VIOLATION: 非原子 active 计数在 8x300 次并发转移后只有 300，真实值应为 2400；丢更新 2100 次。样例如期失败。
+PASS neg_registry_concurrent_capacity_stranded 1 VIOLATION: 容量按分片切片（2 片 * 4 槽）时，8 个 id 全落片 0：全局在册 4 < 容量 8，却有 4 次 E_ARENA_FULL（分片假满）。样例如期失败。
+PASS neg_registry_concurrent_dup_lost_update 1 VIOLATION: 查重与登记分处两段时，同一 id 产生 8 条登记项（期望恰好 1 条）；id 的身份被分裂。样例如期失败。
+PASS neg_registry_duplicate_id 1 OK: duplicate id rejected
+PASS neg_registry_empty_protocols 1 OK: empty protocol set is not PROBLEM
+PASS neg_registry_end_invalid_kind 1 OK: out-of-set END kind rejected
+PASS neg_registry_end_recoverable 1 OK: recoverable only for END_POOL
+PASS neg_registry_end_unregisters 1 OK: END unregisters the instance
+PASS neg_registry_id_too_long 1 OK: over-long id rejected
+PASS neg_registry_illegal_transition 1 OK: illegal transition rejected
+PASS neg_registry_mg_duplicate_protocol 1 OK: duplicate protocol rejected
+PASS neg_registry_mg_protocol_overflow 1 OK: protocol set bound enforced
+PASS neg_registry_state_name_aliasing 1 OK: invalid state has its own sentinel name
+PASS neg_registry_terminal_revive 1 OK: terminal states cannot revive
+PASS neg_registry_type_zero 1 OK: type 0 rejected
+PASS neg_report_checked_drift 1 OK: drift violation rejected (checked=9, derived=1, verdict=PROBLEM)
+PASS neg_report_downgrade 1 OK: downgrade violation rejected (failures=0, unknowns=1, verdict=UNDECIDABLE)
+PASS neg_report_zero_checked 1 OK: zero-checked violation rejected (expected=5, checked=0, verdict=PROBLEM)
+PASS neg_schema_context_regression 1 neg_schema_context_regression: prohibited behaviour rejected; this sample asserts the forbidden behaviour, so it fails as expected.
+PASS neg_schema_dep 1 neg_schema_dep: prohibited behaviour rejected; this sample asserts the forbidden behaviour, so it fails as expected.
+PASS neg_schema_gap_undecidable 1 neg_schema_gap_undecidable: prohibited behaviour rejected; this sample asserts the forbidden behaviour, so it fails as expected.
+PASS neg_schema_mod_name 1 neg_schema_mod_name: prohibited behaviour rejected; this sample asserts the forbidden behaviour, so it fails as expected.
+PASS neg_schema_ns_form 1 neg_schema_ns_form: prohibited behaviour rejected; this sample asserts the forbidden behaviour, so it fails as expected.
+PASS neg_schema_parse_passthrough 1 neg_schema_parse_passthrough: prohibited behaviour rejected; this sample asserts the forbidden behaviour, so it fails as expected.
+PASS neg_schema_plugin_fields 1 neg_schema_plugin_fields: prohibited behaviour rejected; this sample asserts the forbidden behaviour, so it fails as expected.
+PASS neg_schema_plugin_required 1 neg_schema_plugin_required: prohibited behaviour rejected; this sample asserts the forbidden behaviour, so it fails as expected.
+PASS neg_schema_proto_dup 1 neg_schema_proto_dup: prohibited behaviour rejected; this sample asserts the forbidden behaviour, so it fails as expected.
+PASS neg_schema_proto_hash 1 neg_schema_proto_hash: prohibited behaviour rejected; this sample asserts the forbidden behaviour, so it fails as expected.
+PASS neg_schema_proto_id 1 neg_schema_proto_id: prohibited behaviour rejected; this sample asserts the forbidden behaviour, so it fails as expected.
+PASS neg_schema_proto_version 1 neg_schema_proto_version: prohibited behaviour rejected; this sample asserts the forbidden behaviour, so it fails as expected.
+PASS neg_schema_ref_rules 1 neg_schema_ref_rules: prohibited behaviour rejected; this sample asserts the forbidden behaviour, so it fails as expected.
+PASS neg_schema_shape_rules 1 neg_schema_shape_rules: prohibited behaviour rejected; this sample asserts the forbidden behaviour, so it fails as expected.
+PASS neg_schema_three_state 1 neg_schema_three_state: prohibited behaviour rejected; this sample asserts the forbidden behaviour, so it fails as expected.
+PASS neg_slots_fence_split_abort 1 VIOLATION DEMO (mutant: two-step rebind): observer sees role=0 between unbind(old) and bind(new)
+VIOLATION DEMO (mutant: abort without restore): binding still new after abort (handover says old serves)
+neg_slots_fence_split_abort: 对照组全绿（fence 单 CAS 观察面、abort 恢复绑定）；变异体展示了「两步换绑出现 0 绑定窗口 + abort 不恢复」。契约成立，如期失败。
+PASS neg_slots_noncurrent_call 1 VIOLATION DEMO (mutant: gate without binding check): in FENCED both old and new instances served a call (G80)
+neg_slots_noncurrent_call: 对照组全绿（逐相位只有当前绑定者能接 call）；变异体展示了「不校验绑定 -> FENCED 两侧都成功」（G80）。契约成立，如期失败。
+PASS neg_slots_two_bindings 1 VIOLATION DEMO (mutant: naive slot table): two instances bound to one slot simultaneously
+VIOLATION DEMO (mutant: naive slot table): both bound instances served a call
+neg_slots_two_bindings: 对照组全绿（bind 排他 + call 校验绑定）；变异体展示了「一槽两绑定、两实例都服务」。契约成立，如期失败。
+PASS neg_store_anchor_chain 1 OK: anchor chain validated and broken links rejected; sample fails as expected.
+PASS neg_store_anchor_format 1 OK: malformed anchors rejected, valid ones accepted; sample fails as expected.
+PASS neg_store_archived_rewrite 1 OK: archived segment bytes/sequence unchanged; sample fails as expected.
+PASS neg_store_cache_as_fact 1 OK: cache never trusted without snapshot chain + rebuild; sample fails as expected.
+PASS neg_store_history_nonprefix 1 OK: non-prefix history shapes all rejected; sample fails as expected.
+PASS neg_store_io_partial_write 1 OK: partial IO failures never reported as success; sample fails as expected.
+PASS neg_store_rebuild_mismatch 1 OK: rebuild/cache mismatch rejected with first-diff offset; sample fails as expected.
+PASS neg_storefs_list_prefix 1 VIOLATION DEMO (mutant: naive list): prefix filter ignored, 2 non-matching name(s) returned
+VIOLATION DEMO (mutant: naive list): 1 temporary file(s) enumerated as objects
+neg_storefs_list_prefix: 对照组全绿（前缀/长度/回调中止/残渣不可见）；变异体展示了「不过滤前缀 + 泄漏临时文件」。契约成立，如期失败。
+PASS neg_storefs_nonatomic_write 1 VIOLATION DEMO (mutant: truncate-then-write): target left as torn half-file (8 bytes, neither old 11 nor new 15)
+neg_storefs_nonatomic_write: 对照组全绿（失败写入保持旧值/不存在）；变异体展示了非原子写的截断破坏。契约成立，本样例如期失败。
+PASS neg_storefs_read_contract 1 VIOLATION DEMO (mutant: naive read): missing object reported as LV_OK + len 0 (missing == empty)
+VIOLATION DEMO (mutant: naive read): short buffer truncated to 5 bytes and reported as LV_OK (object is 10 bytes)
+neg_storefs_read_contract: 对照组全绿（缺对象/容量不足/长度语义）；变异体展示了「缺失当空对象 + 截断谎报成功」。契约成立，如期失败。
+PASS neg_sync_cas_toctou 1 VIOLATION: 非原子 CAS 出现多赢家 200/200 轮；对照组的真 CAS 500 轮全为恰好 1；样例如期失败。
+PASS neg_sync_dec_to_zero_plain 1 VIOLATION: 非原子减一丢失更新，200/200 轮 true 的个数 != 1；对照组的真 dec_to_zero 500 轮全为恰好 1；样例如期失败。
+PASS neg_sync_no_mutex 1 VIOLATION: 无互斥量时临界区并发进入 max_inside=8 > 1 (control=1); 样例如期失败。
+PASS neg_sync_owner_unchecked 1 VIOLATION: 不看线程身份的 owner check 对非 owner 线程返回 true（漏报外部访问）；对照组的真 check 全部如期；样例如期失败。
+PASS neg_sync_plain_counter 1 VIOLATION: 非原子读改写丢失更新 observed=1000 expected=8000 (control=160000 exact); 样例如期失败。
+PASS neg_sync_rwlock_no_exclusion 1 VIOLATION: 无读写锁时写者与读者同时在内 200/200 轮 (control violations=0, r=1800 w=600); 样例如期失败。
+negative 234
+PASS adv_arena_alloc_fail 0 ADV PASS: 主张 1（alloc 失败返回 NULL、不崩溃）未找到反例
+PASS adv_arena_reset 0 ADV PASS: 主张 2（reset 后 used 归零且可重新分配）未找到反例
+PASS adv_arena_zero_len 0 ADV PASS: 零长度分配的对齐填充边界（失败→NULL 且 used 不变）未找到反例
+PASS adv_boot_a2_version_independence 0 NOTE: A2 判决 = f(conforms_old_spec)，版本串不参与；「用旧版规格」在本层无载体（G36），主张不可在此层被证伪/证明
+ADV PASS: A2 未与 A3 合流、未被摘要蒙混；旧版规格载体缺失已记录
+PASS adv_boot_fuzz 0 ADV PASS: 2500 条随机序列（每条 40 步）与独立影子模型一致，未找到反例
+PASS adv_boot_illegal_step 0 ADV PASS: 非法步形一律不推进、游标不被污染，未找到反例
+PASS adv_bridge_accounting_fuzz 0 ADV PASS: 20000 random ops against independent accounting oracle, 80224 checks
+PASS adv_bridge_attach_detach_inverse 0 ADV PASS: attach/detach inverse matrix (2 states x 4 ops) + failure edges, 64 checks
+PASS adv_bridge_constraints_three_state 0 ADV PASS: constraints three-state domain + read-only check + carrier corruption, 48 checks
+PASS adv_bridge_detach_no_silent_discard 0 ADV PASS: detach refuses outstanding refs without silent release, strict and lenient language side (U-3 per-handle books closed the silent leak), 53 checks
+PASS adv_bridge_handle_syntax_priority 0 ADV PASS: syntactic handle invalidity has I2 priority; semantic validity not checkable (G70), 50 checks
+PASS adv_bridge_one_language_one_bridge 0 ADV PASS: language identity / duplicate / length / copy / cross-instance, 69 checks
+PASS adv_bridge_ops_error_reactions 0 ADV PASS: ops failure reactions + partial-effect wedge (conditional counterexample), 60 checks
+PASS adv_bridge_refcount_cycle 0 ADV PASS: 32 in/out +/-1 cycles + leak-then-detach, 850 checks
+PASS adv_effect_counter_wrap 0 NOTE: D-021 裁定四栏计数饱和到 UINT32_MAX；第 2^32 次 residual 计数保持 UINT32_MAX，非空不会看起来为空（回绕假绿面已由饱和关闭）
+ADV PASS: 四栏计数饱和到 UINT32_MAX（D-021）；非空不会投影成 LEGAL（13 checks）
+PASS adv_effect_disposition_matrix 0 NOTE: R4（反向提交不是逆）无载体可判（G46 已登记）；G45（登记表/动作可执行性）不在本层可验范围，本用例只判结构自洽
+ADV PASS: R1/R2/R3 双处置槽按 boundary 分区、码分离、入参不变（974 checks）
+PASS adv_effect_fuzz 0 ADV PASS: 效果层随机差分与独立 oracle 一致（20000 x validate/policy + 5000 x verdict；70000 checks）
+PASS adv_effect_rollback_verdict 0 NOTE: 全零报告无法区分「本就不需要撤」与「撤销循环根本没执行」（四栏不设总数，G49 已登记；§13.10 第 2 类假绿面）
+ADV PASS: 四栏判定（残留在、skipped/refused 非零均不得 LEGAL；undone 不参与；NULL 不降格）（99 checks）
+PASS adv_effect_table_boundary 0 ADV PASS: 2x2 决策表四格四射、只依赖两列、NULL 不降格（1959 checks）
+PASS adv_handle_capacity 0 NOTE: cap=4 超限 insert 返回 51（E_ARENA_FULL）
+NOTE: create(cap=0) -> NULL（语义选择，主张 5 未覆盖）
+NOTE: 0xFFFFF+1 次 insert 返回 51（E_ARENA_FULL）
+ADV PASS: 主张 5（0xFFFFF 上限显式拒绝、不静默截断）未找到反例
+PASS adv_handle_epoch 0 NOTE: bump_epoch(同值) 返回 255（显式拒绝，未改变状态）
+ADV PASS: 主张 4（bump_epoch 后全部旧句柄失效）未找到反例
+PASS adv_handle_epoch_isolation 0 NOTE: A bump 到 B 的 epoch(9) 后，A 新句柄在 B 表 get -> 10（拒绝）；同 epoch 两表不可由句柄区分，需调用方保证 epoch 唯一
+NOTE: 同 epoch(42) 两表互相接受（by design：同一池的两个视图）；调用方必须保证 epoch 唯一，否则不同池资源会被别名化
+NOTE: epoch 复用（A bump 到 B 的 9）后 A 新句柄在 B 表 get -> 0（接受（别名化））——调用方必须保证一个 epoch 只对应一个池实例
+NOTE: lv_ht_epoch(NULL) -> 0（契约未定义，仅验证不崩溃）
+NOTE: 100 张自动 epoch 表 epoch 范围 [4886718348, 4886718447]，唯一且单调，跨表句柄互不接受
+NOTE: bump_epoch 设置未来 epoch 4886719466 后，自动分配未撞上（若 bump 已推进计数器，则本条风险已闭合）
+ADV PASS: 跨表 epoch 隔离（含 0/UINT64_MAX/高位值/同值与 bump 隔离）未找到反例
+PASS adv_handle_stale_reuse 0 NOTE: reuse gen: old=1 new=2 epoch: old=7 new=7
+ADV PASS: 主张 3（同 slot 复用 + 旧句柄 E_STALE）未找到反例
+PASS adv_handover_corrupt_phase 0 ADV PASS: 闭集外相位在所有修改入口被一致拒绝且对象字节不变（F1 回归钉）
+PASS adv_handover_fuzz 0 ADV PASS: 2500 条随机交错序列（每条约 48 步）未找到 I-D/I-E/I-F/I-G 反例
+PASS adv_handover_serving_corrupt 0 ADV PASS: serving 不夹逼/不静默修正契约未找到反例
+PASS adv_handover_snapshot_tamper 0 NOTE: 快照首字节被篡改 -> abort=E_INTERNAL, 之后 phase=ABORTED（快照头自检不覆盖该字节）
+NOTE: 快照末字节被篡改 -> abort=E_INTERNAL, 之后 phase=ABORTED（快照头自检不覆盖该字节）
+NOTE: 快照摘要被篡改 -> abort=E_INTERNAL, 之后 phase=ABORTED（快照头自检不覆盖该字节）
+NOTE: 快照序列化版本被篡改 -> abort=E_INTERNAL, 之后 phase=INIT（快照头自检命中，未动对象）
+NOTE: 快照摘要算法版本被篡改 -> abort=E_INTERNAL, 之后 phase=INIT（快照头自检命中，未动对象）
+NOTE: 快照长度被篡改 -> abort=E_INTERNAL, 之后 phase=INIT（快照头自检命中，未动对象）
+NOTE: 当前服务者状态被篡改（快照未变） -> abort=E_INTERNAL, 之后 phase=ABORTED（快照头自检不覆盖该字节）
+NOTE: 当前 old_alive 被篡改（快照未变） -> abort=E_INTERNAL, 之后 phase=ABORTED（快照头自检不覆盖该字节）
+NOTE: 快照与状态被一致伪造（摘要重算）后 abort -> E_OK（无密钥完整性校验的固有边界，不作为反例）
+ADV PASS: I-E 快照篡改检测未找到反例
+PASS adv_journal_checked_expected 0 NOTE: 损坏 A（count=3/链=1）：lv_recover 返回 E_INTERNAL，但 lv_report_project -> PROBLEM —— 「错误返回 + 报告 LEGAL」的判定面假绿（checked=1 != expected=3）
+NOTE: 损坏 B（count=0/链=1）：lv_recover 返回 E_INTERNAL，报告投影 PROBLEM（expected=0 例外使 LEGAL 合法但与非零 checked 并存）
+NOTE: probe 在恢复中 append：err=E_INTERNAL expected=1 checked=3
+ADV PASS: checked==expected 在公开路径恒成立；损坏路径显式报错不 LV_OK（77 checks）
+PASS adv_journal_fuzz 0 ADV PASS: 日志/恢复/待定清单随机差分与独立 oracle 一致（1500 x recover + 1200 x seed/resolve；54513 checks）
+PASS adv_journal_log_vs_fact 0 NOTE: NOT_STARTED 与 DONE 在三栏计数上不可区分（都记 passes，「无动作」语义相同）；per-item 身份缺失是已知接口限制。本用例用「probe 被逐条调用」+「HALF/UNKNOWN 不被记成 passes」证明实现没有把日志当事实
+NOTE: 日志有 END、而事实会有 3 条 HALF：恢复不探测、投影 LEGAL。这是 D-016 已裁定边界（END 决定工作集为空，不判每条状态）；若 END 被提前写入，日志当事实的假绿即从该入口发生（已登记边界，不计反例）
+ADV PASS: 日志是索引不是事实（逐条探测、HALF 记 failures、UNKNOWN 不降格；127 checks）
+PASS adv_journal_probe_each_entry 0 NOTE: 混合计划 done=50 half=80 unknown=20（按 i%3 / i%5 优先级）
+ADV PASS: 逐条探测（150 条跨块、恰一次、不缓存、空/END 短路；786 checks）
+PASS adv_journal_probe_mandatory 0 NOTE: 空日志 + probe==NULL 报告投影 UNDECIDABLE（非 LEGAL）
+ADV PASS: probe 必填、参数错报告可判、错误路径只读（30 checks）
+PASS adv_journal_readonly 0 ADV PASS: 恢复只读（count/END/task_id/op 指针/effect 快照/arena 用量全不变；160 checks）
+PASS adv_journal_unresolved_source 0 NOTE: lv_unresolved_add 无 effect 参数 -> 「唯一来源=REC_PENDING」只对 lv_unresolved_seed 结构性成立；绕过 seed 直接 add 可注入任意条目（接口级限制，过度上报方向，不产生假绿；recovery.h 已写明）
+NOTE: lv_journal_append 不去重（同一 op_id 可追加多次），而待定清单以 op_id 为键 -> 含重复 op_id 的日志无法被 seed 机械重建（E_INTERNAL）。规格未定义重复条目语义（U 项，非假绿：显式报错不静默跳过）
+NOTE: D-022 已裁定：END 日志 seed 短路、不注入；recover 与 seed 对同一份 END 日志给出同一事实（原 U 项关闭）
+ADV PASS: 待定清单唯一来源（seed 只收 REC_PENDING）、impact==0 不静默跳过、失败码/前缀/容量正确（74 checks）
+PASS adv_plugin_abi_gate 0 ADV PASS: ABI gate matrix 5x4 + entry handshake, 79 checks
+PASS adv_plugin_abi_register_unchecked 0 ADV PASS (regression pin, B8v U-2/G76 closed): self-reported foreign ABI is refused at registration, 34 checks
+PASS adv_plugin_error_code_passthrough 0 ADV PASS: 16 closed-set + 16 out-of-set plugin return codes over 3 callbacks, 560 checks
+PASS adv_plugin_evil_init_no_inverse 0 ADV PASS: evil plugin (init takes resource, fini is a no-op) is served and unregistered with all-green host verdicts, 27 checks
+PASS adv_plugin_failed_cleanup_bypass 0 ADV PASS (regression pin, B8v U-1/G75 closed): FAILED cannot bypass fini; fini is reachable; 52 checks
+PASS adv_plugin_lifecycle_gate_matrix 0 ADV PASS: plugin lifecycle 4 ops x 3 states complete, 114 checks
+PASS adv_plugin_no_half_state 0 ADV PASS: state observed inside callbacks stays in the 3-value closed set, 55 checks
+PASS adv_plugin_reentrant_mutations 0 ADV PASS: all mutating re-entrancy refused, nested call allowed (D-4), 50 checks
+PASS adv_plugin_slot_churn 0 ADV PASS: slot reuse / bucket chain / id identity churn, 1453 checks
+PASS adv_plugin_state_machine_fuzz 0 ADV PASS: 20000 random ops against independent 3-state oracle, 720001 checks
+PASS adv_report_checked_drift 0 NOTE: project(NULL) -> UNDECIDABLE
+ADV PASS: I-R3（checked == passes+failures+unknowns、warnings 不计入）未找到反例
+PASS adv_report_err_name 0 ADV PASS: 主张 8（未知错误码不返回 NULL、不崩溃）未找到反例
+PASS adv_report_projection 0 NOTE: 组合数=1280，其中 expected>0 且 checked==0 的组合=16，checked>expected 的畸形输入=24（规格未覆盖，按 §13.0 字面投影）
+NOTE: project(NULL) -> UNDECIDABLE（输入缺失语义，主张 6 未覆盖）
+ADV PASS: 主张 6（expected>0 且 checked==0 不得 LEGAL）未找到反例
+PASS adv_report_warnings 0 NOTE: 「只有警告 -> passed」现由 lv_report_pass 构造 checked>0 后验证（接口缺口已补齐）
+ADV PASS: 主张 7（警告不改变投影）未找到反例
+adversarial 48
+failures: 0

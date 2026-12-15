@@ -20,13 +20,11 @@ DEPFLAGS := -MMD -MP
 INC     := -Isrc
 
 # CPython embedding (real bridge, not a stub).
-# NOTE: -lpython3.14 gets mangled by this shell into '-lpython3' + '.14',
-# so the import library is passed by FULL PATH instead.
-PY_INC  := -IC:/msys64/mingw64/include/python3.14
-PY_LIB  := C:/msys64/mingw64/lib/libpython3.14.dll.a
-PY_SRC  := $(wildcard src/bridge/python*.c)
-PY_OBJ  := $(patsubst src/%.c,$(BUILD)/%.o,$(PY_SRC))
-BUILD   := build
+PY_CONFIG ?= python3-config
+PY_INC := $(shell $(PY_CONFIG) --includes)
+PY_LIB := $(shell $(PY_CONFIG) --embed --ldflags)
+CFLAGS += -pthread
+BUILD ?= build/linux
 LOCK    := .buildlock
 LOCK_SECS ?= 180
 MAKE_SELF := $(MAKE) --no-print-directory
@@ -40,14 +38,14 @@ LIB     := $(BUILD)/liblvmps.a
 # ---------------------------------------------------------------- lock helpers
 # Lock logic lives in scripts/build-lock.sh, not in a Makefile macro:
 # make expands $$ inside variable values twice and mangles $owner / $i / $(( )).
-LOCK_SH := sh scripts/build-lock.sh
+LOCK_SH := bash scripts/build-lock.sh
 
 .PHONY: all clean test unit negative adversarial lib-only lock-check
 
 # ---------------------------------------------------------------- entry points
 # every entry point: acquire lock -> build lib (recursive) -> do work -> release
 all:
-	$(LOCK_SH) acquire $$$$; \
+	+$(LOCK_SH) acquire $$$$ || exit 1; \
 	trap '$(LOCK_SH) release' EXIT INT TERM; \
 	$(MAKE_SELF) lib-only
 
@@ -67,75 +65,47 @@ $(LIB): $(LIB_OBJ)
 	@rm -f $@
 	ar rcs $@ $(LIB_OBJ)
 
-unit:
-	$(LOCK_SH) acquire $$$$; \
-	trap '$(LOCK_SH) release' EXIT INT TERM; \
-	$(MAKE_SELF) lib-only || exit 1; \
-	fail=0; \
-	for t in tests/unit/*.c; do \
-	  [ -e "$$t" ] || continue; \
-	  n=$$(basename "$$t" .c); \
-	  echo "[unit] $$t"; \
-	  $(CC) $(CFLAGS) $(INC) "$$t" $(LIB) $(PY_LIB) -o "$(BUILD)/$$n" || { fail=1; continue; }; \
-	  "$(BUILD)/$$n" || fail=1; \
-	done; \
-	exit $$fail
+$(BUILD)/ledger.so: examples/ledger.c examples/ledger.h src/runtime/runtime.h
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $(INC) -fPIC -shared $< -o $@
 
-negative:
-	$(LOCK_SH) acquire $$$$; \
-	trap '$(LOCK_SH) release' EXIT INT TERM; \
-	$(MAKE_SELF) lib-only || exit 1; \
-	fail=0; \
-	for t in tests/negative/neg_*.c; do \
-	  [ -e "$$t" ] || continue; \
-	  n=$$(basename "$$t" .c); \
-	  echo "[negative] $$t"; \
-	  $(CC) $(CFLAGS) $(INC) "$$t" $(LIB) $(PY_LIB) -o "$(BUILD)/$$n" || { fail=1; continue; }; \
-	  if "$(BUILD)/$$n" >/dev/null 2>&1; then fail=1; echo "  FAIL: unexpectedly passed"; \
-	  else echo "  OK: failed as expected"; fi; \
-	done; \
-	exit $$fail
+$(BUILD)/run_ledger: examples/run_ledger.c examples/ledger.h $(LIB)
+	$(CC) $(CFLAGS) $(INC) $< $(LIB) $(PY_LIB) -o $@
 
-adversarial:
-	$(LOCK_SH) acquire $$$$; \
-	trap '$(LOCK_SH) release' EXIT INT TERM; \
-	$(MAKE_SELF) lib-only || exit 1; \
-	fail=0; \
-	for t in tests/adversarial/adv_*.c; do \
-	  [ -e "$$t" ] || continue; \
-	  n=$$(basename "$$t" .c); \
-	  echo "[adversarial] $$t"; \
-	  $(CC) $(CFLAGS) $(INC) "$$t" $(LIB) $(PY_LIB) -o "$(BUILD)/$$n" || { fail=1; continue; }; \
-	  "$(BUILD)/$$n" || { echo "  BUG FOUND by $$t"; fail=1; }; \
-	done; \
-	exit $$fail
+.PHONY: demo
+demo:
+	+@$(LOCK_SH) acquire $$$$ || exit 1; \
+	trap '$(LOCK_SH) release' EXIT; \
+	$(MAKE_SELF) $(BUILD)/ledger.so $(BUILD)/run_ledger || exit 1; \
+	$(BUILD)/run_ledger $(abspath $(BUILD)/ledger.so) $(abspath examples/ledger.py)
 
-# whole suite under ONE lock: no concurrent clean can land mid-way
-test:
-	$(LOCK_SH) acquire $$$$; \
-	trap '$(LOCK_SH) release' EXIT INT TERM; \
-	$(MAKE_SELF) lib-only || exit 1; \
-	fail=0; \
-	for t in tests/unit/*.c tests/negative/neg_*.c tests/adversarial/adv_*.c; do \
-	  [ -e "$$t" ] || continue; \
-	  n=$$(basename "$$t" .c); \
-	  case "$$t" in tests/unit/*) d=unit;; tests/negative/*) d=negative;; *) d=adversarial;; esac; \
-	  echo "[$$d] $$t"; \
-	  $(CC) $(CFLAGS) $(INC) "$$t" $(LIB) $(PY_LIB) -o "$(BUILD)/$$n" || { fail=1; continue; }; \
-	  if [ "$$d" = "negative" ]; then \
-	    if "$(BUILD)/$$n" >/dev/null 2>&1; then fail=1; echo "  FAIL: unexpectedly passed"; \
-	    else echo "  OK: failed as expected"; fi; \
-	  else \
-	    "$(BUILD)/$$n" || { [ "$$d" = "adversarial" ] && echo "  BUG FOUND"; fail=1; }; \
-	  fi; \
-	done; \
-	if [ $$fail -eq 0 ]; then echo "[all tests passed]"; fi; \
-	exit $$fail
+TEST_unit := $(wildcard tests/unit/*.c)
+TEST_negative := $(wildcard tests/negative/neg_*.c)
+TEST_adversarial := $(wildcard tests/adversarial/adv_*.c)
+TEST_test := $(TEST_unit) $(TEST_negative) $(TEST_adversarial)
+TEST_BINS := $(patsubst tests/%.c,$(BUILD)/tests/%,$(TEST_test))
+
+$(BUILD)/tests/unit/test_protocols $(BUILD)/tests/unit/test_cold_start: $(BUILD)/ledger.so
+$(BUILD)/tests/unit/test_protocols $(BUILD)/tests/unit/test_cold_start: private INC += -DLV_EXAMPLES='"$(abspath examples)"' -DLV_LEDGER_SO='"$(abspath $(BUILD)/ledger.so)"'
+$(BUILD)/tests/unit/test_runtime: $(BUILD)/ledger.so
+$(BUILD)/tests/unit/test_runtime: private INC += -DLV_LEDGER_SO='"$(abspath $(BUILD)/ledger.so)"' -DLV_LEDGER_PY='"$(abspath examples/ledger.py)"'
+
+$(BUILD)/tests/%: tests/%.c $(LIB)
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $(DEPFLAGS) $(INC) $(PY_INC) $< $(LIB) $(PY_LIB) -o $@
+
+unit negative adversarial test:
+	+@$(LOCK_SH) acquire $$$$ || exit 1; \
+	trap '$(LOCK_SH) release' EXIT; \
+	$(MAKE_SELF) $(patsubst tests/%.c,$(BUILD)/tests/%,$(TEST_$@)) || exit 1; \
+	python3 scripts/run-tests.py $(BUILD) $@
+
+-include $(addsuffix .d,$(TEST_BINS))
 
 clean:
-	$(LOCK_SH) acquire $$$$; \
+	$(LOCK_SH) acquire $$$$ || exit 1; \
 	trap '$(LOCK_SH) release' EXIT INT TERM; \
-	rm -rf $(BUILD)
+	test "$(BUILD)" = build/linux && rm -rf -- build/linux
 
 lock-check:
 	@$(LOCK_SH) status

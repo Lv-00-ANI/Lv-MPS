@@ -13,6 +13,21 @@
 
 ---
 
+## Linux / WSL运行
+
+安装 GCC、GNU make、Python3 和对应开发包（需 python3-config --embed）。从仓库根目录运行：
+
+~~~sh
+make -j8 test
+make demo
+~~~
+
+可用 BUILD=/var/tmp/lv-mps-local 指定独立 Linux 构建目录。[示例](examples/run_ledger.c) 经 [运行时公共头](src/runtime/runtime.h) 装载 [C共享库](examples/ledger.c)，把同一任务的规范字节状态交给 [Python 实例](examples/ledger.py)，再交回 C，依次输出7、14、21。只装载受信代码，同进程不是沙箱。每实例最多一个执行回调，不持锁跨回调；不同实例可并行。调用方负责认证、排除并发销毁和保持静态插件描述符存活。
+
+实例首代为1，授权按组从 previous=0、revision=1 开始；任务号非零并严格递增，权限键为方法 target，位号为方法顺序，过期时刻为 CLOCK_MONOTONIC 纳秒。宿主保留任务状态，插件返回待检查的新状态与输出。组合使用 [协议子系统](src/runtime/protocol.h) 的 open → publish → attach → bind/spawn/invoke；切换用 lv_protocols_switch，淘汰者用 lv_cell_retire。借用的实例只能通过协议子系统 detach。冷重建限制见 [recover.h](src/runtime/recover.h)。
+
+这是有界值协议的阶段实现，不是 D13 全量交付；[实施记录](audit/implementation/progress-20261213.md) 列出回归口径、未验证外发增量和待补项。
+
 ## 这是什么
 
 一个**通用的元插件系统**。用 C 实现，跑在 Linux 上，承载跨语言插件（C / Python / Lean / CUDA），
@@ -115,8 +130,8 @@ lv-MPS/
 |---|---|
 | 规范 v1.2 | 已落盘，待评审 |
 | 形式化模型 | 未开始 |
-| 清单校验器 | 未开始 |
-| C 实现 | 未开始 |
+| 清单校验器 | 已有解析和 Schema 测试；完整装配集成待补 |
+| C 实现 | Linux运行时阶段实现，见上方运行说明 |
 
 **冻结项**（需评审委员会逐条签署）：规格 11.4 第 18–20 键、8.4 交接决策表、6.7 `on_expiry`、
 11.5 协议标识双形式、14.6 I-S4、1.5.1 机制内核固定点边界。

@@ -80,6 +80,7 @@
 #define LV_MPS_KERNEL_STORE_INTERNAL_H
 
 #include "lv_mps.h"
+#include "kernel/constraint.h"
 
 /* ---------------------------------------------------------------- 容量常量 */
 
@@ -418,4 +419,7 @@ lv_err lv_store_cache_verify(lv_store *s, lv_arena *scratch,
                              const lv_store_registry *registry,
                              const char *instance_id, lv_store_cache_diff *diff);
 
+/* Rebuild the local enforcement view from the authoritative snapshot only.
+ * The returned constraint set is owned by scratch and invalid after reset. */
+lv_err lv_store_constraints(lv_store *s,lv_arena *scratch,const char *hash,lv_cs **out);
 #endif /* LV_MPS_KERNEL_STORE_INTERNAL_H */

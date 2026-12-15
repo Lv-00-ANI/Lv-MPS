@@ -2,7 +2,7 @@
  *
  * 判据来源：spec §9.3（原子文件替换「要么旧要么新」）/ §10.7（不完整条目丢弃）/
  *           I-S1（历史永不改写）在真实磁盘上的前提；派单表：
- *           read 契约 / write 原子替换 / list 前缀枚举 / Windows rename 覆盖实测。
+ * read 契约 / write 原子替换 / list 前缀枚举 / POSIX renameat。
  * 论域版本：DOMAIN-1（audit/domain-registry.md，绑定 LV-MPS-ENG-SPEC-001@v1.2）。
  *
  * 覆盖（src/kernel/store_fs.c 的公开面，声明见该文件头部；测试以 extern 引用）：
@@ -18,20 +18,17 @@
  *   F. 与存储逻辑层的集成：append / archive / I-S1 旧段字节 / 重开 / 锚点链 /
  *      快照 / 实例注册表 / 缓存重建校验 全部跑在真实文件系统上。
  *   G. IO 失败注入下的逻辑层行为：append / archive / cache_build 半途失败不谎报，
- *      open 读失败上抛，撕裂尾部在真实目录里被丢弃并可重试。
- *
- * 测试目录：build/fsio_<pid>/<用例>/（遵守「只用 build/ 下临时目录、跑完清理、
- * 不污染仓库根」）；main 结束前整棵删除。
+ * open读失败上抛；损坏尾部不能借追加改写。
+ * 测试使用 /tmp 下独占目录，仅清理本进程创建的内容。
  */
 #include "lv_mps.h"
 #include "kernel/store_internal.h"
 #include "kernel/sync.h"
 
-#include <direct.h>
+#include <unistd.h>
 #include <dirent.h>
 #include <errno.h>
 #include <pthread.h>
-#include <process.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -39,7 +36,7 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <sys/types.h>
-#include <windows.h>
+#include <fcntl.h>
 
 /* ------------------------------------------------------------------ 被测公开面
  * 声明见 src/kernel/store_fs.c 头部（本包写区没有新头；与 handover 内部诊断面
@@ -138,14 +135,14 @@ static unsigned g_failures = 0u;
 
 /* ------------------------------------------------------------------ 临时目录 */
 
-#define BASE_DIR  "build"
+#define BASE_DIR  "/tmp"
 #define ARENA_BYTES (16u * 1024u * 1024u)
 
-static char g_base[512]; /* build/fsio_<pid> */
+static char g_base[512]; /* /tmp/fsio_<pid> */
 
 static bool fs_mkdir_one(const char *path)
 {
-    if (_mkdir(path) == 0) {
+    if (mkdir(path,0700) == 0) {
         return true;
     }
     return errno == EEXIST;
@@ -221,14 +218,14 @@ static void fs_remove_tree(const char *path)
         if (!fs_path_join(child, sizeof child, path, ent->d_name)) {
             continue;
         }
-        if (stat(child, &st) == 0 && S_ISDIR(st.st_mode)) {
+        if (lstat(child, &st) == 0 && S_ISDIR(st.st_mode)) {
             fs_remove_tree(child);
         } else {
             (void)remove(child);
         }
     }
     (void)closedir(d);
-    (void)_rmdir(path);
+    (void)rmdir(path);
 }
 
 /* 每个用例一个干净 root；返回 false = 目录建不出来。 */
@@ -316,7 +313,7 @@ static void test_open_and_path_safety(void)
     CHECK_ERR(lv_store_io_fs_open(a, NULL, &f), E_INTERNAL);
     CHECK_ERR(lv_store_io_fs_open(a, "", &f), E_INTERNAL);
     CHECK_ERR(lv_store_io_fs_open(a, root, NULL), E_INTERNAL);
-    CHECK_ERR(lv_store_io_fs_open(a, "build/no-such-root-b11", &f), E_STALE_HANDLE);
+    CHECK_ERR(lv_store_io_fs_open(a, "/tmp/no-such-root-b11", &f), E_STALE_HANDLE);
 
     /* root 是普通文件（不是目录）-> E_STALE_HANDLE */
     CHECK(fs_path_join(file_root, sizeof file_root, root, "file"));
@@ -489,8 +486,7 @@ static void test_write_atomic_replace(void)
         CHECK_MEM(dbuf, v1, sizeof v1 - 1u);
     }
 
-    /* 覆盖已存在的对象：Windows 上 rename() 会失败（EEXIST）；本绑定用
-     * MoveFileExA(REPLACE_EXISTING|WRITE_THROUGH)。这一条是「实测」的可执行面。 */
+ /* renameat publishes mutable records atomically. */
     CHECK_ERR(io->write(f, "instances/plugin.alpha", v2, sizeof v2 - 1u), LV_OK);
     n = 0u;
     CHECK_ERR(io->read(f, "instances/plugin.alpha", buf, sizeof buf, &n), LV_OK);
@@ -585,7 +581,7 @@ static void test_write_failure_atomicity(void)
     }
 
     /* stage 4：模拟「临时文件已写、未提交」时崩溃 —— 目标保持旧值，
-     * 临时残渣留在 .lvtmp/（不是对象，永不进 list）。 */
+     * 临时残渣留在 同目录 .lvtmp.*（不是对象，永不进 list）。 */
     {
         uint32_t calls;
 
@@ -852,15 +848,12 @@ static void *race_reader(void *v)
         }
         e = a->io->read(a->f, "instances/race", buf, sizeof buf, &n);
         if (e == E_STALE_HANDLE) {
-            /* Windows 的替换在目录项上有瞬时不可见窗口：并发 open 可能短暂
-             * 读不到对象。这是可得性边界（报告 §A.4），不是撕裂数据；
-             * 已成功打开的句柄仍只会读到完整旧/新内容。 */
+ /* A missing object is a failure even during replacement. */
             (void)lv_a32_add(a->stale, 1u);
             continue;
         }
         if (e == E_INTERNAL) {
-            /* 替换进行中 open 可能短暂撞上共享冲突（实测 ERROR_ACCESS_DENIED）：
-             * 与上面的「目录项瞬间不可见」同属可得性边界，不是撕裂数据。 */
+ /* POSIX replacement must not fail a concurrent open. */
             (void)lv_a32_add(a->bad_io, 1u);
             continue;
         }
@@ -954,18 +947,16 @@ static void test_atomic_replace_under_concurrent_reads(void)
     }
     lv_a32_store(&stop, 1u);
     for (i = 0u; i < made; ++i) {
-        (void)pthread_join(th[i], NULL);
+      (void)pthread_join(th[i], NULL);
     }
     /* 读者只允许读到完整的旧/新内容：撕裂计数必须为 0；读者不能一次都没跑 */
     CHECK(lv_a32_load(&reads) > 0u);
     CHECK_U32(lv_a32_load(&bad), 0u);
-    /* 成功打开的对象：长度完整且内容只可能是旧/新之一（原子替换的可观察面）。
-     * 替换瞬间的「打不开」是 Windows 命名空间层面的可得性边界（报告 §A.4）：
-     * open 可能短暂 E_STALE_HANDLE / E_INTERNAL，本测试如实计数但不判失败。 */
+    CHECK_U32(lv_a32_load(&stale), 0u);
+    CHECK_U32(lv_a32_load(&bad_io), 0u);
     CHECK_U32(lv_a32_load(&bad_len), 0u);
     CHECK_U32(lv_a32_load(&bad_mixed), 0u);
-    (void)fprintf(stderr,
-                  "race: reads=%u transient_open_fail=%u\n",
+    (void)fprintf(stderr, "race: reads=%u transient_open_fail=%u\n",
                   (unsigned)lv_a32_load(&reads),
                   (unsigned)(lv_a32_load(&stale) + lv_a32_load(&bad_io)));
     lv_arena_destroy(a);
@@ -975,7 +966,7 @@ static void test_atomic_replace_under_concurrent_reads(void)
 /* ================================================================
  * C3. 原子替换对「已打开的读者句柄」的语义
  *
- * 先用 Win32 CreateFileA 直接打开目标（模拟一个在替换之前就已打开的读者），
+ * 先用 POSIX open 直接打开目标（模拟一个在替换之前就已打开的读者），
  * 再经绑定覆盖写。原子替换的语义要求：**该句柄继续读到完整的旧对象**，
  * 而新的 open 读到完整的新对象 —— 这也区分「替换文件对象」与「就地截断重写」：
  * 后者会让旧句柄读到新内容/半文件。测试对绑定是黑盒的（只通过公开 IO 面写），
@@ -993,7 +984,7 @@ static void test_replace_preserves_open_handles(void)
     uint8_t         newv[64];
     uint8_t         buf[64];
     size_t          n = 0u;
-    HANDLE          h;
+    int h;
 
     CHECK(a != NULL);
     if (a == NULL) {
@@ -1013,27 +1004,22 @@ static void test_replace_preserves_open_handles(void)
     }
     CHECK_ERR(io->write(f, "instances/pin", oldv, sizeof oldv), LV_OK);
     CHECK(fs_path_join(disk, sizeof disk, root, "instances/pin"));
-    h = CreateFileA(disk, GENERIC_READ,
-                    FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
-                    NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-    CHECK(h != INVALID_HANDLE_VALUE);
-    if (h == INVALID_HANDLE_VALUE) {
-        lv_arena_destroy(a);
-        return;
+    h = open(disk, O_RDONLY);
+    CHECK(h >= 0);
+    if (h < 0) {
+      lv_arena_destroy(a);
+      return;
     }
     /* 覆盖写（新对象内容不同） */
     CHECK_ERR(io->write(f, "instances/pin", newv, sizeof newv), LV_OK);
     /* 已打开的句柄仍指向旧文件对象：完整旧内容 */
     {
-        LARGE_INTEGER sz;
-        DWORD         got = 0u;
-
-        CHECK(GetFileSizeEx(h, &sz) != 0 && sz.QuadPart == 64);
-        CHECK(ReadFile(h, buf, sizeof buf, &got, NULL) != 0);
-        CHECK_U32(got, 64u);
-        CHECK_MEM(buf, oldv, sizeof oldv);
+      struct stat sz;
+      CHECK(fstat(h, &sz) == 0 && sz.st_size == 64);
+      CHECK(read(h, buf, sizeof buf) == 64);
+      CHECK_MEM(buf, oldv, sizeof oldv);
     }
-    (void)CloseHandle(h);
+    (void)close(h);
     /* 新的 open 看到完整新内容 */
     n = 0u;
     CHECK_ERR(io->read(f, "instances/pin", buf, sizeof buf, &n), LV_OK);
@@ -1229,19 +1215,33 @@ static void test_store_roundtrip(void)
         lv_store *s3;
         uint32_t  maxseq = 3u; /* s1: 0=anchor, 1..3=delta/epsilon/zeta */
 
-        (void)snprintf(bytes_name, sizeof bytes_name,
-                       "segments/s1/%08u", (unsigned)maxseq);
+        (void)snprintf(bytes_name, sizeof bytes_name, "segments/s1/%08u",
+                       (unsigned)maxseq);
+        /* Legitimate publication cannot replace a historical object. */
         CHECK_ERR(io->write(f, bytes_name, (const uint8_t *)"torn", 4u),
-                  LV_OK);
+                  E_INTERNAL);
         s3 = open_store_on(a2, f);
         if (s3 != NULL) {
-            CHECK_U32(lv_store_segment_commits(s3, 1u), 3u); /* 0..2 可读 */
-            /* 同一 seq 可原地重试覆盖：append 成功后可读提交数推进 */
-            CHECK_ERR(lv_store_append(s3, (const uint8_t *)"eta", 3u, &c4), LV_OK);
-            /* 丢弃撕裂尾部后 s1 = 锚点 + 2 用户提交；重试写入 seq3 -> 3 用户提交 */
-            CHECK_U32(lv_store_segment_user_commits(s3, 1u), 3u);
+          CHECK_U32(lv_store_segment_commits(s3, 1u), 4u);
+          CHECK_ERR(lv_store_append(s3, (const uint8_t *)"eta", 3u, &c4),
+                    LV_OK);
+          CHECK_U32(lv_store_segment_user_commits(s3, 1u), 4u);
+          CHECK_U32(lv_store_segment_commits(s3, 1u), 5u);
+          lv_store_close(s3);
+          /* Simulate media damage OUTSIDE the immutable publication interface.
+           */
+          char damaged[768];
+          CHECK(fs_path_join(damaged, sizeof damaged, root,
+                             "segments/s1/00000004"));
+          CHECK(fs_write_file_direct(damaged, (const uint8_t *)"torn", 4u));
+          s3 = open_store_on(a2, f);
+          if (s3 != NULL) {
+            CHECK_U32(lv_store_segment_commits(s3, 1u), 4u);
+            CHECK_ERR(lv_store_append(s3, (const uint8_t *)"retry", 5u, &c4),
+                      E_INTERNAL);
             CHECK_U32(lv_store_segment_commits(s3, 1u), 4u);
             lv_store_close(s3);
+          }
         }
     }
 
@@ -1349,6 +1349,12 @@ static void test_store_io_failure_semantics(void)
         lv_store_io_fs_clear_faults(f);
     }
 
+ /* The last record is valid. A failed read must not discard it as torn. */
+ lv_store_io_fs_fail_read_at(f,lv_store_io_fs_read_calls(f)+4u);
+ lv_store *unreadable=NULL;
+ CHECK_ERR(lv_store_open(a2,io,&unreadable),E_INTERNAL);
+ CHECK(unreadable==NULL);
+ lv_store_io_fs_clear_faults(f);
     /* list 失败：open 必须上抛（空库与「读不到」不是一回事） */
     {
         lists = lv_store_io_fs_list_calls(f);
@@ -1427,14 +1433,12 @@ int main(void)
 {
     int n;
 
-    (void)_mkdir(BASE_DIR); /* 已存在则忽略 */
-    n = snprintf(g_base, sizeof g_base, "%s/fsio_%ld", BASE_DIR, (long)_getpid());
+    n = snprintf(g_base, sizeof g_base, "%s/fsio_%ld", BASE_DIR, (long)getpid());
     if (n <= 0 || (size_t)n >= sizeof g_base) {
         (void)fprintf(stderr, "cannot build temp dir path\n");
         return 1;
     }
-    fs_remove_tree(g_base);
-    if (!fs_mkdir_one(g_base)) {
+    if (mkdir(g_base,0700) !=0) {
         (void)fprintf(stderr, "cannot create temp dir %s\n", g_base);
         return 1;
     }
@@ -1450,7 +1454,7 @@ int main(void)
     test_store_roundtrip();
     test_store_io_failure_semantics();
 
-    fs_remove_tree(g_base); /* 不许污染仓库（只允许 build/ 下临时目录） */
+    fs_remove_tree(g_base); /* 不许污染仓库（仅清理独占目录） */
     CHECK(!fs_file_exists(g_base));
 
     (void)printf("unit test_store_fs: %u checks, %u failed\n", g_checks,

@@ -173,7 +173,7 @@ static void capacity_and_identity(void)
 /* ---- group 2: hash-collision chain unlinking in every position ---- */
 static void collision_chain(void)
 {
-    char names[8][8];
+    char names[8][16];
     lv_plugin_vtable vts[8];
     lv_host *h;
     unsigned i;
@@ -186,7 +186,7 @@ static void collision_chain(void)
     for (bucket = 0u; bucket < 8u && chosen < 8u; ++bucket) {
         chosen = 0u;
         for (i = 0u; i < 4000u && chosen < 8u; ++i) {
-            char tmp[8];
+            char tmp[sizeof names[0]];
             uint32_t hv;
 
             (void)snprintf(tmp, sizeof tmp, "h%u", i);

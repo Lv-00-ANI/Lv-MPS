@@ -1995,7 +1995,7 @@ static void test_concurrent_fence_single_winner(void)
     lv_atomic_u32  fgo;
     uint32_t       win = 0u;
     uint32_t       lose = 0u;
-    uint32_t       made;
+    uint32_t       made, readers_made;
     uint32_t       i;
 
     if (a == NULL || h == NULL) {
@@ -2022,13 +2022,14 @@ static void test_concurrent_fence_single_winner(void)
     }
     made = 0u;
     for (i = 0u; i < T4_READERS; ++i) {
-        if (pthread_create(&readers[i], NULL, t4_reader_worker, &rargs[i]) == 0) {
+        if (pthread_create(&readers[made], NULL, t4_reader_worker, &rargs[i]) == 0) {
             made += 1u;
         }
     }
     CHECK(made == T4_READERS);
     lv_a32_store(&rgo, 1u);
-    t4_wait_flag(&started, T4_READERS);
+    readers_made = made;
+ t4_wait_flag(&started, readers_made);
 
     lv_a32_init(&fgo, 0u);
     (void)memset(fargs, 0, sizeof fargs);
@@ -2038,7 +2039,7 @@ static void test_concurrent_fence_single_winner(void)
     }
     made = 0u;
     for (i = 0u; i < T4_FENCERS; ++i) {
-        if (pthread_create(&fencers[i], NULL, t4_fence_worker, &fargs[i]) == 0) {
+        if (pthread_create(&fencers[made], NULL, t4_fence_worker, &fargs[i]) == 0) {
             made += 1u;
         }
     }
@@ -2060,8 +2061,8 @@ static void test_concurrent_fence_single_winner(void)
 
     t4_busy(2000000u);
     lv_a32_store(&stop, 1u);
-    for (i = 0u; i < made; ++i) {
-        (void)pthread_join(readers[i], NULL);
+    for (i = 0u; i < readers_made; ++i) {
+ (void)pthread_join(readers[i], NULL);
     }
     CHECK(lv_a32_load(&bad) == 0u);
     CHECK(lv_a32_load(&seen_old) > 0u);

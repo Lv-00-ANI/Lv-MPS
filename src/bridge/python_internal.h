@@ -69,12 +69,4 @@ lv_err lv_pybridge__version(char *out, size_t outlen);
 /* 注入：设置/清除故障注入（which 取 LV_PY_INJ_*；0 = 清除）。 */
 lv_err lv_pybridge__inject(int which);
 
-/* 违规探针（测试专用，负例 neg_pybridge_ungil_access 使用）：
- * 在**不持 GIL** 的前提下调用一次 PyObject 操作（PyDict_New），
- * 观察 CPython 是否让「无 GIL 的 PyObject 操作」静默通过。
- *   返回 1 = 操作被静默接受（GIL 纪律未被强制，违规）；
- *   返回 0 = 未返回/被拒绝（崩溃由进程退出码体现）。
- * 生产代码不得调用。 */
-int lv_pybridge__probe_ungil_access(void);
-
 #endif /* LV_MPS_PYTHON_INTERNAL_H */

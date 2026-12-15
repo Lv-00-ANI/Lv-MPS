@@ -51,6 +51,7 @@
  *     这是对协议层「引用归零」门的一个补强，不是替代。
  *   - 「一个语言一个桥」跨进程/跨解释器仍无载体（G71 的残余）。
  */
+#define PY_SSIZE_T_CLEAN
 #include <Python.h>
 
 #include "bridge/python_internal.h"
@@ -145,7 +146,7 @@ static void lv_py_handle_to_bytes(const lv_handle *h, unsigned char buf[LV_PY_HA
     }
 }
 
-/* 反序列化。buf 必须已由 PyLong_AsNativeBytes 校验「值可装进 24 字节且非负」。 */
+/* 反序列化。buf 必须已由 int.to_bytes 校验「值可装进 24 字节且非负」。 */
 static void lv_py_bytes_to_handle(const unsigned char buf[LV_PY_HANDLE_BYTES], lv_handle *h)
 {
     unsigned i;
@@ -173,33 +174,26 @@ static PyObject *lv_py_long_from_handle(const lv_handle *h)
 {
     unsigned char buf[LV_PY_HANDLE_BYTES];
     lv_py_handle_to_bytes(h, buf);
-    return PyLong_FromUnsignedNativeBytes(buf, LV_PY_HANDLE_BYTES, Py_ASNATIVEBYTES_LITTLE_ENDIAN);
+    return PyObject_CallMethod((PyObject *)&PyLong_Type, "from_bytes", "y#s",
+                               buf, (Py_ssize_t)sizeof buf, "little");
 }
 
-/* PyLong -> 句柄（持 GIL）。只接受「规范编码」：非负且需要 <= 24 字节。
- * 超过 24 字节的整数不是任何 lv_handle 的编码（保守拒绝，不做截断）。 */
-static lv_err lv_py_long_to_handle(PyObject *value, lv_handle *h)
-{
-    unsigned char buf[LV_PY_HANDLE_BYTES];
-    Py_ssize_t need;
-
-    if (value == NULL || !PyLong_Check(value)) {
-        return E_TYPE_MISMATCH;
-    }
-    memset(buf, 0, sizeof buf);
-    need = PyLong_AsNativeBytes(value, buf, (Py_ssize_t)LV_PY_HANDLE_BYTES,
-                                Py_ASNATIVEBYTES_LITTLE_ENDIAN | Py_ASNATIVEBYTES_UNSIGNED_BUFFER |
-                                    Py_ASNATIVEBYTES_REJECT_NEGATIVE);
-    if (need < 0) {
-        PyErr_Clear();
-        return E_TYPE_MISMATCH;
-    }
-    if (need > (Py_ssize_t)LV_PY_HANDLE_BYTES) {
-        PyErr_Clear();
-        return E_TYPE_MISMATCH; /* 非规范：装不进 24 字节 */
-    }
-    lv_py_bytes_to_handle(buf, h);
-    return LV_OK;
+/* Exact builtin only: no subclass dispatch. unsigned to_bytes raises on
+ * overflow. */
+static lv_err lv_py_long_to_handle(PyObject *value, lv_handle *h) {
+  if (value == NULL || !PyLong_CheckExact(value)) {
+    return E_TYPE_MISMATCH;
+  }
+  PyObject *bytes = PyObject_CallMethod(value, "to_bytes", "is",
+                                        (int)LV_PY_HANDLE_BYTES, "little");
+  if (!bytes) {
+    bool invalid = PyErr_ExceptionMatches(PyExc_OverflowError);
+    PyErr_Clear();
+    return invalid ? E_TYPE_MISMATCH : E_INTERNAL;
+  }
+  lv_py_bytes_to_handle((const unsigned char *)PyBytes_AS_STRING(bytes), h);
+  Py_DECREF(bytes);
+  return LV_OK;
 }
 
 /* 句柄语法检查：与 bridge.c 的第一级检查同口径（NULL / rid==0 / gen==0）。
@@ -521,64 +515,71 @@ static PyObject *lv_py_handle_count(PyObject *self_obj, PyObject *unused)
 /* ============================ 6. Python 侧模块 lv_mps（eval 命名空间里可见） ============================ */
 
 /* 把 4 个整数解析成 lv_handle。所有 Python 入口共用，保证「只有 lv_handle 值能进入语言侧逻辑」。 */
-static int lv_py_parse_handle_tuple(PyObject *args, lv_handle *out)
-{
-    unsigned long long epoch = 0u;
-    unsigned long long rid = 0u;
-    unsigned int gen = 0u;
-    unsigned int type = 0u;
-
-    if (!PyArg_ParseTuple(args, "KKII", &epoch, &rid, &gen, &type)) {
-        return 0;
+static int lv_py_parse_handle_tuple(PyObject *args, lv_handle *out) {
+  PyObject *v[4];
+  uint64_t fields[4];
+  if (!PyArg_UnpackTuple(args, "handle", 4, 4, &v[0], &v[1], &v[2], &v[3]))
+    return (0);
+  for (unsigned i = 0; i < 4; ++i) {
+    if (!PyLong_CheckExact(v[i])) {
+      PyErr_SetString(PyExc_TypeError, "integer required");
+      return (0);
     }
-    out->pool_epoch = (uint64_t)epoch;
-    out->resource_id = (uint64_t)rid;
-    out->gen = (uint32_t)gen;
-    out->type = (uint32_t)type;
-    return 1;
+    fields[i] = PyLong_AsUnsignedLongLong(v[i]);
+    if (PyErr_Occurred())
+      return (0);
+    if (i >= 2 && fields[i] > UINT32_MAX) {
+      PyErr_SetString(PyExc_OverflowError, "field exceeds uint32");
+      return (0);
+    }
+  }
+  *out = (lv_handle){fields[0], fields[1], fields[2], fields[3]};
+  return (1);
+  return 1;
 }
 
 /* lv_mps.bind(pool_epoch, resource_id, gen, type) -> Handle
  * Python 侧取得一份引用的正规入口；del 该对象即归还（触发 release）。 */
-static PyObject *lv_py_module_bind(PyObject *module, PyObject *args)
-{
-    lv_py_runtime *rt;
-    lv_handle h;
-    PyObject *key;
-    PyObject *obj;
-    lv_err rc;
+static PyObject *lv_py_module_bind(PyObject *module, PyObject *args) {
+  lv_py_runtime *rt;
+  lv_handle h;
+  PyObject *key;
+  PyObject *obj;
+  lv_err rc;
 
-    (void)module;
-    if (!lv_py_parse_handle_tuple(args, &h)) {
-        return NULL;
-    }
-    if (!lv_py_handle_syntactically_ok(&h)) {
-        PyErr_SetString(PyExc_ValueError, "invalid lv_handle: resource_id and gen must be non-zero");
-        return NULL;
-    }
-    rt = lv_py_get_runtime();
-    if (rt == NULL) {
-        PyErr_SetString(PyExc_RuntimeError, "lv-MPS Python bridge is not attached");
-        return NULL;
-    }
-    key = lv_py_long_from_handle(&h);
-    if (key == NULL) {
-        return NULL;
-    }
-    rc = lv_py_refs_retain(rt, key);
-    if (rc != LV_OK) {
-        Py_DECREF(key);
-        PyErr_SetString((rc == E_ARENA_FULL) ? PyExc_MemoryError : PyExc_RuntimeError,
-                        "language-side retain failed");
-        return NULL;
-    }
-    obj = lv_py_handle_wrap(rt, key, 1); /* steals key on success */
-    if (obj == NULL) {
-        (void)lv_py_refs_release(rt, key); /* 回滚：包装失败不得留下一份账 */
-        Py_DECREF(key);
-        return NULL;
-    }
-    return obj;
+  (void)module;
+  if (!lv_py_parse_handle_tuple(args, &h)) {
+    return NULL;
+  }
+  if (!lv_py_handle_syntactically_ok(&h)) {
+    PyErr_SetString(PyExc_ValueError,
+                    "invalid lv_handle: resource_id and gen must be non-zero");
+    return NULL;
+  }
+  rt = lv_py_get_runtime();
+  if (rt == NULL) {
+    PyErr_SetString(PyExc_RuntimeError, "lv-MPS Python bridge is not attached");
+    return NULL;
+  }
+  key = lv_py_long_from_handle(&h);
+  if (key == NULL) {
+    return NULL;
+  }
+  rc = lv_py_refs_retain(rt, key);
+  if (rc != LV_OK) {
+    Py_DECREF(key);
+    PyErr_SetString((rc == E_ARENA_FULL) ? PyExc_MemoryError
+                                         : PyExc_RuntimeError,
+                    "language-side retain failed");
+    return NULL;
+  }
+  obj = lv_py_handle_wrap(rt, key, 1); /* steals key on success */
+  if (obj == NULL) {
+    (void)lv_py_refs_release(rt, key); /* 回滚：包装失败不得留下一份账 */
+    Py_DECREF(key);
+    return NULL;
+  }
+  return obj;
 }
 
 /* lv_mps.refcount(epoch, rid, gen, type) -> int（语言侧当前计数，0 = 无引用）。 */
@@ -1244,24 +1245,4 @@ lv_err lv_pybridge__inject(int which)
     }
     atomic_store_explicit(&g_py_inject, which, memory_order_relaxed);
     return LV_OK;
-}
-
-/* 违规探针：不持 GIL 调 PyObject 操作。它在 CPython 3.14（GIL 构建）里会直接
- * 崩溃（访问空线程状态），这正是「GIL 纪律不是约定而是硬约束」的证据；
- * 若某构建里它静默返回对象，则本函数返回 1，负例把它判为违规。 */
-int lv_pybridge__probe_ungil_access(void)
-{
-    PyObject *dict;
-
-    if (!Py_IsInitialized()) {
-        return 0;
-    }
-    if (PyGILState_Check() != 0) {
-        return 0; /* 前置不满足：当前线程持 GIL，没构造出「无 GIL」场景 */
-    }
-    dict = PyDict_New(); /* 违规调用：无 GIL 的 PyObject 操作 */
-    if (dict == NULL) {
-        return 0;
-    }
-    return 1; /* 静默成功 = GIL 纪律未被强制 */
 }
