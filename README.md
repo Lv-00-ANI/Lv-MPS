@@ -74,16 +74,12 @@ lv-MPS/
   docs/
     spec/                       规范（规范性文档）
       LV-MPS-ENG-SPEC-001.md    工程规格（唯一权威）
-    design/                     设计支撑（非规范）
-      D01-agent-sdk.md          上层 SDK 设计
-      D02-meta-plugin-system.md 元插件系统
-      D03-type-system-cic.md    类型系统
-      D05-storage.md            存储与资源
-      D06-task-formalization.md 任务形式化
-      D07-formal-model.md       形式化建模范围
-      D09-archaeology.md        考古台账
-      D10-methodology-audit.md  方法论审计
-      extracts/                 旧设计与旧实现的全量提取
+    design/                     当前工程设计
+      D13-engineering-design.md 系统工程设计说明书 v1.2
+    theory/                     系统设计理论
+      SDG-001.md                系统设计纲领
+    archive/                    前代设计、考古与提取材料（仅追溯）
+      pre-d13-design/           D01-D12 与 extracts
     refs/                       上位方法论（不是我们的设计）
       DESIGN-PHILOSOPHY.md      设计哲学原文
       LAYERED-PRESENTATION.md   层化形态纲领
@@ -104,23 +100,24 @@ lv-MPS/
 
 | 你是 | 先读 | 再读 |
 |---|---|---|
-| **要评审** | `docs/spec/LV-MPS-ENG-SPEC-001.md` 第 0 章（阅读指南） | 第 13–16 章（判据与原则） |
-| **要实现** | 规格第 3–4 章（概念与架构） | 附录 A（每章操作索引） |
-| **要研究** | 规格第 1.0 节（四层来源） | 第 15 章（形式化）+ 第 16 章（设计原则） |
-| **要接手** | 本文件 | `PROJECT.md` + `docs/log/L01-discussion-log.md`（末 5 轮） |
+| **要评审** | `docs/design/D13-engineering-design.md` | `docs/theory/SDG-001.md` |
+| **要实现** | D13 第 3–5、11 章 + 附录 C（27 项验证要求） | `src/runtime/` 与 `examples/` |
+| **要研究** | `docs/theory/SDG-001.md` | 理论附录 A–L |
+| **要接手** | 本文件 | `PROJECT.md` + `docs/log/L01-discussion-log.md` + `audit/verification/` |
 
 ---
 
 ## 文档权威顺序
 
-冲突时，上位覆盖下位：
+当前处于设计与实现迭代阶段，设计入口与历史关系如下：
 
-1. **`docs/spec/`** —— 规范，唯一权威
-2. **`PROJECT.md`** —— 项目纪律（命名、编号、目录）
-3. `docs/design/` —— 设计支撑，可被规范推翻
-4. `docs/log/` —— 历史记录，只作追溯，不作依据
-
-**`extracts/` 是最低层**：它是考古材料，不是设计依据。
+| 层次 | 文档 | 说明 |
+|---|---|---|
+| 理论 | `docs/theory/SDG-001.md` | 工具性理论，不是强制规范 |
+| 当前工程设计 | `docs/design/D13-engineering-design.md` | 当前工程实现依据；修改以提案形式待所有者审核 |
+| 历史规范 | `docs/spec/LV-MPS-ENG-SPEC-001.md` | 保留；与新设计冲突处登记待裁定 |
+| 决策与审计 | `docs/log/`、`audit/` | 追溯材料，不作当前设计依据 |
+| 归档 | `archive/` | 仅作追溯，不作设计依据 |
 
 ---
 
