@@ -1,13 +1,13 @@
 # 文档索引
 
-> 更新：2026-12-16（归档整理）。当前处于设计与实现迭代阶段；设计文档的实质修改以“提案”记录，待所有者审核后生效。
+> 更新：2026-12-16（归档整理）。当前处于设计与实现迭代阶段；设计文档的实质修改以“提案”记录，待所有者审核后生效；P-001/P-002 已并入 D13 v1.3。
 
 ## 当前设计入口
 
 | 层次 | 文档 | 说明 |
 |---|---|---|
 | 理论纲领 | [SDG-001](theory/SDG-001.md)（[PDF](theory/SDG-001.pdf)） | 《系统设计纲领：构造、层化与验证》 |
-| 工程设计 | [D13](design/D13-engineering-design.md)（[PDF](design/D13-engineering-design.pdf)） | 《lv-MPS 系统工程设计说明书》v1.2 |
+| 工程设计 | [D13](design/D13-engineering-design.md)（[PDF](design/D13-engineering-design.pdf)） | 《lv-MPS 系统工程设计说明书》v1.3 |
 | 历史规范 | [LV-MPS-ENG-SPEC-001](spec/LV-MPS-ENG-SPEC-001.md) | 早期工程规格 v1.2；仍保留，与新设计冲突处登记待裁定 |
 | 决策流水 | [L01](log/L01-discussion-log.md) | 历史讨论，只追加，不修改 |
 | 归档材料 | [archive/pre-d13-design](../archive/pre-d13-design/) | D13 之前的草稿、考古与提取材料；仅作追溯 |
@@ -16,7 +16,7 @@
 
 | 文件 | 内容 |
 |---|---|
-| [D13-engineering-design.md](design/D13-engineering-design.md) / [PDF](design/D13-engineering-design.pdf) | 系统工程设计说明书 v1.2（含 27 项工程验证追踪） |
+| [D13-engineering-design.md](design/D13-engineering-design.md) / [PDF](design/D13-engineering-design.pdf) | 系统工程设计说明书 v1.3（含 32 项工程验证追踪） |
 
 D01–D12 与 extracts 已归档至 [archive/pre-d13-design](../archive/README.md)。
 
@@ -42,13 +42,14 @@ D01–D12 与 extracts 已归档至 [archive/pre-d13-design](../archive/README.m
 | [AGENT-DESIGN-RULES](refs/AGENT-DESIGN-RULES.md) | Agent 必读摘要 | 9.4 KB |
 | [refs 说明](refs/README.md) | 读法与权威说明 | — |
 
-## proposals/ — 待审设计提案
+## proposals/ — 设计提案
 
 | 编号 | 状态 | 目标 | 说明 |
 |---|---|---|---|
-| [P-001](proposals/P-001-unified-cell-model.md) | **待审** | D13 | 统一执行域（Cell）与插件能力谱系 |
+| [P-001](proposals/P-001-unified-cell-model.md) | **已采纳（v0.2）** | D13 v1.3 | 统一执行域（Cell）、开放组合与完整安全能力 |
+| [P-002](proposals/P-002-kernel-plugins-git.md) | **已采纳** | D13 v1.3 | 底层固定点、C 内核插件化与 git 版本控制 |
 
-所有提案在所有者审核前不生效；工作规则见 [proposals/README.md](proposals/README.md)，完整状态见 [register.md](proposals/register.md)。
+所有提案在所有者审核前不生效；P-001、P-002 已按授权并入 D13 v1.3。工作规则见 [proposals/README.md](proposals/README.md)，完整状态见 [register.md](proposals/register.md)。
 
 ## archive/ — 归档
 

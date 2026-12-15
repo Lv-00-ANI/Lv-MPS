@@ -1,4 +1,4 @@
-# proposals/ — 待审设计提案
+# proposals/ — 设计提案记录
 
 本目录记录对既有设计文档（`docs/design/D13-engineering-design.md`、`docs/theory/SDG-001.md`、`docs/spec/LV-MPS-ENG-SPEC-001.md`）的修改提案。**所有提案在所有者审核前均不生效。**
 
@@ -25,7 +25,7 @@
 
 | 编号 | 状态 | 目标 | 摘要 |
 |---|---|---|---|
-| [P-001](P-001-unified-cell-model.md) | **待审** | D13（末尾追加待审章节） | 统一执行域（Cell）为唯一运行时载体；开放组合；类型/所有权为唯一普遍约束；完整安全能力（v0.2） |
-| [P-002](P-002-kernel-plugins-git.md) | **待审** | D13（末尾追加待审章节） | git 为底层（暂 G1 CLI）；内核全 C 插件；产物 C 混合/GitHub；发布版可复现且签名、开发版无签名无保证；不校验签名；多仓库后续 |
+| [P-001](P-001-unified-cell-model.md) | **已采纳** | D13 v1.3 第17章等 | 统一执行域（Cell）为唯一运行时载体；开放组合；类型/所有权为唯一普遍约束；完整安全能力（v0.2） |
+| [P-002](P-002-kernel-plugins-git.md) | **已采纳** | D13 v1.3 第18章等 | git 为底层（暂 G1 CLI）；内核全 C 插件；产物 C 混合/GitHub；发布版可复现且签名、开发版无签名无保证；不校验签名；多仓库后续 |
 
 完整状态以 [register.md](register.md) 为准。
