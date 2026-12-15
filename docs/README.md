@@ -42,6 +42,14 @@ D01–D12 与 extracts 已归档至 [archive/pre-d13-design](../archive/README.m
 | [AGENT-DESIGN-RULES](refs/AGENT-DESIGN-RULES.md) | Agent 必读摘要 | 9.4 KB |
 | [refs 说明](refs/README.md) | 读法与权威说明 | — |
 
+## proposals/ — 待审设计提案
+
+| 编号 | 状态 | 目标 | 说明 |
+|---|---|---|---|
+| [P-001](proposals/P-001-unified-cell-model.md) | **待审** | D13 | 统一执行域（Cell）与插件能力谱系 |
+
+所有提案在所有者审核前不生效；工作规则见 [proposals/README.md](proposals/README.md)，完整状态见 [register.md](proposals/register.md)。
+
 ## archive/ — 归档
 
 | 路径 | 内容 |
