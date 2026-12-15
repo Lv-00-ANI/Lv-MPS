@@ -50,8 +50,9 @@ D01–D12 与 extracts 已归档至 [archive/pre-d13-design](../archive/README.m
 | [P-002](proposals/P-002-kernel-plugins-git.md) | **已采纳** | D13 v1.3 | 底层固定点、C 内核插件化与 git 版本控制 |
 | [P-003](proposals/P-003-authority-ownership.md) | **已采纳** | D13 v1.4 | 授权、约束与所有权统一模型（含内核插件显式授权、子域授权链） |
 | [P-004](proposals/P-004-dependency-views-withdrawal.md) | **待审** | D13（拟并入第20章） | 依赖视图、服务解析与选择性撤销统一模型 |
+| [P-005](proposals/P-005-auth-plugins-default-model.md) | **待审** | D13（拟并入 v1.5） | 授权插件化与内核默认授权修正（含子域独立授权、跨对象修改） |
 
-所有提案在所有者审核前不生效；P-001、P-002 已按授权并入 D13 v1.3，P-003 已并入 D13 v1.4；P-004 为待审提案。工作规则见 [proposals/README.md](proposals/README.md)，完整状态见 [register.md](proposals/register.md)。
+所有提案在所有者审核前不生效；P-001、P-002 已按授权并入 D13 v1.3，P-003 已并入 D13 v1.4；P-004、P-005 为待审提案。工作规则见 [proposals/README.md](proposals/README.md)，完整状态见 [register.md](proposals/register.md)。
 
 ## archive/ — 归档
 
