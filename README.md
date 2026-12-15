@@ -5,8 +5,8 @@
 | 项目名 | **level-Meta Plugin System** |
 | 缩写 | **lv-MPS** |
 | 工程设计编号 | `LV-MPS-DESIGN-013` |
-| 版本 | 1.5（历史规范 `LV-MPS-ENG-SPEC-001` v1.2 保留参考） |
-| 状态 | 设计迭代中（P-001–P-003 已并入 v1.3/v1.4；P-005 已并入 v1.5；P-004 待审） |
+| 版本 | 1.6（历史规范 `LV-MPS-ENG-SPEC-001` v1.2 保留参考） |
+| 状态 | 设计迭代中（P-001–P-005 已并入 v1.3–v1.6） |
 | 实现语言 | C（C17） |
 | 运行平台 | Linux（内核 ≥ 5.10） |
 | 许可 | 待定 |
@@ -75,7 +75,7 @@ lv-MPS/
     spec/                       规范（规范性文档）
       LV-MPS-ENG-SPEC-001.md    工程规格（唯一权威）
     design/                     当前工程设计
-      D13-engineering-design.md 系统工程设计说明书 v1.5
+      D13-engineering-design.md 系统工程设计说明书 v1.6
     theory/                     系统设计理论
       SDG-001.md                系统设计纲领
     archive/                    前代设计、考古与提取材料（仅追溯）
@@ -101,7 +101,7 @@ lv-MPS/
 | 你是 | 先读 | 再读 |
 |---|---|---|
 | **要评审** | `docs/design/D13-engineering-design.md` | `docs/theory/SDG-001.md` |
-| **要实现** | D13 第 3–5、11、17–19 章 + 附录 C（37 项有效验证要求） | `src/runtime/` 与 `examples/` |
+| **要实现** | D13 第 3–5、11、17–20 章 + 附录 C（40 项验证要求） | `src/runtime/` 与 `examples/` |
 | **要研究** | `docs/theory/SDG-001.md` | 理论附录 A–L |
 | **要接手** | 本文件 | `PROJECT.md` + `docs/log/L01-discussion-log.md` + `audit/verification/` |
 
@@ -114,7 +114,7 @@ lv-MPS/
 | 层次 | 文档 | 说明 |
 |---|---|---|
 | 理论 | `docs/theory/SDG-001.md` | 工具性理论，不是强制规范 |
-| 当前工程设计 | `docs/design/D13-engineering-design.md` v1.5 | 当前工程实现依据（已并入 P-001–P-003、P-005）；后续修改以提案形式待所有者审核 |
+| 当前工程设计 | `docs/design/D13-engineering-design.md` v1.6 | 当前工程实现依据（已并入 P-001–P-005）；后续修改以提案形式待所有者审核 |
 | 历史规范 | `docs/spec/LV-MPS-ENG-SPEC-001.md` | 保留；与新设计冲突处登记待裁定 |
 | 决策与审计 | `docs/log/`、`audit/` | 追溯材料，不作当前设计依据 |
 | 归档 | `archive/` | 仅作追溯，不作设计依据 |
@@ -125,7 +125,7 @@ lv-MPS/
 
 | 部分 | 状态 |
 |---|---|
-| 工程设计 v1.5 | 已落盘；并入统一执行域、git 底层/C 插件化、授权插件化与内核默认授权；PDF 67 页 |
+| 工程设计 v1.6 | 已落盘；并入统一执行域、git 底层/C 插件化、授权插件化与内核默认授权、依赖视图与选择性撤销；PDF 69 页 |
 | 历史规范 v1.2 | 保留参考 |
 | 形式化模型 | 未开始 |
 | 清单校验器 | 已有解析和 Schema 测试；完整装配集成待补 |
