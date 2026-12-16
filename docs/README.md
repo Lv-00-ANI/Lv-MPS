@@ -7,7 +7,7 @@
 | 层次 | 文档 | 说明 |
 |---|---|---|
 | 理论纲领 | [SDG-001](theory/SDG-001.md)（[PDF](theory/SDG-001.pdf)） | 《系统设计纲领：构造、层化与验证》 |
-| 工程设计 | [D13](design/D13-engineering-design.md)（[PDF](design/D13-engineering-design.pdf)） | 《lv-MPS 系统工程设计说明书》v1.8 |
+| 工程设计 | [D13](design/D13-engineering-design.md)（[PDF](design/D13-engineering-design.pdf)） | 《lv-MPS 系统工程设计说明书》v1.9 |
 | 历史规范 | [LV-MPS-ENG-SPEC-001](spec/LV-MPS-ENG-SPEC-001.md) | 早期工程规格 v1.2；仍保留，与新设计冲突处登记待裁定 |
 | 决策流水 | [L01](log/L01-discussion-log.md) | 历史讨论，只追加，不修改 |
 | 归档材料 | [archive/pre-d13-design](../archive/pre-d13-design/) | D13 之前的草稿、考古与提取材料；仅作追溯 |
@@ -16,7 +16,7 @@
 
 | 文件 | 内容 |
 |---|---|
-| [D13-engineering-design.md](design/D13-engineering-design.md) / [PDF](design/D13-engineering-design.pdf) | 系统工程设计说明书 v1.8（含 49 项工程验证要求） |
+| [D13-engineering-design.md](design/D13-engineering-design.md) / [PDF](design/D13-engineering-design.pdf) | 系统工程设计说明书 v1.9（含 54 项工程验证要求） |
 
 D01–D12 与 extracts 已归档至 [archive/pre-d13-design](../archive/README.md)。
 
@@ -49,12 +49,13 @@ D01–D12 与 extracts 已归档至 [archive/pre-d13-design](../archive/README.m
 | [P-001](proposals/P-001-unified-cell-model.md) | **已采纳（v0.2）** | D13 v1.3 | 统一执行域（Cell）、开放组合与完整安全能力 |
 | [P-002](proposals/P-002-kernel-plugins-git.md) | **已采纳** | D13 v1.3 | 底层固定点、C 内核插件化与 git 版本控制 |
 | [P-003](proposals/P-003-authority-ownership.md) | **已采纳** | D13 v1.4 | 授权、约束与所有权统一模型（含内核插件显式授权、子域授权链） |
-| [P-004](proposals/P-004-dependency-views-withdrawal.md) | **已采纳** | D13 v1.8 | 依赖视图、服务解析与选择性撤销统一模型 |
-| [P-007](proposals/P-007-lifecycle-handover-recovery.md) | **已采纳** | D13 v1.8 | 生命周期、交接与元进程重建：内核/半内核角色、独立授权、交接兼容、故障默认+插件替换+失效退回默认 |
-| [P-006](proposals/P-006-type-registration-checker.md) | **已采纳** | D13 v1.8 | 类型注册补丁：CIC 模型 + 检查插件；约束执行归内核；半内核拦截；基础类型=资源/所有权/可访问范围 |
+| [P-004](proposals/P-004-dependency-views-withdrawal.md) | **已采纳** | D13 v1.9 | 依赖视图、服务解析与选择性撤销统一模型 |
+| [P-008](proposals/P-008-fault-report-outbox-bindings.md) | **已采纳** | D13 v1.9 | 约束覆盖模式（受限/非受限）、默认禁止、故障事实与处置、outbox、关键绑定、存储降级 |
+| [P-007](proposals/P-007-lifecycle-handover-recovery.md) | **已采纳** | D13 v1.9 | 生命周期、交接与元进程重建：内核/半内核角色、独立授权、交接兼容、故障默认+插件替换+失效退回默认 |
+| [P-006](proposals/P-006-type-registration-checker.md) | **已采纳** | D13 v1.9 | 类型注册补丁：CIC 模型 + 检查插件；约束执行归内核；半内核拦截；基础类型=资源/所有权/可访问范围 |
 | [P-005](proposals/P-005-auth-plugins-default-model.md) | **已采纳** | D13 v1.5 | 授权插件化与内核默认授权修正（含子域独立授权、跨对象修改） |
 
-所有提案在所有者审核前不生效；P-001、P-002 已按授权并入 D13 v1.3，P-003 已并入 D13 v1.4；P-004、P-005 已并入 D13 v1.5/v1.8。工作规则见 [proposals/README.md](proposals/README.md)，完整状态见 [register.md](proposals/register.md)。
+所有提案在所有者审核前不生效；P-001、P-002 已按授权并入 D13 v1.3，P-003 已并入 D13 v1.4；P-004、P-005 已并入 D13 v1.5/v1.9。工作规则见 [proposals/README.md](proposals/README.md)，完整状态见 [register.md](proposals/register.md)。
 
 ## archive/ — 归档
 
