@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>lv-MPS 系统工程设计说明书 v1.10</title><style>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>lv-MPS 系统工程设计说明书 v1.11</title><style>
 @page{size:A4;margin:0}
 *{box-sizing:border-box}
 body{margin:0;color:#172d38;font:10pt/1.58 "Microsoft YaHei","Noto Sans CJK SC",sans-serif;print-color-adjust:exact;-webkit-print-color-adjust:exact}
@@ -53,7 +53,7 @@ a{color:inherit;text-decoration:none}
 <h1>lv-MPS：面向任务级<br>时空组合的元插件系统</h1>
 <h2>系统工程设计说明书<br>System Engineering Design Specification</h2>
 <div class="rule"></div>
-<div class="meta"><b>文档编号</b>　LV-MPS-DESIGN-013<br><b>版本</b>　1.10　｜　<b>日期</b>　2026-12-16<br><b>正文</b>　20 章　·　<b>附录</b>　A–C　·　<b>验证要求</b>　54 项</div>
+<div class="meta"><b>文档编号</b>　LV-MPS-DESIGN-013<br><b>版本</b>　1.11　｜　<b>日期</b>　2026-12-16<br><b>正文</b>　20 章　·　<b>附录</b>　A–C　·　<b>验证要求</b>　54 项</div>
 <div class="foot"><span>level-Meta Plugin System</span><span>Linux · C17 · 多线程 · 多实例</span></div>
 </div></section>
 <div id="src">@BODY@</div>
@@ -68,7 +68,7 @@ const isH2=n=>n.tagName==='H2';
 function newPage(title){
   if(title!==undefined) part=title;
   const sec=create('section'); sec.className='content';
-  sec.innerHTML='<header><span>lv-MPS 系统工程设计说明书</span><span class="part"></span></header><main></main><footer><span>LV-MPS-DESIGN-013 · v1.10</span><span class="pg"></span></footer>';
+  sec.innerHTML='<header><span>lv-MPS 系统工程设计说明书</span><span class="part"></span></header><main></main><footer><span>LV-MPS-DESIGN-013 · v1.11</span><span class="pg"></span></footer>';
   sec.querySelector('.part').textContent=part;
   sec.querySelector('.pg').textContent=String(nextPage).padStart(3,'0');
   nextPage++;
@@ -163,7 +163,7 @@ const contentPages=[...document.querySelectorAll('section.content')];
 const bad=[]; contentPages.forEach((sec,i)=>{const mn=sec.querySelector('main'); if(mn.scrollHeight>mn.clientHeight+1||mn.scrollWidth>mn.clientWidth+2) bad.push(i+3);});
 // TOC: chapters + appendices, sub entries optional? use level2 only to fit one page
 const toc=create('section'); toc.className='toc';
-toc.innerHTML='<header><span>lv-MPS 系统工程设计说明书</span><span class="part">目录</span></header><main><h2>目录</h2><div class="toc-lines"></div></main><footer><span>LV-MPS-DESIGN-013 · v1.10</span><span>002</span></footer>';
+toc.innerHTML='<header><span>lv-MPS 系统工程设计说明书</span><span class="part">目录</span></header><main><h2>目录</h2><div class="toc-lines"></div></main><footer><span>LV-MPS-DESIGN-013 · v1.11</span><span>002</span></footer>';
 const lines=toc.querySelector('.toc-lines');
 for(const e of entries){
   const a=create('a'); a.className=(e.level===2?'toc-line':'toc-sub'); a.href='#'+e.id;
@@ -179,6 +179,6 @@ for(const e of entries){
 const tocMain=toc.querySelector('main');
 if(tocMain.scrollHeight>tocMain.clientHeight+1) bad.push('TOC');
 document.body.insertBefore(toc, contentPages[0]);
-document.title='lv-MPS 系统工程设计说明书 v1.10';const dbg=document.createElement('div');dbg.id='layout-debug';dbg.style.display='none';dbg.textContent=JSON.stringify({pages:2+contentPages.length,bad,errors,entries:entries.length});document.body.appendChild(dbg);
+document.title='lv-MPS 系统工程设计说明书 v1.11';const dbg=document.createElement('div');dbg.id='layout-debug';dbg.style.display='none';dbg.textContent=JSON.stringify({pages:2+contentPages.length,bad,errors,entries:entries.length});document.body.appendChild(dbg);
 })();
 </script></body></html>
