@@ -20,16 +20,18 @@ D13 v1.2 之前的系统设计草稿、探索性设计与考古材料：
 | docs/design/D11 | D11-system-design.md | 总体设计评审稿（过程稿） |
 | docs/design/D12 | D12-system-design.md | 系统总体设计说明书 v1.2（过程稿） |
 | docs/design/extracts/ | extracts/ | 旧原型、旧内核、旧原则与旧实现提取 |
+| docs/spec | LV-MPS-ENG-SPEC-001.md | 旧工程规格 v1.2（历史参考） |
+| — | LV-MPS-ENG-SPEC-001-RECONCILIATION.md | 旧规格收口记录（P-012） |
 
 D11 的相对链接已按归档位置修正（`../spec`、`../refs`、`../log` → `../../docs/...`）。其余归档文档保持原样，其中旧的 `00-README.md` 等不存在链接为原作者遗留。
-本批归档由 2026-12-16 仓库整理完成。
+本批归档由 2026-12-16 仓库整理完成。P-012 将旧规格 v1.2 归档至本目录并新增收口记录 [LV-MPS-ENG-SPEC-001-RECONCILIATION.md](pre-d13-design/LV-MPS-ENG-SPEC-001-RECONCILIATION.md)；旧规格仅作追溯。
 
 ## 当前有效的设计文档不在本目录
 
 - 理论：`docs/theory/SDG-001.md` / `.pdf`
 - 工程设计：`docs/design/D13-engineering-design.md` / `.pdf`
-- 历史规范：`docs/spec/LV-MPS-ENG-SPEC-001.md`
 - 决策流水：`docs/log/L01-discussion-log.md`
 - 当前实现证据：`audit/implementation/`、`audit/verification/`
+- 历史规范（已归档，仅追溯）：`archive/pre-d13-design/LV-MPS-ENG-SPEC-001.md`
 
 归档材料的审阅方式：先看 `docs/README.md` 的当前入口；确需追溯才进入本目录。

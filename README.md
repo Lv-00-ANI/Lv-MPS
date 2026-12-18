@@ -5,7 +5,7 @@
 | 项目名 | **level-Meta Plugin System** |
 | 缩写 | **lv-MPS** |
 | 工程设计编号 | `LV-MPS-DESIGN-013` |
-| 版本 | 1.11（历史规范 `LV-MPS-ENG-SPEC-001` v1.2 保留参考） |
+| 版本 | 1.11（历史规范 `LV-MPS-ENG-SPEC-001` v1.2 已归档，仅追溯） |
 | 状态 | 设计迭代中（P-001–P-008、P-010–P-011 已并入 v1.3–v1.11；P-009 已撤回） |
 | 实现语言 | C（C17） |
 | 运行平台 | Linux（内核 ≥ 5.10） |
@@ -72,14 +72,14 @@ lv-MPS/
   README.md                     本文件
   PROJECT.md                    项目章程：命名、编号、目录约定、纪律
   docs/
-    spec/                       规范（规范性文档）
-      LV-MPS-ENG-SPEC-001.md    工程规格（唯一权威）
+    spec/                       历史规范指针（旧规格已归档）
+      README.md                 指向 archive/pre-d13-design 的旧规格与收口记录
     design/                     当前工程设计
       D13-engineering-design.md 系统工程设计说明书 v1.11
     theory/                     系统设计理论
       SDG-001.md                系统设计纲领
-    archive/                    前代设计、考古与提取材料（仅追溯）
-      pre-d13-design/           D01-D12 与 extracts
+  archive/                      前代设计、考古与提取材料（仅追溯；含旧规格 v1.2 与收口记录）
+    pre-d13-design/             D01-D12、extracts、LV-MPS-ENG-SPEC-001、RECONCILIATION
     refs/                       上位方法论（不是我们的设计）
       DESIGN-PHILOSOPHY.md      设计哲学原文
       LAYERED-PRESENTATION.md   层化形态纲领
@@ -115,7 +115,7 @@ lv-MPS/
 |---|---|---|
 | 理论 | `docs/theory/SDG-001.md` | 工具性理论，不是强制规范 |
 | 当前工程设计 | `docs/design/D13-engineering-design.md` v1.11 | 当前工程实现依据（已并入 P-001–P-008、P-010–P-011；P-009 撤回）；后续修改以提案形式待所有者审核 |
-| 历史规范 | `docs/spec/LV-MPS-ENG-SPEC-001.md` | 保留；与新设计冲突处登记待裁定 |
+| 历史规范 | `archive/pre-d13-design/LV-MPS-ENG-SPEC-001.md`（[收口记录](archive/pre-d13-design/LV-MPS-ENG-SPEC-001-RECONCILIATION.md)） | 已归档；历史参考，替代关系与旧开放问题关闭见收口记录 |
 | 决策与审计 | `docs/log/`、`audit/` | 追溯材料，不作当前设计依据 |
 | 归档 | `archive/` | 仅作追溯，不作设计依据 |
 
@@ -126,10 +126,9 @@ lv-MPS/
 | 部分 | 状态 |
 |---|---|
 | 工程设计 v1.11 | 已落盘；并入统一执行域、git 底层/C 插件化、授权插件化、依赖视图与选择性撤销、类型注册、生命周期/交接/元进程重建、约束覆盖模式/故障事实/outbox/关键绑定、语言/信任/部署对齐、自举/装配/验证收口；PDF 75 页 |
-| 历史规范 v1.2 | 保留参考 |
+| 历史规范 v1.2 | 已归档（`archive/pre-d13-design/`）；仅追溯 |
 | 形式化模型 | 未开始 |
 | 清单校验器 | 已有解析和 Schema 测试；完整装配集成待补 |
 | C 实现 | Linux运行时阶段实现，见上方运行说明 |
 
-**冻结项**（需评审委员会逐条签署）：规格 11.4 第 18–20 键、8.4 交接决策表、6.7 `on_expiry`、
-11.5 协议标识双形式、14.6 I-S4、1.5.1 机制内核固定点边界。
+**旧规格冻结项**：已由 P-012 收口关闭（11.4 第 18–20 键、8.4 交接决策表、6.7 `on_expiry`、11.5 协议标识双形式、14.6 I-S4、1.5.1 机制内核固定点边界）；当前无继承自旧规格的待评审冻结项，详见 [收口记录](archive/pre-d13-design/LV-MPS-ENG-SPEC-001-RECONCILIATION.md)。
