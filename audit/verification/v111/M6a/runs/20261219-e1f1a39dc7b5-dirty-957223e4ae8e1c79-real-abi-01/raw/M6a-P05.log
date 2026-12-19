@@ -1,0 +1,47 @@
+# command: /var/tmp/lv-mps-m6av-final3/bin/m6a_p05_faults
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.01s
+--- stdout ---
+{"probe": "M6a-P05", "case": "fault.emit_full_fields_assigned", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 fid=1 boot=9208205890887286219 detail=NULL"}
+{"probe": "M6a-P05", "case": "fault.full_fields_preserved", "status": "pass", "expected": 1, "checked": 1, "detail": "phase=1 cat=16 default=1"}
+{"probe": "M6a-P05", "case": "fault.evidence_and_detail_copied", "status": "pass", "expected": 1, "checked": 1, "detail": "ev_len=4 detail=detail-001 hash=11225919466335013094"}
+{"probe": "M6a-P05", "case": "fault.full_durable_report_state", "status": "pass", "expected": 1, "checked": 1, "detail": "report_state=2 dur=2 req=2 op=1 flags=0"}
+{"probe": "M6a-P05", "case": "fault.readback_same_fact", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 fid=1"}
+{"probe": "M6a-P05", "case": "fault.full_vs_minimal_flag_distinct", "status": "pass", "expected": 1, "checked": 1, "detail": "full emitted fact must not carry MINIMAL_PROJECTION"}
+{"probe": "M6a-P05", "case": "default_table.blocked", "status": "pass", "expected": 1, "checked": 1, "detail": "mismatches=0 first_cat=0 got=0 want=0"}
+{"probe": "M6a-P05", "case": "default_table.effective", "status": "pass", "expected": 1, "checked": 1, "detail": "mismatches=0 first_cat=0 got=0 want=0"}
+{"probe": "M6a-P05", "case": "default_table.unknown", "status": "pass", "expected": 1, "checked": 1, "detail": "mismatches=0 first_cat=0 got=0 want=0"}
+{"probe": "M6a-P05", "case": "default_table.bypass", "status": "pass", "expected": 1, "checked": 1, "detail": "mismatches=0 first_cat=0 got=0 want=0"}
+{"probe": "M6a-P05", "case": "default_table.invalid_phase_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 detail=fault.args"}
+{"probe": "M6a-P05", "case": "default_table.zero_category_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 detail=fault.args"}
+{"probe": "M6a-P05", "case": "fault.blocked_phase_with_occurred_effect_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 detail=fault.args"}
+{"probe": "M6a-P05", "case": "fault.effective_phase_with_no_effect_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 detail=fault.args"}
+{"probe": "M6a-P05", "case": "fault.default_action_table_mismatch_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 detail=fault.args"}
+{"probe": "M6a-P05", "case": "fault.fallback_actual_must_equal_default", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 detail=fault.args"}
+{"probe": "M6a-P05", "case": "fault.related_fault_must_exist", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 detail=fault.args"}
+{"probe": "M6a-P05", "case": "fault.validation_failures_zero_append", "status": "pass", "expected": 1, "checked": 1, "detail": "count before=1 after=1 (only valid emits appended)"}
+{"probe": "M6a-P05", "case": "fault.audit_append_only_sequence", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 aid=3 seq=3"}
+{"probe": "M6a-P05", "case": "fault.audit_events_per_fact_sequence_and_detected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 count=3 first_kind=1"}
+{"probe": "M6a-P05", "case": "fault.external_queued_audit_reflected_in_status", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 queued=1 confirmed=0 state=5 outbox=4660 persisted=0"}
+{"probe": "M6a-P05", "case": "fault.external_confirmed_audit_reflected_in_status", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 confirmed=1 state=6"}
+{"probe": "M6a-P05", "case": "fault.audits_do_not_mutate_or_delete_fact", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 facts=1->1"}
+{"probe": "M6a-P05", "case": "fault.audit_unknown_fault_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=10 detail=fault.unknown"}
+{"probe": "M6a-P05", "case": "fault.report_status_unknown_fault_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=10 detail=fault.unknown"}
+{"probe": "M6a-P05", "case": "fault.disposition_to_action_helper", "status": "pass", "expected": 1, "checked": 1, "detail": "bad=0"}
+{"probe": "M6a-P05", "case": "fault.no_store_emit_memory_unrecorded_honest", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=3 flags=100 detail=NULL"}
+{"probe": "M6a-P05", "case": "fault.report_status_not_persisted", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 persisted=0 state=3 req=2"}
+{"probe": "M6a-P05", "case": "fault.flush_unpersisted_not_ready_no_lie", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 detail=fault.report_unrecorded attempted=1 persisted=0 pending=1"}
+{"probe": "M6a-P05", "case": "fault.second_fact_recorded", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 f1=1 f2=2"}
+{"probe": "M6a-P05", "case": "fault.fact_capacity_full_fail_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=51 detail=fault.capacity"}
+{"probe": "M6a-P05", "case": "fault.capacity_full_never_evicts_existing", "status": "pass", "expected": 1, "checked": 1, "detail": "count=2"}
+{"probe": "M6a-P05", "case": "minimal.log_created", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M6a-P05", "case": "minimal.two_records_emitted", "status": "pass", "expected": 1, "checked": 1, "detail": "mid1=1 mid2=2"}
+{"probe": "M6a-P05", "case": "minimal.ingest_imports_all", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 ingested=2 count=2 detail=NULL"}
+{"probe": "M6a-P05", "case": "minimal.projection_flagged_and_lossy_fields_zero", "status": "pass", "expected": 1, "checked": 1, "detail": "flags1=110 flags2=118 detail=minimal_projection"}
+{"probe": "M6a-P05", "case": "minimal.phase_maps_to_bypass_and_actual_maps_from_disposition", "status": "pass", "expected": 1, "checked": 1, "detail": "cat2=40 actual2=4"}
+{"probe": "M6a-P05", "case": "minimal.ingest_idempotent_by_fault_id", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 ingested=0 count=2"}
+{"probe": "M6a-P05", "case": "minimal.ingest_null_log_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 detail=fault.args"}
+INFO p05-scratch /var/tmp/lv-mps-m6av-p05a-3159-53glwu
+{"probe": "M6a-P05", "summary": true, "backend": "real-abi", "expected": 39, "checked": 39, "passes": 39, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

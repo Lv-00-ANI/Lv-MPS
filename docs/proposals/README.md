@@ -27,6 +27,8 @@
 |---|---|---|---|
 | [P-001](P-001-unified-cell-model.md) | **已采纳** | D13 v1.3 第17章等 | 统一执行域（Cell）为唯一运行时载体；开放组合；类型/所有权为唯一普遍约束；完整安全能力（v0.2） |
 | [P-002](P-002-kernel-plugins-git.md) | **已采纳** | D13 v1.3 第18章等 | git 为底层（暂 G1 CLI）；内核全 C 插件；产物 C 混合/GitHub；发布版可复现且签名、开发版无签名无保证；不校验签名；多仓库后续 |
+| [P-013](P-013-v111-architecture-contract.md) | **待审** | 实施契约（不改 D13）；`include/lvmps`/`src/v111` | 机制内核/内核插件、类型→所有权/基础类型、钩子/热慢路径、模式授予、发布/映像、进程/通道、存储/故障/绑定；不新增 MPS |
+| [CIC-001](CIC-001-cic-kernel-requirements.md) | **待审** | CIC 内核（external 只读） | 对 CIC 内核的变更/决策需求：POSIX 修复、干净版本/LF、ABI/config、许可、模型交换、线程/Fix 等 |
 | [P-012](P-012-legacy-spec-reconciliation.md) | **已采纳** | 旧规格归档 + 索引 | 旧规格收口：归档 v1.2、冲突裁定、旧开放问题/冻结项关闭、索引更新；不改 D13/MPS/PDF |
 | [P-011](P-011-self-bootstrap-assembly-verification.md) | **已采纳** | D13 v1.11 | 自举/装配/验证收口：自举根、禁止自证、类型/检查插件根与装配核验、v1.11 验证场景与证据口径；不新增机制/MPS |
 | [P-010](P-010-language-trust-deployment.md) | **已采纳** | D13 v1.10 | 语言/信任/部署最小对齐：两轴独立；检查/授权/处置插件语言/放置；不新增机制/MPS |

@@ -1,0 +1,228 @@
+{
+  "run_id": "20261218-e1f1a39dc7b5-dirty-422acd7d-planning-01",
+  "backend": "planning",
+  "target": {
+    "commit": "e1f1a39dc7b5057e27a200eda804ed88c39ea408",
+    "dirty": true,
+    "tree_hash": "422acd7db994ba28",
+    "lib_sha256": null,
+    "build_dir": "/var/tmp/lv-mps-m2v-plan/lib"
+  },
+  "environment": {
+    "host": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "python": "3.10.12",
+    "gcc": "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0",
+    "make": "GNU Make 4.3",
+    "git": "git version 2.34.1"
+  },
+  "probes": [
+    {
+      "id": "M2-P10",
+      "name": "static surface, scope honesty, oracle provenance and independence checks",
+      "verdict": "blocked",
+      "backend": "planning",
+      "expected": 10,
+      "checked": 9,
+      "passes": 9,
+      "failures": 0,
+      "blocked": 1,
+      "count_formula_ok": true,
+      "exit_code": 2,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 4287,
+      "raw": "raw/M2-P10.log",
+      "cases": [
+        {
+          "probe": "M2-P10",
+          "case": "S1_plan_oracle_and_focus",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "missing=[] missing_focus=[]"
+        },
+        {
+          "probe": "M2-P10",
+          "case": "S2_public_headers_self_contained",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "headers=25 bad=[]"
+        },
+        {
+          "probe": "M2-P10",
+          "case": "S3_probe_public_includes_only",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "probe_sources=17 bad_includes=[]"
+        },
+        {
+          "probe": "M2-P10",
+          "case": "S4_no_old_expected_or_old_tests",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "code_files=30 old_refs=[]"
+        },
+        {
+          "probe": "M2-P10",
+          "case": "S5_scope_honesty_statements",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "problems=[]"
+        },
+        {
+          "probe": "M2-P10",
+          "case": "S6_configured_probes_present",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "configured=11 missing=[]"
+        },
+        {
+          "probe": "M2-P10",
+          "case": "S7_m2_contract_on_disk",
+          "status": "blocked",
+          "expected": 1,
+          "checked": 0,
+          "detail": "contract_report=False m2_ops_markers=5 (planning-only state is not acceptance)"
+        },
+        {
+          "probe": "M2-P10",
+          "case": "S8_fault_facts_no_delete_api",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "headers=25 delete_api_hits=[]"
+        },
+        {
+          "probe": "M2-P10",
+          "case": "S9_user_abi_no_kernel_surface",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "user_headers=4 violations=[]"
+        },
+        {
+          "probe": "M2-P10",
+          "case": "S10_oracle_provenance",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "oracles=10 problems=[]"
+        }
+      ],
+      "binary_sha256": "dd0832bdc4349fff69455d6b940f5f1868c58a1c34846cfef3050e25e48e0fc6"
+    },
+    {
+      "id": "M2-P11",
+      "name": "runner/diagnostic honesty self-test",
+      "verdict": "pass",
+      "backend": "planning",
+      "expected": 7,
+      "checked": 7,
+      "passes": 7,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 561,
+      "raw": "raw/M2-P11.log",
+      "cases": [
+        {
+          "probe": "M2-P11",
+          "case": "R1_zero_criteria_fails",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "empty: rc=1 verdict=fail; checked=0: rc=1 verdict=fail; normal: rc=0 verdict=pass"
+        },
+        {
+          "probe": "M2-P11",
+          "case": "R2_timeout_signal_exec_classified",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "timeout: timed_out=True rc=None; signal: signal=9; exec: start_error=True rc=None"
+        },
+        {
+          "probe": "M2-P11",
+          "case": "R3_negative_pass_conditions",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "good=pass bad={'timeout': 'fail', 'signal': 'fail', 'exec': 'fail', 'wrong_rc': 'fail', 'no_reason': 'fail', 'side_effect': 'fail'}"
+        },
+        {
+          "probe": "M2-P11",
+          "case": "R4_count_formula_and_coverage",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mixed: rc=1 counts=2/1/1 formula=True; mismatch: rc=1 formula=False"
+        },
+        {
+          "probe": "M2-P11",
+          "case": "R5_run_dir_append_only",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "recreate_refused=True old_intact=True new_dir_ok=True"
+        },
+        {
+          "probe": "M2-P11",
+          "case": "R6_mutation_controls_detected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "buggy_timeout_accept_detected=True (mutation itself accepted timeout: must be True to show check catches it); buggy_count_formula_accept=False (must be False)"
+        },
+        {
+          "probe": "M2-P11",
+          "case": "R7_blocked_only_is_blocked",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "rc=2 verdict=blocked"
+        }
+      ],
+      "binary_sha256": "855b5e0604b6b1c6eae18e5a08af16792b99b984c4c8e51c0da596fca8352d82"
+    }
+  ],
+  "exit_criteria": {
+    "EU1 类型注册绑定、检查链根/无环/构成对应/自证拒绝": "未执行（仅探针/运行器自检，非验收）",
+    "EU2 所有权描述与基础类型目录": "未执行（仅探针/运行器自检，非验收）",
+    "EU3 版本化/supersede 与旧实例固定": "未执行（仅探针/运行器自检，非验收）",
+    "EU4 检查器预算/依赖/失败关闭/fast-slow": "未执行（仅探针/运行器自检，非验收）",
+    "EU5 类型快照导出/导入/恢复同绑定/不可伪造/不可复活": "未执行（仅探针/运行器自检，非验收）",
+    "EU6 编译检查视图/重验/缓存失效/view_epoch/gate 版本拒绝": "未执行（仅探针/运行器自检，非验收）",
+    "EU7 CIC IND/CONSTRUCT/CASE/FIX、判定池/缓存/失效/三态": "未执行（仅探针/运行器自检，非验收）",
+    "EU8 生命周期/半内核角色、静态面与无假通过": "未执行（仅探针/运行器自检，非验收）"
+  },
+  "mps_slice": {
+    "MPS-41 类型注册绑定 CIC 模型+检查插件": "阻断",
+    "MPS-42 类型模型/检查插件/构成/依赖版本化与恢复": "未执行",
+    "MPS-43 检查插件半内核拦截、最小资源与依赖对应": "阻断",
+    "MPS-45 统一生命周期与内核/半内核角色": "未执行",
+    "MPS-47 交接中的类型/检查/授权兼容": "未执行"
+  },
+  "legacy_309_counted": false,
+  "legacy_309_note": "Old v1.2 slice (27 unit + 234 negative + 48 adversarial) is excluded from v1.11/M2 evidence and counts.",
+  "uncovered": [
+    "M2 切片只补充 MPS-41/42/43/45/47 的 M2 证据；不关闭任何 MPS 整项或 G2/G3/G4/G6 门。",
+    "Durable git type-snapshot repository/segments/anchors, crash-recovery orchestration (M6b) are not covered; M2 snapshot evidence is canonical bytes/export/import/restore within the public type-system contract.",
+    "Real handover/dual-admission (M3/M6c), user authorization plugins/multi-source/unrestricted mode (M4), protocols/dependency views/withdrawal (M3/M5), Python bridge (M7), cross-process/isolation/performance/TSan (M8) are not covered.",
+    "Kernel update/rollback/A1-A3 self-bootstrap and real CIC version rotation need owner/external inputs (CIC-001/M6c); M2 covers only what the frozen M2 contract exposes.",
+    "M2-observed checker fast-path allocation/syscall instrumention, real performance percentiles and CIC kernel feature gaps (Fix/indexed) that the CIC owner has not implemented are recorded as unsupported fail-closed or uncovered, never as pass.",
+    "Old 309 tests (legacy v1.2), old expected.json and implementation expected tables are excluded from v1.11/M2 evidence and counts.",
+    "Power-loss durability, real release/signing, GPU/Lean and untrusted isolation deployment are external/future (U1-U10) and not covered."
+  ],
+  "started_utc": "2026-12-18T13:36:49Z",
+  "finished_utc": "2026-12-18T13:37:08Z"
+}

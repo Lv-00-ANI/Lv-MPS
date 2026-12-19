@@ -1,0 +1,37 @@
+# command: /var/tmp/lv-mps-m7v-pre/probes/M7-P03_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.80s
+--- stdout ---
+{"probe": "M7-P03", "case": "session init", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P03", "case": "caller holds no GIL before invoke", "status": "pass", "expected": 1, "checked": 1, "detail": "PyGILState_Check=0"}
+{"probe": "M7-P03", "case": "echo_gil OK (Python saw GIL held)", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK got=5"}
+{"probe": "M7-P03", "case": "caller holds no GIL after invoke", "status": "pass", "expected": 1, "checked": 1, "detail": "PyGILState_Check=0"}
+{"probe": "M7-P03", "case": "sleeping Python call started", "status": "pass", "expected": 1, "checked": 1, "detail": "sleep_enter=1"}
+{"probe": "M7-P03", "case": "second thread enters Python during time.sleep (GIL released)", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK echo_dt_ms=0 (sleep=250ms)"}
+{"probe": "M7-P03", "case": "sleeping worker call completed OK", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK got=1"}
+{"probe": "M7-P03", "case": "sleep completed after", "status": "pass", "expected": 1, "checked": 1, "detail": "sleep_exit=1"}
+{"probe": "M7-P03", "case": "ref/gc baseline readable", "status": "pass", "expected": 1, "checked": 1, "detail": "refs=2 gc=5963"}
+{"probe": "M7-P03", "case": "60 mixed-value echo calls roundtrip", "status": "pass", "expected": 1, "checked": 1, "detail": "len<=2048"}
+{"probe": "M7-P03", "case": "20 leak_noise calls OK", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P03", "case": "20 Python exceptions stay E_UNJUDGED and zero-output", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED"}
+{"probe": "M7-P03", "case": "8 KeyboardInterrupt calls stay E_UNJUDGED/zero-output", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED"}
+{"probe": "M7-P03", "case": "sentinel refcount stable across calls/exceptions", "status": "pass", "expected": 1, "checked": 1, "detail": "before=2 after=2"}
+{"probe": "M7-P03", "case": "GC object growth bounded (<= baseline+64)", "status": "pass", "expected": 1, "checked": 1, "detail": "before=5963 after=5960 delta=-3"}
+{"probe": "M7-P03", "case": "raise_value", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED reason=3 flags=0x2 dflags=0x2 len=0 detail=ValueError: m7v-boom"}
+{"probe": "M7-P03", "case": "raise_keyboard", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED reason=3 flags=0x2 dflags=0x2 len=0 detail=KeyboardInterrupt: m7v-kb"}
+{"probe": "M7-P03", "case": "raise_system", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED reason=3 flags=0x2 dflags=0x2 len=0 detail=SystemExit: 3"}
+{"probe": "M7-P03", "case": "missing attribute -> E_NOT_READY/NOT_READY, not EFFECT_UNKNOWN", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_NOT_READY reason=23 flags=0x0 len=0"}
+{"probe": "M7-P03", "case": "missing module -> E_NOT_READY/NOT_READY, not EFFECT_UNKNOWN", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_NOT_READY reason=23 flags=0x0"}
+{"probe": "M7-P03", "case": "non-callable entry -> E_TYPE_MISMATCH", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH reason=26 len=0"}
+{"probe": "M7-P03", "case": "entry without call: prefix -> E_TYPE_MISMATCH", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH"}
+{"probe": "M7-P03", "case": "missing/malformed entries never entered Python (trace=0)", "status": "pass", "expected": 1, "checked": 1, "detail": "trace_len=0"}
+{"probe": "M7-P03", "case": "non-bridge Python result -> E_TYPE_MISMATCH + EFFECT_UNKNOWN, zero output", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH flags=0x2 len=0 detail=unsupported Python value type"}
+{"probe": "M7-P03", "case": "timeout -> E_UNJUDGED/BUDGET_EXHAUSTED/TIME_NS/EFFECT_UNKNOWN", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED reason=4 budget_kind=4 flags=0x2"}
+{"probe": "M7-P03", "case": "timeout call did enter Python (sleep_enter traced)", "status": "pass", "expected": 1, "checked": 1, "detail": "sleep_enter=1"}
+{"probe": "M7-P03", "case": "invoke works after timeout (trace hook restored)", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK got=6"}
+{"probe": "M7-P03", "case": "cleanup: inflight/outstanding/active_plugins zero", "status": "pass", "expected": 1, "checked": 1, "detail": "inflight=0 outstanding=0 active_plugins=0"}
+{"probe": "M7-P03", "case": "stats: exceptions/timeouts/budget recorded", "status": "pass", "expected": 1, "checked": 1, "detail": "exceptions=31 timeouts=1 budget=1 failures=37 (failures stat observed unused)"}
+{"probe": "M7-P03", "case": "session fini OK", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P03", "summary": true, "backend": "real-abi", "expected": 30, "checked": 30, "passes": 30, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

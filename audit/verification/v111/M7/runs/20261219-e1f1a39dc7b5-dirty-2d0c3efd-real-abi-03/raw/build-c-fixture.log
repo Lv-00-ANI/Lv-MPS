@@ -1,0 +1,6 @@
+# command: cc -std=c17 -O2 -g -Wall -Wextra -Werror -fPIC -shared -I/mnt/c/Users/xingg/Desktop/lv-MPS/include -I/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111 /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m7v/fixtures/m7v_c_business.c -o /var/tmp/lv-mps-m7v/probes/m7v_c_business.so
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.73s
+--- stdout ---
+
+--- stderr ---
+

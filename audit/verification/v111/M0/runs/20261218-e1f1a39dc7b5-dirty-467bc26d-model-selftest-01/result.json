@@ -1,0 +1,466 @@
+{
+  "run_id": "20261218-e1f1a39dc7b5-dirty-467bc26d-model-selftest-01",
+  "backend": "model-selftest",
+  "target": {
+    "commit": "e1f1a39dc7b5057e27a200eda804ed88c39ea408",
+    "dirty": true,
+    "tree_hash": "467bc26dbbf91fe7",
+    "lib_sha256": null,
+    "build_dir": "/var/tmp/lv-mps-m0v/model-selftest"
+  },
+  "environment": {
+    "host": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "python": "3.10.12",
+    "gcc": "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0",
+    "make": "GNU Make 4.3",
+    "git": "git version 2.34.1"
+  },
+  "probes": [
+    {
+      "id": "M0-P01",
+      "name": "arena fixed point (bounded/align/rewind/no heap fallback) [model self-test + mutation controls]",
+      "verdict": "pass",
+      "backend": "model-selftest",
+      "expected": 5,
+      "checked": 5,
+      "passes": 5,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 0,
+      "raw": "raw/model-selfcheck.log",
+      "cases": [
+        {
+          "probe": "M0-P01",
+          "case": "selfcheck_none",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mutation=none rc=0 verdict=pass"
+        },
+        {
+          "probe": "M0-P01",
+          "case": "selfcheck_arena_heap_fallback",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mutation=arena_heap_fallback rc=1 verdict=fail"
+        },
+        {
+          "probe": "M0-P01",
+          "case": "selfcheck_arena_reset_leak",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mutation=arena_reset_leak rc=1 verdict=fail"
+        },
+        {
+          "probe": "M0-P01",
+          "case": "selfcheck_arena_overlap",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mutation=arena_overlap rc=1 verdict=fail"
+        },
+        {
+          "probe": "M0-P01",
+          "case": "selfcheck_arena_capacity_over",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mutation=arena_capacity_over rc=1 verdict=fail"
+        }
+      ]
+    },
+    {
+      "id": "M0-P02",
+      "name": "handle table (generation/ABA/mode/type/capacity) [model self-test + mutation controls]",
+      "verdict": "pass",
+      "backend": "model-selftest",
+      "expected": 7,
+      "checked": 7,
+      "passes": 7,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 0,
+      "raw": "raw/model-selfcheck.log",
+      "cases": [
+        {
+          "probe": "M0-P02",
+          "case": "selfcheck_none",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mutation=none rc=0 verdict=pass"
+        },
+        {
+          "probe": "M0-P02",
+          "case": "selfcheck_handle_aba",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mutation=handle_aba rc=1 verdict=fail"
+        },
+        {
+          "probe": "M0-P02",
+          "case": "selfcheck_handle_stale_access",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mutation=handle_stale_access rc=1 verdict=fail"
+        },
+        {
+          "probe": "M0-P02",
+          "case": "selfcheck_handle_mode_ignore",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mutation=handle_mode_ignore rc=1 verdict=fail"
+        },
+        {
+          "probe": "M0-P02",
+          "case": "selfcheck_handle_kind_ignore",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mutation=handle_kind_ignore rc=1 verdict=fail"
+        },
+        {
+          "probe": "M0-P02",
+          "case": "selfcheck_handle_capacity_over",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mutation=handle_capacity_over rc=1 verdict=fail"
+        },
+        {
+          "probe": "M0-P02",
+          "case": "selfcheck_handle_cross_table",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mutation=handle_cross_table rc=1 verdict=fail"
+        }
+      ]
+    },
+    {
+      "id": "M0-P03",
+      "name": "gate (deny zero callback, atomic check+reserve, no-lock callback, one-shot ticket) [model self-test + mutation controls]",
+      "verdict": "pass",
+      "backend": "model-selftest",
+      "expected": 10,
+      "checked": 10,
+      "passes": 10,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 0,
+      "raw": "raw/model-selfcheck.log",
+      "cases": [
+        {
+          "probe": "M0-P03",
+          "case": "selfcheck_none",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mutation=none rc=0 verdict=pass"
+        },
+        {
+          "probe": "M0-P03",
+          "case": "selfcheck_gate_deny_callback",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mutation=gate_deny_callback rc=1 verdict=fail"
+        },
+        {
+          "probe": "M0-P03",
+          "case": "selfcheck_gate_unknown_allow",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mutation=gate_unknown_allow rc=1 verdict=fail"
+        },
+        {
+          "probe": "M0-P03",
+          "case": "selfcheck_gate_double_reserve",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mutation=gate_double_reserve rc=1 verdict=fail"
+        },
+        {
+          "probe": "M0-P03",
+          "case": "selfcheck_gate_lock_in_callback",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mutation=gate_lock_in_callback rc=1 verdict=fail"
+        },
+        {
+          "probe": "M0-P03",
+          "case": "selfcheck_gate_ticket_reuse",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mutation=gate_ticket_reuse rc=1 verdict=fail"
+        },
+        {
+          "probe": "M0-P03",
+          "case": "selfcheck_gate_settle_leak",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mutation=gate_settle_leak rc=1 verdict=fail"
+        },
+        {
+          "probe": "M0-P03",
+          "case": "selfcheck_gate_fault_missing",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mutation=gate_fault_missing rc=1 verdict=fail"
+        },
+        {
+          "probe": "M0-P03",
+          "case": "selfcheck_gate_fault_full_allow",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mutation=gate_fault_full_allow rc=1 verdict=fail"
+        },
+        {
+          "probe": "M0-P03",
+          "case": "selfcheck_gate_no_callback",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mutation=gate_no_callback rc=1 verdict=fail"
+        }
+      ]
+    },
+    {
+      "id": "M0-P04",
+      "name": "fault facts (append-only, full fail-closed, no delete) [model self-test + mutation controls]",
+      "verdict": "pass",
+      "backend": "model-selftest",
+      "expected": 4,
+      "checked": 4,
+      "passes": 4,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 0,
+      "raw": "raw/model-selfcheck.log",
+      "cases": [
+        {
+          "probe": "M0-P04",
+          "case": "selfcheck_none",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mutation=none rc=0 verdict=pass"
+        },
+        {
+          "probe": "M0-P04",
+          "case": "selfcheck_fault_full_overwrite",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mutation=fault_full_overwrite rc=1 verdict=fail"
+        },
+        {
+          "probe": "M0-P04",
+          "case": "selfcheck_fault_reopen_lose",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mutation=fault_reopen_lose rc=1 verdict=fail"
+        },
+        {
+          "probe": "M0-P04",
+          "case": "selfcheck_fault_shared_state",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mutation=fault_shared_state rc=1 verdict=fail"
+        }
+      ]
+    },
+    {
+      "id": "M0-P05",
+      "name": "synthetic kernel plugin load/failure cleanup [model self-test + mutation controls]",
+      "verdict": "pass",
+      "backend": "model-selftest",
+      "expected": 7,
+      "checked": 7,
+      "passes": 7,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 0,
+      "raw": "raw/model-selfcheck.log",
+      "cases": [
+        {
+          "probe": "M0-P05",
+          "case": "selfcheck_none",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mutation=none rc=0 verdict=pass"
+        },
+        {
+          "probe": "M0-P05",
+          "case": "selfcheck_loader_fail_no_cleanup",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mutation=loader_fail_no_cleanup rc=1 verdict=fail"
+        },
+        {
+          "probe": "M0-P05",
+          "case": "selfcheck_loader_abi_ignore",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mutation=loader_abi_ignore rc=1 verdict=fail"
+        },
+        {
+          "probe": "M0-P05",
+          "case": "selfcheck_loader_meta_ignore",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mutation=loader_meta_ignore rc=1 verdict=fail"
+        },
+        {
+          "probe": "M0-P05",
+          "case": "selfcheck_loader_dup_overwrite",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mutation=loader_dup_overwrite rc=1 verdict=fail"
+        },
+        {
+          "probe": "M0-P05",
+          "case": "selfcheck_loader_failed_replace_drops_old",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mutation=loader_failed_replace_drops_old rc=1 verdict=fail"
+        },
+        {
+          "probe": "M0-P05",
+          "case": "selfcheck_loader_list_drop",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mutation=loader_list_drop rc=1 verdict=fail"
+        }
+      ]
+    },
+    {
+      "id": "M0-P09",
+      "name": "runner/diagnostic honesty self-test",
+      "verdict": "pass",
+      "backend": "model-selftest",
+      "expected": 5,
+      "checked": 5,
+      "passes": 5,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 509,
+      "raw": "raw/M0-P09.log",
+      "cases": [
+        {
+          "probe": "M0-P09",
+          "case": "R1_zero_criteria_fails",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "empty: rc=1 verdict=fail; expected>0 checked=0: rc=1 verdict=fail; normal: rc=0 verdict=pass"
+        },
+        {
+          "probe": "M0-P09",
+          "case": "R2_timeout_signal_exec_classified",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "timeout: timed_out=True rc=None; signal: signal=9; exec: start_error=True rc=None"
+        },
+        {
+          "probe": "M0-P09",
+          "case": "R3_negative_pass_conditions",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "good=pass bad={'timeout': 'fail', 'signal': 'fail', 'exec': 'fail', 'wrong_rc': 'fail', 'no_reason': 'fail', 'side_effect': 'fail'}"
+        },
+        {
+          "probe": "M0-P09",
+          "case": "R4_count_formula_and_coverage",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mixed: rc=1 counts=2/1/1 formula=True; coverage-mismatch: rc=1 formula=False"
+        },
+        {
+          "probe": "M0-P09",
+          "case": "R5_run_dir_append_only",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "recreate_refused=True old_intact=True new_dir_ok=True"
+        }
+      ],
+      "binary_sha256": "b9faf77ed2bdfa7e55cedec1bcdae7514b89128c3d944759132642294aa110a1"
+    }
+  ],
+  "exit_criteria": {
+    "EC1 固定点": "未执行（仅模型自检，非验收）",
+    "EC2 调用门": "未执行（仅模型自检，非验收）",
+    "EC3 故障事实": "未执行（仅模型自检，非验收）",
+    "EC4 构建锁与树隔离": "未执行",
+    "EC5 合成内核插件装载": "未执行（仅模型自检，非验收）",
+    "EC6 旧 309 不计": "未执行（构建/证据探针未运行）",
+    "EC7 诊断/证据自检": "通过"
+  },
+  "legacy_309_counted": false,
+  "legacy_309_note": "Old v1.2 slice (27 unit + 234 negative + 48 adversarial) is excluded from v1.11/M0 evidence and counts.",
+  "uncovered": [
+    "Stage-0 boot A0 path (lvmps_boot_select/verify_image/load_initial/commit/abort) is not yet independently executed; m0-boot stage0 work pending. P15 covers the kernel plugin loader (load/failure cleanup) only.",
+    "physical power-loss durability (fault log is M0 in-memory; durable reporting is M6a), multi-process Stage-0 supervision, git supply primitive/write path and full kernel-plugin ABI matrix are outside this M0 probe scope.",
+    "MPS-16/17/29/30/35/44/50/51/52 only receive M0-level pre-verification here; none is a full pass.",
+    "model-selftest runs are probe logic/mutation controls only and never count as implementation evidence.",
+    "Adapter-backed P05 is a model-only abstract-port probe and is reported blocked; real loader evidence is the direct public-ABI probe M0-P15.",
+    "The abstract-port gate adapter invokes the target callback directly after admit (it does not exercise lvmps_gate_invoke's callback path); M0-P14 direct probe exercises the real invoke path, hooks, version revalidation and finish semantics."
+  ],
+  "started_utc": "2026-12-18T07:58:53Z",
+  "finished_utc": "2026-12-18T07:59:11Z"
+}

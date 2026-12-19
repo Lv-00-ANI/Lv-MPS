@@ -1,0 +1,58 @@
+# command: /var/tmp/lv-mps-m6bv-signoff/probes/M6b-P03_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=2.44s
+--- stdout ---
+{"probe": "M6b-P03", "case": "snap.export.size_query", "status": "pass", "expected": 1, "checked": 1, "detail": "size query err=51 len=16902"}
+{"probe": "M6b-P03", "case": "snap.export.ok", "status": "pass", "expected": 1, "checked": 1, "detail": "export err=0 len=16902 parsed=1"}
+{"probe": "M6b-P03", "case": "snap.export.independent_header", "status": "pass", "expected": 1, "checked": 1, "detail": "independent parse vs info: gen=22/22 payload=16838/16838 hash=7977966998510535380/7977966998510535380"}
+{"probe": "M6b-P03", "case": "snap.put.ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 outcome=3 achieved=3 persisted=1 size=16902 commit=0baeaa7abbecf800029694a484080a79721747d1"}
+{"probe": "M6b-P03", "case": "snap.get.generation", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 len=16902 gen=22 hash=7977966998510535380"}
+{"probe": "M6b-P03", "case": "snap.get.hash", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M6b-P03", "case": "snap.get.latest", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M6b-P03", "case": "snap.list", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 n=1"}
+{"probe": "M6b-P03", "case": "snap.put.idempotent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 commit=0baeaa7abbecf800029694a484080a79721747d1"}
+{"probe": "M6b-P03", "case": "snap.get.missing", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=10(E_STALE_HANDLE) reason=17(HANDLE_STALE) detail=store.snapshot_missing; want err=10 reason=17 detail=store.snapshot_missing"}
+{"probe": "M6b-P03", "case": "snap.put.bad_magic", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=snapshot.magic; want err=11 reason=26 detail=snapshot.magic"}
+{"probe": "M6b-P03", "case": "snap.put.bad_version", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=11(E_TYPE_MISMATCH) reason=5(VERSION_MISMATCH) detail=snapshot.version; want err=11 reason=5 detail=snapshot.version"}
+{"probe": "M6b-P03", "case": "snap.put.bad_hash", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=snapshot.hash; want err=11 reason=26 detail=snapshot.hash"}
+{"probe": "M6b-P03", "case": "snap.put.truncated", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=snapshot.malformed; want err=11 reason=26 detail in {snapshot.malformed,snapshot.hash}"}
+{"probe": "M6b-P03", "case": "snap.put.same_gen_conflict", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=11(E_TYPE_MISMATCH) reason=5(VERSION_MISMATCH) detail=snapshot.conflict; want err=11 reason=5 detail=snapshot.conflict"}
+{"probe": "M6b-P03", "case": "snap.put.higher_gen", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M6b-P03", "case": "snap.put.regression", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=11(E_TYPE_MISMATCH) reason=5(VERSION_MISMATCH) detail=snapshot.regression; want err=11 reason=5 detail=snapshot.regression"}
+{"probe": "M6b-P03", "case": "snap.old_gen_still_readable", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 len=16902"}
+{"probe": "M6b-P03", "case": "bind.oracle.encoding", "status": "pass", "expected": 1, "checked": 1, "detail": "canonical len=228 envelope len=292"}
+{"probe": "M6b-P03", "case": "bind.put.auth_default", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 outcome=3 persisted=1 revision=1 commit=95e3f0e6acc3d56c07b46d6c26aa0b05bbac29cc"}
+{"probe": "M6b-P03", "case": "bind.put.digest", "status": "pass", "expected": 1, "checked": 1, "detail": "digest matches canonical=0 envelope=1"}
+{"probe": "M6b-P03", "case": "bind.put.size", "status": "pass", "expected": 1, "checked": 1, "detail": "size=292 canon=228 env=292"}
+{"probe": "M6b-P03", "case": "bind.get.auth_default", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=2 gen=1 auth_kind=1"}
+{"probe": "M6b-P03", "case": "bind.get.absent", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=30(E_NOT_READY) reason=23(NOT_READY) detail=binding.absent; want err=30 reason=23 detail=binding.absent"}
+{"probe": "M6b-P03", "case": "bind.get.absent_state_zeroed", "status": "pass", "expected": 1, "checked": 1, "detail": "state=1 struct_size=0"}
+{"probe": "M6b-P03", "case": "bind.put.auth_user", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M6b-P03", "case": "bind.get.auth_user_distinct", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=2 kind=2"}
+{"probe": "M6b-P03", "case": "bind.put.gen2", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 rev=2"}
+{"probe": "M6b-P03", "case": "bind.head.is_gen2", "status": "pass", "expected": 1, "checked": 1, "detail": "head gen=2 kind=2"}
+{"probe": "M6b-P03", "case": "bind.anchor_reads_gen1", "status": "pass", "expected": 1, "checked": 1, "detail": "anchored gen=1 kind=1 (err=0)"}
+{"probe": "M6b-P03", "case": "bind.anchor_unknown_commit", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=10(E_STALE_HANDLE) reason=17(HANDLE_STALE) detail=git.unknown_commit; want err=10 reason=17 detail=git.unknown_commit"}
+{"probe": "M6b-P03", "case": "bind.put.same_gen_idempotent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M6b-P03", "case": "bind.put.same_gen_conflict", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=22(E_CONSTRAINT_CHANGED) reason=18(BINDING_STALE) detail=binding.generation; want err=22 reason=18 detail=binding.generation"}
+{"probe": "M6b-P03", "case": "bind.put.lower_gen_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=22(E_CONSTRAINT_CHANGED) reason=18(BINDING_STALE) detail=binding.generation; want err=22 reason=18 detail=binding.generation"}
+{"probe": "M6b-P03", "case": "bind.put.disposal_default", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M6b-P03", "case": "bind.get.disposal_default", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=2 kind=1"}
+{"probe": "M6b-P03", "case": "bind.get.disposal_absent", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=30(E_NOT_READY) reason=23(NOT_READY) detail=binding.absent; want err=30 reason=23 detail=binding.absent"}
+{"probe": "M6b-P03", "case": "bind.put.mode_grant", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M6b-P03", "case": "bind.get.mode_grant", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=2 mode=1 authority=2"}
+{"probe": "M6b-P03", "case": "bind.type_record_available", "status": "pass", "expected": 1, "checked": 1, "detail": "get_type err=0"}
+{"probe": "M6b-P03", "case": "bind.put.type_match", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail=NULL"}
+{"probe": "M6b-P03", "case": "bind.get.type_match", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=2 type=4097"}
+{"probe": "M6b-P03", "case": "bind.list.auth", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 count=2 (expect 2 auth logical keys)"}
+{"probe": "M6b-P03", "case": "bind.put.revoked", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail=NULL"}
+{"probe": "M6b-P03", "case": "bind.get.revoked", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=20(E_OUT_OF_SCOPE) reason=1(OUT_OF_SCOPE) detail=binding.revoked; want err=20 reason=1 detail=binding.revoked"}
+{"probe": "M6b-P03", "case": "bind.get.revoked_state", "status": "pass", "expected": 1, "checked": 1, "detail": "state=4"}
+{"probe": "M6b-P03", "case": "bind.put.time_bound", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail=NULL"}
+{"probe": "M6b-P03", "case": "bind.get.valid_before_expiry", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=2"}
+{"probe": "M6b-P03", "case": "bind.get.expired", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=23(E_LEASE_EXPIRED) reason=19(LEASE_EXPIRED) detail=binding.expired; want err=23 reason=19 detail=binding.expired"}
+{"probe": "M6b-P03", "case": "bind.get.expired_state", "status": "pass", "expected": 1, "checked": 1, "detail": "state=3"}
+{"probe": "M6b-P03", "case": "bind.get.now_null_structural_active", "status": "pass", "expected": 1, "checked": 1, "detail": "now=NULL must skip expiry evaluation (err=0 state=2)"}
+{"probe": "M6b-P03", "summary": true, "backend": "real-abi", "expected": 51, "checked": 51, "passes": 51, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

@@ -1,0 +1,38 @@
+# command: /var/tmp/lv-mps-m9-m2-compat/probes/M2-P06_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.00s
+--- stdout ---
+{"probe": "M2-P06", "case": "host_objects_prepared_without_boot", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0"}
+{"probe": "M2-P06", "case": "decider_cic_loaded_directly_via_public_kernel_loader", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) state=1 reason=0"}
+{"probe": "M2-P06", "case": "m1_decider_symbol_resolved_nonnull", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 sym=0x78e406f96410"}
+{"probe": "M2-P06", "case": "encoder_minimal_model_built", "status": "pass", "expected": 1, "checked": 1, "detail": "len=120"}
+{"probe": "M2-P06", "case": "m1_minimal_model_legal_with_cic_evidence_v2", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) verdict=0 status=0 reason=0 ev_kind=cic ev_v=2 ev_len=120/120 digest_ok=1"}
+{"probe": "M2-P06", "case": "ill_typed_obligation_problem_type_mismatch", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) verdict=1 status=0 reason=26 ev_v=2"}
+{"probe": "M2-P06", "case": "steps_budget_exhausted_undecidable_steps", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 verdict=2 reason=4 budget_kind=1"}
+{"probe": "M2-P06", "case": "bytes_budget_exhausted_undecidable_bytes", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 verdict=2 reason=4 budget_kind=2"}
+{"probe": "M2-P06", "case": "deep_model_depth_budget_undecidable_depth", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 verdict=2 reason=15 budget_kind=3 len=6531"}
+{"probe": "M2-P06", "case": "zero_budget_undecidable_never_legal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 verdict=2 reason=4"}
+{"probe": "M2-P06", "case": "empty_model_undecidable_missing_coverage_never_legal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 verdict=2 status=0 reason=2"}
+{"probe": "M2-P06", "case": "bad_magic_rejected_never_legal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) verdict=2 status=11 reason=26"}
+{"probe": "M2-P06", "case": "trailing_bytes_rejected_never_legal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) verdict=2 status=11 reason=26"}
+{"probe": "M2-P06", "case": "truncated_model_rejected_never_legal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) verdict=2 status=11 reason=26"}
+{"probe": "M2-P06", "case": "oversized_view_rejected_never_legal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=51 (E_ARENA_FULL) verdict=2 status=51"}
+{"probe": "M2-P06", "case": "encoder_nat_inductive_case_model_built", "status": "pass", "expected": 1, "checked": 1, "detail": "len=558"}
+{"probe": "M2-P06", "case": "ind_construct_case_nat_legal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) verdict=0 status=0 reason=0 ev_v=2 detail=all declarations and obligations are LEGAL"}
+{"probe": "M2-P06", "case": "encoder_nat_wrong_proof_model_built", "status": "pass", "expected": 1, "checked": 1, "detail": "len=573"}
+{"probe": "M2-P06", "case": "wrong_proof_problem_type_mismatch_never_legal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) verdict=1 status=0 reason=26 detail=type/proof judgement is PROBLEM"}
+{"probe": "M2-P06", "case": "encoder_nat_bad_ctor_index_model_built", "status": "pass", "expected": 1, "checked": 1, "detail": "len=602"}
+{"probe": "M2-P06", "case": "constructor_index_out_of_range_problem_type_mismatch", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) verdict=1 status=0 reason=26 detail=type/proof judgement is PROBLEM"}
+{"probe": "M2-P06", "case": "encoder_nat_bad_case_branches_model_built", "status": "pass", "expected": 1, "checked": 1, "detail": "len=526"}
+{"probe": "M2-P06", "case": "case_wrong_branch_count_problem_type_mismatch", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) verdict=1 status=0 reason=26 detail=type/proof judgement is PROBLEM"}
+{"probe": "M2-P06", "case": "encoder_nat_bad_positivity_model_built", "status": "pass", "expected": 1, "checked": 1, "detail": "len=269"}
+{"probe": "M2-P06", "case": "negative_positivity_problem_type_mismatch_never_legal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) verdict=1 status=0 reason=26 detail=inductive declaration is not strictly positive"}
+{"probe": "M2-P06", "case": "encoder_nat_indexed_boundary_model_built", "status": "pass", "expected": 1, "checked": 1, "detail": "len=221"}
+{"probe": "M2-P06", "case": "indexed_positivity_boundary_undecidable_missing_coverage", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) verdict=2 status=0 reason=2 detail=cic.indexed_positivity"}
+{"probe": "M2-P06", "case": "encoder_nat_nested_boundary_model_built", "status": "pass", "expected": 1, "checked": 1, "detail": "len=218"}
+{"probe": "M2-P06", "case": "nested_positivity_boundary_undecidable_missing_coverage", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) verdict=2 status=0 reason=2 detail=cic.nested_positivity"}
+{"probe": "M2-P06", "case": "encoder_fix_boundary_model_built", "status": "pass", "expected": 1, "checked": 1, "detail": "len=237"}
+{"probe": "M2-P06", "case": "fix_boundary_undecidable_missing_coverage_detail", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) verdict=2 reason=2 detail=cic.fix_wellfounded"}
+{"probe": "M2-P06", "summary": true, "backend": "real-abi", "expected": 31, "checked": 31, "passes": 31, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

@@ -1,0 +1,65 @@
+# command: /var/tmp/lv-mps-m9-m6b/probes/M6b-P02_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.57s
+--- stdout ---
+{"probe": "M6b-P02", "case": "obj.source_path.ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 size=14 outcome=3 persisted=1"}
+{"probe": "M6b-P02", "case": "obj.source_path.roundtrip", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 len=14"}
+{"probe": "M6b-P02", "case": "obj.zero.publish", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 size=0"}
+{"probe": "M6b-P02", "case": "obj.zero.read", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 len=0"}
+{"probe": "M6b-P02", "case": "obj.both_sources_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 detail=store.args"}
+{"probe": "M6b-P02", "case": "obj.dev.publish", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 size=8"}
+{"probe": "M6b-P02", "case": "obj.dev.read", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 len=8"}
+{"probe": "M6b-P02", "case": "obj.release.publish", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 persisted=1"}
+{"probe": "M6b-P02", "case": "obj.release.at0_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=20(E_OUT_OF_SCOPE) reason=2(MISSING_COVERAGE) detail=store.durability_insufficient; want err=20 reason=2 detail=store.durability_insufficient"}
+{"probe": "M6b-P02", "case": "obj.name.control", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=20(E_OUT_OF_SCOPE) reason=1(OUT_OF_SCOPE) detail=store.name; want err=20 reason=1 detail=store.name"}
+{"probe": "M6b-P02", "case": "obj.name.dot", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=20(E_OUT_OF_SCOPE) reason=1(OUT_OF_SCOPE) detail=store.name; want err=20 reason=1 detail=store.name"}
+{"probe": "M6b-P02", "case": "cache.put", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M6b-P02", "case": "cache.put.idempotent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M6b-P02", "case": "cache.put.distinct_key", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M6b-P02", "case": "cache.get.distinct_key", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 len=22"}
+{"probe": "M6b-P02", "case": "cache.first_entry_kept", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 len=22 digest=3537201360744884382"}
+{"probe": "M6b-P02", "case": "cache.list", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 count=2"}
+{"probe": "M6b-P02", "case": "cache.verify", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 len=22"}
+{"probe": "M6b-P02", "case": "cache.evict", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 revision=1"}
+{"probe": "M6b-P02", "case": "cache.evict.idempotent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 revision=0"}
+{"probe": "M6b-P02", "case": "cache.evict.get_missing", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=30(E_NOT_READY) reason=23(NOT_READY) detail=cache.missing; want err=30 reason=23 detail=cache.missing"}
+{"probe": "M6b-P02", "case": "cache.put.bad_digest", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=cache.corrupt; want err=11 detail in {cache.corrupt,store.corrupt}"}
+{"probe": "M6b-P02", "case": "torn.open", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M6b-P02", "case": "torn.append1", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 seq=1"}
+{"probe": "M6b-P02", "case": "torn.append2", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 seq=2"}
+{"probe": "M6b-P02", "case": "torn.append3", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 seq=3"}
+{"probe": "M6b-P02", "case": "torn.segment_found", "status": "pass", "expected": 1, "checked": 1, "detail": "journal segment containing 3rd record"}
+{"probe": "M6b-P02", "case": "torn.truncate_external", "status": "pass", "expected": 1, "checked": 1, "detail": "truncated /var/tmp/lv-mps-m6bv-p02-6056-1-25oHmf/storeT/journal/w0000000000000064/seg-0000000000000001.log from 497 to 490"}
+{"probe": "M6b-P02", "case": "torn.reopen", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M6b-P02", "case": "torn.scan_flag", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 flags=0x1 torn_bytes=160 n=2"}
+{"probe": "M6b-P02", "case": "torn.complete_records_returned", "status": "pass", "expected": 1, "checked": 1, "detail": "first two complete records preserved"}
+{"probe": "M6b-P02", "case": "torn.torn_record_not_returned", "status": "pass", "expected": 1, "checked": 1, "detail": "torn record not returned as complete"}
+{"probe": "M6b-P02", "case": "corrupt.setup", "status": "pass", "expected": 1, "checked": 1, "detail": "append 4 err=0"}
+{"probe": "M6b-P02", "case": "corrupt.segment_found", "status": "pass", "expected": 1, "checked": 1, "detail": "journal segment containing 2nd record"}
+{"probe": "M6b-P02", "case": "corrupt.flip_external", "status": "pass", "expected": 1, "checked": 1, "detail": "flipped payload byte at 318 in /var/tmp/lv-mps-m6bv-p02-6056-1-25oHmf/storeM/journal/w0000000000000065/seg-0000000000000001.log"}
+{"probe": "M6b-P02", "case": "corrupt.scan_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=log.corrupt; want err=11 reason=26 detail=log.corrupt"}
+{"probe": "M6b-P02", "case": "corrupt.offset_reported", "status": "pass", "expected": 1, "checked": 1, "detail": "corrupt_offset=166"}
+{"probe": "M6b-P02", "case": "archive.open", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M6b-P02", "case": "archive.setup.seq1", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M6b-P02", "case": "archive.setup", "status": "pass", "expected": 1, "checked": 1, "detail": "append 5 err=0"}
+{"probe": "M6b-P02", "case": "archive.range1.ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail=NULL outcome=3 persisted=1 flags=0x3 records=3 items=1"}
+{"probe": "M6b-P02", "case": "archive.sources_retained", "status": "pass", "expected": 1, "checked": 1, "detail": "source journal still has 5 records (n=5)"}
+{"probe": "M6b-P02", "case": "archive.output_exists", "status": "pass", "expected": 1, "checked": 1, "detail": "archive unit present under root (/var/tmp/lv-mps-m6bv-p02-6056-1-25oHmf/storeK/archive/arch-001/journal/0000000000000032-0000000000000001-0000000000000003.log size=60432)"}
+{"probe": "M6b-P02", "case": "archive.repeat_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=20(E_OUT_OF_SCOPE) reason=1(OUT_OF_SCOPE) detail=store.archive_empty; want archive_empty/overlap"}
+{"probe": "M6b-P02", "case": "archive.range2.ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail=NULL records=2"}
+{"probe": "M6b-P02", "case": "archive.unsettled_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=30(E_NOT_READY) reason=23(NOT_READY) detail=store.archive_unsettled; want err=30 reason=23 detail=store.archive_unsettled"}
+{"probe": "M6b-P02", "case": "archive.active_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=30(E_NOT_READY) reason=23(NOT_READY) detail=store.archive_active; want err=30 reason=23 detail=store.archive_active"}
+{"probe": "M6b-P02", "case": "archive.pending_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=30(E_NOT_READY) reason=23(NOT_READY) detail=store.archive_unsettled; want err=30 reason=23 detail=store.archive_unsettled"}
+{"probe": "M6b-P02", "case": "archive.settled_after_unsettled_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail=NULL records=2"}
+{"probe": "M6b-P02", "case": "archive.empty_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=20(E_OUT_OF_SCOPE) reason=1(OUT_OF_SCOPE) detail=store.archive_empty; want err=20 detail in {store.archive_empty,-}"}
+{"probe": "M6b-P02", "case": "archive.object.publish", "status": "pass", "expected": 1, "checked": 1, "detail": "publish err=0"}
+{"probe": "M6b-P02", "case": "archive.object.ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail=NULL items=1 outcome=3 flags=0x3"}
+{"probe": "M6b-P02", "case": "archive.object.source_retained", "status": "pass", "expected": 1, "checked": 1, "detail": "source object retained after archive"}
+{"probe": "M6b-P02", "case": "cachecorrupt.setup", "status": "pass", "expected": 1, "checked": 1, "detail": "put err=0"}
+{"probe": "M6b-P02", "case": "cachecorrupt.file_found", "status": "pass", "expected": 1, "checked": 1, "detail": "cache file containing payload"}
+{"probe": "M6b-P02", "case": "cachecorrupt.flip", "status": "pass", "expected": 1, "checked": 1, "detail": "flipped cache payload byte at 133 in /var/tmp/lv-mps-m6bv-p02-6056-1-25oHmf/storeC/cache/00000001-0000000000002002-0000000000000003-000000000000bb66-54a5ea4e5c0ea178-0000000000000088.entry"}
+{"probe": "M6b-P02", "case": "cachecorrupt.get_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=cache.corrupt; want err=11 detail in {cache.corrupt,store.corrupt}"}
+{"probe": "M6b-P02", "case": "cachecorrupt.verify_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=cache.corrupt; want err=11 detail in {cache.corrupt,store.corrupt}"}
+{"probe": "M6b-P02", "summary": true, "backend": "real-abi", "expected": 58, "checked": 58, "passes": 58, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

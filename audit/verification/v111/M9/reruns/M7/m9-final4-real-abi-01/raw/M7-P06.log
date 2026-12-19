@@ -1,0 +1,49 @@
+# command: /var/tmp/lv-mps-m9-m7/probes/M7-P06_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.20s
+--- stdout ---
+{"probe": "M7-P06", "case": "load C fixture .so (public user plugin ABI)", "status": "pass", "expected": 1, "checked": 1, "detail": "dl=0x60b09f953700 entry=0x70831cf3c560"}
+{"probe": "M7-P06", "case": "python session init", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P06", "case": "C fixture plugin init", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P06", "case": "C-only baseline: +5,+7 -> 5,12", "status": "pass", "expected": 1, "checked": 1, "detail": "e1=LV_OK c1=5 e2=LV_OK c2=12"}
+{"probe": "M7-P06", "case": "python fixture plugin load", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P06", "case": "Python-only baseline: +5,+7 -> 5,12 and 8-byte LE state=12", "status": "pass", "expected": 1, "checked": 1, "detail": "e1=LV_OK p1=5 e2=LV_OK p2=12 state=12 err=LV_OK"}
+{"probe": "M7-P06", "case": "C and Python baselines output identical INT values", "status": "pass", "expected": 1, "checked": 1, "detail": "c=5,12 py=5,12"}
+{"probe": "M7-P06", "case": "C plugin short writeback: E_ARENA_FULL required=9 zero-write NOT_PERFORMED; effect retained (counter=13)", "status": "pass", "expected": 1, "checked": 1, "detail": "e1=E_ARENA_FULL(51) need=9 short=1 canary=1 e2=LV_OK after=13"}
+{"probe": "M7-P06", "case": "B: load fresh Python candidate", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P06", "case": "B: python endpoint ops", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P06", "case": "B: C->Python handover commits at RETIRE_OLD(8)", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK status=LV_OK stage=8 committed=1 rollback=0 pending=0 detail="}
+{"probe": "M7-P06", "case": "B: C old endpoint retired, Python new committed", "status": "pass", "expected": 1, "checked": 1, "detail": "retired=1 drain=1 commit=0 fence=1"}
+{"probe": "M7-P06", "case": "B: state moved as bytes (Python counter=12)", "status": "pass", "expected": 1, "checked": 1, "detail": "counter=0"}
+{"probe": "M7-P06", "case": "B: Python continues business (+3 -> 15)", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK v=15"}
+{"probe": "M7-P06", "case": "B: trace order prepare->import->commit(retire C side)", "status": "pass", "expected": 1, "checked": 1, "detail": "prepare=1 import=1 commit=1"}
+{"probe": "M7-P06", "case": "C: Python->C handover commits at RETIRE_OLD(8)", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK stage=8 committed=1 pending=0 detail="}
+{"probe": "M7-P06", "case": "C: C new endpoint has counter 15 and was committed (not retired); old Python retired", "status": "pass", "expected": 1, "checked": 1, "detail": "counter=15 committed=1 retired=0 py_retire=1"}
+{"probe": "M7-P06", "case": "C: trace order prepare->drain->export->retire (old Python)", "status": "pass", "expected": 1, "checked": 1, "detail": "prepare=1 drain=1 export=1 retire=1"}
+{"probe": "M7-P06", "case": "C: C continues business (+3 -> 18)", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK v=18"}
+{"probe": "M7-P06", "case": "C: retired Python old state untouched at 15 (no rollback/replay)", "status": "pass", "expected": 1, "checked": 1, "detail": "old_py_counter=15"}
+{"probe": "M7-P06", "case": "D: candidate import failure -> E_UNJUDGED, stage=EXPORT_STATE completed(4), rollback_ok=1, not committed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED stage=4 committed=0 rollback=1 pending=0 detail=handover failed at import_state(new): E_UNJUDGED"}
+{"probe": "M7-P06", "case": "D: candidate aborted, old C aborted (drain cleared), no commit/retire", "status": "pass", "expected": 1, "checked": 1, "detail": "abort=1 commit=0 retire=0 draining=0"}
+{"probe": "M7-P06", "case": "D: candidate Python not committed (counter=0)", "status": "pass", "expected": 1, "checked": 1, "detail": "candidate_counter=99"}
+{"probe": "M7-P06", "case": "D: old C state unchanged (12) and still callable (+1 -> 13)", "status": "pass", "expected": 1, "checked": 1, "detail": "state=12 v=0"}
+{"probe": "M7-P06", "case": "D: trace shows prepare/import/abort (no commit)", "status": "pass", "expected": 1, "checked": 1, "detail": "import=1 abort=1 commit=0"}
+{"probe": "M7-P06", "case": "E: old export exception -> E_UNJUDGED, stage=DRAIN_OLD completed(3), rollback_ok=1, not committed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED stage=3 committed=0 rollback=1 detail=handover failed at export_state(old): E_UNJUDGED"}
+{"probe": "M7-P06", "case": "E: candidate C aborted and state untouched (0), old Python aborted", "status": "pass", "expected": 1, "checked": 1, "detail": "c_abort=1 c_commit=0 c_state=0 py_abort=1"}
+{"probe": "M7-P06", "case": "E: old Python state unchanged (12) and callable after abort (+1 -> 13)", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK v=13"}
+{"probe": "M7-P06", "case": "E: old Python state is 13 after resuming", "status": "pass", "expected": 1, "checked": 1, "detail": "py_counter=13"}
+{"probe": "M7-P06", "case": "F: candidate prepare exception -> E_UNJUDGED, stage=0, rollback_ok=1, not committed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED stage=0 committed=0 rollback=1 detail=handover failed at prepare(new): E_UNJUDGED"}
+{"probe": "M7-P06", "case": "F: old C never touched (0 prepare/drain/abort), candidate aborted", "status": "pass", "expected": 1, "checked": 1, "detail": "c_prep=0 c_drain=0 c_abort=0 py_abort=1 state=5"}
+{"probe": "M7-P06", "case": "F: old C still callable with unchanged state (+1 -> 6)", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK v=6"}
+{"probe": "M7-P06", "case": "G: old abort failure -> rollback_ok=0, committed=0, detail names failed abort", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED stage=4 committed=0 rollback=0 detail=handover failed at import_state(new): E_UNJUDGED; old abort failed: E_UNJUDGED"}
+{"probe": "M7-P06", "case": "G: candidate aborted, old abort attempted and failed, no commit", "status": "pass", "expected": 1, "checked": 1, "detail": "c_abort=1 c_commit=0 c_retire=0 py_abort=1"}
+{"probe": "M7-P06", "case": "G: candidate not committed (counter=0), old C state 9 untouched", "status": "pass", "expected": 1, "checked": 1, "detail": "py=0 c=9"}
+{"probe": "M7-P06", "case": "H: retire failure after commit -> E_UNJUDGED, committed=1, retire_pending=1, stage=COMMIT(7)", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED stage=7 committed=1 rollback=0 pending=1 detail=handover committed but retire(old) failed: python plugin retire failed: RuntimeError: m7v-retire-fail"}
+{"probe": "M7-P06", "case": "H: committed C new state=15, no rollback/replay (no old abort)", "status": "pass", "expected": 1, "checked": 1, "detail": "state=15 committed=1 c_abort=0 c_retired=0 py_retire=1 py_abort=0"}
+{"probe": "M7-P06", "case": "H: committed new endpoint keeps serving (+3 -> 18)", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK v=18"}
+{"probe": "M7-P06", "case": "I: business call echoes a live HANDLE value", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK len=49 outcome=2"}
+{"probe": "M7-P06", "case": "I: export_state containing a live HANDLE rejected E_TYPE_MISMATCH", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH len=0 detail=plugin state must not contain live handles"}
+{"probe": "M7-P06", "case": "I: import_state containing a live HANDLE rejected E_TYPE_MISMATCH", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH detail=plugin state must not contain live handles"}
+{"probe": "M7-P06", "case": "I: import/export of handover state with HANDLE byte rejected before Python (trace=0 under reset)", "status": "pass", "expected": 1, "checked": 1, "detail": "handle-bearing state rejected"}
+{"probe": "M7-P06", "summary": true, "backend": "real-abi", "expected": 42, "checked": 42, "passes": 42, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

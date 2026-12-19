@@ -1,0 +1,71 @@
+# command: /var/tmp/lv-mps-m3v-signoff/probes/M3-P02_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.01s
+--- stdout ---
+{"probe": "M3-P02", "case": "boot_initial_group_committed", "status": "pass", "expected": 1, "checked": 1, "detail": "start err=0 (LV_OK) "}
+{"probe": "M3-P02", "case": "m3_kernel_plugins_loaded_and_ops_resolved", "status": "pass", "expected": 1, "checked": 1, "detail": "load err=0 (LV_OK) "}
+{"probe": "M3-P02", "case": "protocol_system_configured", "status": "pass", "expected": 1, "checked": 1, "detail": "cfg err=0"}
+{"probe": "M3-P02", "case": "probe_cells_created", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P02", "case": "domain_a_initial_root_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) "}
+{"probe": "M3-P02", "case": "domain_b_initial_root_registered_without_controller", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 detail="}
+{"probe": "M3-P02", "case": "domain_without_initial_root_flag_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=protocol.scope"}
+{"probe": "M3-P02", "case": "get_domain_by_realm_identity", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P02", "case": "get_unknown_domain_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=2"}
+{"probe": "M3-P02", "case": "protocol_p02_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "def p02"}
+{"probe": "M3-P02", "case": "protocol_comp_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "def comp"}
+{"probe": "M3-P02", "case": "protocol_m1_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "def m1"}
+{"probe": "M3-P02", "case": "protocol_m2_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "def m2"}
+{"probe": "M3-P02", "case": "protocol_m3_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "def m3"}
+{"probe": "M3-P02", "case": "instance_created_constructed_unpublished", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 state=1 id=1 detail="}
+{"probe": "M3-P02", "case": "unpublished_instance_not_advertised", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 instances=1 published=0"}
+{"probe": "M3-P02", "case": "publish_instance_published_with_timestamp", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 state=2 published_at=10157683585212 detail="}
+{"probe": "M3-P02", "case": "double_publish_rejected_state_unchanged", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 (E_NOT_READY) reason=23 detail=protocol.state"}
+{"probe": "M3-P02", "case": "withdraw_without_attestation_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 (E_NOT_READY) reason=23 detail=protocol.relation"}
+{"probe": "M3-P02", "case": "failed_withdraw_leaves_instance_published", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=2"}
+{"probe": "M3-P02", "case": "withdraw_with_attestation_withdrawn", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 state=3 detail="}
+{"probe": "M3-P02", "case": "retire_from_withdrawn_retired_terminal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 state=4 detail="}
+{"probe": "M3-P02", "case": "retired_instance_terminal_no_republish", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30"}
+{"probe": "M3-P02", "case": "second_instance_created", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P02", "case": "retire_before_withdraw_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 (E_NOT_READY) reason=23 detail=protocol.state"}
+{"probe": "M3-P02", "case": "second_instance_published", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P02", "case": "second_instance_withdrawn", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P02", "case": "second_instance_retired", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P02", "case": "instance_with_missing_definition_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 (E_NOT_READY) reason=23 detail=protocol.phase"}
+{"probe": "M3-P02", "case": "instance_with_non_role_cell_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=protocol.scope"}
+{"probe": "M3-P02", "case": "instance_in_other_realm_with_foreign_cell_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 (E_INTERNAL) reason=24 detail=protocol.args"}
+{"probe": "M3-P02", "case": "publish_unknown_instance_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=2 detail=protocol.unknown"}
+{"probe": "M3-P02", "case": "list_instances_other_realm_empty", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 count=0"}
+{"probe": "M3-P02", "case": "list_instances_realm_a_returns_own_instances", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 count=2"}
+{"probe": "M3-P02", "case": "list_instances_short_buffer_arena_full_with_total", "status": "pass", "expected": 1, "checked": 1, "detail": "err=51 count=2"}
+{"probe": "M3-P02", "case": "system_info_realm_b_has_zero_instances_and_defs_global", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 inst=0 pub=0 defs=5"}
+{"probe": "M3-P02", "case": "member_instances_created", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P02", "case": "composite_instance_with_valid_members_created", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) members=2 detail="}
+{"probe": "M3-P02", "case": "composite_conflicting_same_name_methods_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=protocol.conflict"}
+{"probe": "M3-P02", "case": "composite_unknown_member_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) detail=protocol.member"}
+{"probe": "M3-P02", "case": "group_candidate_cell_created", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P02", "case": "group_candidate_impl_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P02", "case": "group_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P02", "case": "group_candidate_is_member", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=1"}
+{"probe": "M3-P02", "case": "group_member_instance_published", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P02", "case": "remove_group_succeeds_with_attestation", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P02", "case": "remove_group_does_not_destroy_published_instance", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=2"}
+{"probe": "M3-P02", "case": "remove_group_does_not_delete_implementation_declaration", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P02", "case": "install_meta_initial_root_on_existing_domain_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 (E_NOT_READY) reason=23 detail=protocol.phase"}
+{"probe": "M3-P02", "case": "install_meta_candidate_self_approval_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=protocol.self_publish"}
+{"probe": "M3-P02", "case": "install_meta_stale_control_gen_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=protocol.control_stale"}
+{"probe": "M3-P02", "case": "install_meta_wrong_controller_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=protocol.control_stale"}
+{"probe": "M3-P02", "case": "install_meta_rules_control_gen_not_current_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=protocol.validate"}
+{"probe": "M3-P02", "case": "install_meta_checks_failed_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=protocol.validate"}
+{"probe": "M3-P02", "case": "install_meta_old_control_gen_mismatch_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=protocol.control_stale"}
+{"probe": "M3-P02", "case": "failed_meta_installs_leave_control_unchanged", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 controller=11 gen=1"}
+{"probe": "M3-P02", "case": "install_meta_replace_commits_and_advances_control_gen", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 outcome=1 old=1 new=2 ctrl=12 detail="}
+{"probe": "M3-P02", "case": "meta_install_audit_record_readable", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 id=1 gen=2"}
+{"probe": "M3-P02", "case": "old_controller_command_rejected_after_meta_replace", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=protocol.control_stale"}
+{"probe": "M3-P02", "case": "new_controller_command_accepted_after_meta_replace", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 detail="}
+{"probe": "M3-P02", "case": "install_meta_self_publish_rejected_for_new_controller", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=protocol.self_publish"}
+{"probe": "M3-P02", "case": "system_info_reflects_new_controller_and_generation", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 gen=2 ctrl=12 installs=1"}
+{"probe": "M3-P02", "case": "selfcheck_clean_after_lifecycle_and_meta_replace", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 failed=0 domains=2 installs=1"}
+{"probe": "M3-P02", "case": "stats_include_stale_and_self_publish_rejects", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 stale=4 selfpub=2 inst=7"}
+{"probe": "M3-P02", "summary": true, "backend": "real-abi", "expected": 64, "checked": 64, "passes": 64, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

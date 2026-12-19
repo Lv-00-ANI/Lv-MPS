@@ -1,0 +1,46 @@
+# command: /var/tmp/lv-mps-m9-m6b/probes/M6b-P05_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.12s
+--- stdout ---
+{"probe": "M6b-P05", "case": "dev.put.ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 zone=1 flags=0x1 size=17"}
+{"probe": "M6b-P05", "case": "dev.verify.ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 matched=1"}
+{"probe": "M6b-P05", "case": "dev.verify.digest_mismatch", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=artifact.digest; want err=11 reason=26 detail=artifact.digest"}
+{"probe": "M6b-P05", "case": "dev.locate.ok", "status": "pass", "expected": 1, "checked": 1, "detail": "locate err=0 len=57 file_len=17"}
+{"probe": "M6b-P05", "case": "dev.not_in_release", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=10(E_STALE_HANDLE) reason=17(HANDLE_STALE) detail=artifact.missing; want err=10 reason=17 detail=artifact.missing"}
+{"probe": "M6b-P05", "case": "release.put.a", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 zone=2 flags=0x2 size=18"}
+{"probe": "M6b-P05", "case": "release.put.b", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 size=19"}
+{"probe": "M6b-P05", "case": "release.put.idempotent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M6b-P05", "case": "release.put.conflict", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=artifact.conflict; want err=11 reason=26 detail=artifact.conflict"}
+{"probe": "M6b-P05", "case": "manifest.independent_encode", "status": "pass", "expected": 1, "checked": 1, "detail": "independent canonical bytes len=344 content=b13ba71e087622995bfc84805eb0d4c07d132a7efd575e7bf90b14480e22149a"}
+{"probe": "M6b-P05", "case": "manifest.encode.size_query", "status": "pass", "expected": 1, "checked": 1, "detail": "size query err=51 len=344 (expect 344)"}
+{"probe": "M6b-P05", "case": "manifest.encode.equal_independent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 len=344 equal=1 manifest_hash=12513218492588456332/12513218492588456332"}
+{"probe": "M6b-P05", "case": "manifest.encode.deterministic", "status": "pass", "expected": 1, "checked": 1, "detail": "second encode identical"}
+{"probe": "M6b-P05", "case": "verify.ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail=NULL sig_verified=0 flags=0x3 consistent=1 artifacts=2/2"}
+{"probe": "M6b-P05", "case": "verify.forged_ref_not_verified", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 sig_verified=0 flags=0x3 (presence must not mean trust)"}
+{"probe": "M6b-P05", "case": "verify.tamper_hash", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=release.hash; want err=11 reason=26 detail=release.hash"}
+{"probe": "M6b-P05", "case": "verify.bad_magic", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=release.magic; want err=11 reason=26 detail=release.magic"}
+{"probe": "M6b-P05", "case": "verify.bad_signed_digest", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=release.signature; want err=11 reason=26 detail=release.signature"}
+{"probe": "M6b-P05", "case": "verify.manifest_root_mismatch", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=release.manifest_ref; want err=11 reason=26 detail=release.manifest_ref"}
+{"probe": "M6b-P05", "case": "verify.signature_ref_mismatch", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=release.signature_ref; want err=11 reason=26 detail=release.signature_ref"}
+{"probe": "M6b-P05", "case": "verify.commit_mismatch", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=20(E_OUT_OF_SCOPE) reason=1(OUT_OF_SCOPE) detail=release.commit; want err=20 reason=1 detail=release.commit"}
+{"probe": "M6b-P05", "case": "verify.artifacts_mismatch", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=release.artifacts; want err=11 reason=26 detail=release.artifacts"}
+{"probe": "M6b-P05", "case": "verify.dev_image_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=20(E_OUT_OF_SCOPE) reason=1(OUT_OF_SCOPE) detail=release.dev_image; want err=20 reason=1 detail=release.dev_image"}
+{"probe": "M6b-P05", "case": "verify.signature_missing", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=20(E_OUT_OF_SCOPE) reason=1(OUT_OF_SCOPE) detail=release.signature_missing; want err=20 reason=1 detail=release.signature_missing"}
+{"probe": "M6b-P05", "case": "verify.not_reproducible_flag", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=20(E_OUT_OF_SCOPE) reason=1(OUT_OF_SCOPE) detail=release.not_reproducible; want err=20 reason=1 detail=release.not_reproducible"}
+{"probe": "M6b-P05", "case": "repro.ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reproducible=1 runs=2 flags=0x0 reason=0"}
+{"probe": "M6b-P05", "case": "repro.artifact_digest_mismatch", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=20(E_OUT_OF_SCOPE) reason=1(OUT_OF_SCOPE) detail=build.not_reproducible; want err=20 reason=1 detail=build.not_reproducible"}
+{"probe": "M6b-P05", "case": "repro.artifact_digest_mismatch.fields", "status": "pass", "expected": 1, "checked": 1, "detail": "repro=0 flags=0x9 kind=4 idx=1 art=r-b.bin"}
+{"probe": "M6b-P05", "case": "repro.input_mismatch", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=20(E_OUT_OF_SCOPE) reason=1(OUT_OF_SCOPE) detail=build.not_reproducible; want err=20 reason=1 detail=build.not_reproducible"}
+{"probe": "M6b-P05", "case": "repro.input_mismatch.fields", "status": "pass", "expected": 1, "checked": 1, "detail": "flags=0x3 kind=1"}
+{"probe": "M6b-P05", "case": "repro.insufficient_runs", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=30(E_NOT_READY) reason=2(MISSING_COVERAGE) detail=build.runs_not_independent; want err=30 reason=2 detail=build.runs_not_independent"}
+{"probe": "M6b-P05", "case": "repro.duplicate_run_id", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=30(E_NOT_READY) reason=2(MISSING_COVERAGE) detail=build.runs_not_independent; want err=30 reason=2 detail=build.runs_not_independent"}
+{"probe": "M6b-P05", "case": "repro.dirty_run_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 detail=build.not_reproducible flags=0x3"}
+{"probe": "M6b-P05", "case": "publish.ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 flags=0x3 count=2 written=0 reused=2"}
+{"probe": "M6b-P05", "case": "publish.verify_after", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 sig_verified=0 artifacts=2"}
+{"probe": "M6b-P05", "case": "publish.idempotent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 written=0 reused=2"}
+{"probe": "M6b-P05", "case": "publish.negprovider", "status": "pass", "expected": 1, "checked": 1, "detail": "open err=0"}
+{"probe": "M6b-P05", "case": "publish.not_reproducible", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=release.artifacts; want rejection (build.not_reproducible/release.artifacts)"}
+{"probe": "M6b-P05", "case": "publish.failed_no_release_claimed", "status": "pass", "expected": 1, "checked": 1, "detail": "verify must fail when manifest was never published (err=10 detail=artifact.missing)"}
+{"probe": "M6b-P05", "summary": true, "backend": "real-abi", "expected": 39, "checked": 39, "passes": 39, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

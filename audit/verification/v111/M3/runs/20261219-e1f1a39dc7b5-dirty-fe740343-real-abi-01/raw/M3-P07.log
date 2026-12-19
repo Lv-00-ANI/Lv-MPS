@@ -1,0 +1,73 @@
+# command: /var/tmp/lv-mps-m3v-signoff/probes/M3-P07_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.01s
+--- stdout ---
+{"probe": "M3-P07", "case": "boot_initial_group_committed", "status": "pass", "expected": 1, "checked": 1, "detail": "start err=0 (LV_OK) "}
+{"probe": "M3-P07", "case": "m3_kernel_plugins_loaded_and_ops_resolved", "status": "pass", "expected": 1, "checked": 1, "detail": "load err=0 (LV_OK) "}
+{"probe": "M3-P07", "case": "retire_guard_configured", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) "}
+{"probe": "M3-P07", "case": "probe_cells_created", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P07", "case": "base_memory_record_available", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P07", "case": "user_type_checker_pairs_v1_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) detail="}
+{"probe": "M3-P07", "case": "guard_hold_registers_refs", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) detail="}
+{"probe": "M3-P07", "case": "second_holder_hold_registers", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P07", "case": "guard_query_counts_holds_refs_holders_by_kind", "status": "pass", "expected": 1, "checked": 1, "detail": "holds=2 refs=3 holders=2 by_type=3"}
+{"probe": "M3-P07", "case": "guard_release_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P07", "case": "guard_release_twice_rejected_stale", "status": "pass", "expected": 1, "checked": 1, "detail": "err=10 (E_STALE_HANDLE) reason=17 detail=retire.hold"}
+{"probe": "M3-P07", "case": "guard_query_after_release_updates_counts", "status": "pass", "expected": 1, "checked": 1, "detail": "holds=1 refs=1 holders=1"}
+{"probe": "M3-P07", "case": "second_hold_released", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P07", "case": "guard_query_zero_target_ok_empty", "status": "pass", "expected": 1, "checked": 1, "detail": "holds=0"}
+{"probe": "M3-P07", "case": "guard_hold_unknown_holder_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=10 (E_STALE_HANDLE) reason=17 detail=retire.hold"}
+{"probe": "M3-P07", "case": "base_type_retire_rejected_kernel_material", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=retire.kernel_material tomb=0"}
+{"probe": "M3-P07", "case": "base_type_state_not_retired", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 retired=0 registered=1 current=1"}
+{"probe": "M3-P07", "case": "base_checker_retire_rejected_kernel_material", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=retire.kernel_material"}
+{"probe": "M3-P07", "case": "retire_unknown_type_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=2 detail=retire.unknown"}
+{"probe": "M3-P07", "case": "retire_without_guard_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 (E_NOT_READY) reason=23 detail=retire.guard"}
+{"probe": "M3-P07", "case": "retire_current_type_rejected_must_supersede", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 (E_NOT_READY) reason=23 detail=retire.current"}
+{"probe": "M3-P07", "case": "type_v2_supersedes_v1", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) detail="}
+{"probe": "M3-P07", "case": "hold_on_superseded_type_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P07", "case": "retire_type_with_live_refs_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=31 (E_DRAINING) reason=23 detail=retire.refs live_refs=1 tomb=0"}
+{"probe": "M3-P07", "case": "rejected_retire_leaves_state_active", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 retired=0 reg=1 cur=0 refs=1"}
+{"probe": "M3-P07", "case": "hold_released_before_retire", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P07", "case": "retire_superseded_unreferenced_type_tombstoned", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 outcome=1 tomb=1 detail="}
+{"probe": "M3-P07", "case": "retire_state_tombstoned_history_retained", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 retired=1 registered=1 current=0"}
+{"probe": "M3-P07", "case": "retire_already_retired_idempotent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 outcome=2 tomb=1"}
+{"probe": "M3-P07", "case": "reregister_tombstoned_type_rejected_retired", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=retire.retired"}
+{"probe": "M3-P07", "case": "compile_view_for_tombstoned_type_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=retire.retired"}
+{"probe": "M3-P07", "case": "retired_pin_not_resurrected_to_current", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) detail=retire.retired"}
+{"probe": "M3-P07", "case": "current_v2_pin_still_verifies_after_v1_retire", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P07", "case": "retire_checker_bound_to_live_type_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=31 (E_DRAINING) reason=23 detail=retire.type_binding bindings=1"}
+{"probe": "M3-P07", "case": "hold_on_checker_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P07", "case": "retire_checker_with_live_refs_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=31 (E_DRAINING) reason=23 detail=retire.refs refs=1"}
+{"probe": "M3-P07", "case": "checker_hold_released", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P07", "case": "retire_unbound_unreferenced_checker_tombstoned", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 outcome=1 tomb=1 detail="}
+{"probe": "M3-P07", "case": "retire_checker_already_retired_idempotent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 outcome=2"}
+{"probe": "M3-P07", "case": "reregister_tombstoned_checker_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=retire.retired"}
+{"probe": "M3-P07", "case": "type_b_v2_supersedes_v1", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) detail="}
+{"probe": "M3-P07", "case": "retire_superseded_type_b_v1_before_checker", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) outcome=1 detail="}
+{"probe": "M3-P07", "case": "retire_checker_unbound_after_supersede_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) outcome=1 detail="}
+{"probe": "M3-P07", "case": "type_b_v2_unaffected_by_v1_checker_retire", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 status=1"}
+{"probe": "M3-P07", "case": "current_v2_checker_still_bound_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=31 (E_DRAINING) detail=retire.type_binding"}
+{"probe": "M3-P07", "case": "user_fixture_dir_available", "status": "pass", "expected": 1, "checked": 1, "detail": "fixdir=/var/tmp/lv-mps-m3v-signoff/user_fixtures"}
+{"probe": "M3-P07", "case": "business_fixture_loaded_through_meta_loader", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) state=1 hooks=0x1 detail="}
+{"probe": "M3-P07", "case": "get_hook_ops_business_has_no_hook_ops_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=2 detail=retire.unsupported"}
+{"probe": "M3-P07", "case": "resolve_symbol_returns_exported_symbol", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 sym=0x78ec7785d580"}
+{"probe": "M3-P07", "case": "resolve_symbol_absent_rejected_missing_coverage", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=2"}
+{"probe": "M3-P07", "case": "resolve_symbol_unknown_load_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=10 (E_STALE_HANDLE)"}
+{"probe": "M3-P07", "case": "hold_on_plugin_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P07", "case": "unload_checked_with_live_hold_rejected_stays_active", "status": "pass", "expected": 1, "checked": 1, "detail": "err=31 (E_DRAINING) reason=23 detail=retire.refs"}
+{"probe": "M3-P07", "case": "plugin_remains_active_after_rejected_unload", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=1"}
+{"probe": "M3-P07", "case": "plugin_hold_released", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P07", "case": "unload_checked_after_release_succeeds", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 detail="}
+{"probe": "M3-P07", "case": "unloaded_plugin_state_unloaded", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=4"}
+{"probe": "M3-P07", "case": "checker_fixture_loaded_through_meta_loader", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) state=1 hooks=0x8 detail="}
+{"probe": "M3-P07", "case": "get_hook_ops_checker_returns_ops", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 ops=0x78ec778601a0"}
+{"probe": "M3-P07", "case": "get_hook_ops_checker_matches_get_checker_ops", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 match=1"}
+{"probe": "M3-P07", "case": "resolve_symbol_checker_entry_present", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P07", "case": "fixture_checker_registered_user", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) detail="}
+{"probe": "M3-P07", "case": "fixture_checker_retire_unbound_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) outcome=1 detail="}
+{"probe": "M3-P07", "case": "checker_plugin_unload_after_retire_succeeds", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) detail="}
+{"probe": "M3-P07", "case": "guard_stats_nonzero_and_stale_rejects", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 holds=5 releases=5 stale=1"}
+{"probe": "M3-P07", "case": "type_retire_stats_nonzero_and_reject_kinds", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 types=2 checkers=3 already=2 refs=2 bind=2 cur=1 base=2 unk=1 res=2"}
+{"probe": "M3-P07", "summary": true, "backend": "real-abi", "expected": 66, "checked": 66, "passes": 66, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

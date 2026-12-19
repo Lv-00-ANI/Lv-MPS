@@ -1,0 +1,288 @@
+{
+  "run_id": "20261219-e1f1a39dc7b5-dirty-2d0c3efd-planning-01",
+  "backend": "planning",
+  "target": {
+    "commit": "e1f1a39dc7b5057e27a200eda804ed88c39ea408",
+    "dirty": true,
+    "tree_hash": "2d0c3efde67dcb8d",
+    "lib_sha256": null,
+    "c_fixture_sha256": null,
+    "build_dir": "/var/tmp/lv-mps-m7v-plan/lib",
+    "build_skipped": true
+  },
+  "environment": {
+    "host": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "python": "3.10.12",
+    "gcc": "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0",
+    "make": "GNU Make 4.3",
+    "git": "git version 2.34.1"
+  },
+  "probes": [
+    {
+      "id": "M7-P10",
+      "name": "static surface: single interpreter call sites, FAST path no alloc/CPython, public headers Python-free, SLOW forced, independence/scope honesty",
+      "verdict": "error",
+      "backend": "planning",
+      "expected": 0,
+      "checked": 0,
+      "passes": 0,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": false,
+      "exit_code": 1,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 2553,
+      "raw": "raw/M7-P10.log",
+      "cases": [],
+      "binary_sha256": "b4c009b9078ebd1c2d3685758f4fb5ff190d99b17e9f50a8e098281934a7ceaf"
+    },
+    {
+      "id": "M7-P11",
+      "name": "runner/diagnostic honesty: zero criteria, formula, negative four conditions, fake pass post-check, append-only runs",
+      "verdict": "pass",
+      "backend": "planning",
+      "expected": 24,
+      "checked": 24,
+      "passes": 24,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 743,
+      "raw": "raw/M7-P11.log",
+      "cases": [
+        {
+          "probe": "M7-P11",
+          "case": "zero criteria fails",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "{'expected': 0, 'checked': 0, 'passes': 0, 'failures': 0, 'blocked': 0, 'count_formula_ok': True, 'verdict': 'fail'}"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "two consistent passes -> pass",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "{'expected': 2, 'checked': 2, 'passes': 2, 'failures': 0, 'blocked': 0, 'count_formula_ok': True, 'verdict': 'pass'}"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "imbalanced count formula -> fail",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "{'expected': 3, 'checked': 3, 'passes': 1, 'failures': 1, 'blocked': 0, 'count_formula_ok': False, 'verdict': 'fail'}"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "blocked-only -> blocked",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "{'expected': 1, 'checked': 0, 'passes': 0, 'failures': 0, 'blocked': 1, 'count_formula_ok': True, 'verdict': 'blocked'}"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "negative: all four conditions -> pass",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "rc=1 reason=1 zero_effect=1"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "negative: missing named reason -> fail",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "reason=0"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "negative: missing zero-side-effect proof -> fail",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "effect=0"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "negative: timeout is not a rejection -> fail",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "timed_out"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "negative: signal death is not a rejection -> fail",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "signal=11"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "negative: start error is not a rejection -> fail",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "start_error"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "negative: wrong exit code -> fail",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "rc=2"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "valid consistent pass summary accepted",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "pass"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "fake pass with non-zero exit code downgraded",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "exit_code=1"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "fake pass hiding a fail case downgraded (mutation control)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "cases verdict=fail; passes mismatch summary=2 cases=1; failures mismatch summary=0 cases=1"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "pass summary with timeout downgraded",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "timeout/signal/start_error"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "pass summary with signal downgraded",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "timeout/signal/start_error"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "pass summary with start_error downgraded",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "timeout/signal/start_error"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "missing summary -> error, never pass",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "error"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "zero expected/checked -> fail",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "zero expected/checked; cases verdict=fail"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "zero-criteria case cannot pass",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "zero expected/checked; cases verdict=fail; passes mismatch summary=1 cases=0"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "run directory created exclusively; existing run never overwritten",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "second_failed=True kept=True"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "combine: fail dominates, blocked reported, missing = not executed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "pass/fail/blocked/unexecuted"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "missing/unknown probe source recorded blocked, not passed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "blocked"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "JSONL parser ignores non-JSON noise and keeps cases/summary",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "cases=2 summary=True"
+        }
+      ],
+      "binary_sha256": "91c5ea87940255aa5d23669b38492a6eac410055c3668bd9e92663a4f7fab3f2"
+    }
+  ],
+  "exit_criteria": {
+    "EU1 唯一解释器生命周期与属主": "未执行（仅探针/运行器自检，非验收）",
+    "EU2 GIL/引用/异常/清理": "未执行（仅探针/运行器自检，非验收）",
+    "EU3 值/完整 48B 句柄身份": "未执行（仅探针/运行器自检，非验收）",
+    "EU4 写回不足/零写入/EFFECT_UNKNOWN/模式违规": "未执行（仅探针/运行器自检，非验收）",
+    "EU5 C<->Python 调用/交接/失败零未记录效果": "未执行（仅探针/运行器自检，非验收）",
+    "EU6 用户插件角色慢路径与失败关闭": "未执行（仅探针/运行器自检，非验收）",
+    "EU7 detach/init 失败/fini 重试/在途卸载": "未执行（仅探针/运行器自检，非验收）",
+    "EU8 strict-hot 拒绝时 Python=0 与 fork 崩溃隔离": "未执行（仅探针/运行器自检，非验收）",
+    "EU9 静态面、独立性与范围诚实": "通过",
+    "EU10 运行器/诊断诚实自检": "通过"
+  },
+  "mps_slice": {
+    "MPS-13 真实跨语言实例可替换（M7 桥级切片）": "未执行",
+    "MPS-17 高频机制路径上界（M7 切片：FAST/慢路径/strict-hot；无 U9 负载与分位）": "失败",
+    "MPS-29 类型/能力完整与安全（M7 切片：句柄身份/模式/角色失败关闭；不含不可信隔离）": "失败"
+  },
+  "legacy_309_counted": false,
+  "legacy_309_note": "Old v1.2 slice (27 unit + 234 negative + 48 adversarial) is excluded from v1.11/M7 evidence and counts.",
+  "m7_bridge_self_independent_reused": false,
+  "uncovered": [
+    "M7 切片只补充 MPS-13/17/29 的 M7 证据；不关闭任何 MPS 整项或 G6/G7/G3 门，不宣称生产可用。",
+    "M3 slot/service-generation/lifecycle/authorization orchestration, M4 user auth host binding, M6a disposal host/effect settlement/outbox, M6b persistence/recovery/crash cuts, M6c kernel update and M8 untrusted Python process/OS-right/resource-entry isolation and performance percentiles are outside M7.",
+    "Role probes verify the M7 adapter ops contracts and the real gate rejection path for slow hooks; they do not claim end-to-end admission through type_system/auth host/disposal host (not wired in M7).",
+    "Bridge does not hold the handle table: structural validity, per-call identity accounting and mode tag are verified; semantic handle validity (existence/generation/owner/derivation) is owned by the resource entry/gate (M0/M3).",
+    "Timeout/step budgets are cooperative trace checks; threads blocked in C extensions/syscalls/infinite native loops are not preempted. U9 load model/budgets/percentiles/target hardware are not declared, so MPS-17 is only a slice observation and is not judged passed.",
+    "In-process CPython crash/signal is not recoverable by the bridge; P09-B proves process-boundary isolation only and does not claim untrusted isolation (M8).",
+    "Borrowed-interpreter coverage is limited to a host interpreter and a host-owned lv_mps conflict (fail-closed); arbitrary third-party extension modules after finalize/rebuild are not guaranteed.",
+    "Python evidence crosses as FNV digest only (data=NULL,len=0); full evidence byte transport is not validated.",
+    "Old v1.2 slice (309 tests), old tests/negative/expected.json, implementation expected tables and m7-bridge self-built tests/v111/independent/m7/** are excluded from v1.11/M7 evidence and counts."
+  ],
+  "started_utc": "2026-12-18T20:28:42Z",
+  "finished_utc": "2026-12-18T20:28:51Z"
+}

@@ -1,0 +1,34 @@
+# command: /var/tmp/lv-mps-m6cv/bin/m6cv_p02_xproc
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.00s
+--- stdout ---
+{"case":"P02.C00","probe":"M6c-P02","ok":true,"expected":"vectors match","actual":"m6cv_self_check","desc":"independent model self-check"}
+{"case":"P02.C01","probe":"M6c-P02","ok":true,"expected":"start_time != 0","actual":"pid=1645 start_time=284792","desc":"process start_time identity is readable from /proc (non-zero, not a bare pid)"}
+{"case":"P02.T01","probe":"M6c-P02","ok":true,"expected":"LV_OK + non-NULL listener","actual":"err=LV_OK detail=(null)","desc":"listen creates a Unix-domain channel"}
+{"case":"P02.T02","probe":"M6c-P02","ok":true,"expected":"LV_OK + non-NULL client","actual":"err=LV_OK detail=(null)","desc":"connect succeeds against the listener"}
+{"case":"P02.T03","probe":"M6c-P02","ok":true,"expected":"peer pid/domain/start_time/boot_generation equal client identity","actual":"err=LV_OK pid=1645 domain=0xb2 start=284792","desc":"accept derives peer identity from OS credentials + registration (pid, domain, start_time, boot_generation)"}
+{"case":"P02.T04","probe":"M6c-P02","ok":true,"expected":"LV_OK, mid != 0","actual":"err=LV_OK mid=1 detail=(null)","desc":"send frame with SCM_RIGHTS descriptor returns a nonzero message id (accepted by transport only)"}
+{"case":"P02.T05","probe":"M6c-P02","ok":true,"expected":"LV_OK, count >= 1","actual":"err=LV_OK count=1","desc":"receiver pending observes the queued frame (>=1)"}
+{"case":"P02.T06","probe":"M6c-P02","ok":true,"expected":"LV_OK, fdn=1, sender==client identity","actual":"err=LV_OK fdn=1 sender.domain=0xb2 detail=(null)","desc":"receive returns frame + exactly one fd + transport sender identity"}
+{"case":"P02.T07","probe":"M6c-P02","ok":true,"expected":"kind=7 flags=5 seq=1 target(4,5) gen=9 auth=77 payload=hello","actual":"len=5","desc":"frame fields and payload round-trip over the versioned wire codec"}
+{"case":"P02.T08","probe":"M6c-P02","ok":true,"expected":"same dev/ino and read returns abc","actual":"fdn=1 inode_ok=1 read_ok=1","desc":"received fd is the same underlying descriptor (dev/ino) and its bytes are readable"}
+{"case":"P02.T09","probe":"M6c-P02","ok":true,"expected":"kind=OTHER id=123 gen=5","actual":"kind=4 id=123 gen=5","desc":"fd grant metadata round-trips (kind/expected_id/expected_generation)"}
+{"case":"P02.T10","probe":"M6c-P02","ok":true,"expected":"LV_E_NOT_READY","actual":"err=E_NOT_READY detail=xproc.closed","desc":"empty receive returns LV_E_NOT_READY (no frame fabricated)"}
+{"case":"P02.T11","probe":"M6c-P02","ok":true,"expected":"LV_OK, 0 fds, payload=world, sender domain==listener identity","actual":"send=LV_OK recv=LV_OK fdn=0 sender.domain=0xa1","desc":"reply direction: server->client frame received with transport-filled sender identity"}
+{"case":"P02.T12","probe":"M6c-P02","ok":true,"expected":"LV_E_LEASE_EXPIRED / xproc.deadline","actual":"err=E_LEASE_EXPIRED detail=xproc.deadline","desc":"expired deadline is rejected at send with LEASE_EXPIRED + xproc.deadline"}
+{"case":"P02.T13","probe":"M6c-P02","ok":true,"expected":"LV_E_OUT_OF_SCOPE / xproc.sender_mismatch","actual":"err=E_OUT_OF_SCOPE detail=xproc.sender_mismatch","desc":"caller-supplied sender domain different from local identity -> OUT_OF_SCOPE + xproc.sender_mismatch"}
+{"case":"P02.T14","probe":"M6c-P02","ok":true,"expected":"LV_E_TYPE_MISMATCH / xproc.payload","actual":"err=E_TYPE_MISMATCH detail=xproc.payload","desc":"payload beyond max_payload is rejected with TYPE_MISMATCH + xproc.payload"}
+{"case":"P02.T15","probe":"M6c-P02","ok":true,"expected":"pending count == 0 after three rejected sends","actual":"count=0","desc":"rejected sends enqueue nothing (receiver pending == 0)"}
+{"case":"P02.T16","probe":"M6c-P02","ok":true,"expected":"LV_OK","actual":"err=LV_OK detail=(null)","desc":"send with two descriptors succeeds"}
+{"case":"P02.T17","probe":"M6c-P02","ok":true,"expected":"LV_E_ARENA_FULL / xproc.fd_capacity","actual":"err=E_ARENA_FULL detail=xproc.fd_capacity","desc":"fd_cap too small -> explicit failure (ARENA_FULL / xproc.fd_capacity), no silent truncation"}
+{"case":"P02.T18","probe":"M6c-P02","ok":true,"expected":"out_fds[0].fd closed or fstat fails","actual":"fd=-1 closed=1","desc":"all received descriptors are closed on fd_cap failure (no fd leak)"}
+{"case":"P02.T19","probe":"M6c-P02","ok":true,"expected":"child pid > 0","actual":"child=1646","desc":"fork created a real child process"}
+{"case":"P02.T20","probe":"M6c-P02","ok":true,"expected":"peer pid==child, domain=0xCC, start_time!=0","actual":"err=LV_OK pid=1646 domain=0xcc start=284792","desc":"accept of forked child yields child pid, registered domain and non-zero OS start_time"}
+{"case":"P02.T21","probe":"M6c-P02","ok":true,"expected":"LV_OK, payload=from-child, sender pid==child domain=0xCC","actual":"err=LV_OK len=10 sender.pid=1646","desc":"frame from forked child carries child transport-derived sender and exact payload"}
+{"case":"P02.T22","probe":"M6c-P02","ok":true,"expected":"exit status 0","actual":"status=0x0","desc":"forked child completed its send and exited normally"}
+{"case":"P02.T23","probe":"M6c-P02","ok":true,"expected":"LV_OK","actual":"close","desc":"closing client channel succeeds"}
+{"case":"P02.T24","probe":"M6c-P02","ok":true,"expected":"LV_OK","actual":"close","desc":"closing server channel succeeds"}
+{"case":"P02.T25","probe":"M6c-P02","ok":true,"expected":"LV_OK","actual":"close","desc":"closing listener succeeds"}
+{"summary":true,"probe":"M6c-P02","verdict":"pass","expected":27,"checked":27,"passes":27,"failures":0,"blocked":0}
+
+--- stderr ---
+

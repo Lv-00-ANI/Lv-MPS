@@ -1,0 +1,71 @@
+===== build lock audit =====
+date_start=2026-12-18T12:43:51+08:00
+B1=/var/tmp/lv-mps-audit-env-PYRezd B2=/var/tmp/lv-mps-audit-env-6AzCFq B3=/var/tmp/lv-mps-audit-env-RSYgnA
+
+--- 1. initial lock state ---
+[lock] free
+LOCK_CHECK_EXIT=0
+
+--- 2. scripts/test-lock.sh (mutual exclusion) ---
+scripts/build-lock.sh: 6: set: Illegal option -o pipefail
+scripts/build-lock.sh: 6: set: Illegal option -o pipefail
+scripts/build-lock.sh: 6: set: Illegal option -o pipefail
+scripts/build-lock.sh: 6: set: Illegal option -o pipefail
+A end   : 1797569040499543723
+B start : 1797569038952215196
+[lock-test] FAIL: B 在 A 释放前就拿到了锁（锁不互斥）
+TEST_LOCK_EXIT=1
+after test-lock: [lock] free
+
+--- 3. incremental/no-op rebuild in B1 ---
+[ok] /var/tmp/lv-mps-audit-env-PYRezd/liblvmps.a
+INCREMENTAL_LIB_EXIT=0 elapsed_s=3
+
+--- 4. demo in B2 (hash comparison) ---
+B2_DEMO_EXIT=0
+liblvmps.a B1=6b531f6b514102371ac1bc4972aa12789e094a4245e6e39cccb2888e0014fb88 B2=6b531f6b514102371ac1bc4972aa12789e094a4245e6e39cccb2888e0014fb88 MATCH=yes
+ledger.so B1=ceb7baf4a79269e426b8636edcc5198a3ad358f2cfb9c82b10e8da9c148e08d0 B2=ceb7baf4a79269e426b8636edcc5198a3ad358f2cfb9c82b10e8da9c148e08d0 MATCH=yes
+run_ledger B1=78a818e219e6694bb6f172a56ccec72dc6b56b62550d005ea3a421e9a1d990b1 B2=78a818e219e6694bb6f172a56ccec72dc6b56b62550d005ea3a421e9a1d990b1 MATCH=yes
+
+--- 5. Makefile clean with custom BUILD ---
+bash scripts/build-lock.sh acquire $$ || exit 1; \
+trap 'bash scripts/build-lock.sh release' EXIT INT TERM; \
+test "/var/tmp/lv-mps-audit-env-RSYgnA" = build/linux && rm -rf -- build/linux
+make: *** [Makefile:106: clean] Error 1
+CLEAN_CUSTOM_EXIT=2
+B3_still_exists=yes
+lock_after_clean=[lock] free
+
+--- 6. lock held: make test must wait (timeout 5s) ---
+holder_pid=25374 status=[lock] held by pid 25374
+TEST_UNDER_LOCK_EXIT=124 elapsed_s=5 (124=timed out waiting)
+TEST_UNDER_LOCK_OUTPUT:
+  | [lock] waiting
+  | make: *** [Makefile:98: test] Terminated
+B3_files_after_blocked_test=0 (0 expected)
+lock_still=[lock] held by pid 25374
+
+--- 7. lock still held: direct make lib-only ---
+LIBONLY_UNDER_LOCK_EXIT=0 elapsed_s=6
+LIBONLY_UNDER_LOCK_OUTPUT_TAIL:
+  | cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/runtime/protocol.c -o /var/tmp/lv-mps-audit-env-RSYgnA/runtime/protocol.o
+  | cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/runtime/recover.c -o /var/tmp/lv-mps-audit-env-RSYgnA/runtime/recover.o
+  | ar rcs /var/tmp/lv-mps-audit-env-RSYgnA/liblvmps.a /var/tmp/lv-mps-audit-env-RSYgnA/bridge/bridge.o /var/tmp/lv-mps-audit-env-RSYgnA/bridge/python_bridge.o /var/tmp/lv-mps-audit-env-RSYgnA/bridge/python_value.o /var/tmp/lv-mps-audit-env-RSYgnA/kernel/arena.o /var/tmp/lv-mps-audit-env-RSYgnA/kernel/constraint.o /var/tmp/lv-mps-audit-env-RSYgnA/kernel/effect.o /var/tmp/lv-mps-audit-env-RSYgnA/kernel/errors.o /var/tmp/lv-mps-audit-env-RSYgnA/kernel/handle.o /var/tmp/lv-mps-audit-env-RSYgnA/kernel/journal.o /var/tmp/lv-mps-audit-env-RSYgnA/kernel/pool.o /var/tmp/lv-mps-audit-env-RSYgnA/kernel/registry.o /var/tmp/lv-mps-audit-env-RSYgnA/kernel/report.o /var/tmp/lv-mps-audit-env-RSYgnA/kernel/store.o /var/tmp/lv-mps-audit-env-RSYgnA/kernel/store_fs.o /var/tmp/lv-mps-audit-env-RSYgnA/kernel/sync.o /var/tmp/lv-mps-audit-env-RSYgnA/manifest/parse.o /var/tmp/lv-mps-audit-env-RSYgnA/manifest/schema.o /var/tmp/lv-mps-audit-env-RSYgnA/meta/blocks.o /var/tmp/lv-mps-audit-env-RSYgnA/meta/boot.o /var/tmp/lv-mps-audit-env-RSYgnA/meta/handover.o /var/tmp/lv-mps-audit-env-RSYgnA/meta/slots.o /var/tmp/lv-mps-audit-env-RSYgnA/plugin/host.o /var/tmp/lv-mps-audit-env-RSYgnA/runtime/cell.o /var/tmp/lv-mps-audit-env-RSYgnA/runtime/loader.o /var/tmp/lv-mps-audit-env-RSYgnA/runtime/outbox.o /var/tmp/lv-mps-audit-env-RSYgnA/runtime/protocol.o /var/tmp/lv-mps-audit-env-RSYgnA/runtime/recover.o
+  | [ok] /var/tmp/lv-mps-audit-env-RSYgnA/liblvmps.a
+library_built_while_lock_held=yes
+lib_sha256=6b531f6b514102371ac1bc4972aa12789e094a4245e6e39cccb2888e0014fb88
+lock_still_after_libonly=[lock] held by pid 25374
+released: [lock] free
+
+--- 8. manual acquire without caller PID (documented usage form) ---
+acquire_no_pid_exit=0
+immediately after acquire (script exited): [lock] held by pid $
+second acquire attempt (should report stale takeover):
+[lock] waiting
+[lock] stale lock (bad owner '$'), taking over
+second_acquire_exit=0
+status_after_second=[lock] held by pid 24038
+final: [lock] free
+
+--- 9. clean up temp holder ---
+date_end=2026-12-18T12:44:32+08:00

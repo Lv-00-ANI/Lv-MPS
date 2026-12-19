@@ -1,0 +1,555 @@
+[
+  {
+    "cmd": [
+      "/var/tmp/lv-mps-m8b/v111/perf/m8_perf_bench_lat",
+      "--scenario",
+      "gate_only",
+      "--iters",
+      "4096",
+      "--repeats",
+      "4"
+    ],
+    "elapsed_s": 0.021,
+    "rc": 0,
+    "stderr": "",
+    "stdout": "{\"tool\":\"m8_perf_bench\",\"scenario\":\"gate_only\",\"observer\":false,\"iters\":4096,\"repeats\":4,\"trace\":false,\"control_meta\":0,\"ops\":16384,\"ok_ops\":16384,\"failed_ops\":0,\"first_err\":\"LV_OK\",\"first_reason\":\"NONE\",\"first_fail_index\":0,\"rss_before_kb\":2964,\"rss_after_kb\":5064,\"peak_rss_kb\":17960,\"latency_ns\":{\"p50\":300,\"p90\":320,\"p95\":328,\"p99\":349,\"p999\":610,\"max\":38763,\"min\":259,\"mean\":306.600,\"samples\":16384},\"target_calls\":16384,\"target_effects\":16384,\"diag_disabled_snapshot\":{\"admits\":0,\"fast_hooks\":0,\"alloc_calls\":0,\"slow_calls\":0,\"meta_events\":0,\"trace_events\":0},\"gate_stats\":{\"admitted\":16384,\"rejected\":0,\"finished\":16384,\"callbacks_invoked\":16384,\"slow_hook_calls\":0,\"fault_emit_failures\":0,\"in_flight\":0,\"reserved_units\":0}}\n"
+  },
+  {
+    "cmd": [
+      "/var/tmp/lv-mps-m8b/v111/perf/m8_perf_bench_lat",
+      "--scenario",
+      "gate_type",
+      "--iters",
+      "2048",
+      "--repeats",
+      "4"
+    ],
+    "elapsed_s": 0.033,
+    "rc": 0,
+    "stderr": "",
+    "stdout": "{\"tool\":\"m8_perf_bench\",\"scenario\":\"gate_type\",\"observer\":false,\"iters\":2048,\"repeats\":4,\"trace\":false,\"control_meta\":0,\"ops\":8192,\"ok_ops\":8192,\"failed_ops\":0,\"first_err\":\"LV_OK\",\"first_reason\":\"NONE\",\"first_fail_index\":0,\"rss_before_kb\":3028,\"rss_after_kb\":8968,\"peak_rss_kb\":17960,\"latency_ns\":{\"p50\":504,\"p90\":553,\"p95\":594,\"p99\":781,\"p999\":2217,\"max\":29860,\"min\":452,\"mean\":526.750,\"samples\":8192},\"target_calls\":8192,\"target_effects\":8192,\"diag_disabled_snapshot\":{\"admits\":0,\"fast_hooks\":0,\"alloc_calls\":0,\"slow_calls\":0,\"meta_events\":0,\"trace_events\":0},\"gate_stats\":{\"admitted\":8192,\"rejected\":0,\"finished\":8192,\"callbacks_invoked\":8192,\"slow_hook_calls\":0,\"fault_emit_failures\":0,\"in_flight\":0,\"reserved_units\":0}}\n"
+  },
+  {
+    "cmd": [
+      "/var/tmp/lv-mps-m8b/v111/perf/m8_perf_bench_lat",
+      "--scenario",
+      "gate_auth",
+      "--iters",
+      "4096",
+      "--repeats",
+      "4"
+    ],
+    "elapsed_s": 0.017,
+    "rc": 0,
+    "stderr": "",
+    "stdout": "{\"tool\":\"m8_perf_bench\",\"scenario\":\"gate_auth\",\"observer\":false,\"iters\":4096,\"repeats\":4,\"trace\":false,\"control_meta\":0,\"ops\":16384,\"ok_ops\":16384,\"failed_ops\":0,\"first_err\":\"LV_OK\",\"first_reason\":\"NONE\",\"first_fail_index\":0,\"rss_before_kb\":2964,\"rss_after_kb\":7580,\"peak_rss_kb\":17960,\"latency_ns\":{\"p50\":403,\"p90\":439,\"p95\":466,\"p99\":600,\"p999\":1564,\"max\":58282,\"min\":354,\"mean\":419.861,\"samples\":16384},\"target_calls\":16384,\"target_effects\":16384,\"diag_disabled_snapshot\":{\"admits\":0,\"fast_hooks\":0,\"alloc_calls\":0,\"slow_calls\":0,\"meta_events\":0,\"trace_events\":0},\"gate_stats\":{\"admitted\":16384,\"rejected\":0,\"finished\":16384,\"callbacks_invoked\":16384,\"slow_hook_calls\":0,\"fault_emit_failures\":0,\"in_flight\":0,\"reserved_units\":0}}\n"
+  },
+  {
+    "cmd": [
+      "/var/tmp/lv-mps-m8b/v111/perf/m8_perf_bench_lat",
+      "--scenario",
+      "gate_type_auth",
+      "--iters",
+      "2048",
+      "--repeats",
+      "4"
+    ],
+    "elapsed_s": 0.04,
+    "rc": 0,
+    "stderr": "",
+    "stdout": "{\"tool\":\"m8_perf_bench\",\"scenario\":\"gate_type_auth\",\"observer\":false,\"iters\":2048,\"repeats\":4,\"trace\":false,\"control_meta\":0,\"ops\":8192,\"ok_ops\":8192,\"failed_ops\":0,\"first_err\":\"LV_OK\",\"first_reason\":\"NONE\",\"first_fail_index\":0,\"rss_before_kb\":3024,\"rss_after_kb\":11716,\"peak_rss_kb\":17960,\"latency_ns\":{\"p50\":623,\"p90\":677,\"p95\":740,\"p99\":1207,\"p999\":10099,\"max\":50422,\"min\":557,\"mean\":672.709,\"samples\":8192},\"target_calls\":8192,\"target_effects\":8192,\"diag_disabled_snapshot\":{\"admits\":0,\"fast_hooks\":0,\"alloc_calls\":0,\"slow_calls\":0,\"meta_events\":0,\"trace_events\":0},\"gate_stats\":{\"admitted\":8192,\"rejected\":0,\"finished\":8192,\"callbacks_invoked\":8192,\"slow_hook_calls\":0,\"fault_emit_failures\":0,\"in_flight\":0,\"reserved_units\":0}}\n"
+  },
+  {
+    "cmd": [
+      "/var/tmp/lv-mps-m8b/v111/perf/m8_perf_bench_lat",
+      "--scenario",
+      "auth_missing",
+      "--iters",
+      "1024",
+      "--repeats",
+      "2"
+    ],
+    "elapsed_s": 0.009,
+    "rc": 0,
+    "stderr": "",
+    "stdout": "{\"tool\":\"m8_perf_bench\",\"scenario\":\"auth_missing\",\"observer\":false,\"iters\":1024,\"repeats\":2,\"trace\":false,\"control_meta\":0,\"ops\":2048,\"ok_ops\":2048,\"failed_ops\":0,\"first_err\":\"LV_OK\",\"first_reason\":\"NONE\",\"first_fail_index\":0,\"rss_before_kb\":2948,\"rss_after_kb\":20840,\"peak_rss_kb\":20748,\"latency_ns\":{\"p50\":344,\"p90\":369,\"p95\":393,\"p99\":936,\"p999\":1920,\"max\":2125,\"min\":332,\"mean\":363.552,\"samples\":2048},\"target_calls\":0,\"target_effects\":0,\"diag_disabled_snapshot\":{\"admits\":0,\"fast_hooks\":0,\"alloc_calls\":0,\"slow_calls\":0,\"meta_events\":0,\"trace_events\":0},\"gate_stats\":{\"admitted\":0,\"rejected\":2048,\"finished\":0,\"callbacks_invoked\":0,\"slow_hook_calls\":0,\"fault_emit_failures\":0,\"in_flight\":0,\"reserved_units\":0}}\n"
+  },
+  {
+    "cmd": [
+      "/var/tmp/lv-mps-m8b/v111/perf/m8_perf_bench_lat",
+      "--scenario",
+      "slow",
+      "--iters",
+      "256",
+      "--repeats",
+      "2"
+    ],
+    "elapsed_s": 0.114,
+    "rc": 0,
+    "stderr": "",
+    "stdout": "{\"tool\":\"m8_perf_bench\",\"scenario\":\"slow\",\"observer\":false,\"iters\":256,\"repeats\":2,\"trace\":false,\"control_meta\":0,\"ops\":512,\"ok_ops\":512,\"failed_ops\":0,\"first_err\":\"LV_OK\",\"first_reason\":\"NONE\",\"first_fail_index\":0,\"rss_before_kb\":2872,\"rss_after_kb\":4712,\"peak_rss_kb\":17960,\"latency_ns\":{\"p50\":161413,\"p90\":208157,\"p95\":242929,\"p99\":311058,\"p999\":389884,\"max\":389884,\"min\":108311,\"mean\":174492.561,\"samples\":512},\"target_calls\":512,\"target_effects\":512,\"diag_disabled_snapshot\":{\"admits\":0,\"fast_hooks\":0,\"alloc_calls\":0,\"slow_calls\":0,\"meta_events\":0,\"trace_events\":0},\"gate_stats\":{\"admitted\":512,\"rejected\":0,\"finished\":512,\"callbacks_invoked\":512,\"slow_hook_calls\":512,\"fault_emit_failures\":0,\"in_flight\":0,\"reserved_units\":0}}\n"
+  },
+  {
+    "cmd": [
+      "/var/tmp/lv-mps-m8b/v111/perf/m8_perf_bench_lat",
+      "--scenario",
+      "strict_hot_slow",
+      "--iters",
+      "2048",
+      "--repeats",
+      "2"
+    ],
+    "elapsed_s": 0.003,
+    "rc": 0,
+    "stderr": "",
+    "stdout": "{\"tool\":\"m8_perf_bench\",\"scenario\":\"strict_hot_slow\",\"observer\":false,\"iters\":2048,\"repeats\":2,\"trace\":false,\"control_meta\":0,\"ops\":4096,\"ok_ops\":4096,\"failed_ops\":0,\"first_err\":\"LV_OK\",\"first_reason\":\"NONE\",\"first_fail_index\":0,\"rss_before_kb\":2944,\"rss_after_kb\":5012,\"peak_rss_kb\":17960,\"latency_ns\":{\"p50\":166,\"p90\":173,\"p95\":180,\"p99\":190,\"p999\":223,\"max\":385,\"min\":160,\"mean\":167.306,\"samples\":4096},\"target_calls\":0,\"target_effects\":0,\"diag_disabled_snapshot\":{\"admits\":0,\"fast_hooks\":0,\"alloc_calls\":0,\"slow_calls\":0,\"meta_events\":0,\"trace_events\":0},\"gate_stats\":{\"admitted\":0,\"rejected\":4096,\"finished\":0,\"callbacks_invoked\":0,\"slow_hook_calls\":0,\"fault_emit_failures\":0,\"in_flight\":0,\"reserved_units\":0}}\n"
+  },
+  {
+    "cmd": [
+      "/var/tmp/lv-mps-m8b/v111/perf/m8_perf_bench_lat",
+      "--scenario",
+      "change_rebind",
+      "--iters",
+      "4096",
+      "--repeats",
+      "2"
+    ],
+    "elapsed_s": 0.008,
+    "rc": 0,
+    "stderr": "",
+    "stdout": "{\"tool\":\"m8_perf_bench\",\"scenario\":\"change_rebind\",\"observer\":false,\"iters\":4096,\"repeats\":2,\"trace\":false,\"control_meta\":0,\"ops\":8192,\"ok_ops\":8192,\"failed_ops\":0,\"first_err\":\"LV_OK\",\"first_reason\":\"NONE\",\"first_fail_index\":0,\"rss_before_kb\":2932,\"rss_after_kb\":7396,\"peak_rss_kb\":17960,\"latency_ns\":{\"p50\":124,\"p90\":134,\"p95\":144,\"p99\":363,\"p999\":567,\"max\":64910,\"min\":102,\"mean\":140.900,\"samples\":8192},\"target_calls\":0,\"target_effects\":0,\"change_count\":8192,\"diag_disabled_snapshot\":{\"admits\":0,\"fast_hooks\":0,\"alloc_calls\":0,\"slow_calls\":0,\"meta_events\":0,\"trace_events\":0},\"gate_stats\":{\"admitted\":0,\"rejected\":0,\"finished\":0,\"callbacks_invoked\":0,\"slow_hook_calls\":0,\"fault_emit_failures\":0,\"in_flight\":0,\"reserved_units\":0}}\n"
+  },
+  {
+    "cmd": [
+      "/var/tmp/lv-mps-m8b/v111/perf/m8_perf_bench_lat",
+      "--scenario",
+      "timer_overhead",
+      "--iters",
+      "4096",
+      "--repeats",
+      "4"
+    ],
+    "elapsed_s": 0.002,
+    "rc": 0,
+    "stderr": "",
+    "stdout": "{\"tool\":\"m8_perf_bench\",\"scenario\":\"timer_overhead\",\"observer\":false,\"iters\":4096,\"repeats\":4,\"trace\":false,\"control_meta\":0,\"ops\":16384,\"ok_ops\":16384,\"failed_ops\":0,\"first_err\":\"LV_OK\",\"first_reason\":\"NONE\",\"first_fail_index\":0,\"rss_before_kb\":2928,\"rss_after_kb\":3460,\"peak_rss_kb\":17960,\"latency_ns\":{\"p50\":16,\"p90\":16,\"p95\":17,\"p99\":17,\"p999\":17,\"max\":54,\"min\":14,\"mean\":15.707,\"samples\":16384},\"target_calls\":0,\"target_effects\":0,\"diag_disabled_snapshot\":{\"admits\":0,\"fast_hooks\":0,\"alloc_calls\":0,\"slow_calls\":0,\"meta_events\":0,\"trace_events\":0},\"gate_stats\":null}\n"
+  },
+  {
+    "cmd": [
+      "/var/tmp/lv-mps-m8b/v111/perf/m8_perf_bench_obs",
+      "--scenario",
+      "gate_only",
+      "--observe",
+      "--iters",
+      "1024"
+    ],
+    "elapsed_s": 0.002,
+    "rc": 0,
+    "stderr": "",
+    "stdout": "{\"tool\":\"m8_perf_bench\",\"scenario\":\"gate_only\",\"observer\":true,\"iters\":1024,\"repeats\":4,\"trace\":false,\"control_meta\":0,\"ops\":1024,\"ok_ops\":1024,\"failed_ops\":0,\"first_err\":\"LV_OK\",\"first_reason\":\"NONE\",\"first_fail_index\":0,\"wall_ns\":822083,\"rss_before_kb\":2960,\"rss_after_kb\":4992,\"peak_rss_kb\":17960,\"target_calls\":1024,\"target_effects\":1024,\"obs\":{\"alloc_calls\":0,\"alloc_bytes\":0,\"free_calls\":0,\"lock_calls\":22528,\"lock_acquire_ns\":272824,\"lock_max_acquire_ns\":85092,\"clock_calls\":2048,\"syscalls\":0,\"fast_hooks\":0,\"slow_calls\":0,\"slow_ns\":0,\"slow_max_ns\":0,\"meta_events\":0,\"task_records\":0,\"admits\":1024,\"rejects\":0,\"trace_events\":0,\"trace_dropped\":0,\"trace_count\":0,\"trace_capacity\":64,\"zero_budget_violations\":24,\"match_budget_violations\":0,\"locked_wait_calls\":1},\"gate_stats\":{\"admitted\":1024,\"rejected\":0,\"finished\":1024,\"callbacks_invoked\":1024,\"slow_hook_calls\":0,\"fault_emit_failures\":0,\"in_flight\":0,\"reserved_units\":0}}\n"
+  },
+  {
+    "cmd": [
+      "/var/tmp/lv-mps-m8b/v111/perf/m8_perf_bench_obs",
+      "--scenario",
+      "gate_only",
+      "--observe",
+      "--iters",
+      "10240"
+    ],
+    "elapsed_s": 0.009,
+    "rc": 0,
+    "stderr": "",
+    "stdout": "{\"tool\":\"m8_perf_bench\",\"scenario\":\"gate_only\",\"observer\":true,\"iters\":10240,\"repeats\":4,\"trace\":false,\"control_meta\":0,\"ops\":10240,\"ok_ops\":10240,\"failed_ops\":0,\"first_err\":\"LV_OK\",\"first_reason\":\"NONE\",\"first_fail_index\":0,\"wall_ns\":7263586,\"rss_before_kb\":2932,\"rss_after_kb\":4916,\"peak_rss_kb\":17960,\"target_calls\":10240,\"target_effects\":10240,\"obs\":{\"alloc_calls\":0,\"alloc_bytes\":0,\"free_calls\":0,\"lock_calls\":225280,\"lock_acquire_ns\":1899239,\"lock_max_acquire_ns\":31374,\"clock_calls\":20480,\"syscalls\":0,\"fast_hooks\":0,\"slow_calls\":0,\"slow_ns\":0,\"slow_max_ns\":0,\"meta_events\":0,\"task_records\":0,\"admits\":10240,\"rejects\":0,\"trace_events\":0,\"trace_dropped\":0,\"trace_count\":0,\"trace_capacity\":64,\"zero_budget_violations\":24,\"match_budget_violations\":0,\"locked_wait_calls\":3},\"gate_stats\":{\"admitted\":10240,\"rejected\":0,\"finished\":10240,\"callbacks_invoked\":10240,\"slow_hook_calls\":0,\"fault_emit_failures\":0,\"in_flight\":0,\"reserved_units\":0}}\n"
+  },
+  {
+    "cmd": [
+      "/var/tmp/lv-mps-m8b/v111/perf/m8_perf_bench_obs",
+      "--scenario",
+      "gate_type",
+      "--observe",
+      "--iters",
+      "1024"
+    ],
+    "elapsed_s": 0.011,
+    "rc": 0,
+    "stderr": "",
+    "stdout": "{\"tool\":\"m8_perf_bench\",\"scenario\":\"gate_type\",\"observer\":true,\"iters\":1024,\"repeats\":4,\"trace\":false,\"control_meta\":0,\"ops\":1024,\"ok_ops\":1024,\"failed_ops\":0,\"first_err\":\"LV_OK\",\"first_reason\":\"NONE\",\"first_fail_index\":0,\"wall_ns\":1097753,\"rss_before_kb\":3008,\"rss_after_kb\":19900,\"peak_rss_kb\":19800,\"target_calls\":1024,\"target_effects\":1024,\"obs\":{\"alloc_calls\":0,\"alloc_bytes\":0,\"free_calls\":0,\"lock_calls\":22528,\"lock_acquire_ns\":198717,\"lock_max_acquire_ns\":90,\"clock_calls\":2048,\"syscalls\":0,\"fast_hooks\":1024,\"slow_calls\":0,\"slow_ns\":0,\"slow_max_ns\":0,\"meta_events\":0,\"task_records\":0,\"admits\":1024,\"rejects\":0,\"trace_events\":0,\"trace_dropped\":0,\"trace_count\":0,\"trace_capacity\":64,\"zero_budget_violations\":24,\"match_budget_violations\":0,\"locked_wait_calls\":0},\"gate_stats\":{\"admitted\":1024,\"rejected\":0,\"finished\":1024,\"callbacks_invoked\":1024,\"slow_hook_calls\":0,\"fault_emit_failures\":0,\"in_flight\":0,\"reserved_units\":0}}\n"
+  },
+  {
+    "cmd": [
+      "/var/tmp/lv-mps-m8b/v111/perf/m8_perf_bench_obs",
+      "--scenario",
+      "gate_type",
+      "--observe",
+      "--iters",
+      "10240"
+    ],
+    "elapsed_s": 0.052,
+    "rc": 0,
+    "stderr": "",
+    "stdout": "{\"tool\":\"m8_perf_bench\",\"scenario\":\"gate_type\",\"observer\":true,\"iters\":10240,\"repeats\":4,\"trace\":false,\"control_meta\":0,\"ops\":10240,\"ok_ops\":10240,\"failed_ops\":0,\"first_err\":\"LV_OK\",\"first_reason\":\"NONE\",\"first_fail_index\":0,\"wall_ns\":10368643,\"rss_before_kb\":3000,\"rss_after_kb\":19716,\"peak_rss_kb\":19552,\"target_calls\":10240,\"target_effects\":10240,\"obs\":{\"alloc_calls\":0,\"alloc_bytes\":0,\"free_calls\":0,\"lock_calls\":225280,\"lock_acquire_ns\":2064242,\"lock_max_acquire_ns\":11897,\"clock_calls\":20480,\"syscalls\":0,\"fast_hooks\":10240,\"slow_calls\":0,\"slow_ns\":0,\"slow_max_ns\":0,\"meta_events\":0,\"task_records\":0,\"admits\":10240,\"rejects\":0,\"trace_events\":0,\"trace_dropped\":0,\"trace_count\":0,\"trace_capacity\":64,\"zero_budget_violations\":24,\"match_budget_violations\":0,\"locked_wait_calls\":5},\"gate_stats\":{\"admitted\":10240,\"rejected\":0,\"finished\":10240,\"callbacks_invoked\":10240,\"slow_hook_calls\":0,\"fault_emit_failures\":0,\"in_flight\":0,\"reserved_units\":0}}\n"
+  },
+  {
+    "cmd": [
+      "/var/tmp/lv-mps-m8b/v111/perf/m8_perf_bench_obs",
+      "--scenario",
+      "gate_auth",
+      "--observe",
+      "--iters",
+      "1024"
+    ],
+    "elapsed_s": 0.004,
+    "rc": 0,
+    "stderr": "",
+    "stdout": "{\"tool\":\"m8_perf_bench\",\"scenario\":\"gate_auth\",\"observer\":true,\"iters\":1024,\"repeats\":4,\"trace\":false,\"control_meta\":0,\"ops\":1024,\"ok_ops\":1024,\"failed_ops\":0,\"first_err\":\"LV_OK\",\"first_reason\":\"NONE\",\"first_fail_index\":0,\"wall_ns\":921692,\"rss_before_kb\":2980,\"rss_after_kb\":8248,\"peak_rss_kb\":17960,\"target_calls\":1024,\"target_effects\":1024,\"obs\":{\"alloc_calls\":0,\"alloc_bytes\":0,\"free_calls\":0,\"lock_calls\":24576,\"lock_acquire_ns\":204368,\"lock_max_acquire_ns\":61,\"clock_calls\":2048,\"syscalls\":0,\"fast_hooks\":0,\"slow_calls\":0,\"slow_ns\":0,\"slow_max_ns\":0,\"meta_events\":0,\"task_records\":0,\"admits\":1024,\"rejects\":0,\"trace_events\":0,\"trace_dropped\":0,\"trace_count\":0,\"trace_capacity\":64,\"zero_budget_violations\":24,\"match_budget_violations\":0,\"locked_wait_calls\":0},\"gate_stats\":{\"admitted\":1024,\"rejected\":0,\"finished\":1024,\"callbacks_invoked\":1024,\"slow_hook_calls\":0,\"fault_emit_failures\":0,\"in_flight\":0,\"reserved_units\":0}}\n"
+  },
+  {
+    "cmd": [
+      "/var/tmp/lv-mps-m8b/v111/perf/m8_perf_bench_obs",
+      "--scenario",
+      "gate_auth",
+      "--observe",
+      "--iters",
+      "10240"
+    ],
+    "elapsed_s": 0.016,
+    "rc": 0,
+    "stderr": "",
+    "stdout": "{\"tool\":\"m8_perf_bench\",\"scenario\":\"gate_auth\",\"observer\":true,\"iters\":10240,\"repeats\":4,\"trace\":false,\"control_meta\":0,\"ops\":10240,\"ok_ops\":10240,\"failed_ops\":0,\"first_err\":\"LV_OK\",\"first_reason\":\"NONE\",\"first_fail_index\":0,\"wall_ns\":9069464,\"rss_before_kb\":2944,\"rss_after_kb\":8160,\"peak_rss_kb\":17960,\"target_calls\":10240,\"target_effects\":10240,\"obs\":{\"alloc_calls\":0,\"alloc_bytes\":0,\"free_calls\":0,\"lock_calls\":245760,\"lock_acquire_ns\":2223516,\"lock_max_acquire_ns\":125972,\"clock_calls\":20480,\"syscalls\":0,\"fast_hooks\":0,\"slow_calls\":0,\"slow_ns\":0,\"slow_max_ns\":0,\"meta_events\":0,\"task_records\":0,\"admits\":10240,\"rejects\":0,\"trace_events\":0,\"trace_dropped\":0,\"trace_count\":0,\"trace_capacity\":64,\"zero_budget_violations\":24,\"match_budget_violations\":0,\"locked_wait_calls\":3},\"gate_stats\":{\"admitted\":10240,\"rejected\":0,\"finished\":10240,\"callbacks_invoked\":10240,\"slow_hook_calls\":0,\"fault_emit_failures\":0,\"in_flight\":0,\"reserved_units\":0}}\n"
+  },
+  {
+    "cmd": [
+      "/var/tmp/lv-mps-m8b/v111/perf/m8_perf_bench_obs",
+      "--scenario",
+      "gate_type_auth",
+      "--observe",
+      "--iters",
+      "1024"
+    ],
+    "elapsed_s": 0.044,
+    "rc": 0,
+    "stderr": "",
+    "stdout": "{\"tool\":\"m8_perf_bench\",\"scenario\":\"gate_type_auth\",\"observer\":true,\"iters\":1024,\"repeats\":4,\"trace\":false,\"control_meta\":0,\"ops\":1024,\"ok_ops\":1024,\"failed_ops\":0,\"first_err\":\"LV_OK\",\"first_reason\":\"NONE\",\"first_fail_index\":0,\"wall_ns\":1150244,\"rss_before_kb\":3028,\"rss_after_kb\":74144,\"peak_rss_kb\":74128,\"target_calls\":1024,\"target_effects\":1024,\"obs\":{\"alloc_calls\":0,\"alloc_bytes\":0,\"free_calls\":0,\"lock_calls\":24576,\"lock_acquire_ns\":212581,\"lock_max_acquire_ns\":139,\"clock_calls\":2048,\"syscalls\":0,\"fast_hooks\":1024,\"slow_calls\":0,\"slow_ns\":0,\"slow_max_ns\":0,\"meta_events\":0,\"task_records\":0,\"admits\":1024,\"rejects\":0,\"trace_events\":0,\"trace_dropped\":0,\"trace_count\":0,\"trace_capacity\":64,\"zero_budget_violations\":24,\"match_budget_violations\":0,\"locked_wait_calls\":0},\"gate_stats\":{\"admitted\":1024,\"rejected\":0,\"finished\":1024,\"callbacks_invoked\":1024,\"slow_hook_calls\":0,\"fault_emit_failures\":0,\"in_flight\":0,\"reserved_units\":0}}\n"
+  },
+  {
+    "cmd": [
+      "/var/tmp/lv-mps-m8b/v111/perf/m8_perf_bench_obs",
+      "--scenario",
+      "gate_type_auth",
+      "--observe",
+      "--iters",
+      "10240"
+    ],
+    "elapsed_s": 0.076,
+    "rc": 0,
+    "stderr": "",
+    "stdout": "{\"tool\":\"m8_perf_bench\",\"scenario\":\"gate_type_auth\",\"observer\":true,\"iters\":10240,\"repeats\":4,\"trace\":false,\"control_meta\":0,\"ops\":10240,\"ok_ops\":10240,\"failed_ops\":0,\"first_err\":\"LV_OK\",\"first_reason\":\"NONE\",\"first_fail_index\":0,\"wall_ns\":11963594,\"rss_before_kb\":3056,\"rss_after_kb\":74112,\"peak_rss_kb\":74096,\"target_calls\":10240,\"target_effects\":10240,\"obs\":{\"alloc_calls\":0,\"alloc_bytes\":0,\"free_calls\":0,\"lock_calls\":245760,\"lock_acquire_ns\":2165754,\"lock_max_acquire_ns\":19345,\"clock_calls\":20480,\"syscalls\":0,\"fast_hooks\":10240,\"slow_calls\":0,\"slow_ns\":0,\"slow_max_ns\":0,\"meta_events\":0,\"task_records\":0,\"admits\":10240,\"rejects\":0,\"trace_events\":0,\"trace_dropped\":0,\"trace_count\":0,\"trace_capacity\":64,\"zero_budget_violations\":24,\"match_budget_violations\":0,\"locked_wait_calls\":2},\"gate_stats\":{\"admitted\":10240,\"rejected\":0,\"finished\":10240,\"callbacks_invoked\":10240,\"slow_hook_calls\":0,\"fault_emit_failures\":0,\"in_flight\":0,\"reserved_units\":0}}\n"
+  },
+  {
+    "cmd": [
+      "/var/tmp/lv-mps-m8b/v111/perf/m8_perf_bench_obs",
+      "--scenario",
+      "auth_missing",
+      "--observe",
+      "--iters",
+      "1024"
+    ],
+    "elapsed_s": 0.004,
+    "rc": 0,
+    "stderr": "",
+    "stdout": "{\"tool\":\"m8_perf_bench\",\"scenario\":\"auth_missing\",\"observer\":true,\"iters\":1024,\"repeats\":4,\"trace\":false,\"control_meta\":0,\"ops\":1024,\"ok_ops\":1024,\"failed_ops\":0,\"first_err\":\"LV_OK\",\"first_reason\":\"NONE\",\"first_fail_index\":0,\"wall_ns\":751354,\"rss_before_kb\":2960,\"rss_after_kb\":8216,\"peak_rss_kb\":17960,\"target_calls\":0,\"target_effects\":0,\"obs\":{\"alloc_calls\":0,\"alloc_bytes\":0,\"free_calls\":0,\"lock_calls\":16384,\"lock_acquire_ns\":138648,\"lock_max_acquire_ns\":249,\"clock_calls\":2048,\"syscalls\":0,\"fast_hooks\":0,\"slow_calls\":0,\"slow_ns\":0,\"slow_max_ns\":0,\"meta_events\":0,\"task_records\":0,\"admits\":0,\"rejects\":1024,\"trace_events\":0,\"trace_dropped\":0,\"trace_count\":0,\"trace_capacity\":64,\"zero_budget_violations\":24,\"match_budget_violations\":0,\"locked_wait_calls\":0},\"gate_stats\":{\"admitted\":0,\"rejected\":1024,\"finished\":0,\"callbacks_invoked\":0,\"slow_hook_calls\":0,\"fault_emit_failures\":0,\"in_flight\":0,\"reserved_units\":0}}\n"
+  },
+  {
+    "cmd": [
+      "/var/tmp/lv-mps-m8b/v111/perf/m8_perf_bench_obs",
+      "--scenario",
+      "auth_missing",
+      "--observe",
+      "--iters",
+      "10240"
+    ],
+    "elapsed_s": 0.014,
+    "rc": 0,
+    "stderr": "",
+    "stdout": "{\"tool\":\"m8_perf_bench\",\"scenario\":\"auth_missing\",\"observer\":true,\"iters\":10240,\"repeats\":4,\"trace\":false,\"control_meta\":0,\"ops\":10240,\"ok_ops\":10240,\"failed_ops\":0,\"first_err\":\"LV_OK\",\"first_reason\":\"NONE\",\"first_fail_index\":0,\"wall_ns\":7150201,\"rss_before_kb\":2948,\"rss_after_kb\":8184,\"peak_rss_kb\":17960,\"target_calls\":0,\"target_effects\":0,\"obs\":{\"alloc_calls\":0,\"alloc_bytes\":0,\"free_calls\":0,\"lock_calls\":163840,\"lock_acquire_ns\":1403671,\"lock_max_acquire_ns\":324,\"clock_calls\":20480,\"syscalls\":0,\"fast_hooks\":0,\"slow_calls\":0,\"slow_ns\":0,\"slow_max_ns\":0,\"meta_events\":0,\"task_records\":0,\"admits\":0,\"rejects\":10240,\"trace_events\":0,\"trace_dropped\":0,\"trace_count\":0,\"trace_capacity\":64,\"zero_budget_violations\":24,\"match_budget_violations\":0,\"locked_wait_calls\":0},\"gate_stats\":{\"admitted\":0,\"rejected\":10240,\"finished\":0,\"callbacks_invoked\":0,\"slow_hook_calls\":0,\"fault_emit_failures\":0,\"in_flight\":0,\"reserved_units\":0}}\n"
+  },
+  {
+    "cmd": [
+      "/var/tmp/lv-mps-m8b/v111/perf/m8_perf_bench_obs",
+      "--scenario",
+      "slow",
+      "--observe",
+      "--iters",
+      "1024"
+    ],
+    "elapsed_s": 0.203,
+    "rc": 0,
+    "stderr": "",
+    "stdout": "{\"tool\":\"m8_perf_bench\",\"scenario\":\"slow\",\"observer\":true,\"iters\":1024,\"repeats\":4,\"trace\":false,\"control_meta\":0,\"ops\":1024,\"ok_ops\":1024,\"failed_ops\":0,\"first_err\":\"LV_OK\",\"first_reason\":\"NONE\",\"first_fail_index\":0,\"wall_ns\":178510665,\"rss_before_kb\":2988,\"rss_after_kb\":4832,\"peak_rss_kb\":17960,\"target_calls\":1024,\"target_effects\":1024,\"obs\":{\"alloc_calls\":1024,\"alloc_bytes\":65536,\"free_calls\":1024,\"lock_calls\":24576,\"lock_acquire_ns\":490506,\"lock_max_acquire_ns\":496,\"clock_calls\":4096,\"syscalls\":0,\"fast_hooks\":0,\"slow_calls\":1024,\"slow_ns\":176313914,\"slow_max_ns\":425809,\"meta_events\":0,\"task_records\":0,\"admits\":1024,\"rejects\":0,\"trace_events\":0,\"trace_dropped\":0,\"trace_count\":0,\"trace_capacity\":64,\"zero_budget_violations\":155,\"match_budget_violations\":0,\"locked_wait_calls\":0},\"gate_stats\":{\"admitted\":1024,\"rejected\":0,\"finished\":1024,\"callbacks_invoked\":1024,\"slow_hook_calls\":1024,\"fault_emit_failures\":0,\"in_flight\":0,\"reserved_units\":0}}\n"
+  },
+  {
+    "cmd": [
+      "/var/tmp/lv-mps-m8b/v111/perf/m8_perf_bench_obs",
+      "--scenario",
+      "slow",
+      "--observe",
+      "--iters",
+      "10240"
+    ],
+    "elapsed_s": 1.815,
+    "rc": 0,
+    "stderr": "",
+    "stdout": "{\"tool\":\"m8_perf_bench\",\"scenario\":\"slow\",\"observer\":true,\"iters\":10240,\"repeats\":4,\"trace\":false,\"control_meta\":0,\"ops\":10240,\"ok_ops\":10240,\"failed_ops\":0,\"first_err\":\"LV_OK\",\"first_reason\":\"NONE\",\"first_fail_index\":0,\"wall_ns\":1788917471,\"rss_before_kb\":2988,\"rss_after_kb\":4828,\"peak_rss_kb\":17960,\"target_calls\":10240,\"target_effects\":10240,\"obs\":{\"alloc_calls\":10240,\"alloc_bytes\":655360,\"free_calls\":10240,\"lock_calls\":245760,\"lock_acquire_ns\":4565271,\"lock_max_acquire_ns\":6824,\"clock_calls\":40960,\"syscalls\":0,\"fast_hooks\":0,\"slow_calls\":10240,\"slow_ns\":1767068595,\"slow_max_ns\":571727,\"meta_events\":0,\"task_records\":0,\"admits\":10240,\"rejects\":0,\"trace_events\":0,\"trace_dropped\":0,\"trace_count\":0,\"trace_capacity\":64,\"zero_budget_violations\":155,\"match_budget_violations\":0,\"locked_wait_calls\":3},\"gate_stats\":{\"admitted\":10240,\"rejected\":0,\"finished\":10240,\"callbacks_invoked\":10240,\"slow_hook_calls\":10240,\"fault_emit_failures\":0,\"in_flight\":0,\"reserved_units\":0}}\n"
+  },
+  {
+    "cmd": [
+      "/var/tmp/lv-mps-m8b/v111/perf/m8_perf_bench_obs",
+      "--scenario",
+      "strict_hot_slow",
+      "--observe",
+      "--iters",
+      "1024"
+    ],
+    "elapsed_s": 0.002,
+    "rc": 0,
+    "stderr": "",
+    "stdout": "{\"tool\":\"m8_perf_bench\",\"scenario\":\"strict_hot_slow\",\"observer\":true,\"iters\":1024,\"repeats\":4,\"trace\":false,\"control_meta\":0,\"ops\":1024,\"ok_ops\":1024,\"failed_ops\":0,\"first_err\":\"LV_OK\",\"first_reason\":\"NONE\",\"first_fail_index\":0,\"wall_ns\":525050,\"rss_before_kb\":2940,\"rss_after_kb\":4940,\"peak_rss_kb\":17960,\"target_calls\":0,\"target_effects\":0,\"obs\":{\"alloc_calls\":0,\"alloc_bytes\":0,\"free_calls\":0,\"lock_calls\":14336,\"lock_acquire_ns\":121150,\"lock_max_acquire_ns\":206,\"clock_calls\":2048,\"syscalls\":0,\"fast_hooks\":0,\"slow_calls\":0,\"slow_ns\":0,\"slow_max_ns\":0,\"meta_events\":0,\"task_records\":0,\"admits\":0,\"rejects\":1024,\"trace_events\":0,\"trace_dropped\":0,\"trace_count\":0,\"trace_capacity\":64,\"zero_budget_violations\":24,\"match_budget_violations\":0,\"locked_wait_calls\":0},\"gate_stats\":{\"admitted\":0,\"rejected\":1024,\"finished\":0,\"callbacks_invoked\":0,\"slow_hook_calls\":0,\"fault_emit_failures\":0,\"in_flight\":0,\"reserved_units\":0}}\n"
+  },
+  {
+    "cmd": [
+      "/var/tmp/lv-mps-m8b/v111/perf/m8_perf_bench_obs",
+      "--scenario",
+      "strict_hot_slow",
+      "--observe",
+      "--iters",
+      "10240"
+    ],
+    "elapsed_s": 0.007,
+    "rc": 0,
+    "stderr": "",
+    "stdout": "{\"tool\":\"m8_perf_bench\",\"scenario\":\"strict_hot_slow\",\"observer\":true,\"iters\":10240,\"repeats\":4,\"trace\":false,\"control_meta\":0,\"ops\":10240,\"ok_ops\":10240,\"failed_ops\":0,\"first_err\":\"LV_OK\",\"first_reason\":\"NONE\",\"first_fail_index\":0,\"wall_ns\":4634841,\"rss_before_kb\":2960,\"rss_after_kb\":4964,\"peak_rss_kb\":17960,\"target_calls\":0,\"target_effects\":0,\"obs\":{\"alloc_calls\":0,\"alloc_bytes\":0,\"free_calls\":0,\"lock_calls\":143360,\"lock_acquire_ns\":1214142,\"lock_max_acquire_ns\":14892,\"clock_calls\":20480,\"syscalls\":0,\"fast_hooks\":0,\"slow_calls\":0,\"slow_ns\":0,\"slow_max_ns\":0,\"meta_events\":0,\"task_records\":0,\"admits\":0,\"rejects\":10240,\"trace_events\":0,\"trace_dropped\":0,\"trace_count\":0,\"trace_capacity\":64,\"zero_budget_violations\":24,\"match_budget_violations\":0,\"locked_wait_calls\":1},\"gate_stats\":{\"admitted\":0,\"rejected\":10240,\"finished\":0,\"callbacks_invoked\":0,\"slow_hook_calls\":0,\"fault_emit_failures\":0,\"in_flight\":0,\"reserved_units\":0}}\n"
+  },
+  {
+    "cmd": [
+      "/var/tmp/lv-mps-m8b/v111/perf/m8_perf_bench_obs",
+      "--scenario",
+      "change_rebind",
+      "--observe",
+      "--iters",
+      "1024"
+    ],
+    "elapsed_s": 0.004,
+    "rc": 0,
+    "stderr": "",
+    "stdout": "{\"tool\":\"m8_perf_bench\",\"scenario\":\"change_rebind\",\"observer\":true,\"iters\":1024,\"repeats\":4,\"trace\":false,\"control_meta\":0,\"ops\":1024,\"ok_ops\":1024,\"failed_ops\":0,\"first_err\":\"LV_OK\",\"first_reason\":\"NONE\",\"first_fail_index\":0,\"wall_ns\":279820,\"rss_before_kb\":2932,\"rss_after_kb\":8160,\"peak_rss_kb\":17960,\"target_calls\":0,\"target_effects\":0,\"obs\":{\"alloc_calls\":0,\"alloc_bytes\":0,\"free_calls\":0,\"lock_calls\":8192,\"lock_acquire_ns\":67164,\"lock_max_acquire_ns\":44,\"clock_calls\":0,\"syscalls\":0,\"fast_hooks\":0,\"slow_calls\":0,\"slow_ns\":0,\"slow_max_ns\":0,\"meta_events\":0,\"task_records\":0,\"admits\":0,\"rejects\":0,\"trace_events\":0,\"trace_dropped\":0,\"trace_count\":0,\"trace_capacity\":64,\"zero_budget_violations\":8,\"match_budget_violations\":0,\"locked_wait_calls\":0},\"gate_stats\":{\"admitted\":0,\"rejected\":0,\"finished\":0,\"callbacks_invoked\":0,\"slow_hook_calls\":0,\"fault_emit_failures\":0,\"in_flight\":0,\"reserved_units\":0}}\n"
+  },
+  {
+    "cmd": [
+      "/var/tmp/lv-mps-m8b/v111/perf/m8_perf_bench_obs",
+      "--scenario",
+      "change_rebind",
+      "--observe",
+      "--iters",
+      "10240"
+    ],
+    "elapsed_s": 0.01,
+    "rc": 0,
+    "stderr": "",
+    "stdout": "{\"tool\":\"m8_perf_bench\",\"scenario\":\"change_rebind\",\"observer\":true,\"iters\":10240,\"repeats\":4,\"trace\":false,\"control_meta\":0,\"ops\":10240,\"ok_ops\":10240,\"failed_ops\":0,\"first_err\":\"LV_OK\",\"first_reason\":\"NONE\",\"first_fail_index\":0,\"wall_ns\":2871344,\"rss_before_kb\":2948,\"rss_after_kb\":8228,\"peak_rss_kb\":17960,\"target_calls\":0,\"target_effects\":0,\"obs\":{\"alloc_calls\":0,\"alloc_bytes\":0,\"free_calls\":0,\"lock_calls\":81920,\"lock_acquire_ns\":736636,\"lock_max_acquire_ns\":41936,\"clock_calls\":0,\"syscalls\":0,\"fast_hooks\":0,\"slow_calls\":0,\"slow_ns\":0,\"slow_max_ns\":0,\"meta_events\":0,\"task_records\":0,\"admits\":0,\"rejects\":0,\"trace_events\":0,\"trace_dropped\":0,\"trace_count\":0,\"trace_capacity\":64,\"zero_budget_violations\":8,\"match_budget_violations\":0,\"locked_wait_calls\":3},\"gate_stats\":{\"admitted\":0,\"rejected\":0,\"finished\":0,\"callbacks_invoked\":0,\"slow_hook_calls\":0,\"fault_emit_failures\":0,\"in_flight\":0,\"reserved_units\":0}}\n"
+  },
+  {
+    "cmd": [
+      "/var/tmp/lv-mps-m8b/v111/perf/m8_perf_bench_obs",
+      "--scenario",
+      "gate_only",
+      "--observe",
+      "--iters",
+      "1024",
+      "--batch-ops",
+      "20000"
+    ],
+    "elapsed_s": 0.007,
+    "rc": 0,
+    "stderr": "",
+    "stdout": "{\"tool\":\"m8_perf_bench\",\"scenario\":\"gate_only\",\"observer\":true,\"iters\":1024,\"repeats\":4,\"trace\":false,\"control_meta\":0,\"ops\":1024,\"ok_ops\":1024,\"failed_ops\":0,\"first_err\":\"LV_OK\",\"first_reason\":\"NONE\",\"first_fail_index\":0,\"wall_ns\":1059626,\"rss_before_kb\":2940,\"rss_after_kb\":8444,\"peak_rss_kb\":17960,\"target_calls\":1024,\"target_effects\":1024,\"obs\":{\"alloc_calls\":0,\"alloc_bytes\":0,\"free_calls\":0,\"lock_calls\":22528,\"lock_acquire_ns\":184270,\"lock_max_acquire_ns\":116,\"clock_calls\":2048,\"syscalls\":0,\"fast_hooks\":0,\"slow_calls\":0,\"slow_ns\":0,\"slow_max_ns\":0,\"meta_events\":0,\"task_records\":0,\"admits\":1024,\"rejects\":0,\"trace_events\":0,\"trace_dropped\":0,\"trace_count\":0,\"trace_capacity\":64,\"zero_budget_violations\":24,\"match_budget_violations\":0,\"locked_wait_calls\":0},\"gate_stats\":{\"admitted\":1024,\"rejected\":0,\"finished\":1024,\"callbacks_invoked\":1024,\"slow_hook_calls\":0,\"fault_emit_failures\":0,\"in_flight\":0,\"reserved_units\":0}}\n"
+  },
+  {
+    "cmd": [
+      "strace",
+      "-c",
+      "-f",
+      "-o",
+      "/mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/perf/results/20261219-m8b-vm2/strace_gate_only_N.txt",
+      "/var/tmp/lv-mps-m8b/v111/perf/m8_perf_bench_obs",
+      "--scenario",
+      "gate_only",
+      "--observe",
+      "--iters",
+      "1024",
+      "--batch-ops",
+      "20000"
+    ],
+    "elapsed_s": 0.033,
+    "rc": 0,
+    "stderr": "",
+    "stdout": "{\"tool\":\"m8_perf_bench\",\"scenario\":\"gate_only\",\"observer\":true,\"iters\":1024,\"repeats\":4,\"trace\":false,\"control_meta\":0,\"ops\":1024,\"ok_ops\":1024,\"failed_ops\":0,\"first_err\":\"LV_OK\",\"first_reason\":\"NONE\",\"first_fail_index\":0,\"wall_ns\":1238147,\"rss_before_kb\":2944,\"rss_after_kb\":8492,\"peak_rss_kb\":8484,\"target_calls\":1024,\"target_effects\":1024,\"obs\":{\"alloc_calls\":0,\"alloc_bytes\":0,\"free_calls\":0,\"lock_calls\":22528,\"lock_acquire_ns\":200044,\"lock_max_acquire_ns\":305,\"clock_calls\":2048,\"syscalls\":0,\"fast_hooks\":0,\"slow_calls\":0,\"slow_ns\":0,\"slow_max_ns\":0,\"meta_events\":0,\"task_records\":0,\"admits\":1024,\"rejects\":0,\"trace_events\":0,\"trace_dropped\":0,\"trace_count\":0,\"trace_capacity\":64,\"zero_budget_violations\":24,\"match_budget_violations\":0,\"locked_wait_calls\":0},\"gate_stats\":{\"admitted\":1024,\"rejected\":0,\"finished\":1024,\"callbacks_invoked\":1024,\"slow_hook_calls\":0,\"fault_emit_failures\":0,\"in_flight\":0,\"reserved_units\":0}}\n"
+  },
+  {
+    "cmd": [
+      "/var/tmp/lv-mps-m8b/v111/perf/m8_perf_bench_obs",
+      "--scenario",
+      "gate_only",
+      "--observe",
+      "--iters",
+      "10240",
+      "--batch-ops",
+      "20000"
+    ],
+    "elapsed_s": 0.174,
+    "rc": 0,
+    "stderr": "",
+    "stdout": "{\"tool\":\"m8_perf_bench\",\"scenario\":\"gate_only\",\"observer\":true,\"iters\":10240,\"repeats\":4,\"trace\":false,\"control_meta\":0,\"ops\":10240,\"ok_ops\":10240,\"failed_ops\":0,\"first_err\":\"LV_OK\",\"first_reason\":\"NONE\",\"first_fail_index\":0,\"wall_ns\":55079762,\"rss_before_kb\":2932,\"rss_after_kb\":8496,\"peak_rss_kb\":17960,\"target_calls\":10240,\"target_effects\":10240,\"obs\":{\"alloc_calls\":0,\"alloc_bytes\":0,\"free_calls\":0,\"lock_calls\":225280,\"lock_acquire_ns\":2153765,\"lock_max_acquire_ns\":23874,\"clock_calls\":20480,\"syscalls\":0,\"fast_hooks\":0,\"slow_calls\":0,\"slow_ns\":0,\"slow_max_ns\":0,\"meta_events\":0,\"task_records\":0,\"admits\":10240,\"rejects\":0,\"trace_events\":0,\"trace_dropped\":0,\"trace_count\":0,\"trace_capacity\":64,\"zero_budget_violations\":24,\"match_budget_violations\":0,\"locked_wait_calls\":3},\"gate_stats\":{\"admitted\":10240,\"rejected\":0,\"finished\":10240,\"callbacks_invoked\":10240,\"slow_hook_calls\":0,\"fault_emit_failures\":0,\"in_flight\":0,\"reserved_units\":0}}\n"
+  },
+  {
+    "cmd": [
+      "strace",
+      "-c",
+      "-f",
+      "-o",
+      "/mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/perf/results/20261219-m8b-vm2/strace_gate_only_10N.txt",
+      "/var/tmp/lv-mps-m8b/v111/perf/m8_perf_bench_obs",
+      "--scenario",
+      "gate_only",
+      "--observe",
+      "--iters",
+      "10240",
+      "--batch-ops",
+      "20000"
+    ],
+    "elapsed_s": 0.196,
+    "rc": 0,
+    "stderr": "",
+    "stdout": "{\"tool\":\"m8_perf_bench\",\"scenario\":\"gate_only\",\"observer\":true,\"iters\":10240,\"repeats\":4,\"trace\":false,\"control_meta\":0,\"ops\":10240,\"ok_ops\":10240,\"failed_ops\":0,\"first_err\":\"LV_OK\",\"first_reason\":\"NONE\",\"first_fail_index\":0,\"wall_ns\":56371957,\"rss_before_kb\":2932,\"rss_after_kb\":8560,\"peak_rss_kb\":8488,\"target_calls\":10240,\"target_effects\":10240,\"obs\":{\"alloc_calls\":0,\"alloc_bytes\":0,\"free_calls\":0,\"lock_calls\":225280,\"lock_acquire_ns\":2532804,\"lock_max_acquire_ns\":165199,\"clock_calls\":20480,\"syscalls\":0,\"fast_hooks\":0,\"slow_calls\":0,\"slow_ns\":0,\"slow_max_ns\":0,\"meta_events\":0,\"task_records\":0,\"admits\":10240,\"rejects\":0,\"trace_events\":0,\"trace_dropped\":0,\"trace_count\":0,\"trace_capacity\":64,\"zero_budget_violations\":24,\"match_budget_violations\":0,\"locked_wait_calls\":8},\"gate_stats\":{\"admitted\":10240,\"rejected\":0,\"finished\":10240,\"callbacks_invoked\":10240,\"slow_hook_calls\":0,\"fault_emit_failures\":0,\"in_flight\":0,\"reserved_units\":0}}\n"
+  },
+  {
+    "cmd": [
+      "/var/tmp/lv-mps-m8b/v111/perf/m8_perf_bench_obs",
+      "--scenario",
+      "gate_auth",
+      "--observe",
+      "--iters",
+      "1024",
+      "--batch-ops",
+      "20000"
+    ],
+    "elapsed_s": 0.011,
+    "rc": 0,
+    "stderr": "",
+    "stdout": "{\"tool\":\"m8_perf_bench\",\"scenario\":\"gate_auth\",\"observer\":true,\"iters\":1024,\"repeats\":4,\"trace\":false,\"control_meta\":0,\"ops\":1024,\"ok_ops\":1024,\"failed_ops\":0,\"first_err\":\"LV_OK\",\"first_reason\":\"NONE\",\"first_fail_index\":0,\"wall_ns\":1317279,\"rss_before_kb\":2936,\"rss_after_kb\":13696,\"peak_rss_kb\":17960,\"target_calls\":1024,\"target_effects\":1024,\"obs\":{\"alloc_calls\":0,\"alloc_bytes\":0,\"free_calls\":0,\"lock_calls\":24576,\"lock_acquire_ns\":218136,\"lock_max_acquire_ns\":36,\"clock_calls\":2048,\"syscalls\":0,\"fast_hooks\":0,\"slow_calls\":0,\"slow_ns\":0,\"slow_max_ns\":0,\"meta_events\":0,\"task_records\":0,\"admits\":1024,\"rejects\":0,\"trace_events\":0,\"trace_dropped\":0,\"trace_count\":0,\"trace_capacity\":64,\"zero_budget_violations\":24,\"match_budget_violations\":0,\"locked_wait_calls\":0},\"gate_stats\":{\"admitted\":1024,\"rejected\":0,\"finished\":1024,\"callbacks_invoked\":1024,\"slow_hook_calls\":0,\"fault_emit_failures\":0,\"in_flight\":0,\"reserved_units\":0}}\n"
+  },
+  {
+    "cmd": [
+      "strace",
+      "-c",
+      "-f",
+      "-o",
+      "/mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/perf/results/20261219-m8b-vm2/strace_gate_auth_N.txt",
+      "/var/tmp/lv-mps-m8b/v111/perf/m8_perf_bench_obs",
+      "--scenario",
+      "gate_auth",
+      "--observe",
+      "--iters",
+      "1024",
+      "--batch-ops",
+      "20000"
+    ],
+    "elapsed_s": 0.039,
+    "rc": 0,
+    "stderr": "",
+    "stdout": "{\"tool\":\"m8_perf_bench\",\"scenario\":\"gate_auth\",\"observer\":true,\"iters\":1024,\"repeats\":4,\"trace\":false,\"control_meta\":0,\"ops\":1024,\"ok_ops\":1024,\"failed_ops\":0,\"first_err\":\"LV_OK\",\"first_reason\":\"NONE\",\"first_fail_index\":0,\"wall_ns\":1394609,\"rss_before_kb\":2988,\"rss_after_kb\":13752,\"peak_rss_kb\":13748,\"target_calls\":1024,\"target_effects\":1024,\"obs\":{\"alloc_calls\":0,\"alloc_bytes\":0,\"free_calls\":0,\"lock_calls\":24576,\"lock_acquire_ns\":259733,\"lock_max_acquire_ns\":42038,\"clock_calls\":2048,\"syscalls\":0,\"fast_hooks\":0,\"slow_calls\":0,\"slow_ns\":0,\"slow_max_ns\":0,\"meta_events\":0,\"task_records\":0,\"admits\":1024,\"rejects\":0,\"trace_events\":0,\"trace_dropped\":0,\"trace_count\":0,\"trace_capacity\":64,\"zero_budget_violations\":24,\"match_budget_violations\":0,\"locked_wait_calls\":1},\"gate_stats\":{\"admitted\":1024,\"rejected\":0,\"finished\":1024,\"callbacks_invoked\":1024,\"slow_hook_calls\":0,\"fault_emit_failures\":0,\"in_flight\":0,\"reserved_units\":0}}\n"
+  },
+  {
+    "cmd": [
+      "/var/tmp/lv-mps-m8b/v111/perf/m8_perf_bench_obs",
+      "--scenario",
+      "gate_auth",
+      "--observe",
+      "--iters",
+      "10240",
+      "--batch-ops",
+      "20000"
+    ],
+    "elapsed_s": 0.188,
+    "rc": 0,
+    "stderr": "",
+    "stdout": "{\"tool\":\"m8_perf_bench\",\"scenario\":\"gate_auth\",\"observer\":true,\"iters\":10240,\"repeats\":4,\"trace\":false,\"control_meta\":0,\"ops\":10240,\"ok_ops\":10240,\"failed_ops\":0,\"first_err\":\"LV_OK\",\"first_reason\":\"NONE\",\"first_fail_index\":0,\"wall_ns\":71654342,\"rss_before_kb\":2932,\"rss_after_kb\":13628,\"peak_rss_kb\":17960,\"target_calls\":10240,\"target_effects\":10240,\"obs\":{\"alloc_calls\":0,\"alloc_bytes\":0,\"free_calls\":0,\"lock_calls\":245760,\"lock_acquire_ns\":2508437,\"lock_max_acquire_ns\":17786,\"clock_calls\":20480,\"syscalls\":0,\"fast_hooks\":0,\"slow_calls\":0,\"slow_ns\":0,\"slow_max_ns\":0,\"meta_events\":0,\"task_records\":0,\"admits\":10240,\"rejects\":0,\"trace_events\":0,\"trace_dropped\":0,\"trace_count\":0,\"trace_capacity\":64,\"zero_budget_violations\":24,\"match_budget_violations\":0,\"locked_wait_calls\":4},\"gate_stats\":{\"admitted\":10240,\"rejected\":0,\"finished\":10240,\"callbacks_invoked\":10240,\"slow_hook_calls\":0,\"fault_emit_failures\":0,\"in_flight\":0,\"reserved_units\":0}}\n"
+  },
+  {
+    "cmd": [
+      "strace",
+      "-c",
+      "-f",
+      "-o",
+      "/mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/perf/results/20261219-m8b-vm2/strace_gate_auth_10N.txt",
+      "/var/tmp/lv-mps-m8b/v111/perf/m8_perf_bench_obs",
+      "--scenario",
+      "gate_auth",
+      "--observe",
+      "--iters",
+      "10240",
+      "--batch-ops",
+      "20000"
+    ],
+    "elapsed_s": 0.209,
+    "rc": 0,
+    "stderr": "",
+    "stdout": "{\"tool\":\"m8_perf_bench\",\"scenario\":\"gate_auth\",\"observer\":true,\"iters\":10240,\"repeats\":4,\"trace\":false,\"control_meta\":0,\"ops\":10240,\"ok_ops\":10240,\"failed_ops\":0,\"first_err\":\"LV_OK\",\"first_reason\":\"NONE\",\"first_fail_index\":0,\"wall_ns\":58017748,\"rss_before_kb\":2948,\"rss_after_kb\":13632,\"peak_rss_kb\":13564,\"target_calls\":10240,\"target_effects\":10240,\"obs\":{\"alloc_calls\":0,\"alloc_bytes\":0,\"free_calls\":0,\"lock_calls\":245760,\"lock_acquire_ns\":2658303,\"lock_max_acquire_ns\":259257,\"clock_calls\":20480,\"syscalls\":0,\"fast_hooks\":0,\"slow_calls\":0,\"slow_ns\":0,\"slow_max_ns\":0,\"meta_events\":0,\"task_records\":0,\"admits\":10240,\"rejects\":0,\"trace_events\":0,\"trace_dropped\":0,\"trace_count\":0,\"trace_capacity\":64,\"zero_budget_violations\":24,\"match_budget_violations\":0,\"locked_wait_calls\":3},\"gate_stats\":{\"admitted\":10240,\"rejected\":0,\"finished\":10240,\"callbacks_invoked\":10240,\"slow_hook_calls\":0,\"fault_emit_failures\":0,\"in_flight\":0,\"reserved_units\":0}}\n"
+  },
+  {
+    "cmd": [
+      "/var/tmp/lv-mps-m8b/v111/perf/m8_perf_bench_obs",
+      "--scenario",
+      "gate_type_auth",
+      "--observe",
+      "--iters",
+      "100",
+      "--trace",
+      "--control-meta",
+      "3"
+    ],
+    "elapsed_s": 0.006,
+    "rc": 0,
+    "stderr": "",
+    "stdout": "{\"tool\":\"m8_perf_bench\",\"scenario\":\"gate_type_auth\",\"observer\":true,\"iters\":100,\"repeats\":4,\"trace\":true,\"control_meta\":3,\"ops\":100,\"ok_ops\":100,\"failed_ops\":0,\"first_err\":\"LV_OK\",\"first_reason\":\"NONE\",\"first_fail_index\":0,\"wall_ns\":112690,\"rss_before_kb\":2996,\"rss_after_kb\":14208,\"peak_rss_kb\":17960,\"target_calls\":100,\"target_effects\":100,\"obs\":{\"alloc_calls\":0,\"alloc_bytes\":0,\"free_calls\":0,\"lock_calls\":2400,\"lock_acquire_ns\":20234,\"lock_max_acquire_ns\":42,\"clock_calls\":200,\"syscalls\":0,\"fast_hooks\":100,\"slow_calls\":0,\"slow_ns\":0,\"slow_max_ns\":0,\"meta_events\":3,\"task_records\":0,\"admits\":100,\"rejects\":0,\"trace_events\":100,\"trace_dropped\":36,\"trace_count\":64,\"trace_capacity\":64,\"zero_budget_violations\":56,\"match_budget_violations\":0,\"locked_wait_calls\":0},\"gate_stats\":{\"admitted\":100,\"rejected\":0,\"finished\":100,\"callbacks_invoked\":100,\"slow_hook_calls\":0,\"fault_emit_failures\":0,\"in_flight\":0,\"reserved_units\":0}}\n"
+  },
+  {
+    "cmd": [
+      "/var/tmp/lv-mps-m8b/v111/perf/m8_perf_bench_obs",
+      "--scenario",
+      "gate_type_auth",
+      "--observe",
+      "--iters",
+      "64",
+      "--control-meta",
+      "7"
+    ],
+    "elapsed_s": 0.005,
+    "rc": 0,
+    "stderr": "",
+    "stdout": "{\"tool\":\"m8_perf_bench\",\"scenario\":\"gate_type_auth\",\"observer\":true,\"iters\":64,\"repeats\":4,\"trace\":false,\"control_meta\":7,\"ops\":64,\"ok_ops\":64,\"failed_ops\":0,\"first_err\":\"LV_OK\",\"first_reason\":\"NONE\",\"first_fail_index\":0,\"wall_ns\":75011,\"rss_before_kb\":2996,\"rss_after_kb\":9864,\"peak_rss_kb\":17960,\"target_calls\":64,\"target_effects\":64,\"obs\":{\"alloc_calls\":0,\"alloc_bytes\":0,\"free_calls\":0,\"lock_calls\":1536,\"lock_acquire_ns\":13423,\"lock_max_acquire_ns\":113,\"clock_calls\":128,\"syscalls\":0,\"fast_hooks\":64,\"slow_calls\":0,\"slow_ns\":0,\"slow_max_ns\":0,\"meta_events\":7,\"task_records\":0,\"admits\":64,\"rejects\":0,\"trace_events\":0,\"trace_dropped\":0,\"trace_count\":0,\"trace_capacity\":64,\"zero_budget_violations\":56,\"match_budget_violations\":0,\"locked_wait_calls\":0},\"gate_stats\":{\"admitted\":64,\"rejected\":0,\"finished\":64,\"callbacks_invoked\":64,\"slow_hook_calls\":0,\"fault_emit_failures\":0,\"in_flight\":0,\"reserved_units\":0}}\n"
+  },
+  {
+    "cmd": [
+      "python3",
+      "/mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/perf/m8_static_reach.py",
+      "/var/tmp/lv-mps-m8b/v111/liblvmps_v111.a",
+      "--json",
+      "/mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/perf/results/20261219-m8b-vm2/static-reach.json"
+    ],
+    "elapsed_s": 1.257,
+    "rc": 0,
+    "stderr": "",
+    "stdout": ""
+  }
+]

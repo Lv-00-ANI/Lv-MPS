@@ -1,0 +1,38 @@
+# command: /var/tmp/m4v-dbg2/probes/M4-P07_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.02s
+--- stdout ---
+{"probe": "M4-P07", "case": "boot_non_strict", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P07", "case": "gate_type_checker_view_setup", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P07", "case": "setup_root_task_allowview_default_auth", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P07", "case": "grant_issued", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M4-P07", "case": "model_stats_readable", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M4-P07", "case": "provider_error_fail_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED calls=0 prov_calls=1 faults=0->2 detail=(null)"}
+{"probe": "M4-P07", "case": "provider_undecided_fail_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED calls=0 prov_calls=1 faults=2->3 detail=(null)"}
+{"probe": "M4-P07", "case": "provider_invalid_verdict_fail_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED calls=0 prov_calls=1 faults=3->5 detail=(null)"}
+{"probe": "M4-P07", "case": "provider_non_ok_legal_fail_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED calls=0 prov_calls=1 faults=5->7 detail=(null)"}
+{"probe": "M4-P07", "case": "provider_bad_policy_version_fail_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_CONSTRAINT_CHANGED calls=0 prov_calls=1 faults=7->8 detail=(null)"}
+{"probe": "M4-P07", "case": "provider_budget_exhausted_fail_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED calls=0 prov_calls=1 faults=8->9 detail=(null)"}
+{"probe": "M4-P07", "case": "provider_wait_not_allow", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED calls=0 prov_calls=1 faults=9->10 detail=(null)"}
+{"probe": "M4-P07", "case": "provider_failures_do_not_fall_back_to_kernel_default", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK explicit_default_decisions=0->0"}
+{"probe": "M4-P07", "case": "allow_provider_control_admits_once", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK calls=1 prov_calls=1 detail=(null)"}
+{"probe": "M4-P07", "case": "non_strict_slow_provider_bind_allowed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK path=2 detail=(null)"}
+{"probe": "M4-P07", "case": "non_strict_slow_provider_decision_runs", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK calls=1 prov_calls=1 faults=10->10 detail=(null)"}
+{"probe": "M4-P07", "case": "reject_user_provider_binds_kernel_component", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE detail=binding.user_manages_kernel"}
+{"probe": "M4-P07", "case": "reject_user_provider_claims_kernel_auth_id", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE detail=binding.user_replaces_kernel"}
+{"probe": "M4-P07", "case": "reject_domain_auth_plugin_self_binding", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE detail=binding.self_binding"}
+{"probe": "M4-P07", "case": "reject_domain_auth_plugin_without_owner_proof", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE detail=binding.authority"}
+{"probe": "M4-P07", "case": "domain_auth_plugin_with_owner_basis_bindable", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK auth=3 proof_len=4 detail=(null)"}
+{"probe": "M4-P07", "case": "kernel_component_explicit_default_bind_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK flags=2 detail=(null)"}
+{"probe": "M4-P07", "case": "user_cannot_unbind_kernel_component_binding", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE detail=binding.user_manages_kernel"}
+{"probe": "M4-P07", "case": "kernel_binding_still_active_after_user_unbind_attempt", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK flags=2 detail=(null)"}
+{"probe": "M4-P07", "case": "reject_kernel_path_user_scope_without_kernel_material", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE detail=binding.authority"}
+{"probe": "M4-P07", "case": "copy_kplug_dir_for_strict_hot", "status": "pass", "expected": 1, "checked": 1, "detail": "copied=0 dir=/var/tmp/m4v-plug-bv5Wdw"}
+{"probe": "M4-P07", "case": "boot_strict_hot_fixture", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P07", "case": "strict_hot_setup", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P07", "case": "strict_hot_rejects_slow_provider_binding", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_NOT_READY reason=SLOW_PATH_DISALLOWED detail=auth.provider_slow"}
+{"probe": "M4-P07", "case": "strict_hot_fast_provider_bind_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P07", "case": "strict_hot_fast_provider_admits_once", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK calls=1 prov_calls=1 detail=(null)"}
+{"probe": "M4-P07", "summary": true, "backend": "real-abi", "expected": 31, "checked": 31, "passes": 31, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

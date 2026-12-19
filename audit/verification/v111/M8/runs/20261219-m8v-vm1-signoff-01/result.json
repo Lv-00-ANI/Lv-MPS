@@ -1,0 +1,1247 @@
+{
+ "run_id": "20261219-m8v-vm1-signoff-01",
+ "backend": "real-abi",
+ "acceptance": true,
+ "dry": false,
+ "date_utc": "2026-12-19T05:29:47Z",
+ "git_head": "e1f1a39dc7b5057e27a200eda804ed88c39ea408",
+ "tree_hash": "bcb3b96f20d716dc",
+ "dirty": true,
+ "build_ok": true,
+ "artifact_sha256": {
+  "lib/v111/liblvmps_v111.a": "280ec15c190dbce93801cbc6a3dfa391b5a8c36c434ab20afd53e806632a2b1f",
+  "lib/v111/libcic.a": "360eb27c2f93d434a1879c14b5e085f2c88c43057dbb0387ba2a8bb18806aa83",
+  "lib/v111/kplug/kplug_base_checkers.so": "c020c2eb9a6ff441f98704deeddbd4250840af1fd2e8c8a0b5e62232f4357a7d",
+  "lib/v111/kplug/kplug_base_types.so": "5cc2495e8d4407c7953aa471d63a4800de531bf2321ae6c9321d996c8ae2edf8",
+  "lib/v111/kplug/kplug_boot_update.so": "427abb3fc3198406b32f45690e5713f83552422c6cabce4f35f834d237bbf03c",
+  "lib/v111/kplug/kplug_constraint.so": "91090dfffc21de6319cc145bd1584cc1c06d80f2bd7df8c8fa2132e373cf1030",
+  "lib/v111/kplug/kplug_control.so": "99bb44c80417972b0a3b9874c9fb9cbd80699e79c8da1813921f854e0152a144",
+  "lib/v111/kplug/kplug_decider_cic.so": "5d9850f6264582590eae0e1eb7b862a5383e347a7f8dbaac8c531781d961f69f",
+  "lib/v111/kplug/kplug_deps.so": "6ea1a30e4d2fe56516b2fe3a7707a48afc959c986d3e9b3b55eb614b06c80b53",
+  "lib/v111/kplug/kplug_kernel_auth.so": "e8b51e0cecaf9175945a5fbdfd27c5721c6778180f8807b728b08308fd312334",
+  "lib/v111/kplug/kplug_lifecycle.so": "06b6dbf2b76cf2e1940d66ccbd13f2a0def43bf8e4b9fbaa617ea56efaf440ec",
+  "lib/v111/kplug/kplug_meta_loader.so": "a0fb0d363692236a95a4dd861eb2f6527805a304e1bf168922238827845ce949",
+  "lib/v111/kplug/kplug_protocol_system.so": "3b51537e4d461f5aff1418b90ec83a2c5aea538dc2af3b6294554b7105bf5965",
+  "lib/v111/kplug/kplug_slots_handover.so": "57bd7458e15fe12c3ee519e88497cc2b91bfef73dffde79548371ea68a6684bf",
+  "lib/v111/kplug/kplug_type_system.so": "98abc94a32beda6e18c421086ef95a66ce397cea70a2d2f9fc9e50730d54c321"
+ },
+ "freeze": {
+  "provided": true,
+  "all_match": true,
+  "mismatches": [],
+  "checked": 15
+ },
+ "probes": [
+  {
+   "id": "M8-P01",
+   "name": "real OS isolation admission + parent /proc facts + helper syscall attempts",
+   "kind": "probe",
+   "backend": "c",
+   "raw": "raw/m8-p01.log",
+   "rc": 0,
+   "signal": null,
+   "timed_out": false,
+   "start_error": false,
+   "elapsed": 0.044,
+   "expected": 21,
+   "checked": 21,
+   "passes": 21,
+   "failures": 0,
+   "blocked": 0,
+   "count_formula_ok": true,
+   "verdict": "pass",
+   "reasons": [],
+   "binary_sha256": "6236fb4c6f9126d12b75c19692cc884352949dd6d189c1e616600fb732ca83b1",
+   "cases": [
+    {
+     "case": "P01.C00",
+     "probe": "M8-P01",
+     "ok": true,
+     "expected": "FIPS SHA-256(abc) vector matches",
+     "actual": "self_check",
+     "desc": "independent SHA-256 model self-check"
+    },
+    {
+     "case": "P01.S02",
+     "probe": "M8-P01",
+     "ok": true,
+     "expected": "artifact digest computed",
+     "actual": "helper=/var/tmp/lv-mps-m8v-signoff/bin/m8v_child",
+     "desc": "helper artifact exists and probe computed its SHA-256 independently"
+    },
+    {
+     "case": "P01.S03",
+     "probe": "M8-P01",
+     "ok": true,
+     "expected": "cgroup memory.max=536870912",
+     "actual": "cg=/sys/fs/cgroup/lvmps-m8v-p01-2003 value=536870912\n",
+     "desc": "probe-owned cgroup exists with probe-written memory.max=536870912 and pids.max=64"
+    },
+    {
+     "case": "P01.T01",
+     "probe": "M8-P01",
+     "ok": true,
+     "expected": "LV_OK, RUNNING, ADMIT, pid>1 and pid!=host",
+     "actual": "err=LV_OK detail=(null) state=2 pid=2004 form=4 os=0x17 ns=0x3c res=4 obs=0 decision=1",
+     "desc": "untrusted ISOLATED_WORKER with minimal OS perms + cgroup/rlimit/ns is ADMITTED and RUNNING with a real child pid"
+    },
+    {
+     "case": "P01.T02",
+     "probe": "M8-P01",
+     "ok": true,
+     "expected": "form=4, observed_only=0, ADMIT, inferred/lower-signature flags 0",
+     "actual": "form=4 observed_only=0 decision=1 lower_sig=0 inferred_mode=0 lang=0",
+     "desc": "RUNNING record reports isolation_form=ISOLATED_PROCESS, observed_only=0, admission ADMIT with no lower-layer signature verification"
+    },
+    {
+     "case": "P01.T03",
+     "probe": "M8-P01",
+     "ok": true,
+     "expected": "rec.evidence.len>0",
+     "actual": "evidence.len=200",
+     "desc": "record carries non-empty declaration/observation evidence (supporting, not authority)"
+    },
+    {
+     "case": "P01.T04",
+     "probe": "M8-P01",
+     "ok": true,
+     "expected": "/proc NoNewPrivs=1 and record bit set",
+     "actual": "status=1 rec_flags=0x17",
+     "desc": "applied NO_NEW_PRIVS matches parent-side /proc/<pid>/status NoNewPrivs:1"
+    },
+    {
+     "case": "P01.T05",
+     "probe": "M8-P01",
+     "ok": true,
+     "expected": "Seccomp=2, Seccomp_filters>=1, record SECCOMP bit set",
+     "actual": "Seccomp=2 Seccomp_filters=1 rec_flags=0x17",
+     "desc": "applied SECCOMP matches parent-side /proc/<pid>/status Seccomp:2 with Seccomp_filters>=1"
+    },
+    {
+     "case": "P01.T06",
+     "probe": "M8-P01",
+     "ok": true,
+     "expected": "DROP_CAPS bit, CapEff=CapPrm=CapInh=0",
+     "actual": "rec_flags=0x17 CapEff=0 CapPrm=0 CapInh=0 CapBnd=0",
+     "desc": "applied DROP_CAPS with keep mask 0 matches parent-side CapEff/CapPrm/CapInh == 0"
+    },
+    {
+     "case": "P01.T07",
+     "probe": "M8-P01",
+     "ok": true,
+     "expected": "Uid all 65534",
+     "actual": "Uid=65534\t65534\t65534\t65534",
+     "desc": "declared uid 65534 is actually enforced: parent-side /proc Uid real/effective/saved/fs all 65534"
+    },
+    {
+     "case": "P01.T08",
+     "probe": "M8-P01",
+     "ok": true,
+     "expected": "Gid all 65534",
+     "actual": "Gid=65534\t65534\t65534\t65534",
+     "desc": "declared gid 65534 is actually enforced: parent-side /proc Gid all 65534"
+    },
+    {
+     "case": "P01.T09",
+     "probe": "M8-P01",
+     "ok": true,
+     "expected": "4 namespaces differ and mask matches",
+     "actual": "rec_mask=0x3c obs_mask=0x3c net=4026531833/4026532228 ipc=4026532206/4026532227 uts=4026532219/4026532226 mnt=4026532218/4026532225",
+     "desc": "record.applied_namespace_mask equals the namespaces whose /proc/<pid>/ns inode actually differs from the parent"
+    },
+    {
+     "case": "P01.T10",
+     "probe": "M8-P01",
+     "ok": true,
+     "expected": "NOFILE 32/32; AS 536870912/536870912",
+     "actual": "observed AS soft=536870912 hard=536870912 (NOFILE check=1)",
+     "desc": "RLIMIT_NOFILE=32 and RLIMIT_AS=536870912 are actually enforced (parent-side /proc/<pid>/limits)"
+    },
+    {
+     "case": "P01.T11",
+     "probe": "M8-P01",
+     "ok": true,
+     "expected": "/proc cgroup path matches probe cgroup",
+     "actual": "cgroup=0::/lvmps-m8v-p01-2003\n expect=:/lvmps-m8v-p01-2003",
+     "desc": "the spawned child is actually a member of the probe-owned cgroup (/proc/<pid>/cgroup contains :<cgroup path>)"
+    },
+    {
+     "case": "P01.T12",
+     "probe": "M8-P01",
+     "ok": true,
+     "expected": "cgroup limits in force; applied_resource_entries=4; observed_only=0",
+     "actual": "pids.max=64\n applied_res=4 observed_only=0",
+     "desc": "probe-owned cgroup limits remain in force for the child (memory.max=536870912; pids.max=64) and record counts 4 enforced resource entries"
+    },
+    {
+     "case": "P01.T13",
+     "probe": "M8-P01",
+     "ok": true,
+     "expected": "socket_rc=-1 errno=EPERM",
+     "actual": "socket_rc=0 errno=0",
+     "desc": "helper under seccomp/no-network: socket(AF_INET) fails with EPERM (seccomp actually blocks a syscall)"
+    },
+    {
+     "case": "P01.T14",
+     "probe": "M8-P01",
+     "ok": true,
+     "expected": "setuid0 fails; open(/etc/shadow)=-1/EACCES; open(/etc/passwd)>=0",
+     "actual": "child output: child_pid=2004\nuid=65534 euid=65534 gid=65534 egid=65534\nsocket_rc=-1 errno=1\nsetuid0_rc=-1 errno=1\nopen_shadow_rc=-1 errno=13\nopen_passwd_rc=5 errno=0\nopen_ro_write_rc=5 errno=0\nchild_no_new_privs=1 errno=0\nrlimit_nofile=32 hard=32\nrlimit_as=536870912 hard=536870912\nREADY\n",
+     "desc": "helper after uid drop: setuid(0) fails (EPERM) and /etc/shadow open fails with EACCES, while /etc/passwd is readable"
+    },
+    {
+     "case": "P01.T15",
+     "probe": "M8-P01",
+     "ok": true,
+     "expected": "child_no_new_privs=1",
+     "actual": "value=5 errno=0",
+     "desc": "helper sees its own NoNewPrivs=1 (PR_GET_NO_NEW_PRIVS)"
+    },
+    {
+     "case": "P01.T16",
+     "probe": "M8-P01",
+     "ok": true,
+     "expected": "rlimit_nofile=32; rlimit_as=536870912",
+     "actual": "child output: child_pid=2004\nuid=65534 euid=65534 gid=65534 egid=65534\nsocket_rc=-1 errno=1\nsetuid0_rc=-1 errno=1\nopen_shadow_rc=-1 errno=13\nopen_passwd_rc=5 errno=0\nopen_ro_write_rc=5 errno=0\nchild_no_new_privs=1 errno=0\nrlimit_nofile=32 hard=32\nrlimit_as=536870912 hard=536870912\nREADY\n",
+     "desc": "helper sees rlimit_nofile=32 and rlimit_as=536870912 from getrlimit"
+    },
+    {
+     "case": "P01.T17",
+     "probe": "M8-P01",
+     "ok": true,
+     "expected": "child uid/euid/gid/egid=65534",
+     "actual": "child output: child_pid=2004\nuid=65534 euid=65534 gid=65534 egid=65534\nsocket_rc=-1 errno=1\nsetuid0_rc=-1 errno=1\nopen_shadow_rc=-1 errno=13\nopen_passwd_rc=5 errno=0\nopen_ro_",
+     "desc": "helper reports uid/euid/gid/egid all 65534 after drop"
+    },
+    {
+     "case": "P01.T18",
+     "probe": "M8-P01",
+     "ok": true,
+     "expected": "terminate LV_OK and pid not alive",
+     "actual": "err=LV_OK detail=(null) alive=0",
+     "desc": "host_terminate kills the isolated helper and the pid is gone"
+    }
+   ],
+   "observes": [
+    {
+     "observe": true,
+     "probe": "M8-P01",
+     "key": "P01.spawn_result",
+     "value": "err=LV_OK detail=(null) state=2 pid=2004 form=4 os=0x17 ns=0x3c res=4 obs=0 decision=1"
+    },
+    {
+     "observe": true,
+     "probe": "M8-P01",
+     "key": "P01.fd_count",
+     "value": "fd_count=5"
+    }
+   ]
+  },
+  {
+   "id": "M8-P02",
+   "name": "untrusted cannot bypass: refusal matrix + trust/isolation/mode axes",
+   "kind": "probe",
+   "backend": "c",
+   "raw": "raw/m8-p02.log",
+   "rc": 0,
+   "signal": null,
+   "timed_out": false,
+   "start_error": false,
+   "elapsed": 0.048,
+   "expected": 24,
+   "checked": 24,
+   "passes": 24,
+   "failures": 0,
+   "blocked": 0,
+   "count_formula_ok": true,
+   "verdict": "pass",
+   "reasons": [],
+   "binary_sha256": "abc53ef820c61c250a83fbb518d3a148f688c10ef3c6499582d4a88b20be6cf6",
+   "cases": [
+    {
+     "case": "P02.C00",
+     "probe": "M8-P02",
+     "ok": true,
+     "expected": "FIPS vector matches",
+     "actual": "self_check",
+     "desc": "independent SHA-256 model self-check"
+    },
+    {
+     "case": "P02.T01",
+     "probe": "M8-P02",
+     "ok": true,
+     "expected": "non-OK, out.state=REFUSED, running_children unchanged, no leaked m8v_child, detail matches",
+     "actual": "err=E_OUT_OF_SCOPE detail=host.isolation_required state=6 running 0->0 children 0->0",
+     "desc": "UNTRUSTED + SAME_PROCESS (WORKER) is refused with host.isolation_required; no RUNNING record and no child"
+    },
+    {
+     "case": "P02.T02",
+     "probe": "M8-P02",
+     "ok": true,
+     "expected": "non-OK, out.state=REFUSED, running_children unchanged, no leaked m8v_child, detail matches",
+     "actual": "err=E_OUT_OF_SCOPE detail=host.isolation_required state=6 running 0->0 children 0->0",
+     "desc": "UNTRUSTED + MANAGED_PROCESS (ISOLATED_WORKER) is refused; managed batch worker never counts as isolation"
+    },
+    {
+     "case": "P02.T03",
+     "probe": "M8-P02",
+     "ok": true,
+     "expected": "non-OK, out.state=REFUSED, running_children unchanged, no leaked m8v_child, detail matches",
+     "actual": "err=E_OUT_OF_SCOPE detail=host.isolation_required state=6 running 0->0 children 0->0",
+     "desc": "UNTRUSTED + UNRESTRICTED + SAME_PROCESS is still refused (mode is not trust or isolation); no silent downgrade"
+    },
+    {
+     "case": "P02.T04",
+     "probe": "M8-P02",
+     "ok": true,
+     "expected": "REFUSE, mask has ISOLATION_REQUIRED|MODE_TRUST_CONFLATION",
+     "actual": "err=LV_OK decision=2 mask=0x80200 detail=deploy.isolation_required",
+     "desc": "lvmps_deployment_check on UNTRUSTED+UNRESTRICTED+SAME_PROCESS returns REFUSE with ISOLATION_REQUIRED and MODE_TRUST_CONFLATION, lower signature never verified"
+    },
+    {
+     "case": "P02.T05",
+     "probe": "M8-P02",
+     "ok": true,
+     "expected": "READ_ONLY_ROOT bit + ns/mnt differs + open write -1/EROFS",
+     "actual": "state=2 flags=0xb mnt_inode 4026532218->4026532225 child_out=child_pid=2006\nuid=65534 euid=65534 gid=65534 egid=65534\nsocket_rc=6 errno=0\nsetuid0_rc=-1 errno=1\nopen_shadow_rc=-1 errno=13\nopen_passwd_rc=6 errno=0\nopen_ro_write_rc=-1 errno=30\nchild_no_new_privs=1 errno=0\nrlimit_nofile=48 hard=48\nrlimit_as=1844674407370955",
+     "desc": "declared READ_ONLY_ROOT RUNNING: record carries READ_ONLY_ROOT bit, /proc ns/mnt inode differs from parent, and the helper's write attempt fails EROFS (errno=30) — actual enforcement, not declaration"
+    },
+    {
+     "case": "P02.T06",
+     "probe": "M8-P02",
+     "ok": true,
+     "expected": "REFUSE(no RUNNING) or RUNNING with real differing ns/user inode",
+     "actual": "err=LV_OK detail=(null) state=2 mask=0x1 parent_ino=4026531837 child_ino=4026532225",
+     "desc": "USER namespace required: either truly applied (record USER bit + /proc ns/user inode differs) or REFUSE with no RUNNING record — never an unenforced claim"
+    },
+    {
+     "case": "P02.T07",
+     "probe": "M8-P02",
+     "ok": true,
+     "expected": "REFUSE(no RUNNING) or RUNNING with real differing ns/pid inode",
+     "actual": "err=LV_OK detail=(null) state=2 mask=0x2 parent_ino=4026532221 child_ino=4026532226",
+     "desc": "PID namespace required: either truly applied (record PID bit + /proc ns/pid inode differs) or REFUSE with no RUNNING record"
+    },
+    {
+     "case": "P02.T08",
+     "probe": "M8-P02",
+     "ok": true,
+     "expected": "REFUSE or truly-enforced Seccomp=2",
+     "actual": "err=E_OUT_OF_SCOPE detail=deploy.os_permissions state=6 Seccomp=0 rec_flags=0x3",
+     "desc": "unknown seccomp_profile_ref: REFUSE with no RUNNING record, or RUNNING only if /proc Seccomp==2 and record SECCOMP bit truly set"
+    },
+    {
+     "case": "P02.T09",
+     "probe": "M8-P02",
+     "ok": true,
+     "expected": "non-OK, out.state=REFUSED, running_children unchanged, no leaked m8v_child, detail matches",
+     "actual": "err=E_OUT_OF_SCOPE detail=deploy.observation_not_enforcement state=6 running 0->0 children 0->0",
+     "desc": "required cgroup resource entry with a non-existent cgroup path is not enforced -> REFUSED, no RUNNING record"
+    },
+    {
+     "case": "P02.T10",
+     "probe": "M8-P02",
+     "ok": true,
+     "expected": "non-OK, out.state=REFUSED, running_children unchanged, no leaked m8v_child, detail matches",
+     "actual": "err=E_OUT_OF_SCOPE detail=deploy.observation_not_enforcement state=6 running 0->0 children 0->0",
+     "desc": "required resource entry of kind OTHER cannot be enforced -> observed_only -> REFUSED, no RUNNING record"
+    },
+    {
+     "case": "P02.T11",
+     "probe": "M8-P02",
+     "ok": true,
+     "expected": "non-OK, out.state=REFUSED, running_children unchanged, no leaked m8v_child, detail matches",
+     "actual": "err=E_TYPE_MISMATCH detail=deploy.resource_entry state=6 running 0->0 children 0->0",
+     "desc": "UNTRUSTED ISOLATED_WORKER without any enforced resource entry is REFUSED (deploy resource_entry), no RUNNING"
+    },
+    {
+     "case": "P02.T12",
+     "probe": "M8-P02",
+     "ok": true,
+     "expected": "non-OK, out.state=REFUSED, running_children unchanged, no leaked m8v_child, detail matches",
+     "actual": "err=E_TYPE_MISMATCH detail=deploy.os_permissions state=6 running 0->0 children 0->0",
+     "desc": "UNTRUSTED ISOLATED_WORKER without os_permissions is REFUSED (deploy.os_permissions), no RUNNING"
+    },
+    {
+     "case": "P02.T13",
+     "probe": "M8-P02",
+     "ok": true,
+     "expected": "non-OK, out.state=REFUSED, running_children unchanged, no leaked m8v_child, detail matches",
+     "actual": "err=E_OUT_OF_SCOPE detail=deploy.os_permissions state=6 running 0->0 children 0->0",
+     "desc": "UNTRUSTED component missing DROP_CAPS in its minimal OS permissions is REFUSED, no RUNNING record"
+    },
+    {
+     "case": "P02.T14",
+     "probe": "M8-P02",
+     "ok": true,
+     "expected": "LV_OK + ADMIT; lower_layer_signature_verified=0",
+     "actual": "err=LV_OK decision=1 detail=(null)",
+     "desc": "control: a fully-enforced untrusted actual state (form ISOLATED, NNP+DROP_CAPS, 1 resource entry, no observed_only) is ADMITTED"
+    },
+    {
+     "case": "P02.T15",
+     "probe": "M8-P02",
+     "ok": true,
+     "expected": "REFUSE + OBSERVATION_ONLY",
+     "actual": "err=LV_OK decision=2 mask=0x2000 detail=deploy.observation_not_enforcement",
+     "desc": "deployment_check: observed_only=1 (declared/observed but not actually enforced) -> REFUSE with OBSERVATION_ONLY"
+    },
+    {
+     "case": "P02.T16",
+     "probe": "M8-P02",
+     "ok": true,
+     "expected": "REFUSE + OBSERVATION_ONLY",
+     "actual": "err=LV_OK decision=2 mask=0x2000",
+     "desc": "deployment_check: actual without VERIFIED flag -> REFUSE + OBSERVATION_ONLY (unverified actual is not enforcement)"
+    },
+    {
+     "case": "P02.T17",
+     "probe": "M8-P02",
+     "ok": true,
+     "expected": "REFUSE + OS_PERMISSIONS",
+     "actual": "err=LV_OK decision=2 mask=0x400",
+     "desc": "deployment_check: actual applied_os_flags missing required DROP_CAPS -> REFUSE + OS_PERMISSIONS"
+    },
+    {
+     "case": "P02.T18",
+     "probe": "M8-P02",
+     "ok": true,
+     "expected": "REFUSE + OBSERVATION_ONLY",
+     "actual": "err=LV_OK decision=2 mask=0x2000",
+     "desc": "deployment_check: flag claims NO_NEW_PRIVS but no_new_privs_enforced=0 -> REFUSE + OBSERVATION_ONLY"
+    },
+    {
+     "case": "P02.T19",
+     "probe": "M8-P02",
+     "ok": true,
+     "expected": "REFUSE + RESOURCE_NOT_ENFORCED",
+     "actual": "err=LV_OK decision=2 mask=0x1000",
+     "desc": "deployment_check: applied_resource_entries=0 -> REFUSE + RESOURCE_NOT_ENFORCED"
+    },
+    {
+     "case": "P02.T20",
+     "probe": "M8-P02",
+     "ok": true,
+     "expected": "REFUSE + ISOLATION_FORM",
+     "actual": "err=LV_OK decision=2 mask=0x100",
+     "desc": "deployment_check: actual form weaker than declared ISOLATED_PROCESS -> REFUSE + ISOLATION_FORM"
+    },
+    {
+     "case": "P02.T21",
+     "probe": "M8-P02",
+     "ok": true,
+     "expected": "REFUSE + TRUST_CLASS",
+     "actual": "err=LV_OK decision=2 mask=0x80",
+     "desc": "deployment_check: actual.trust_class mismatch vs declaration -> REFUSE + TRUST_CLASS"
+    },
+    {
+     "case": "P02.T22",
+     "probe": "M8-P02",
+     "ok": true,
+     "expected": "RUNNING trusted worker, ADMIT",
+     "actual": "err=LV_OK detail=(null) state=2 pid=2013",
+     "desc": "control: TRUSTED_HOST + SAME_PROCESS worker (/bin/sleep) is admitted RUNNING (isolation requirements apply to untrusted, not as a blanket ban)"
+    },
+    {
+     "case": "P02.T23",
+     "probe": "M8-P02",
+     "ok": true,
+     "expected": "0 m8v_child processes",
+     "actual": "leaked=0",
+     "desc": "after all refusal cases no m8v_child helper process remains (no leaked refused child)"
+    }
+   ],
+   "observes": []
+  },
+  {
+   "id": "M8-P03",
+   "name": "hotpath gate/type/auth latency, independent counts, slow/STRICT_HOT, N vs 10N",
+   "kind": "probe",
+   "backend": "c",
+   "raw": "raw/m8-p03.log",
+   "rc": 1,
+   "signal": null,
+   "timed_out": false,
+   "start_error": false,
+   "elapsed": 0.193,
+   "expected": 19,
+   "checked": 19,
+   "passes": 17,
+   "failures": 2,
+   "blocked": 0,
+   "count_formula_ok": true,
+   "verdict": "fail",
+   "reasons": [],
+   "binary_sha256": "915dee1c4c9a570b9b8f5adec4748202086b89faa67d7a2adba1cbf25fbfe656",
+   "cases": [
+    {
+     "case": "P03.C00",
+     "probe": "M8-P03",
+     "ok": true,
+     "expected": "FIPS vector matches",
+     "actual": "self_check",
+     "desc": "independent SHA-256 model self-check"
+    },
+    {
+     "case": "P03.C01",
+     "probe": "M8-P03",
+     "ok": true,
+     "expected": "all explicit calls counted",
+     "actual": "m8v_introspect_selftest",
+     "desc": "interposer self-test: explicit malloc/free/calloc/mutex/clock/time/gettimeofday are counted while armed"
+    },
+    {
+     "case": "P03.T01",
+     "probe": "M8-P03",
+     "ok": true,
+     "expected": "30/30 OK; target +30; slow=0",
+     "actual": "ok=30 bad=0 target=30 slow=0 admitted=30",
+     "desc": "real type/auth fixture warmup: 30 gate.invoke calls all return LV_OK/PERFORMED, target called 30 times, slow_hook_calls=0"
+    },
+    {
+     "case": "P03.T02",
+     "probe": "M8-P03",
+     "ok": true,
+     "expected": "0.5 < ticks/ns < 10",
+     "actual": "ticks_per_ns=2.4960",
+     "desc": "RDTSC calibration against CLOCK_MONOTONIC_RAW over 120 ms yields a sane TSC frequency (0.5..10 ticks/ns)"
+    },
+    {
+     "case": "P03.T03",
+     "probe": "M8-P03",
+     "ok": true,
+     "expected": "60/60 OK; admitted +60; rejected unchanged; in_flight=0",
+     "actual": "ok=60 bad=0 admitted_delta=60 rejected_delta=0 in_flight=0",
+     "desc": "real type/auth fixture latency (n=60, capped by fixture max_tickets=128): all return LV_OK/PERFORMED, target +60, admitted delta=60, rejected unchanged, in_flight=0"
+    },
+    {
+     "case": "P03.T04",
+     "probe": "M8-P03",
+     "ok": true,
+     "expected": "non-NULL gate",
+     "actual": "g_fast=0x71022733b080",
+     "desc": "second gate on the same real CellCore/handle table/fault log with a bounded 64-ticket table (refreshed every 60 ops) and an explicit FAST auth hook is created"
+    },
+    {
+     "case": "P03.T05",
+     "probe": "M8-P03",
+     "ok": true,
+     "expected": "1000/1000 OK; hook 1000; slow=0",
+     "actual": "ok=500 hook=500 slow=0",
+     "desc": "gate+explicit FAST auth hook warmup (P03_WARMUP=500): all invoke OK/PERFORMED, hook called once per invoke, slow_hook_calls=0"
+    },
+    {
+     "case": "P03.T06",
+     "probe": "M8-P03",
+     "ok": true,
+     "expected": "10000/10000 OK; target +10000; final gate admitted=40; rejected=0; in_flight=0",
+     "actual": "ok=10000 bad=0 target=10000 final_admitted=40 rejected=0 inflight=0",
+     "desc": "10000 per-op RDTSC samples of bounded-ticket gate+FAST hook (gate refreshed every 60 ops): all LV_OK/PERFORMED, target +10000, final-batch gate admitted=40, rejected=0, in_flight=0"
+    },
+    {
+     "case": "P03.T07",
+     "probe": "M8-P03",
+     "ok": true,
+     "expected": "malloc=calloc=realloc=free=aligned=0",
+     "actual": "malloc=0 calloc=0 realloc=0 free=0 aligned=0",
+     "desc": "steady-state gate.invoke (1000 ops, explicit FAST hook): zero heap allocations/reallocations/frees observed per op by the independent interposer"
+    },
+    {
+     "case": "P03.T08",
+     "probe": "M8-P03",
+     "ok": true,
+     "expected": "socket=connect=0",
+     "actual": "socket=0 connect=0",
+     "desc": "steady-state gate.invoke makes zero socket/connect calls (no cross-process/meta-domain request on the hot path), observed independently"
+    },
+    {
+     "case": "P03.T09",
+     "probe": "M8-P03",
+     "ok": false,
+     "expected": "mutex_lock=mutex_unlock=0",
+     "actual": "mutex_lock=10000 mutex_unlock=10000 lock_cycles=576202",
+     "desc": "steady-state gate.invoke makes zero pthread_mutex_lock/unlock calls (strict-hot supportability precondition: no potentially sleeping lock per operation)"
+    },
+    {
+     "case": "P03.T10",
+     "probe": "M8-P03",
+     "ok": false,
+     "expected": "clock_gettime=time=gettimeofday=0",
+     "actual": "clock_gettime=2000 time=0 gettimeofday=0",
+     "desc": "steady-state gate.invoke makes zero clock_gettime/time/gettimeofday calls (time-checking path examined; no per-op clock call)"
+    },
+    {
+     "case": "P03.T11",
+     "probe": "M8-P03",
+     "ok": true,
+     "expected": "64 OK; hook 64; slow_hook_calls=64; slow p50 >= 100000 ns",
+     "actual": "ok=64 hook=64 slow_calls=64 slow_p50_ok=1",
+     "desc": "non-strict gate with registered SLOW hook: 64 invokes succeed, slow hook called 64 times, gate.stats.slow_hook_calls=64, and slow-path p50 latency includes the 120us hook sleep (>=100us) — slow cost measured separately from fast"
+    },
+    {
+     "case": "P03.T12",
+     "probe": "M8-P03",
+     "ok": true,
+     "expected": "LV_E_NOT_READY, REASON_SLOW_PATH_DISALLOWED; zero hook/target calls",
+     "actual": "err=E_NOT_READY reason=SLOW_PATH_DISALLOWED detail=(null) hook_delta=0 slow_stats=0 admitted=0",
+     "desc": "STRICT_HOT gate with registered SLOW hook: invoke refused LV_E_NOT_READY / SLOW_PATH_DISALLOWED before any hook or target runs (hook calls 0, slow_hook_calls=0, admitted=0)"
+    },
+    {
+     "case": "P03.T13",
+     "probe": "M8-P03",
+     "ok": true,
+     "expected": "20/20 LV_OK",
+     "actual": "ok=20",
+     "desc": "STRICT_HOT gate with only a FAST hook: 20 invokes succeed (strict-hot does not blanket-refuse legitimate fast hooks)"
+    },
+    {
+     "case": "P03.T14",
+     "probe": "M8-P03",
+     "ok": true,
+     "expected": "LV_E_OUT_OF_SCOPE + SLOW_PATH_DISALLOWED",
+     "actual": "err=E_OUT_OF_SCOPE reason=SLOW_PATH_DISALLOWED detail=M1/M2 type check hook only hosts fast checkers",
+     "desc": "type system refuses registering a SLOW-path checker: LV_E_OUT_OF_SCOPE with SLOW_PATH_DISALLOWED reason/detail token"
+    },
+    {
+     "case": "P03.T15",
+     "probe": "M8-P03",
+     "ok": true,
+     "expected": "all OK; admits=N,10N; meta=task=0; socket=connect=0",
+     "actual": "ok 2500/25000; admits 2500/25000; meta 0/0; task 0/0; socket 0/0; connect 0/0",
+     "desc": "N=2500 and 10N=25000 real gate.invoke calls with fixed topology/V: all succeed; observer-fed admits exactly N and 10N; meta_events and task_records stay 0 at both N and 10N; no socket/connect during either batch"
+    },
+    {
+     "case": "P03.T16",
+     "probe": "M8-P03",
+     "ok": true,
+     "expected": "meta=1 task=1 slow_calls=1 slow_ns=12345",
+     "actual": "meta=1 task=1 slow=1 slow_ns=12345",
+     "desc": "boundary/meta control: one explicit meta note, one task-record note and one slow note give non-zero meta_events=1, task_records=1, slow_calls=1, slow_ns=12345 (counters respond; zero above is not an empty no-op)"
+    },
+    {
+     "case": "P03.T17",
+     "probe": "M8-P03",
+     "ok": true,
+     "expected": "100/100 both modes; target +200; rejected=0; in_flight=0",
+     "actual": "ok_disabled=100 ok_enabled=100 target_delta=200 rejected=0 inflight=0",
+     "desc": "diagnostics do not change decisions: 100 identical invokes give 100/100 LV_OK with flags=0 and 100/100 with COUNTERS|TRACE; 200 target callbacks executed, final gate rejected=0 and in_flight=0"
+    }
+   ],
+   "observes": [
+    {
+     "observe": true,
+     "probe": "M8-P03",
+     "key": "P03.fixture",
+     "value": "booted real gate + type system + kernel default auth + CIC; fixture gate max_tickets=128"
+    },
+    {
+     "observe": true,
+     "probe": "M8-P03",
+     "key": "P03.real_fixture_latency",
+     "value": "path=real_type_auth_hooks n=60 warmup=30 p50_ns=2592.9 p95_ns=2810.5 max_ns=20134.1 ticks_per_ns=2.4960 (small sample; p99.9 not meaningful)"
+    },
+    {
+     "observe": true,
+     "probe": "M8-P03",
+     "key": "P03.real_fixture_counts",
+     "value": "ops=30 malloc=0 calloc=0 realloc=0 free=0 mutex_lock=420 mutex_unlock=420 clock_gettime=60 time=0 gettimeofday=0 socket=0 connect=0"
+    },
+    {
+     "observe": true,
+     "probe": "M8-P03",
+     "key": "P03.gate_fast_latency",
+     "value": "path=gate_explicit_fast_auth_hook_bounded_ticket64 n=10000 warmup=500 p50_ns=506.8 p95_ns=841.3 p99_ns=978.4 p99.9_ns=2897.0 max_ns=150740.3 ticks_per_ns=2.4960"
+    },
+    {
+     "observe": true,
+     "probe": "M8-P03",
+     "key": "P03.fastpath_counts",
+     "value": "ops=1000 malloc=0 calloc=0 realloc=0 free=0 aligned=0 mutex_lock=10000 mutex_unlock=10000 lock_cycles=576202 clock_gettime=2000 time=0 gettimeofday=0 socket=0 connect=0"
+    },
+    {
+     "observe": true,
+     "probe": "M8-P03",
+     "key": "P03.slow_hook_latency",
+     "value": "n=64 sleep_us=120 p50_ns=237047.4 p95_ns=257483.6 max_ns=352274.7"
+    },
+    {
+     "observe": true,
+     "probe": "M8-P03",
+     "key": "P03.peak_rss",
+     "value": "ru_maxrss_kb=18648"
+    }
+   ],
+   "clean_latency_raw": "raw/m8-p03-clean-latency.log",
+   "clean_latency_rc": 0,
+   "clean_latency_observes": [
+    "{\"observe\":true,\"key\":\"P03.clean_latency\",\"value\":\"path=gate+explicit_fast_auth_hook n=10000 ok=10000 bad=0 warmup=500 p50_ns=909.9 p95_ns=1028.0 p99_ns=1181.5 p99.9_ns=30012.6 max_ns=273859.4 ticks_per_ns=2.4960 no_interposer=1\"}"
+   ]
+  },
+  {
+   "id": "M8-P04",
+   "name": "observability internal diag: default off, zero-alloc, counters, bounded trace, budget, disable",
+   "kind": "probe",
+   "backend": "c",
+   "raw": "raw/m8-p04.log",
+   "rc": 0,
+   "signal": null,
+   "timed_out": false,
+   "start_error": false,
+   "elapsed": 0.002,
+   "expected": 14,
+   "checked": 14,
+   "passes": 14,
+   "failures": 0,
+   "blocked": 0,
+   "count_formula_ok": true,
+   "verdict": "pass",
+   "reasons": [],
+   "binary_sha256": "131cd54ab131b3ece86a8d587c07c2b96365f3d3b7bf19b7cf917f49bf661edf",
+   "cases": [
+    {
+     "case": "P04.C00",
+     "probe": "M8-P04",
+     "ok": true,
+     "expected": "FIPS vector matches",
+     "actual": "self_check",
+     "desc": "independent SHA-256 model self-check"
+    },
+    {
+     "case": "P04.C01",
+     "probe": "M8-P04",
+     "ok": true,
+     "expected": "all explicit calls counted",
+     "actual": "m8v_introspect_selftest",
+     "desc": "interposer self-test: explicit malloc/free/calloc/mutex/clock/time/gettimeofday are counted while armed (instrumentation effective)"
+    },
+    {
+     "case": "P04.T01",
+     "probe": "M8-P04",
+     "ok": true,
+     "expected": "LV_OK; flags=0; counter/trace disabled",
+     "actual": "err=LV_OK flags=0",
+     "desc": "default configure(0) leaves flags=0, counters disabled, trace disabled"
+    },
+    {
+     "case": "P04.T02",
+     "probe": "M8-P04",
+     "ok": true,
+     "expected": "all snapshot counters zero",
+     "actual": "admits=0 meta=0 alloc=0 trace_events=0 trace_count=0",
+     "desc": "with flags=0, 100 rounds of every note + trace record nothing (counters and trace all zero)"
+    },
+    {
+     "case": "P04.T03",
+     "probe": "M8-P04",
+     "ok": true,
+     "expected": "zero observed allocations/locks/clock calls",
+     "actual": "malloc=0 calloc=0 realloc=0 free=0 lock=0 unlock=0 clock=0",
+     "desc": "disabled note/trace/snapshot/budget calls make no malloc/calloc/realloc/free, no mutex lock/unlock and no clock_gettime call (1000 rounds)"
+    },
+    {
+     "case": "P04.T04",
+     "probe": "M8-P04",
+     "ok": true,
+     "expected": "exact counter values as noted",
+     "actual": "admits=3 rejects=2 fast=5 slow=2 slow_ns=400 max=300 meta=7 task=2 alloc=1 bytes=128 sys=1 lock=2 clock=3",
+     "desc": "enabled COUNTERS: admits=3 rejects=2 fast_hooks=5 slow_calls=2 slow_ns=400 slow_max=300 meta=7 task_records=2 alloc_calls=1 alloc_bytes=128 syscalls=1 locks=2 clocks=3"
+    },
+    {
+     "case": "P04.T05",
+     "probe": "M8-P04",
+     "ok": true,
+     "expected": "trace_count=0",
+     "actual": "trace_count=0 trace_events=0",
+     "desc": "with only COUNTERS enabled (not TRACE), a trace call records no event and trace_count stays 0"
+    },
+    {
+     "case": "P04.T06",
+     "probe": "M8-P04",
+     "ok": true,
+     "expected": "64 retained, >=36 dropped, newest=99 oldest=36",
+     "actual": "count=64 dropped=36 first_value=36 last_value=99",
+     "desc": "trace ring is bounded to LVMPS_PERF_TRACE_CAP=64: after 100 events trace_count=64, trace_dropped>=36, newest retained value=99, oldest retained value=36"
+    },
+    {
+     "case": "P04.T07",
+     "probe": "M8-P04",
+     "ok": true,
+     "expected": "zero observed alloc/lock/clock calls",
+     "actual": "malloc=0 calloc=0 free=0 lock=0 unlock=0 clock=0",
+     "desc": "500 snapshot calls with counters+trace enabled perform zero heap alloc/free, zero mutex lock/unlock and zero clock_gettime calls"
+    },
+    {
+     "case": "P04.T08",
+     "probe": "M8-P04",
+     "ok": true,
+     "expected": "violations include ALLOC_CALLS|ALLOC_BYTES|SYSCALLS|META_EVENTS only",
+     "actual": "err=LV_OK violations=0x27",
+     "desc": "budget_check: alloc calls (1 > 0), alloc bytes (64 > 32), syscalls (2 > 1), meta events (6 > 5) set the corresponding violation bits; unbounded dimensions do not"
+    },
+    {
+     "case": "P04.T09",
+     "probe": "M8-P04",
+     "ok": true,
+     "expected": "counters/events unchanged by budget_check",
+     "actual": "admits=0 meta=6",
+     "desc": "budget_check does not mutate counters or trace (snapshot before/after identical counters; check is pure observation)"
+    },
+    {
+     "case": "P04.T10",
+     "probe": "M8-P04",
+     "ok": true,
+     "expected": "violations=0",
+     "actual": "err=LV_OK violations=0",
+     "desc": "with all-budget dimensions UNBOUNDED, lvmps_perf_check reports zero violations for the same counters"
+    },
+    {
+     "case": "P04.T11",
+     "probe": "M8-P04",
+     "ok": true,
+     "expected": "flags=0; counters/trace unchanged",
+     "actual": "err=LV_OK flags=0 trace 0->0",
+     "desc": "after configure(0): flags=0 and 100 more note/trace rounds leave all counters/trace identical (disable is effective)"
+    },
+    {
+     "case": "P04.T12",
+     "probe": "M8-P04",
+     "ok": true,
+     "expected": "zero observed alloc/lock/clock calls",
+     "actual": "malloc=0 lock=0 clock=0",
+     "desc": "while disabled, 100 more note rounds perform zero observed allocations/locks/clock_gettime calls"
+    }
+   ],
+   "observes": []
+  },
+  {
+   "id": "M8-P05",
+   "name": "real multiprocess control vs isolated worker slice (MPS-12/51)",
+   "kind": "probe",
+   "backend": "c",
+   "raw": "raw/m8-p05.log",
+   "rc": 0,
+   "signal": null,
+   "timed_out": false,
+   "start_error": false,
+   "elapsed": 0.302,
+   "expected": 11,
+   "checked": 11,
+   "passes": 11,
+   "failures": 0,
+   "blocked": 0,
+   "count_formula_ok": true,
+   "verdict": "pass",
+   "reasons": [],
+   "binary_sha256": "d3034f46790e4c9a96b85c4f0ec86ee00b33d204cb6676577ec5d4e93da1d289",
+   "cases": [
+    {
+     "case": "P05.C00",
+     "probe": "M8-P05",
+     "ok": true,
+     "expected": "FIPS vector matches",
+     "actual": "self_check",
+     "desc": "independent SHA-256 model self-check"
+    },
+    {
+     "case": "P05.T01",
+     "probe": "M8-P05",
+     "ok": true,
+     "expected": "LV_OK + gen>0",
+     "actual": "err=LV_OK gen=1 detail=(null)",
+     "desc": "host allocates a unique non-zero control generation for the initial control process"
+    },
+    {
+     "case": "P05.T02",
+     "probe": "M8-P05",
+     "ok": true,
+     "expected": "RUNNING control pid>1, generation==allocated",
+     "actual": "err=LV_OK detail=(null) state=2 pid=2035 gen=1",
+     "desc": "real control process RUNNING as trusted /bin/sleep with allocated control generation"
+    },
+    {
+     "case": "P05.T03",
+     "probe": "M8-P05",
+     "ok": true,
+     "expected": "RUNNING worker; ADMIT; ISOLATED; pid != control pid != host pid",
+     "actual": "err=LV_OK detail=(null) state=2 wpid=2036 cpid=2035 hostpid=2034 form=4",
+     "desc": "real untrusted isolated worker RUNNING with ADMIT, real isolation, and a pid distinct from control and host"
+    },
+    {
+     "case": "P05.T04",
+     "probe": "M8-P05",
+     "ok": true,
+     "expected": "control Uid real=0; worker Uid=65534; worker NoNewPrivs=1",
+     "actual": "control/worker principal separation",
+     "desc": "control and worker run as distinct OS principals: /proc/<cpid> Uid real=0 while /proc/<wpid> Uid all=65534 and NoNewPrivs=1"
+    },
+    {
+     "case": "P05.T05",
+     "probe": "M8-P05",
+     "ok": true,
+     "expected": "control_running=1, control pid match, running_children>=2",
+     "actual": "running=1 cpid=2035 ctrl_pid=2035 children=2",
+     "desc": "host status reports control_running=1, control_process.pid==control pid, running_children>=2 (control + worker)"
+    },
+    {
+     "case": "P05.T06",
+     "probe": "M8-P05",
+     "ok": true,
+     "expected": "control dead, worker alive RUNNING, control_running=0",
+     "actual": "term=LV_OK cpid_alive=0 wpid_alive=1 control_running=0 get=LV_OK worker_state=2",
+     "desc": "killing the control process (SIGKILL) leaves the isolated worker alive and RUNNING with the same pid; status control_running=0; the worker's identity is unchanged"
+    },
+    {
+     "case": "P05.T07",
+     "probe": "M8-P05",
+     "ok": true,
+     "expected": "1 m8v_child",
+     "actual": "count=1",
+     "desc": "exactly one m8v_child worker process exists after control death (no duplicate/restarted worker)"
+    },
+    {
+     "case": "P05.T08",
+     "probe": "M8-P05",
+     "ok": true,
+     "expected": "new control pid != old; generation > old; worker alive/RUNNING unchanged; restarts>=1; old_control_isolated=1",
+     "actual": "err=LV_OK detail=(null) cpid2=2045 gen2=2 oldgen=1 wpid_alive=1 restarts=1 isolated=1",
+     "desc": "restart_control after the kill spawns a new control pid with a strictly greater generation; worker pid is unchanged and still alive/RUNNING; control_restarts>=1; old_control_isolated=1"
+    },
+    {
+     "case": "P05.T09",
+     "probe": "M8-P05",
+     "ok": true,
+     "expected": "kernel_bindings_changed=0",
+     "actual": "kernel_bindings_changed=0",
+     "desc": "restarting control does not change kernel bindings (control record kernel_bindings_changed=0)"
+    },
+    {
+     "case": "P05.T10",
+     "probe": "M8-P05",
+     "ok": true,
+     "expected": "1 worker, same pid alive",
+     "actual": "count=1 wpid_alive=1",
+     "desc": "still exactly one m8v_child worker after control restart (no worker duplicate/restart)"
+    }
+   ],
+   "observes": []
+  },
+  {
+   "id": "M8-P06",
+   "name": "static reachability / syscall delta audit / independence / applicability honesty",
+   "kind": "probe",
+   "backend": "py",
+   "raw": "raw/m8-p06.log",
+   "rc": 1,
+   "signal": null,
+   "timed_out": false,
+   "start_error": false,
+   "elapsed": 0.802,
+   "expected": 10,
+   "checked": 10,
+   "passes": 9,
+   "failures": 1,
+   "blocked": 0,
+   "count_formula_ok": true,
+   "verdict": "fail",
+   "reasons": [],
+   "binary_sha256": null,
+   "cases": [
+    {
+     "case": "P06.S01",
+     "probe": "M8-P06",
+     "ok": true,
+     "expected": "no unexpected includes; perf_internal.h exactly 2; no forbidden refs",
+     "actual": "bad_includes=[] allowed_perf=2 forbidden=[]",
+     "desc": "probe sources include only public lvmps headers, local probe headers, m1 independent fixture headers (P03) and the explicitly-labelled internal perf diagnostic header (P03/P04 only); no unit-test/implementation internal headers"
+    },
+    {
+     "case": "P06.S02",
+     "probe": "M8-P06",
+     "ok": true,
+     "expected": "oracles present; U9 + honesty keys present",
+     "actual": "missing_oracles=[] dep_len=2472 plan_len=8920",
+     "desc": "acceptance plan/oracles/dependency registry exist; dependency registry records U9 budget undeclared and WSL/target-HW limits; runner declares no MPS/gate closure and MPS-17 budget undeclared"
+    },
+    {
+     "case": "P06.S03",
+     "probe": "M8-P06",
+     "ok": true,
+     "expected": "all 7 probe ids registered",
+     "actual": "missing=[]",
+     "desc": "probes.conf registers M8-P01..P07 with kinds/sources/timeouts and no placeholder entries"
+    },
+    {
+     "case": "P06.S04",
+     "probe": "M8-P06",
+     "ok": true,
+     "expected": "entries defined; closure non-empty",
+     "actual": "objects=7 symbols=19 missing=[]",
+     "desc": "static reachability: object-level BFS from lvmps_gate_invoke/admit/finish resolves a non-empty closure in the private-build archive; indirect hook->evaluate/target targets are recorded as static-unknown"
+    },
+    {
+     "case": "P06.S05",
+     "probe": "M8-P06",
+     "ok": false,
+     "expected": "0 forbidden reachable symbols (else strict-hot NOT supportable; MPS-17 not passed)",
+     "actual": "forbidden=['clock_gettime', 'pthread_mutex_lock', 'pthread_mutex_unlock']",
+     "desc": "static strict-hot precondition: no forbidden symbol (heap allocator, mutex/cond/sem wait, syscall/clock/file/socket/dlopen) is reachable from gate.invoke/admit/finish; else record that strict hot path is not statically supportable"
+    },
+    {
+     "case": "P06.S06",
+     "probe": "M8-P06",
+     "ok": true,
+     "expected": "report exists and discloses caveat",
+     "actual": "hits=['pthread_mutex_lock', 'clock_gettime', 'malloc', 'strict', 'budget', '预算'] report_len=16387",
+     "desc": "m8-perf implementation report exists and discloses the hot-path caveat/strictness/budget boundary (mentions at least one of lock/clock/malloc/strict/budget)"
+    },
+    {
+     "case": "P06.S07",
+     "probe": "M8-P06",
+     "ok": true,
+     "expected": "valid totals; ops runs rc=0; non-negative deltas (up to -5 noise)",
+     "actual": "totals=238/238/238 d2000=0 d18000=0 rcs=0/0/0",
+     "desc": "strace -f -c totals obtained for ops=0,2000,20000 runs of the independent P03 binary with the real gate/type/auth fixture; deltas reported as evidence"
+    },
+    {
+     "case": "P06.S08",
+     "probe": "M8-P06",
+     "ok": true,
+     "expected": "|delta2000| <= 2 syscalls (per-op 0)",
+     "actual": "delta2000=0",
+     "desc": "steady-state gate.invoke makes zero kernel syscalls per operation: (syscalls(2000)-syscalls(0))/2000 == 0 (tolerance 2 total syscalls for noise)"
+    },
+    {
+     "case": "P06.S09",
+     "probe": "M8-P06",
+     "ok": true,
+     "expected": "|delta18000| <= 2",
+     "actual": "delta18000=0 per_op=0.000000",
+     "desc": "N vs 10N: additional 18000 gate.invoke calls add zero kernel syscalls (syscalls(20000)-syscalls(2000) <= 2), i.e. no per-op clock/socket/meta syscall hidden in the hot path"
+    },
+    {
+     "case": "P06.S10",
+     "probe": "M8-P06",
+     "ok": true,
+     "expected": "legacy not counted",
+     "actual": "ok",
+     "desc": "no old 309/legacy/implementation expected tables are read or counted: runner declares legacy_309_counted=false and probe scripts never open tests/v111/unit or old expected files"
+    }
+   ],
+   "observes": [
+    {
+     "observe": true,
+     "probe": "M8-P06",
+     "key": "P06.entry_objects",
+     "value": "7"
+    },
+    {
+     "observe": true,
+     "probe": "M8-P06",
+     "key": "P06.reachable_symbols",
+     "value": "19"
+    },
+    {
+     "observe": true,
+     "probe": "M8-P06",
+     "key": "P06.forbidden_reachable",
+     "value": "clock_gettime@clock.o,pthread_mutex_lock@cell_core.o;fault_log.o,pthread_mutex_unlock@cell_core.o;fault_log.o"
+    },
+    {
+     "observe": true,
+     "probe": "M8-P06",
+     "key": "P06.static_note",
+     "value": "object-level BFS over-approximates within each object; indirect hook->evaluate/target targets are statically unknown and require dynamic observation"
+    },
+    {
+     "observe": true,
+     "probe": "M8-P06",
+     "key": "P06.m8perf_static_claim_consistent",
+     "value": "see report; independent forbidden keys: clock_gettime,pthread_mutex_lock,pthread_mutex_unlock"
+    },
+    {
+     "observe": true,
+     "probe": "M8-P06",
+     "key": "P06.strace_totals",
+     "value": "ops0=238 ops2000=238 ops20000=238 delta2000=0 delta18000=0 per_op=0.000000"
+    },
+    {
+     "observe": true,
+     "probe": "M8-P06",
+     "key": "P06.strace_rc",
+     "value": "0/0/0"
+    }
+   ]
+  },
+  {
+   "id": "M8-P07",
+   "name": "runner verdict / count formula / false-pass self-test",
+   "kind": "probe",
+   "backend": "py",
+   "raw": "raw/m8-p07.log",
+   "rc": 0,
+   "signal": null,
+   "timed_out": false,
+   "start_error": false,
+   "elapsed": 0.203,
+   "expected": 14,
+   "checked": 14,
+   "passes": 14,
+   "failures": 0,
+   "blocked": 0,
+   "count_formula_ok": true,
+   "verdict": "pass",
+   "reasons": [],
+   "binary_sha256": null,
+   "cases": [
+    {
+     "case": "P07.T01",
+     "probe": "M8-P07",
+     "ok": true,
+     "expected": "verdict as specified",
+     "actual": "pass",
+     "desc": "passing probe (expected=5 checked=5 passes=5 failures=0 blocked=0, rc=0) -> pass"
+    },
+    {
+     "case": "P07.T02",
+     "probe": "M8-P07",
+     "ok": true,
+     "expected": "verdict as specified",
+     "actual": "fail",
+     "desc": "timed out probe -> fail (timeouts are never successful rejection or pass)"
+    },
+    {
+     "case": "P07.T03",
+     "probe": "M8-P07",
+     "ok": true,
+     "expected": "verdict as specified",
+     "actual": "fail",
+     "desc": "signal-killed probe -> fail"
+    },
+    {
+     "case": "P07.T04",
+     "probe": "M8-P07",
+     "ok": true,
+     "expected": "verdict as specified",
+     "actual": "fail",
+     "desc": "start error -> fail"
+    },
+    {
+     "case": "P07.T05",
+     "probe": "M8-P07",
+     "ok": true,
+     "expected": "verdict as specified",
+     "actual": "fail",
+     "desc": "zero criteria (expected=0 checked=0) -> fail, not vacuous pass"
+    },
+    {
+     "case": "P07.T06",
+     "probe": "M8-P07",
+     "ok": true,
+     "expected": "verdict as specified",
+     "actual": "fail",
+     "desc": "expected>0 but checked=0 -> fail"
+    },
+    {
+     "case": "P07.T07",
+     "probe": "M8-P07",
+     "ok": true,
+     "expected": "verdict as specified",
+     "actual": "fail",
+     "desc": "count formula broken (checked != passes+failures) -> fail"
+    },
+    {
+     "case": "P07.T08",
+     "probe": "M8-P07",
+     "ok": true,
+     "expected": "verdict as specified",
+     "actual": "fail",
+     "desc": "expected != checked+blocked -> fail"
+    },
+    {
+     "case": "P07.T09",
+     "probe": "M8-P07",
+     "ok": true,
+     "expected": "verdict as specified",
+     "actual": "fail",
+     "desc": "any failure -> fail even if probe summary claimed pass"
+    },
+    {
+     "case": "P07.T10",
+     "probe": "M8-P07",
+     "ok": true,
+     "expected": "verdict as specified",
+     "actual": "blocked",
+     "desc": "blocked>0 with claimed pass -> blocked (never pass)"
+    },
+    {
+     "case": "P07.T11",
+     "probe": "M8-P07",
+     "ok": true,
+     "expected": "verdict as specified",
+     "actual": "fail",
+     "desc": "pass verdict with nonzero rc -> fail"
+    },
+    {
+     "case": "P07.T12",
+     "probe": "M8-P07",
+     "ok": true,
+     "expected": "verdict as specified",
+     "actual": "fail/error",
+     "desc": "missing summary JSONL -> error -> fail (no implicit pass)"
+    },
+    {
+     "case": "P07.T13",
+     "probe": "M8-P07",
+     "ok": true,
+     "expected": "verdict as specified",
+     "actual": "blocked",
+     "desc": "blocked probe (blocked=2 checked=3 expected=5 failures=0, rc=1) stays blocked, never pass"
+    },
+    {
+     "case": "P07.T14",
+     "probe": "M8-P07",
+     "ok": true,
+     "expected": "verdict as specified",
+     "actual": "blocked",
+     "desc": "blocked probe with claimed pass verdict and rc=0 still blocked"
+    }
+   ],
+   "observes": []
+  }
+ ],
+ "eu": {
+  "EU1 real OS isolation admission and actual enforcement (O1)": "pass",
+  "EU2 untrusted cannot bypass / no silent downgrade / mode-trust axes (O1/O3)": "pass",
+  "EU3 hot-path runtime cost observation (alloc/syscall/lock/clock/latency) (O2)": "fail",
+  "EU4 N/10N meta-domain increment and boundary control (MPS-02/17)": "fail",
+  "EU5 slow path cost / strict-hot / type service slow checker (O2.6)": "fail",
+  "EU6 observability zero-alloc/disableable/bounded/no decision change (O2.5)": "fail",
+  "EU7 static reachability and applicability honesty (O2.3/O2.7)": "fail",
+  "EU8 real multiprocess control vs isolated worker slice (O3.2)": "pass",
+  "EU9 evidence/dependencies/runner self-test/independence (MPS-18 slice)": "fail"
+ },
+ "mps_slice": {
+  "MPS-02 meta system does not carry per-task business decisions (M8 slice)": "fail",
+  "MPS-07 revocation semantics (M8 slice: real isolation as resource-entry fence evidence only)": "pass",
+  "MPS-12 control process separable from instances (M8 slice)": "pass",
+  "MPS-17 high-frequency mechanism path has checkable upper bound (observations only; budget undeclared)": "observations_only (budget undeclared: U9; not pass)",
+  "MPS-48 meta-process rebuild and recovery binding (not covered in M8; M6c P06 blocked)": "not_executed",
+  "MPS-51 restricted/unrestricted modes and explicit grants (M8 slice: trust/isolation axes)": "pass"
+ },
+ "mps_raw_gate": {
+  "MPS-02 meta system does not carry per-task business decisions (M8 slice)": "fail",
+  "MPS-07 revocation semantics (M8 slice: real isolation as resource-entry fence evidence only)": "pass",
+  "MPS-12 control process separable from instances (M8 slice)": "pass",
+  "MPS-17 high-frequency mechanism path has checkable upper bound (observations only; budget undeclared)": "fail",
+  "MPS-48 meta-process rebuild and recovery binding (not covered in M8; M6c P06 blocked)": "not_executed",
+  "MPS-51 restricted/unrestricted modes and explicit grants (M8 slice: trust/isolation axes)": "pass"
+ },
+ "exit_criteria": {
+  "all_pass": false,
+  "all_executed": true,
+  "budget_declared": false,
+  "mps17_pass": false,
+  "closes_any_mps_or_gate": false,
+  "legacy_309_counted": false
+ }
+}

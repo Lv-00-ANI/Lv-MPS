@@ -1,0 +1,55 @@
+===== reproducibility: second independent build dir =====
+date_start=2026-12-18T12:42:20+08:00
+B1=/var/tmp/lv-mps-audit-env-PYRezd B2=/var/tmp/lv-mps-audit-env-6AzCFq
+CMD: make -j8 BUILD=/var/tmp/lv-mps-audit-env-6AzCFq lib-only
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/bridge/bridge.c -o /var/tmp/lv-mps-audit-env-6AzCFq/bridge/bridge.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -I/usr/include/python3.10 -I/usr/include/python3.10 -c src/bridge/python_bridge.c -o /var/tmp/lv-mps-audit-env-6AzCFq/bridge/python_bridge.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -I/usr/include/python3.10 -I/usr/include/python3.10 -c src/bridge/python_value.c -o /var/tmp/lv-mps-audit-env-6AzCFq/bridge/python_value.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/kernel/arena.c -o /var/tmp/lv-mps-audit-env-6AzCFq/kernel/arena.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/kernel/constraint.c -o /var/tmp/lv-mps-audit-env-6AzCFq/kernel/constraint.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/kernel/effect.c -o /var/tmp/lv-mps-audit-env-6AzCFq/kernel/effect.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/kernel/errors.c -o /var/tmp/lv-mps-audit-env-6AzCFq/kernel/errors.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/kernel/handle.c -o /var/tmp/lv-mps-audit-env-6AzCFq/kernel/handle.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/kernel/journal.c -o /var/tmp/lv-mps-audit-env-6AzCFq/kernel/journal.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/kernel/pool.c -o /var/tmp/lv-mps-audit-env-6AzCFq/kernel/pool.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/kernel/registry.c -o /var/tmp/lv-mps-audit-env-6AzCFq/kernel/registry.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/kernel/report.c -o /var/tmp/lv-mps-audit-env-6AzCFq/kernel/report.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/kernel/store.c -o /var/tmp/lv-mps-audit-env-6AzCFq/kernel/store.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/kernel/store_fs.c -o /var/tmp/lv-mps-audit-env-6AzCFq/kernel/store_fs.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/kernel/sync.c -o /var/tmp/lv-mps-audit-env-6AzCFq/kernel/sync.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/manifest/parse.c -o /var/tmp/lv-mps-audit-env-6AzCFq/manifest/parse.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/manifest/schema.c -o /var/tmp/lv-mps-audit-env-6AzCFq/manifest/schema.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/meta/blocks.c -o /var/tmp/lv-mps-audit-env-6AzCFq/meta/blocks.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/meta/boot.c -o /var/tmp/lv-mps-audit-env-6AzCFq/meta/boot.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/meta/handover.c -o /var/tmp/lv-mps-audit-env-6AzCFq/meta/handover.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/meta/slots.c -o /var/tmp/lv-mps-audit-env-6AzCFq/meta/slots.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/plugin/host.c -o /var/tmp/lv-mps-audit-env-6AzCFq/plugin/host.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/runtime/cell.c -o /var/tmp/lv-mps-audit-env-6AzCFq/runtime/cell.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/runtime/loader.c -o /var/tmp/lv-mps-audit-env-6AzCFq/runtime/loader.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/runtime/outbox.c -o /var/tmp/lv-mps-audit-env-6AzCFq/runtime/outbox.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/runtime/protocol.c -o /var/tmp/lv-mps-audit-env-6AzCFq/runtime/protocol.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/runtime/recover.c -o /var/tmp/lv-mps-audit-env-6AzCFq/runtime/recover.o
+ar rcs /var/tmp/lv-mps-audit-env-6AzCFq/liblvmps.a /var/tmp/lv-mps-audit-env-6AzCFq/bridge/bridge.o /var/tmp/lv-mps-audit-env-6AzCFq/bridge/python_bridge.o /var/tmp/lv-mps-audit-env-6AzCFq/bridge/python_value.o /var/tmp/lv-mps-audit-env-6AzCFq/kernel/arena.o /var/tmp/lv-mps-audit-env-6AzCFq/kernel/constraint.o /var/tmp/lv-mps-audit-env-6AzCFq/kernel/effect.o /var/tmp/lv-mps-audit-env-6AzCFq/kernel/errors.o /var/tmp/lv-mps-audit-env-6AzCFq/kernel/handle.o /var/tmp/lv-mps-audit-env-6AzCFq/kernel/journal.o /var/tmp/lv-mps-audit-env-6AzCFq/kernel/pool.o /var/tmp/lv-mps-audit-env-6AzCFq/kernel/registry.o /var/tmp/lv-mps-audit-env-6AzCFq/kernel/report.o /var/tmp/lv-mps-audit-env-6AzCFq/kernel/store.o /var/tmp/lv-mps-audit-env-6AzCFq/kernel/store_fs.o /var/tmp/lv-mps-audit-env-6AzCFq/kernel/sync.o /var/tmp/lv-mps-audit-env-6AzCFq/manifest/parse.o /var/tmp/lv-mps-audit-env-6AzCFq/manifest/schema.o /var/tmp/lv-mps-audit-env-6AzCFq/meta/blocks.o /var/tmp/lv-mps-audit-env-6AzCFq/meta/boot.o /var/tmp/lv-mps-audit-env-6AzCFq/meta/handover.o /var/tmp/lv-mps-audit-env-6AzCFq/meta/slots.o /var/tmp/lv-mps-audit-env-6AzCFq/plugin/host.o /var/tmp/lv-mps-audit-env-6AzCFq/runtime/cell.o /var/tmp/lv-mps-audit-env-6AzCFq/runtime/loader.o /var/tmp/lv-mps-audit-env-6AzCFq/runtime/outbox.o /var/tmp/lv-mps-audit-env-6AzCFq/runtime/protocol.o /var/tmp/lv-mps-audit-env-6AzCFq/runtime/recover.o
+[ok] /var/tmp/lv-mps-audit-env-6AzCFq/liblvmps.a
+BUILD2_EXIT=0 elapsed_s=14
+--- sha256 comparison (B1 vs B2) ---
+liblvmps.a B1=6b531f6b514102371ac1bc4972aa12789e094a4245e6e39cccb2888e0014fb88 B2=6b531f6b514102371ac1bc4972aa12789e094a4245e6e39cccb2888e0014fb88 MATCH=yes
+ledger.so MISSING (B1=yes B2=no)
+run_ledger MISSING (B1=yes B2=no)
+--- object-level comparison ---
+B1 objects=27 B2 objects=27
+aggregate_object_hash B1=bd86e5bf7bb9feefdcd1ab3c95487539773006c1edbd08d9da9d291a82829a00 B2=bd86e5bf7bb9feefdcd1ab3c95487539773006c1edbd08d9da9d291a82829a00 MATCH=yes
+--- lib archive member hash ---
+concatenated_member_hash B1=523dc31bd8179bafa702394b714a830945e5e393d8158d3ef98dcb7045bb3dee B2=523dc31bd8179bafa702394b714a830945e5e393d8158d3ef98dcb7045bb3dee MATCH=yes
+--- macro time/path scan in src ---
+no __DATE__/__TIME__/__TIMESTAMP__ in src
+--- post-build git status ---
+?? audit/implementation/v111-env-baseline-build.log
+?? audit/implementation/v111-env-baseline-cic.log
+?? audit/implementation/v111-env-baseline-demo.log
+?? audit/implementation/v111-env-baseline-meta.log
+?? audit/implementation/v111-env-baseline-repro.log
+?? audit/implementation/v111-env-baseline-test.log
+--- source fingerprint compare ---
+fingerprint_sha256_after=08ead88023bea9eb92d7147f63706c4b565373e001a73a6c80b9b81078374570
+SOURCE_FINGERPRINT_UNCHANGED=yes

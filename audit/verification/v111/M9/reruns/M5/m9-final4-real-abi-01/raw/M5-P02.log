@@ -1,0 +1,57 @@
+# command: /var/tmp/lv-mps-m9-m5/bin/m5_p02_views_refresh
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.00s
+--- stdout ---
+{"probe": "M5-P02", "case": "view.empty_cell_no_failure", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 st=1 dst=1 de=0"}
+{"probe": "M5-P02", "case": "view.announce_p1", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail="}
+{"probe": "M5-P02", "case": "view.declared_not_refreshed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 de=1 dr=0 dc=0 ds=3 cs=3"}
+{"probe": "M5-P02", "case": "view.refresh_only_desired", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 round=1 dc=1 ds=2 ep=0 cc=0 cs=3"}
+{"probe": "M5-P02", "case": "view.desired_entry_fields", "status": "pass", "expected": 1, "checked": 1, "detail": "found=1 rid=1 bg=1 round=1 gen=1"}
+{"probe": "M5-P02", "case": "publish.epoch_switch", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 pub=1 old=0 new=1 st=2 ra=0 detail="}
+{"probe": "M5-P02", "case": "publish.committed_frozen_epoch1", "status": "pass", "expected": 1, "checked": 1, "detail": "ep=1 cc=1 cs=2"}
+{"probe": "M5-P02", "case": "publish.committed_entry", "status": "pass", "expected": 1, "checked": 1, "detail": "cfound=1 kind=2 epoch=1"}
+{"probe": "M5-P02", "case": "publish.noop_same_round", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 pub=0 ep=1 st=2"}
+{"probe": "M5-P02", "case": "freeze.desired_new_binding", "status": "pass", "expected": 1, "checked": 1, "detail": "dfound=1 rid_changed=1 bg=1->2 pgen=2"}
+{"probe": "M5-P02", "case": "freeze.committed_unchanged_before_publish", "status": "pass", "expected": 1, "checked": 1, "detail": "cfound=1 epoch=1 pgen=1 rid_same=1"}
+{"probe": "M5-P02", "case": "actual_refs.desired_not_yet_actual", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 count=0 (desired-only provider must not be in actual refs)"}
+{"probe": "M5-P02", "case": "publish.epoch2_retires_old_provider", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 pub=1 ep=2 ra=1 dropped=0 detail="}
+{"probe": "M5-P02", "case": "retiring.old_generation_preserved", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 cnt=1 kind=3 st=7 ep=1 pgen=1 rid_same=1"}
+{"probe": "M5-P02", "case": "actual_refs.old_provider_includes_retiring", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 cnt=1 placement=3 pgen=1"}
+{"probe": "M5-P02", "case": "actual_refs.new_provider_committed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 cnt=1 placement=2"}
+{"probe": "M5-P02", "case": "actual_refs.zero_generation_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 reason=24 detail=deps.args"}
+{"probe": "M5-P02", "case": "retiring.release_requires_cleanup_verified", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 reason=1 detail=deps.cleanup_unverified"}
+{"probe": "M5-P02", "case": "retiring.release_wrong_binding_gen_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=10 detail=deps.resolution_unknown"}
+{"probe": "M5-P02", "case": "retiring.rejected_release_keeps_entry", "status": "pass", "expected": 1, "checked": 1, "detail": "retiring_count=1"}
+{"probe": "M5-P02", "case": "retiring.release_verified_succeeds", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 retiring=0 detail="}
+{"probe": "M5-P02", "case": "retiring.release_twice_resolution_unknown", "status": "pass", "expected": 1, "checked": 1, "detail": "err=10 reason=17 detail=deps.resolution_unknown"}
+{"probe": "M5-P02", "case": "epoch.parent_publish_does_not_set_child", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 child_ep=0 child_cc=0 child_cs=3 child_ds=2"}
+{"probe": "M5-P02", "case": "epoch.child_own_publish", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 child_ep=1"}
+{"probe": "M5-P02", "case": "epoch.parent_change_never_overwrites_child_committed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 cf=1 prov_p5=1 epoch=2"}
+{"probe": "M5-P02", "case": "refresh.dedup_counts", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 recv=2 uniq=1 collapsed=1 round=6 detail="}
+{"probe": "M5-P02", "case": "refresh.closure_waiters_included_unrelated_excluded", "status": "pass", "expected": 1, "checked": 1, "detail": "affected_count=2 returned=2 hasD1=1 hasD2=1 hasE1=0"}
+{"probe": "M5-P02", "case": "refresh.unaffected_cell_kept", "status": "pass", "expected": 1, "checked": 1, "detail": "round=5 expected=5 rid_same=1 bg_same=1"}
+{"probe": "M5-P02", "case": "refresh.replacement_advances_binding", "status": "pass", "expected": 1, "checked": 1, "detail": "found=1 pgen=2"}
+{"probe": "M5-P02", "case": "refresh.short_affected_not_error", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 count=2 returned=1 detail="}
+{"probe": "M5-P02", "case": "refresh.short_buffer_still_applied_all", "status": "pass", "expected": 1, "checked": 1, "detail": "found=1 pgen=3"}
+{"probe": "M5-P02", "case": "refresh.empty_changes_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 reason=24 detail=deps.args"}
+{"probe": "M5-P02", "case": "retiring.d1_epoch2_published", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 ep=2 ra=1"}
+{"probe": "M5-P02", "case": "retiring.d3_baseline_published", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 ep=1"}
+{"probe": "M5-P02", "case": "refresh.actual_ref_retiring_seed_pulls_exiting_consumer", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 count=2 hasD1=1 hasD3=0 detail="}
+{"probe": "M5-P02", "case": "refresh.retiring_seed_leaves_other_consumer_untouched", "status": "pass", "expected": 1, "checked": 1, "detail": "round=8->8 rid_same=1 bg_same=1"}
+{"probe": "M5-P02", "case": "refresh.no_match_round_zero", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 count=0 round=0"}
+{"probe": "M5-P02", "case": "proxy.announce_visible_broker", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 gen=1 detail="}
+{"probe": "M5-P02", "case": "proxy.initial_resolutions_satisfied", "status": "pass", "expected": 1, "checked": 1, "detail": "f=1/1/1 states=2/2/2"}
+{"probe": "M5-P02", "case": "proxy.switch_backend_keeps_provider_gen", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 pgen=1 bgen=2 detail="}
+{"probe": "M5-P02", "case": "proxy.non_sensitive_keeps_binding_across_backend_switch", "status": "pass", "expected": 1, "checked": 1, "detail": "state=2 rid_same=1 bg_same=1 backend_gen=2"}
+{"probe": "M5-P02", "case": "proxy.identity_sensitive_gets_new_binding", "status": "pass", "expected": 1, "checked": 1, "detail": "state=2 rid_changed=1 bg=1->2 bgen=2"}
+{"probe": "M5-P02", "case": "proxy.pinned_backend_conflict_after_switch", "status": "pass", "expected": 1, "checked": 1, "detail": "f=1 state=4 detail=deps.backend_pin_conflict"}
+{"probe": "M5-P02", "case": "proxy.committed_frozen_old_backend", "status": "pass", "expected": 1, "checked": 1, "detail": "cf=1 bgen=1"}
+{"probe": "M5-P02", "case": "proxy.publish_keeps_resolution_updates_backend", "status": "pass", "expected": 1, "checked": 1, "detail": "cf=1 epoch=2 rid_same=1 bg_same=1"}
+{"probe": "M5-P02", "case": "cycle.chain_reported", "status": "pass", "expected": 1, "checked": 1, "detail": "ds=6 clen=2 src=1 cells=1,2 edges=11,12"}
+{"probe": "M5-P02", "case": "cycle.edge_state_cycle_static_detail", "status": "pass", "expected": 1, "checked": 1, "detail": "found=1 state=6 detail=deps.cycle"}
+{"probe": "M5-P02", "case": "cycle.stable_on_repeat_refresh", "status": "pass", "expected": 1, "checked": 1, "detail": "ds=6 dc=1 clen=2"}
+{"probe": "M5-P02", "case": "cycle.break_withdraw", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail="}
+{"probe": "M5-P02", "case": "cycle.breaks_when_independent_provider_ready", "status": "pass", "expected": 1, "checked": 1, "detail": "ds=2 state=2 found=1"}
+{"probe": "M5-P02", "summary": true, "backend": "real-abi", "expected": 50, "checked": 50, "passes": 50, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

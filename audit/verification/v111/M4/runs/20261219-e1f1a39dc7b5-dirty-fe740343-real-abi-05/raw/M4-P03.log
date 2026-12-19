@@ -1,0 +1,48 @@
+# command: /var/tmp/lv-mps-m4v-signoff2/probes/M4-P03_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.76s
+--- stdout ---
+{"probe": "M4-P03", "case": "boot_resolve_ops", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P03", "case": "setup_cells_targets_clock", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P03", "case": "P_installed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P03", "case": "grant_with_response_deadline_issued", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK rdl=8764149981117 detail=(null)"}
+{"probe": "M4-P03", "case": "grant_get_exposes_response_deadline", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK rdl=8764149981117 want=8764149981117 detail=(null)"}
+{"probe": "M4-P03", "case": "t1_B_bound", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P03", "case": "before_revoke_allowed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=LEGAL"}
+{"probe": "M4-P03", "case": "revoke_unauthorized_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OWNER_MISMATCH detail=auth.revoke_unauthorized"}
+{"probe": "M4-P03", "case": "revoke_invalid_args_or_cas_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_INTERNAL reason=INTERNAL detail=auth.args"}
+{"probe": "M4-P03", "case": "revoke_cas_mismatch_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_CONSTRAINT_CHANGED reason=VERSION_MISMATCH detail=auth.version_changed"}
+{"probe": "M4-P03", "case": "revoke_authorized_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P03", "case": "revoked_pinned_grant_denied", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=PROBLEM reason=AUTH_DENIED detail=auth.grant_revoked"}
+{"probe": "M4-P03", "case": "grant_get_revoked_reports_grant_revoked", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE detail=auth.grant_revoked flags=2"}
+{"probe": "M4-P03", "case": "revoked_predecessor_cannot_be_superseded", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE detail=auth.grant_revoked"}
+{"probe": "M4-P03", "case": "expiring_grant_issued", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK exp=8704750376640 detail=(null)"}
+{"probe": "M4-P03", "case": "t2_B_bound", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P03", "case": "expiry_before_boundary_allowed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=LEGAL reason=NONE detail=(null)"}
+{"probe": "M4-P03", "case": "expiry_after_boundary_denied", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=PROBLEM reason=AUTH_DENIED detail=auth.grant_expired"}
+{"probe": "M4-P03", "case": "grant_get_expired_reports_grant_expired", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_LEASE_EXPIRED reason=LEASE_EXPIRED detail=auth.grant_expired"}
+{"probe": "M4-P03", "case": "expiry_cross_boot_generation_denied", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_LEASE_EXPIRED verdict=PROBLEM reason=AUTH_DENIED detail=auth.grant_expired"}
+{"probe": "M4-P03", "case": "gold_issued", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P03", "case": "t3_B_bound", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P03", "case": "supersede_creates_new_version_same_grant_id", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK id=4/4 ver=1/2 detail=(null)"}
+{"probe": "M4-P03", "case": "old_version_get_reports_grant_stale", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_CONSTRAINT_CHANGED reason=VERSION_MISMATCH detail=auth.grant_stale flags=4"}
+{"probe": "M4-P03", "case": "old_pinned_version_denied_after_supersede", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=PROBLEM reason=AUTH_DENIED status=LV_OK detail=auth.grant_stale"}
+{"probe": "M4-P03", "case": "rebind_to_superseding_version_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P03", "case": "new_version_allows_after_supersede", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=LEGAL reason=NONE detail=(null)"}
+{"probe": "M4-P03", "case": "policy_install_v1_generation", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK gen=1 detail=(null)"}
+{"probe": "M4-P03", "case": "policy_install_same_version_same_hash_idempotent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK gen=1 detail=(null)"}
+{"probe": "M4-P03", "case": "policy_install_same_version_diff_hash_conflict", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH reason=VERSION_MISMATCH detail=auth.policy_conflict"}
+{"probe": "M4-P03", "case": "t4_grant_issued", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P03", "case": "t4_B_bound_under_policy1", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK pv=1 plv=5 detail=(null)"}
+{"probe": "M4-P03", "case": "plan_get_matches_bound_plan", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK plv=5 pv=1 detail=(null)"}
+{"probe": "M4-P03", "case": "decide_allowed_under_policy1", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=LEGAL reason=NONE"}
+{"probe": "M4-P03", "case": "policy_install_v2_advances_generation", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK gen=2 detail=(null)"}
+{"probe": "M4-P03", "case": "old_B_stale_after_policy_install", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=UNDECIDABLE status=E_CONSTRAINT_CHANGED reason=CONSTRAINT_CHANGED detail=auth.version_changed"}
+{"probe": "M4-P03", "case": "plan_compile_redecides_under_new_policy", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK plv=5->6 pv=2 detail=(null)"}
+{"probe": "M4-P03", "case": "task_get_binding_after_plan_compile", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK pv=2 plv=6 detail=(null)"}
+{"probe": "M4-P03", "case": "decide_allowed_after_plan_compile_policy2", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=LEGAL status=LV_OK reason=NONE detail=(null)"}
+{"probe": "M4-P03", "case": "policy_install_decrease_refused", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_CONSTRAINT_CHANGED reason=VERSION_MISMATCH detail=auth.version_changed"}
+{"probe": "M4-P03", "case": "plan_get_missing_plan_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_NOT_READY reason=NOT_READY detail=auth.plan_missing"}
+{"probe": "M4-P03", "summary": true, "backend": "real-abi", "expected": 41, "checked": 41, "passes": 41, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

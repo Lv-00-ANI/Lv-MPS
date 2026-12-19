@@ -1,0 +1,12 @@
+# command: /var/tmp/lv-mps-m5v/bin/m5_p09_noisolate
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.00s
+--- stdout ---
+{"probe": "M5-P09", "case": "noiso.configure_without_isolate_hook", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail="}
+{"probe": "M5-P09", "case": "noiso.template", "status": "pass", "expected": 1, "checked": 1, "detail": "in-bound template"}
+{"probe": "M5-P09", "case": "noiso.items", "status": "pass", "expected": 1, "checked": 1, "detail": "selected 1, unselected 2, shared-write 3"}
+{"probe": "M5-P09", "case": "noiso.independence_isolate_unavailable_failed", "status": "pass", "expected": 1, "checked": 1, "detail": "re=30 phase=7 verdict=3 complete=0 calls1=0 cat=3 basis=revocation.basis_isolate_unavailable"}
+{"probe": "M5-P09", "case": "noiso.shared_write_isolate_unavailable_failed", "status": "pass", "expected": 1, "checked": 1, "detail": "re=30 phase=7 verdict=3 complete=0 calls3=0 cat=3 basis=revocation.basis_isolate_unavailable"}
+{"probe": "M5-P09", "summary": true, "backend": "real-abi", "expected": 5, "checked": 5, "passes": 5, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

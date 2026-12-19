@@ -1,0 +1,7 @@
+# command: /var/tmp/lv-mps-m8v/bin/m8v_p03_clean latency
+# rc=1 signal=None timed_out=False start_error=False elapsed=0.14s
+--- stdout ---
+{"observe":true,"key":"P03.clean_latency","value":"n=20000 ok=0 bad=20000 warmup=1000 p50_ns=800.9 p95_ns=943.1 p99_ns=1782.0 p99.9_ns=11068.4 max_ns=97196.0 ticks_per_ns=2.4960 no_interposer=1"}
+
+--- stderr ---
+

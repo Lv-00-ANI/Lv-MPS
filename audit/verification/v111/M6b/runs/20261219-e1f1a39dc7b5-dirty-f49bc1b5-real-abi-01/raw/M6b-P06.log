@@ -1,0 +1,52 @@
+# command: /var/tmp/lv-mps-m6bv-dry/probes/M6b-P06_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=25.37s
+--- stdout ---
+{"probe": "M6b-P06", "case": "snapshot.ready", "status": "pass", "expected": 1, "checked": 1, "detail": "exported gen=22 hash=7977966998510535380 len=16902"}
+{"probe": "M6b-P06", "case": "precond.open", "status": "pass", "expected": 1, "checked": 1, "detail": "recovery open"}
+{"probe": "M6b-P06", "case": "precond.control_not_newer", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=30(E_NOT_READY) reason=23(NOT_READY) detail=recovery.writers_not_isolated; want err=30 reason=23 detail=recovery.writers_not_isolated"}
+{"probe": "M6b-P06", "case": "precond.control_not_newer.state", "status": "pass", "expected": 1, "checked": 1, "detail": "state=3"}
+{"probe": "M6b-P06", "case": "precond.isolation_missing", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=30(E_NOT_READY) reason=23(NOT_READY) detail=recovery.writers_not_isolated; want err=30 reason=23 detail=recovery.writers_not_isolated"}
+{"probe": "M6b-P06", "case": "precond.no_side_effect", "status": "pass", "expected": 1, "checked": 1, "detail": "journal before=0 after=0"}
+{"probe": "M6b-P06", "case": "history.unknown_anchor", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=11(E_TYPE_MISMATCH) reason=5(VERSION_MISMATCH) detail=recovery.history; want err=11 reason=5 detail=recovery.history"}
+{"probe": "M6b-P06", "case": "history.unknown_anchor.state", "status": "pass", "expected": 1, "checked": 1, "detail": "state=3"}
+{"probe": "M6b-P06", "case": "history.previous_not_ancestor", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=11(E_TYPE_MISMATCH) reason=5(VERSION_MISMATCH) detail=recovery.history; want err=11 reason=5 detail=recovery.history"}
+{"probe": "M6b-P06", "case": "history.previous_not_ancestor.state", "status": "pass", "expected": 1, "checked": 1, "detail": "state=3"}
+{"probe": "M6b-P06", "case": "precond.structure_unchanged", "status": "pass", "expected": 1, "checked": 1, "detail": "head before/after"}
+{"probe": "M6b-P06", "case": "positive.open", "status": "pass", "expected": 1, "checked": 1, "detail": "recovery open err=?"}
+{"probe": "M6b-P06", "case": "positive.crash_rebuild.ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail=NULL"}
+{"probe": "M6b-P06", "case": "positive.state_complete", "status": "pass", "expected": 1, "checked": 1, "detail": "state=1 pending=0 residual=0 skipped=0 flags=0x50"}
+{"probe": "M6b-P06", "case": "positive.bindings", "status": "pass", "expected": 1, "checked": 1, "detail": "auth=2 disp=2 mode=2 type=2 exp=1 user=0 grants=1 pins=1"}
+{"probe": "M6b-P06", "case": "positive.crash_cache_missing", "status": "pass", "expected": 1, "checked": 1, "detail": "cache_missing=1 cache_checked=0 material=1 mm=0 diff=0"}
+{"probe": "M6b-P06", "case": "positive.anchor_echo", "status": "pass", "expected": 1, "checked": 1, "detail": "gen=22/22 hash=7977966998510535380/7977966998510535380 commit=c1dac7375339f8562bb9dd73bccdb85d95216067/c1dac7375339f8562bb9dd73bccdb85d95216067 writer=16838633155387480810 seq=2"}
+{"probe": "M6b-P06", "case": "positive.no_pending", "status": "pass", "expected": 1, "checked": 1, "detail": "pending count=0 err=0"}
+{"probe": "M6b-P06", "case": "positive.ledger_scan", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail=NULL n=2 flags=0x0"}
+{"probe": "M6b-P06", "case": "positive.reopen_no_pending", "status": "pass", "expected": 1, "checked": 1, "detail": "pending=0 err=0"}
+{"probe": "M6b-P06", "case": "normal.cache_missing_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=30(E_NOT_READY) reason=2(MISSING_COVERAGE) detail=recovery.cache_required; want err=30 reason=2 detail=recovery.cache_required"}
+{"probe": "M6b-P06", "case": "normal.cache_missing.not_complete", "status": "pass", "expected": 1, "checked": 1, "detail": "state=3 cache_missing=1 cache_checked=0"}
+{"probe": "M6b-P06", "case": "normal.cache_present.ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=1 checked=1 matched=1 missing=0 flags=0x51"}
+{"probe": "M6b-P06", "case": "cache_mismatch.rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 detail=recovery.material_mismatch state=4 kind=2 off=7 cm=1 mm=1"}
+{"probe": "M6b-P06", "case": "snapshot.anchor_missing_blocks", "status": "pass", "expected": 1, "checked": 1, "detail": "err=10 detail=store.snapshot_missing state=3"}
+{"probe": "M6b-P06", "case": "auth.missing_fail_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=30(E_NOT_READY) reason=9(AUTH_MISSING) detail=recovery.auth_binding; want err=30 reason=9 detail=recovery.auth_binding"}
+{"probe": "M6b-P06", "case": "auth.missing_fail_closed.report", "status": "pass", "expected": 1, "checked": 1, "detail": "state=3 auth_state=1"}
+{"probe": "M6b-P06", "case": "type.missing_blocks", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=30(E_NOT_READY) reason=2(MISSING_COVERAGE) detail=recovery.type_binding; want err=30 reason=2 detail=recovery.type_binding"}
+{"probe": "M6b-P06", "case": "type.missing_blocks.report", "status": "pass", "expected": 1, "checked": 1, "detail": "state=3 type_state=1"}
+{"probe": "M6b-P06", "case": "type.foreign_blocks", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 detail=recovery.type_binding state=3 verified=0"}
+{"probe": "M6b-P06", "case": "disposal_mode.missing_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail=NULL state=1 disp=1 mode=1 grants=0 flags=0x5c"}
+{"probe": "M6b-P06", "case": "mode.expired_restricted_only", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=1 mode=3 grants=0 flags=0x58"}
+{"probe": "M6b-P06", "case": "instance.reg_encode", "status": "pass", "expected": 1, "checked": 1, "detail": "encode err=0 len=239 ()"}
+{"probe": "M6b-P06", "case": "instance.alive", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail=NULL state=1 alive=1 rebuilt=0 unver=0"}
+{"probe": "M6b-P06", "case": "instance.alive_image_mismatch", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 detail=recovery.registration_mismatch state=3 blocked=1"}
+{"probe": "M6b-P06", "case": "instance.unverifiable", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 detail=recovery.pending state=3 unver=1 blocked=1"}
+{"probe": "M6b-P06", "case": "instance.registration_digest_mismatch", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 detail=recovery.registration_mismatch state=3 blocked=1"}
+{"probe": "M6b-P06", "case": "instance.lost.reg_encode", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 ()"}
+{"probe": "M6b-P06", "case": "instance.lost_rebuilt", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail=NULL state=1 rebuilt=1 alive=0"}
+{"probe": "M6b-P06", "case": "instance.lost_no_artifacts", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 detail=recovery.artifact_unavailable state=3 blocked=1"}
+{"probe": "M6b-P06", "case": "instance.lost_artifact_mismatch", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 detail=recovery.artifact_mismatch state=3 blocked=1"}
+{"probe": "M6b-P06", "case": "retire.path", "status": "pass", "expected": 1, "checked": 1, "detail": "path=type/0000000000001001/0000000000000001"}
+{"probe": "M6b-P06", "case": "retire.publish", "status": "pass", "expected": 1, "checked": 1, "detail": "publish err=0 detail=NULL"}
+{"probe": "M6b-P06", "case": "retire.read_object", "status": "pass", "expected": 1, "checked": 1, "detail": "read err=0 len=219 magic=1"}
+{"probe": "M6b-P06", "case": "retire.base_retire_fail_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 detail=recovery.type_binding state=3"}
+{"probe": "M6b-P06", "summary": true, "backend": "real-abi", "expected": 45, "checked": 45, "passes": 45, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

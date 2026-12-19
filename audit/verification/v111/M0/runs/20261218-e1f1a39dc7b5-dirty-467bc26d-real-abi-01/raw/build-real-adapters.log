@@ -1,0 +1,6 @@
+# command: make -C tests/v111/independent real REAL_LIB=/var/tmp/lv-mps-m0v/real/build/v111/liblvmps_v111.a BUILD=/var/tmp/lv-mps-m0v/real/probes
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.38s
+--- stdout ---
+
+--- stderr ---
+

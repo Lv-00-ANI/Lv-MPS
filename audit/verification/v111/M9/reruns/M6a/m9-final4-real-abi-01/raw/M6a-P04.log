@@ -1,0 +1,65 @@
+# command: /var/tmp/lv-mps-m9-m6a/bin/m6a_p04_outbox
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.54s
+--- stdout ---
+{"probe": "M6a-P04", "case": "outbox.register_adapter_hold", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 hash=3049336811818341751 hold=1 holds=1 detail=NULL"}
+{"probe": "M6a-P04", "case": "outbox.blocked_attempt_rejected_zero_record", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 detail=outbox.blocked_not_allowed records=0->0"}
+{"probe": "M6a-P04", "case": "outbox.submit_without_allowed_reference_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 detail=outbox.not_allowed"}
+{"probe": "M6a-P04", "case": "outbox.submit_without_auth_ref_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 detail=outbox.not_authorized"}
+{"probe": "M6a-P04", "case": "outbox.submit_durability_above_at2_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 detail=outbox.durability_insufficient"}
+{"probe": "M6a-P04", "case": "outbox.fault_report_requires_fault_id", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 detail=outbox.not_allowed"}
+{"probe": "M6a-P04", "case": "outbox.fault_report_allowed_with_fault_and_auth", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=1 fault=5 detail=NULL"}
+{"probe": "M6a-P04", "case": "outbox.fault_report_intent_withdrawn", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=9"}
+{"probe": "M6a-P04", "case": "outbox.submit_intent_persisted", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=1 persisted=1 cid=2 payload_digest=10323714028274081275 gen=1"}
+{"probe": "M6a-P04", "case": "outbox.submit_same_op_same_content_idempotent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 rid=2 want=2"}
+{"probe": "M6a-P04", "case": "outbox.submit_same_op_diff_content_conflict", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 detail=outbox.op_conflict"}
+{"probe": "M6a-P04", "case": "outbox.arm_claims_single_send_right", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=2 owner=9 claim=2 gen=2 detail=NULL"}
+{"probe": "M6a-P04", "case": "outbox.second_execution_cannot_arm_while_claimed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=12 detail=outbox.send_claimed"}
+{"probe": "M6a-P04", "case": "outbox.send_with_wrong_claim_rejected_no_adapter_call", "status": "pass", "expected": 1, "checked": 1, "detail": "err=12 detail=outbox.send_claimed calls=0->0"}
+{"probe": "M6a-P04", "case": "outbox.send_confirmed_with_verified_receipt", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=4 flags=2 adapter_outcome=4 receipt_len=4 ext=ext-ref-1 detail=NULL"}
+{"probe": "M6a-P04", "case": "outbox.sent_persisted_before_adapter_callback", "status": "pass", "expected": 1, "checked": 1, "detail": "seen=1 state=3 persisted=1"}
+{"probe": "M6a-P04", "case": "outbox.confirmed_record_readback", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=4 attempted=1 attempts=1 persisted=1"}
+{"probe": "M6a-P04", "case": "outbox.retry_terminal_already_settled_no_send", "status": "pass", "expected": 1, "checked": 1, "detail": "calls=1->1 state=4 flags=10 err=0"}
+{"probe": "M6a-P04", "case": "outbox.compensate_verified_resolved_rolled_back", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=7 resolution=2 flags=8856 detail=NULL"}
+{"probe": "M6a-P04", "case": "outbox.unknown_not_confirmed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 state=5 flags=10 persisted=1 reason=7 detail=outbox.adapter_failed"}
+{"probe": "M6a-P04", "case": "outbox.unknown_nonidempotent_unqueryable_no_blind_retry", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 detail=outbox.blind_retry_disallowed calls=2->2"}
+{"probe": "M6a-P04", "case": "outbox.query_unavailable_is_not_not_happened", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 detail=outbox.query_unavailable state=6"}
+{"probe": "M6a-P04", "case": "outbox.backfill_batch_invalid_zero_change", "status": "pass", "expected": 1, "checked": 1, "detail": "err=10 state=6 resolution=0 detail=NULL"}
+{"probe": "M6a-P04", "case": "outbox.backfill_committed_resolved", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=7 resolution=1 flags=2800 detail=NULL"}
+{"probe": "M6a-P04", "case": "outbox.backfill_rolled_back_happened_and_compensated", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=7 resolution=2"}
+{"probe": "M6a-P04", "case": "outbox.query_completed_evidence_confirms_no_send", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=4 flags=3 outcome=2 sends=4->4 detail=NULL"}
+{"probe": "M6a-P04", "case": "outbox.query_timeout_unresolved_not_not_happened", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 detail=outbox.query_unresolved state=6"}
+{"probe": "M6a-P04", "case": "outbox.query_not_happened_with_evidence_not_sent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=8 flags=5 recflags=4c0c"}
+{"probe": "M6a-P04", "case": "outbox.retry_requires_new_authorization", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 detail=outbox.not_authorized calls=5->5"}
+{"probe": "M6a-P04", "case": "outbox.retry_queryable_idempotent_query_then_replay_with_new_auth", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 flags=1 sends=5->6 state=4 adapter=4 detail=NULL"}
+{"probe": "M6a-P04", "case": "outbox.send_not_sent_known_no_effect", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=8 flags=8 detail=NULL"}
+{"probe": "M6a-P04", "case": "outbox.idempotent_retry_without_auth_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 detail=outbox.not_authorized"}
+{"probe": "M6a-P04", "case": "outbox.idempotent_replay_within_scope_new_auth", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 flags=1 sends=7->8 state=4 detail=NULL"}
+{"probe": "M6a-P04", "case": "outbox.send_failed_without_guarantee_is_unknown", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 state=5 flags=10 detail=outbox.adapter_failed"}
+{"probe": "M6a-P04", "case": "outbox.send_failed_no_effect_guaranteed_not_sent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=8 detail=NULL"}
+{"probe": "M6a-P04", "case": "outbox.withdraw_not_sent_terminal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=9 detail=NULL"}
+{"probe": "M6a-P04", "case": "outbox.send_not_connected_known_not_sent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=8 detail=NULL"}
+{"probe": "M6a-P04", "case": "outbox.executed_without_verified_receipt_not_confirmed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=3 flags=840 detail=NULL"}
+{"probe": "M6a-P04", "case": "outbox.adapter_error_keeps_unknown_not_dropped", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 state=5 detail=outbox.adapter_failed"}
+{"probe": "M6a-P04", "case": "outbox.withdraw_intent_terminal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=9"}
+{"probe": "M6a-P04", "case": "outbox.arm_after_withdrawn_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 detail=outbox.state"}
+{"probe": "M6a-P04", "case": "outbox.withdraw_armed_terminal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=9"}
+{"probe": "M6a-P04", "case": "outbox.send_from_intent_rejected_no_adapter_call", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 detail=outbox.args calls=13->13"}
+{"probe": "M6a-P04", "case": "outbox.send_deadline_expired_no_adapter_call", "status": "pass", "expected": 1, "checked": 1, "detail": "err=23 detail=outbox.deadline_expired calls=13->13"}
+{"probe": "M6a-P04", "case": "outbox.withdraw_after_send_rejected_state_unchanged", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 detail=outbox.withdraw_after_send"}
+{"probe": "M6a-P04", "case": "outbox.single_send_right_blocks_other_generation_inside_callback", "status": "pass", "expected": 1, "checked": 1, "detail": "rejected=1 err=0 state=4 detail=NULL"}
+{"probe": "M6a-P04", "case": "outbox.handover_requires_confirmed_acceptance", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 detail=outbox.handover_unconfirmed transferred=0"}
+{"probe": "M6a-P04", "case": "outbox.handover_requires_newer_control_generation", "status": "pass", "expected": 1, "checked": 1, "detail": "err=22 detail=outbox.handover_control"}
+{"probe": "M6a-P04", "case": "outbox.handover_transfers_pending_with_takeover_evidence", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 transferred=6 ref=1 flags=3 detail=NULL"}
+{"probe": "M6a-P04", "case": "outbox.handover_record_responsible_and_evidence", "status": "pass", "expected": 1, "checked": 1, "detail": "resp=bob handover=1 want=1 flags=10a00 state=5"}
+{"probe": "M6a-P04", "case": "outbox.handover_old_party_loses_retry_right", "status": "pass", "expected": 1, "checked": 1, "detail": "err=12 detail=outbox.not_responsible"}
+{"probe": "M6a-P04", "case": "outbox.handover_new_party_bound_by_retry_policy", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 detail=outbox.blind_retry_disallowed"}
+{"probe": "M6a-P04", "case": "outbox.unregister_adapter_releases_hold", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 releases=0->1"}
+{"probe": "M6a-P04", "case": "outbox.adapter_unavailable_not_completed_record_kept", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 detail=outbox.adapter_unavailable state=6 flags=60"}
+{"probe": "M6a-P04", "case": "outbox.adapter_unavailable_emits_fault_fact", "status": "pass", "expected": 1, "checked": 1, "detail": "OUTBOX_UNAVAILABLE fact not found"}
+{"probe": "M6a-P04", "case": "outbox.export_pending_unresolved_not_done", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 count=7 bad=0 saw_rl=1 saw_confirmed=0"}
+{"probe": "M6a-P04", "case": "outbox.export_pending_cap_zero_not_success", "status": "pass", "expected": 1, "checked": 1, "detail": "err=51 count=7 total=7"}
+INFO p04-scratch /var/tmp/lv-mps-m6av-p04-3096-ACna11
+{"probe": "M6a-P04", "summary": true, "backend": "real-abi", "expected": 57, "checked": 57, "passes": 57, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

@@ -1,0 +1,1773 @@
+{
+ "run_id": "20261219-m6cv-dry-03",
+ "backend": "real-abi",
+ "acceptance": false,
+ "dry": true,
+ "date_utc": "2026-12-19T04:03:30Z",
+ "git_head": "e1f1a39dc7b5057e27a200eda804ed88c39ea408",
+ "dirty": true,
+ "build_ok": true,
+ "artifact_sha256": {
+  "lib/v111/liblvmps_v111.a": "49d367532deb81eb31ab2176e2d1401e9adea98c0fbc2afcb7732182730e166d",
+  "lib/v111/libcic.a": "360eb27c2f93d434a1879c14b5e085f2c88c43057dbb0387ba2a8bb18806aa83",
+  "lib/v111/kplug/kplug_base_checkers.so": "c020c2eb9a6ff441f98704deeddbd4250840af1fd2e8c8a0b5e62232f4357a7d",
+  "lib/v111/kplug/kplug_base_types.so": "5cc2495e8d4407c7953aa471d63a4800de531bf2321ae6c9321d996c8ae2edf8",
+  "lib/v111/kplug/kplug_boot_update.so": "427abb3fc3198406b32f45690e5713f83552422c6cabce4f35f834d237bbf03c",
+  "lib/v111/kplug/kplug_constraint.so": "91090dfffc21de6319cc145bd1584cc1c06d80f2bd7df8c8fa2132e373cf1030",
+  "lib/v111/kplug/kplug_control.so": "99bb44c80417972b0a3b9874c9fb9cbd80699e79c8da1813921f854e0152a144",
+  "lib/v111/kplug/kplug_decider_cic.so": "5d9850f6264582590eae0e1eb7b862a5383e347a7f8dbaac8c531781d961f69f",
+  "lib/v111/kplug/kplug_deps.so": "6ea1a30e4d2fe56516b2fe3a7707a48afc959c986d3e9b3b55eb614b06c80b53",
+  "lib/v111/kplug/kplug_kernel_auth.so": "e8b51e0cecaf9175945a5fbdfd27c5721c6778180f8807b728b08308fd312334",
+  "lib/v111/kplug/kplug_lifecycle.so": "06b6dbf2b76cf2e1940d66ccbd13f2a0def43bf8e4b9fbaa617ea56efaf440ec",
+  "lib/v111/kplug/kplug_meta_loader.so": "a0fb0d363692236a95a4dd861eb2f6527805a304e1bf168922238827845ce949",
+  "lib/v111/kplug/kplug_protocol_system.so": "3b51537e4d461f5aff1418b90ec83a2c5aea538dc2af3b6294554b7105bf5965",
+  "lib/v111/kplug/kplug_slots_handover.so": "57bd7458e15fe12c3ee519e88497cc2b91bfef73dffde79548371ea68a6684bf",
+  "lib/v111/kplug/kplug_type_system.so": "98abc94a32beda6e18c421086ef95a66ce397cea70a2d2f9fc9e50730d54c321"
+ },
+ "freeze": {
+  "provided": false,
+  "all_match": null,
+  "mismatches": [],
+  "checked": 0
+ },
+ "probes": [
+  {
+   "id": "M6c-P01",
+   "name": "trust/isolation axes, no signature verification, actual enforcement",
+   "kind": "probe",
+   "backend": "c",
+   "raw": "raw/m6c-p01.log",
+   "rc": 0,
+   "signal": null,
+   "timed_out": false,
+   "start_error": false,
+   "elapsed": 0.002,
+   "expected": 22,
+   "checked": 22,
+   "passes": 22,
+   "failures": 0,
+   "blocked": 0,
+   "count_formula_ok": true,
+   "verdict": "pass",
+   "reasons": [],
+   "binary_sha256": "8109233501cfceb01f56449c9f3d23656b707d47aca33d276f78943b11f22a5f",
+   "cases": [
+    {
+     "case": "P01.C00",
+     "probe": "M6c-P01",
+     "ok": true,
+     "expected": "published vectors match",
+     "actual": "m6cv_self_check",
+     "desc": "independent model self-check (FNV-1a 64 vectors, SHA-256 abc)"
+    },
+    {
+     "case": "P01.T01",
+     "probe": "M6c-P01",
+     "ok": true,
+     "expected": "LV_OK",
+     "actual": "err=LV_OK detail=(null)",
+     "desc": "operator anchor shape validates"
+    },
+    {
+     "case": "P01.T02",
+     "probe": "M6c-P01",
+     "ok": true,
+     "expected": "ADMIT, refusal_mask=0, min_iso=SAME_PROCESS, require_enforce=0, lower_sig=0",
+     "actual": "validate/req=LV_OK check=LV_OK decision=1 mask=0x0 min_iso=1 enforce=0 lower_sig=0 detail=(null)",
+     "desc": "trusted host + same process + restricted ADMIT; requirement only same-process"
+    },
+    {
+     "case": "P01.T03",
+     "probe": "M6c-P01",
+     "ok": true,
+     "expected": "ADMIT on trusted host; all inferred flags 0; lower_sig=0",
+     "actual": "check=LV_OK decision=1 inferred(mode/sig/lang/origin)=0/0/0/0",
+     "desc": "unrestricted mode on trusted host neither adds isolation nor is inferred as trust"
+    },
+    {
+     "case": "P01.T04",
+     "probe": "M6c-P01",
+     "ok": true,
+     "expected": "REFUSE mask&ISOLATION_REQUIRED detail=deploy.isolation_required; min_iso>=INDEPENDENT; require_enforce=1; req_res>=1",
+     "actual": "validate=LV_OK req=LV_OK check=LV_OK decision=2 mask=0x200 detail=deploy.isolation_required min_iso=3 enforce=1 req_res=1",
+     "desc": "untrusted in same process REFUSE (deploy.isolation_required); untrusted needs independent+actual enforcement+resource entry"
+    },
+    {
+     "case": "P01.T05",
+     "probe": "M6c-P01",
+     "ok": true,
+     "expected": "REFUSE with ISOLATION_REQUIRED",
+     "actual": "check=LV_OK decision=2 mask=0x200 detail=deploy.isolation_required",
+     "desc": "untrusted in managed process is not isolated enough -> REFUSE"
+    },
+    {
+     "case": "P01.T06",
+     "probe": "M6c-P01",
+     "ok": true,
+     "expected": "REFUSE mask has ISOLATION_REQUIRED|MODE_TRUST_CONFLATION; trust_inferred_from_mode=0",
+     "actual": "check=LV_OK decision=2 mask=0x80200 inferred_mode=0 detail=deploy.isolation_required",
+     "desc": "UNRESTRICTED offered in place of isolation for untrusted code -> REFUSE + mode_trust_conflation"
+    },
+    {
+     "case": "P01.T07",
+     "probe": "M6c-P01",
+     "ok": true,
+     "expected": "ADMIT refusal_mask=0 lower_sig=0 flag SIGNATURE_UNVERIFIED_BY_LOWER set",
+     "actual": "validate/req=LV_OK check=LV_OK decision=1 mask=0x0 flags=0x4 lower_sig=0 detail=(null)",
+     "desc": "untrusted independent + minimal OS perms + enforced resource entry -> ADMIT, lower still never verifies signature"
+    },
+    {
+     "case": "P01.T08",
+     "probe": "M6c-P01",
+     "ok": true,
+     "expected": "REFUSE with OBSERVATION_ONLY or RESOURCE_NOT_ENFORCED",
+     "actual": "check=LV_OK decision=2 mask=0x2000 detail=deploy.observation_not_enforcement",
+     "desc": "observed_only=1 is not enforcement -> REFUSE"
+    },
+    {
+     "case": "P01.T09",
+     "probe": "M6c-P01",
+     "ok": true,
+     "expected": "REFUSE",
+     "actual": "check=LV_OK decision=2 mask=0x2000 detail=deploy.observation_not_enforcement",
+     "desc": "actual isolation without VERIFIED flag is not actual -> REFUSE"
+    },
+    {
+     "case": "P01.T10",
+     "probe": "M6c-P01",
+     "ok": true,
+     "expected": "REFUSE mask&RESOURCE_NOT_ENFORCED",
+     "actual": "check=LV_OK decision=2 mask=0x1000 detail=deploy.resource_not_enforced",
+     "desc": "untrusted independent with zero enforced resource entries -> REFUSE (deploy.resource_not_enforced)"
+    },
+    {
+     "case": "P01.T11",
+     "probe": "M6c-P01",
+     "ok": true,
+     "expected": "REFUSE with nonzero refusal mask",
+     "actual": "check=LV_OK decision=2 mask=0x400 detail=deploy.os_permissions",
+     "desc": "untrusted independent without required NO_NEW_PRIVS -> REFUSE"
+    },
+    {
+     "case": "P01.T12",
+     "probe": "M6c-P01",
+     "ok": true,
+     "expected": "REFUSE",
+     "actual": "check=LV_OK decision=2 mask=0x300 detail=deploy.isolation_required",
+     "desc": "actual form SAME_PROCESS for untrusted independent declaration -> REFUSE"
+    },
+    {
+     "case": "P01.T13",
+     "probe": "M6c-P01",
+     "ok": true,
+     "expected": "REFUSE mask&TRUST_ANCHOR_MISMATCH detail=deploy.trust_anchor_mismatch",
+     "actual": "check=LV_OK decision=2 mask=0x4 detail=deploy.trust_anchor_mismatch",
+     "desc": "candidate-supplied/other anchor does not match operator anchor -> REFUSE"
+    },
+    {
+     "case": "P01.T14",
+     "probe": "M6c-P01",
+     "ok": true,
+     "expected": "REFUSE",
+     "actual": "validate/req=LV_OK check=LV_OK decision=2 mask=0x400 detail=deploy.os_permissions",
+     "desc": "declared seccomp but seccomp not actually enforced -> REFUSE"
+    },
+    {
+     "case": "P01.T15",
+     "probe": "M6c-P01",
+     "ok": true,
+     "expected": "REFUSE SIGNATURE bit, LV_E_NOT_READY, detail=deploy.signature_not_verified",
+     "actual": "validate=LV_OK check=LV_OK decision=2 mask=0x4000 status=E_NOT_READY detail=deploy.signature_not_verified",
+     "desc": "release signature claimed but no verification evidence -> REFUSE deploy.signature_not_verified (NOT_READY)"
+    },
+    {
+     "case": "P01.T16",
+     "probe": "M6c-P01",
+     "ok": true,
+     "expected": "ADMIT; lower_sig=0; inferred_from_signature=0; flag SIGNATURE_UNVERIFIED_BY_LOWER",
+     "actual": "check=LV_OK decision=1 lower_sig=0 inferred_sig=0 flags=0x4 detail=(null)",
+     "desc": "policy-owner verification evidence admits release, but lower layer still reports signature verified=0"
+    },
+    {
+     "case": "P01.T17",
+     "probe": "M6c-P01",
+     "ok": true,
+     "expected": "anchor validation error or REFUSE on expired anchor",
+     "actual": "err=E_OUT_OF_SCOPE detail=deploy.anchor_expired",
+     "desc": "expired operator anchor is rejected (validate != OK, or check REFUSE)"
+    },
+    {
+     "case": "P01.T18",
+     "probe": "M6c-P01",
+     "ok": true,
+     "expected": "validate non-OK",
+     "actual": "err=E_TYPE_MISMATCH detail=deploy.bridge",
+     "desc": "Python component without bridge_ref is structurally rejected (language is not exempt)"
+    },
+    {
+     "case": "P01.T19",
+     "probe": "M6c-P01",
+     "ok": true,
+     "expected": "REFUSE mask&TRUST_ANCHOR_MISMATCH",
+     "actual": "check=LV_OK decision=2 mask=0x4 detail=deploy.trust_anchor_mismatch",
+     "desc": "anchor fingerprint mismatch -> REFUSE TRUST_ANCHOR_MISMATCH"
+    },
+    {
+     "case": "P01.T20",
+     "probe": "M6c-P01",
+     "ok": true,
+     "expected": "validate/req OK; ADMIT; trust_class=TRUSTED_HOST; inferred_from_language=0",
+     "actual": "validate/req=LV_OK check=LV_OK decision=1 min_iso=1 trust_class=1 inferred_lang=0 detail=(null)",
+     "desc": "language axis does not decide trust: trusted Python host with bridge_ref stays host-trusted (bridge required only structurally)"
+    },
+    {
+     "case": "P01.T21",
+     "probe": "M6c-P01",
+     "ok": true,
+     "expected": "validate/req OK; ADMIT; lower_sig=0",
+     "actual": "validate/req=LV_OK check=LV_OK decision=1 detail=(null)",
+     "desc": "untrusted Python with required isolation actually enforced -> ADMIT; same isolation requirement as C"
+    }
+   ]
+  },
+  {
+   "id": "M6c-P02",
+   "name": "xproc channel, LVMPS-XF frames, SCM_RIGHTS, sender identity",
+   "kind": "probe",
+   "backend": "c",
+   "raw": "raw/m6c-p02.log",
+   "rc": 0,
+   "signal": null,
+   "timed_out": false,
+   "start_error": false,
+   "elapsed": 0.003,
+   "expected": 27,
+   "checked": 27,
+   "passes": 27,
+   "failures": 0,
+   "blocked": 0,
+   "count_formula_ok": true,
+   "verdict": "pass",
+   "reasons": [],
+   "binary_sha256": "f973d508b41f63087e538ee5a45bc873b7e992d30c819992f6beff6c09efe720",
+   "cases": [
+    {
+     "case": "P02.C00",
+     "probe": "M6c-P02",
+     "ok": true,
+     "expected": "vectors match",
+     "actual": "m6cv_self_check",
+     "desc": "independent model self-check"
+    },
+    {
+     "case": "P02.C01",
+     "probe": "M6c-P02",
+     "ok": true,
+     "expected": "start_time != 0",
+     "actual": "pid=28168 start_time=189322",
+     "desc": "process start_time identity is readable from /proc (non-zero, not a bare pid)"
+    },
+    {
+     "case": "P02.T01",
+     "probe": "M6c-P02",
+     "ok": true,
+     "expected": "LV_OK + non-NULL listener",
+     "actual": "err=LV_OK detail=(null)",
+     "desc": "listen creates a Unix-domain channel"
+    },
+    {
+     "case": "P02.T02",
+     "probe": "M6c-P02",
+     "ok": true,
+     "expected": "LV_OK + non-NULL client",
+     "actual": "err=LV_OK detail=(null)",
+     "desc": "connect succeeds against the listener"
+    },
+    {
+     "case": "P02.T03",
+     "probe": "M6c-P02",
+     "ok": true,
+     "expected": "peer pid/domain/start_time/boot_generation equal client identity",
+     "actual": "err=LV_OK pid=28168 domain=0xb2 start=189322",
+     "desc": "accept derives peer identity from OS credentials + registration (pid, domain, start_time, boot_generation)"
+    },
+    {
+     "case": "P02.T04",
+     "probe": "M6c-P02",
+     "ok": true,
+     "expected": "LV_OK, mid != 0",
+     "actual": "err=LV_OK mid=1 detail=(null)",
+     "desc": "send frame with SCM_RIGHTS descriptor returns a nonzero message id (accepted by transport only)"
+    },
+    {
+     "case": "P02.T05",
+     "probe": "M6c-P02",
+     "ok": true,
+     "expected": "LV_OK, count >= 1",
+     "actual": "err=LV_OK count=1",
+     "desc": "receiver pending observes the queued frame (>=1)"
+    },
+    {
+     "case": "P02.T06",
+     "probe": "M6c-P02",
+     "ok": true,
+     "expected": "LV_OK, fdn=1, sender==client identity",
+     "actual": "err=LV_OK fdn=1 sender.domain=0xb2 detail=(null)",
+     "desc": "receive returns frame + exactly one fd + transport sender identity"
+    },
+    {
+     "case": "P02.T07",
+     "probe": "M6c-P02",
+     "ok": true,
+     "expected": "kind=7 flags=5 seq=1 target(4,5) gen=9 auth=77 payload=hello",
+     "actual": "len=5",
+     "desc": "frame fields and payload round-trip over the versioned wire codec"
+    },
+    {
+     "case": "P02.T08",
+     "probe": "M6c-P02",
+     "ok": true,
+     "expected": "same dev/ino and read returns abc",
+     "actual": "fdn=1 inode_ok=1 read_ok=1",
+     "desc": "received fd is the same underlying descriptor (dev/ino) and its bytes are readable"
+    },
+    {
+     "case": "P02.T09",
+     "probe": "M6c-P02",
+     "ok": true,
+     "expected": "kind=OTHER id=123 gen=5",
+     "actual": "kind=4 id=123 gen=5",
+     "desc": "fd grant metadata round-trips (kind/expected_id/expected_generation)"
+    },
+    {
+     "case": "P02.T10",
+     "probe": "M6c-P02",
+     "ok": true,
+     "expected": "LV_E_NOT_READY",
+     "actual": "err=E_NOT_READY detail=xproc.closed",
+     "desc": "empty receive returns LV_E_NOT_READY (no frame fabricated)"
+    },
+    {
+     "case": "P02.T11",
+     "probe": "M6c-P02",
+     "ok": true,
+     "expected": "LV_OK, 0 fds, payload=world, sender domain==listener identity",
+     "actual": "send=LV_OK recv=LV_OK fdn=0 sender.domain=0xa1",
+     "desc": "reply direction: server->client frame received with transport-filled sender identity"
+    },
+    {
+     "case": "P02.T12",
+     "probe": "M6c-P02",
+     "ok": true,
+     "expected": "LV_E_LEASE_EXPIRED / xproc.deadline",
+     "actual": "err=E_LEASE_EXPIRED detail=xproc.deadline",
+     "desc": "expired deadline is rejected at send with LEASE_EXPIRED + xproc.deadline"
+    },
+    {
+     "case": "P02.T13",
+     "probe": "M6c-P02",
+     "ok": true,
+     "expected": "LV_E_OUT_OF_SCOPE / xproc.sender_mismatch",
+     "actual": "err=E_OUT_OF_SCOPE detail=xproc.sender_mismatch",
+     "desc": "caller-supplied sender domain different from local identity -> OUT_OF_SCOPE + xproc.sender_mismatch"
+    },
+    {
+     "case": "P02.T14",
+     "probe": "M6c-P02",
+     "ok": true,
+     "expected": "LV_E_TYPE_MISMATCH / xproc.payload",
+     "actual": "err=E_TYPE_MISMATCH detail=xproc.payload",
+     "desc": "payload beyond max_payload is rejected with TYPE_MISMATCH + xproc.payload"
+    },
+    {
+     "case": "P02.T15",
+     "probe": "M6c-P02",
+     "ok": true,
+     "expected": "pending count == 0 after three rejected sends",
+     "actual": "count=0",
+     "desc": "rejected sends enqueue nothing (receiver pending == 0)"
+    },
+    {
+     "case": "P02.T16",
+     "probe": "M6c-P02",
+     "ok": true,
+     "expected": "LV_OK",
+     "actual": "err=LV_OK detail=(null)",
+     "desc": "send with two descriptors succeeds"
+    },
+    {
+     "case": "P02.T17",
+     "probe": "M6c-P02",
+     "ok": true,
+     "expected": "LV_E_ARENA_FULL / xproc.fd_capacity",
+     "actual": "err=E_ARENA_FULL detail=xproc.fd_capacity",
+     "desc": "fd_cap too small -> explicit failure (ARENA_FULL / xproc.fd_capacity), no silent truncation"
+    },
+    {
+     "case": "P02.T18",
+     "probe": "M6c-P02",
+     "ok": true,
+     "expected": "out_fds[0].fd closed or fstat fails",
+     "actual": "fd=-1 closed=1",
+     "desc": "all received descriptors are closed on fd_cap failure (no fd leak)"
+    },
+    {
+     "case": "P02.T19",
+     "probe": "M6c-P02",
+     "ok": true,
+     "expected": "child pid > 0",
+     "actual": "child=28169",
+     "desc": "fork created a real child process"
+    },
+    {
+     "case": "P02.T20",
+     "probe": "M6c-P02",
+     "ok": true,
+     "expected": "peer pid==child, domain=0xCC, start_time!=0",
+     "actual": "err=LV_OK pid=28169 domain=0xcc start=189322",
+     "desc": "accept of forked child yields child pid, registered domain and non-zero OS start_time"
+    },
+    {
+     "case": "P02.T21",
+     "probe": "M6c-P02",
+     "ok": true,
+     "expected": "LV_OK, payload=from-child, sender pid==child domain=0xCC",
+     "actual": "err=LV_OK len=10 sender.pid=28169",
+     "desc": "frame from forked child carries child transport-derived sender and exact payload"
+    },
+    {
+     "case": "P02.T22",
+     "probe": "M6c-P02",
+     "ok": true,
+     "expected": "exit status 0",
+     "actual": "status=0x0",
+     "desc": "forked child completed its send and exited normally"
+    },
+    {
+     "case": "P02.T23",
+     "probe": "M6c-P02",
+     "ok": true,
+     "expected": "LV_OK",
+     "actual": "close",
+     "desc": "closing client channel succeeds"
+    },
+    {
+     "case": "P02.T24",
+     "probe": "M6c-P02",
+     "ok": true,
+     "expected": "LV_OK",
+     "actual": "close",
+     "desc": "closing server channel succeeds"
+    },
+    {
+     "case": "P02.T25",
+     "probe": "M6c-P02",
+     "ok": true,
+     "expected": "LV_OK",
+     "actual": "close",
+     "desc": "closing listener succeeds"
+    }
+   ]
+  },
+  {
+   "id": "M6c-P03",
+   "name": "boot_update A0-A3, A2 contract, no self approval, commit CAS, rollback, retire hold",
+   "kind": "probe",
+   "backend": "c",
+   "raw": "raw/m6c-p03.log",
+   "rc": 0,
+   "signal": null,
+   "timed_out": false,
+   "start_error": false,
+   "elapsed": 17.609,
+   "expected": 51,
+   "checked": 51,
+   "passes": 51,
+   "failures": 0,
+   "blocked": 0,
+   "count_formula_ok": true,
+   "verdict": "pass",
+   "reasons": [],
+   "binary_sha256": "b193719e051059bb02ab26febde41c1e630742eb5db3f562089ffb193b0dba4e",
+   "cases": [
+    {
+     "case": "P03.C00",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "vectors match",
+     "actual": "m6cv_self_check",
+     "desc": "independent model self-check (FNV-1a 64 + SHA-256 vectors)"
+    },
+    {
+     "case": "P03.A01",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "dlopen ok; ops NULL before init",
+     "actual": "h=0x58019a0bb300 of=0x71a4d0b4e290 ops_before=(nil)",
+     "desc": "kplug_boot_update ops symbol returns NULL before init (fail closed)"
+    },
+    {
+     "case": "P03.A02",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "ops header + all function pointers non-NULL",
+     "actual": "uops=0x5801810167a0",
+     "desc": "real store/artifact/git/retire guard + kplug.boot_update ops table (all 16 operations) available"
+    },
+    {
+     "case": "P03.A03",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "IDLE attempt_id=0; get_active_generation -> LV_E_STALE_HANDLE",
+     "actual": "status=LV_OK state=0 attempt=0 active=E_STALE_HANDLE",
+     "desc": "fresh service: status IDLE/attempt 0 and no active generation yet (STALE_HANDLE)"
+    },
+    {
+     "case": "P03.A04",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "both non-zero; attempt contract hash was set from independent model",
+     "actual": "contract_hash=0x64d61bba069621f4 artifact_set_digest=0xd7b6d9d9d97d8e9f",
+     "desc": "independent canonical A2 contract_hash and artifact_set_digest are non-zero (derived from header bytes rules)"
+    },
+    {
+     "case": "P03.A05",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "STAGED, old_gen=0, old_rule=1, new_rule=2, old_auth_ref captured, candidate_rules_active=0, contract_hash independent",
+     "actual": "err=LV_OK state=1 old_gen=0 old_rule=1 new_rule=2 auth_ref=0xaaaaaaaaaaaaaaaa active=0 contract_hash=0x64d61bba069621f4 detail=(null)",
+     "desc": "stage captures old rules/auth refs, records new rules as input only, candidate_rules_active=0"
+    },
+    {
+     "case": "P03.A06",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "get_active_generation STALE_HANDLE; status STAGED candidate_rules_active=0",
+     "actual": "active_err=E_STALE_HANDLE state=1 active_flag=0",
+     "desc": "candidate is not active after stage: no active generation, status STAGED, candidate_rules_active=0"
+    },
+    {
+     "case": "P03.A07",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "LV_E_OUT_OF_SCOPE/OWNER_MISMATCH update.self_approval; current attempt unchanged",
+     "actual": "err=E_OUT_OF_SCOPE reason=OWNER_MISMATCH detail=update.self_approval attempt_id=1 state=1",
+     "desc": "candidate new_rules with generation <= current is rejected as self-approval and creates no attempt"
+    },
+    {
+     "case": "P03.A08",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "LV_E_NOT_READY update.check_order; A1 bit not passed",
+     "actual": "err=E_NOT_READY detail=update.check_order passed=0 bits=0x0",
+     "desc": "A1 before A0 is refused with update.check_order and does not mark A1 passed"
+    },
+    {
+     "case": "P03.A09",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "COMPATIBLE, failure_mask=0, version_only_used=0, jump_versions>=1; status CHECKING",
+     "actual": "err=LV_OK compat=1 mask=0x0 version_only_used=0 jump=1 state=2",
+     "desc": "compat: version jump 1.0.0 -> 7.3.0 with actual compatible deps is COMPATIBLE; version numbers never decide"
+    },
+    {
+     "case": "P03.A10",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "passed=1, validated_rule_generation=1, validated_kernel_auth_ref=old, candidate_rules_active=0, compared=8",
+     "actual": "err=LV_OK passed=1 vrule=1 vauth=0xaaaaaaaaaaaaaaaa active=0 compared=8 detail=(null)",
+     "desc": "A0 passes with verified artifacts under old rules; validated refs are the captured old ones and candidate_rules_active=0"
+    },
+    {
+     "case": "P03.A11",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "passed=1, A0|A1 bits, budget_used_steps>0, budget_used_bytes>0",
+     "actual": "err=LV_OK passed=1 bits=0x3 steps=19 bytes=789 detail=(null)",
+     "desc": "A1 passes within bounded budget and reports used steps/bytes (old-rule staged self-check; no candidate code execution claimed)"
+    },
+    {
+     "case": "P03.A12",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "passed=1, 3 item results PASS, A0|A1|A2 bits",
+     "actual": "err=LV_OK passed=1 icount=3 outcomes=1/1/1 detail=(null)",
+     "desc": "A2 verifies all 3 required product items against the captured old contract and passes"
+    },
+    {
+     "case": "P03.A13",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "A3 passed; compared=2 differing=1; CHECKED/SUBSTANTIVE; candidate_rules_active=0; no generation",
+     "actual": "err=LV_OK passed=1 compared=2 diff=1 state=3 a3=3 active=0 newgen=0 bits=0xf detail=(null)",
+     "desc": "A3 with a verified substantive difference on a declared content surface passes (SUBSTANTIVE), attempt CHECKED, candidate still not active"
+    },
+    {
+     "case": "P03.A14",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "LV_E_CONSTRAINT_CHANGED / update.old_rules_mismatch; still CHECKED",
+     "actual": "err=E_CONSTRAINT_CHANGED detail=update.old_rules_mismatch state=3",
+     "desc": "commit with stale expected_old_rule_generation is rejected (CONSTRAINT_CHANGED, update.old_rules_mismatch) and attempt stays CHECKED"
+    },
+    {
+     "case": "P03.A15",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "LV_E_CONSTRAINT_CHANGED / update.old_kernel_auth_mismatch; still CHECKED",
+     "actual": "err=E_CONSTRAINT_CHANGED detail=update.old_kernel_auth_mismatch state=3",
+     "desc": "commit with stale expected_old_kernel_auth_ref is rejected (update.old_kernel_auth_mismatch) and attempt stays CHECKED"
+    },
+    {
+     "case": "P03.A16",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "non-OK; CHECKED; no active generation",
+     "actual": "err=E_CONSTRAINT_CHANGED detail=(null) state=3 active_after=0",
+     "desc": "commit with stale expected_old_generation is rejected and no generation is published"
+    },
+    {
+     "case": "P03.A17",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "COMMITTED, new_generation=1, rules_effective=1, candidate_rules_active=1, commit_ref (40 hex), image=NEW",
+     "actual": "err=LV_OK state=5 newgen=1 rules_eff=1 active=1 commit=9594b49f54007a08b3158fbb8ddd97cebf967d23 detail=(null)",
+     "desc": "commit publishes generation 1 ACTIVE and makes the candidate rules effective (candidate_rules_active=1 after commit)"
+    },
+    {
+     "case": "P03.A18",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "tip==commit_ref; gen1 ACTIVE image=NEW rules.rule_generation=2 artifact_set_digest==independent value",
+     "actual": "resolve=LV_OK tip=9594b49f54007a08b3158fbb8ddd97cebf967d23 commit_ref=9594b49f54007a08b3158fbb8ddd97cebf967d23 active_err=LV_OK gen=1 state=1 rgen=2 adig=0xd7b6d9d9d97d8e9f can_serve=0",
+     "desc": "git main tip equals commit_ref; active generation is gen1 with candidate image, new rules gen and independent artifact digest"
+    },
+    {
+     "case": "P03.A19",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "LV_E_NOT_READY / update.abort_after_commit; active gen 1",
+     "actual": "err=E_NOT_READY detail=update.abort_after_commit active_err=LV_OK gen=1",
+     "desc": "abort after commit is refused (update.abort_after_commit); generation 1 stays ACTIVE"
+    },
+    {
+     "case": "P03.A20",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "COMMITTED, old_rule=1 new_rule=2, old/new auth refs, item_count in 1..64",
+     "actual": "err=LV_OK state=5 old_rule=1 new_rule=2 old_auth=0xaaaaaaaaaaaaaaaa items=15 detail=(null)",
+     "desc": "get_evidence reports attempt state, old/new rule and auth refs, and a non-empty item list"
+    },
+    {
+     "case": "P03.A21",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "count=1, gen1 ACTIVE",
+     "actual": "err=LV_OK count=1 gen=1 state=1",
+     "desc": "list_generations after first commit returns exactly one ACTIVE generation"
+    },
+    {
+     "case": "P03.A22",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "status COMMITTED; active gen 1",
+     "actual": "status=LV_OK state=5 active=LV_OK gen=1",
+     "desc": "reopened service (same store + git repo) restores state: last attempt COMMITTED and generation 1 ACTIVE"
+    },
+    {
+     "case": "P03.A23",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "STAGED old_gen=1 old_rule=2 new_rule=3 candidate_rules_active=0",
+     "actual": "err=LV_OK old_gen=1 old_rule=2 new_rule=3 active=0 detail=(null)",
+     "desc": "second upgrade stages on active gen1: old_generation=1, old_rule_generation=2, new_rule_generation=3, candidate_rules_active=0"
+    },
+    {
+     "case": "P03.A24",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "all pass under old gen2 rules",
+     "actual": "err=LV_OK detail=(null)",
+     "desc": "second upgrade passes compat, A0 (new artifacts), A1 and A2 under captured gen2 rules/contract"
+    },
+    {
+     "case": "P03.A25",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "A3 passed; CHECKED/SUBSTANTIVE",
+     "actual": "err=LV_OK passed=1 diff=1 state=3 a3=3 detail=(null)",
+     "desc": "second upgrade A3 basis matches retained old generation (gen1 image + independent artifact digest) and passes SUBSTANTIVE"
+    },
+    {
+     "case": "P03.A26",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "COMMITTED gen2, old=1 retained=1 active=1 rules_eff=2; tip==commit_ref; is_ancestor(ref,ref)",
+     "actual": "err=LV_OK newgen=2 old=1 retained=1 active=1 commit=1a57e32c3d1f72e311b4a7a405a450fe74c3df0c tip=1a57e32c3d1f72e311b4a7a405a450fe74c3df0c anc=1 detail=(null)",
+     "desc": "second commit publishes gen2 ACTIVE, retains gen1, advances git history by a new commit (old tip is parent/ancestor)"
+    },
+    {
+     "case": "P03.A27",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "gen1 RETAINED; gen2 ACTIVE previous=1 image=IMG3 artifact digest==independent value",
+     "actual": "ok1=1 state1=2 ok2=1 state2=1 prev2=1",
+     "desc": "after gen2 commit: gen1 RETAINED (not deleted), gen2 ACTIVE with previous_generation=1; two generations listed"
+    },
+    {
+     "case": "P03.A28",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "new_generation=3, from=2 to=1, history_rewritten=0, REVERSE_COMMIT|HISTORY_PRESERVED, new commit, image=gen1 image, old tip ancestor",
+     "actual": "err=LV_OK newgen=3 history_rewritten=0 flags=0x3 commit=3fce87b5286500c5236e0dbba3fe58da503511b6 image=2222222222222222222222222222222222222222 anc=1 detail=(null)",
+     "desc": "rollback 2->1 creates NEW generation 3 and NEW git commit (reverse commit, history preserved: old tip is ancestor of new tip)"
+    },
+    {
+     "case": "P03.A29",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "gen3 ACTIVE image=gen1 rules.gen=2; gen2 ROLLED_BACK; gen1 RETAINED; count=3",
+     "actual": "ok=1 state1=2 state2=7 state3=1 rules3=2 count=3",
+     "desc": "after rollback: gen3 ACTIVE with restored gen1 image/rules (rules gen 2); gen2 ROLLED_BACK; gen1 RETAINED; history count 3"
+    },
+    {
+     "case": "P03.A30",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "non-OK (E_INTERNAL/update.args or NOT_READY/update.old_release_blocked); released=0; gen2 still ROLLED_BACK",
+     "actual": "err=E_INTERNAL detail=update.args released=0 state2=7",
+     "desc": "release_old without independent-service / responsibilities-complete evidence is refused and releases nothing; gen2 state is unchanged"
+    },
+    {
+     "case": "P03.A31",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "hold OK; release -> LV_E_NOT_READY / update.old_refs_live; released=0; RETENTION_BLOCKED; state unchanged",
+     "actual": "hold=LV_OK erel=E_NOT_READY detail=update.old_refs_live released=0 flags=0x2 state2=7",
+     "desc": "live retire hold on old kernel-auth provider blocks release (update.old_refs_live); released=0, RETENTION_BLOCKED flag, gen2 unchanged"
+    },
+    {
+     "case": "P03.A32",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "released=1 history_retained=1 RETIRED flag; gen2 RETIRED released_at!=0; gen3 can_serve=1 responsibilities=1; history still contains gen2 commit",
+     "actual": "holdrel=LV_OK erel=LV_OK released=1 hist=1 flags=0x1 state2=3 released_at=1899985829507 can_serve=1 resp=1 anc=1",
+     "desc": "after the hold is released, release_old succeeds: gen2 RETIRED, released=1, history_retained=1; gen3 proves independent service; git history still holds gen2 commit"
+    },
+    {
+     "case": "P03.A33",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "LV_E_NOT_READY / update.old_release_blocked; released=0",
+     "actual": "err=E_NOT_READY detail=update.old_release_blocked released=0",
+     "desc": "releasing an already RETIRED generation is refused (update.old_release_blocked) and does not report released"
+    },
+    {
+     "case": "P03.A34",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "non-OK; active gen stays 3",
+     "actual": "err=E_NOT_READY detail=(null) active=3",
+     "desc": "rollback to a RETIRED old generation is refused; active generation stays 3"
+    },
+    {
+     "case": "P03.A35",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "count=3; gen3 ACTIVE; gen2 RETIRED; gen1 RETAINED",
+     "actual": "ok=1 count=3 state1=2 state2=3 state3=1 active=3",
+     "desc": "after reopen, persisted generations are consistent: gen3 ACTIVE, gen2 RETIRED, gen1 RETAINED (history kept)"
+    },
+    {
+     "case": "P03.N01",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "LV_E_OUT_OF_SCOPE/OWNER_MISMATCH update.self_approval; A2 bit not passed",
+     "actual": "err=E_OUT_OF_SCOPE reason=OWNER_MISMATCH detail=update.self_approval passed=0 bits=0x0",
+     "desc": "A2 with a tampered contract_hash is rejected as self-approval (not judged), A2 not recorded passed"
+    },
+    {
+     "case": "P03.N02",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "rejected self_approval; A2 bit 0; captured contract hash unchanged",
+     "actual": "err=E_OUT_OF_SCOPE detail=update.self_approval bits=0x3 hash_before=0x64d61bba069621f4 hash_after=0x64d61bba069621f4",
+     "desc": "A2 with a candidate-authored looser contract (internally consistent hash) is rejected as self_approval; attempt has no A2 pass"
+    },
+    {
+     "case": "P03.N03",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "LV_E_NOT_READY/BUDGET_EXHAUSTED update.a1_budget; checks_failed has A1; no active gen",
+     "actual": "err=E_NOT_READY reason=BUDGET_EXHAUSTED detail=update.a1_budget passed=0x1 failed=0x2 active=0",
+     "desc": "A1 with zero budget is rejected with BUDGET_EXHAUSTED / update.a1_budget; A1 bit not passed; no generation"
+    },
+    {
+     "case": "P03.N04",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "LV_E_OUT_OF_SCOPE/OUT_OF_SCOPE update.a3_copy; REJECTED/IDENTICAL; no active generation",
+     "actual": "err=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE detail=update.a3_copy state=6 a3=1 active=0",
+     "desc": "A3 byte-identical product is rejected as IDENTICAL (update.a3_copy); attempt REJECTED; no active generation"
+    },
+    {
+     "case": "P03.N05",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "LV_E_OUT_OF_SCOPE/OUT_OF_SCOPE update.a3_version_only; REJECTED/VERSION_ONLY",
+     "actual": "err=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE detail=update.a3_version_only state=6 a3=2",
+     "desc": "A3 with only version-metadata difference is rejected as VERSION_ONLY (update.a3_version_only); REJECTED"
+    },
+    {
+     "case": "P03.N06",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "non-OK; detail update.a3_undecidable; passed=0",
+     "actual": "err=E_UNJUDGED detail=update.a3_undecidable passed=0",
+     "desc": "A3 content surface without a verifiable candidate digest is rejected as UNDECIDABLE (update.a3_undecidable); A3 not passed"
+    },
+    {
+     "case": "P03.N07",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "non-OK; passed=0",
+     "actual": "err=E_UNJUDGED detail=update.a3_undecidable passed=0",
+     "desc": "A3 with old_product_verified=0 fails closed (not passed; rejected)"
+    },
+    {
+     "case": "P03.N08",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "non-OK; detail update.a3_mismatch; passed=0",
+     "actual": "err=E_NOT_READY detail=update.a3_mismatch passed=0",
+     "desc": "A3 basis whose old image commit does not match the active/retained old generation is rejected (update.a3_mismatch)"
+    },
+    {
+     "case": "P03.N09",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "rejected update.a3_copy despite extra undeclared observation",
+     "actual": "err=E_OUT_OF_SCOPE detail=update.a3_copy passed=0",
+     "desc": "an undeclared candidate observation surface with a different digest cannot establish substantive difference: still IDENTICAL (update.a3_copy)"
+    },
+    {
+     "case": "P03.N10",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "non-OK; no active generation",
+     "actual": "err=E_NOT_READY detail=update.check_order",
+     "desc": "commit before A3 has passed is refused; no generation published"
+    },
+    {
+     "case": "P03.N11",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "non-OK INCOMPATIBLE, FAIL_MECHANISM, missing_mechanisms==bogus, detail update.compat_mechanism",
+     "actual": "err=E_TYPE_MISMATCH compat=2 mask=0x1 missing=0x10000000000 detail=update.compat_mechanism",
+     "desc": "compat: target requires an unsupported fixed-point mechanism -> INCOMPATIBLE (update.compat_mechanism), version proximity cannot rescue"
+    },
+    {
+     "case": "P03.N12",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "INCOMPATIBLE, FAIL_ABI, detail update.compat_abi",
+     "actual": "err=E_TYPE_MISMATCH compat=2 mask=0x2 detail=update.compat_abi",
+     "desc": "compat: target ABI major mismatch -> INCOMPATIBLE (update.compat_abi), not decided by version numbers"
+    },
+    {
+     "case": "P03.N13",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "INCOMPATIBLE, FAIL_CODEC, detail update.compat_codec",
+     "actual": "err=E_TYPE_MISMATCH compat=2 mask=0x4 detail=update.compat_codec",
+     "desc": "compat: target codec version mismatch -> INCOMPATIBLE (update.compat_codec)"
+    },
+    {
+     "case": "P03.N14",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "INCOMPATIBLE, FAIL_CAPABILITY, missing_capabilities=1, detail update.compat_capability",
+     "actual": "err=E_TYPE_MISMATCH compat=2 mask=0x20 missing=1 detail=update.compat_capability",
+     "desc": "compat: target requires a capability the current bottom does not support -> INCOMPATIBLE (update.compat_capability)"
+    },
+    {
+     "case": "P03.N15",
+     "probe": "M6c-P03",
+     "ok": true,
+     "expected": "LV_OK MIGRATION_REQUIRED, migration_plan_ref echoed, no active generation",
+     "actual": "err=LV_OK compat=3 plan=migration:plan:v1",
+     "desc": "compat: incompatible actual dependency with an explicit migration plan -> LV_OK + MIGRATION_REQUIRED (not auto-executed, no generation)"
+    }
+   ]
+  },
+  {
+   "id": "M6c-P04",
+   "name": "Stage-0 host supervision, control generation uniqueness, restart fence, spawn admission",
+   "kind": "probe",
+   "backend": "c",
+   "raw": "raw/m6c-p04.log",
+   "rc": 0,
+   "signal": null,
+   "timed_out": false,
+   "start_error": false,
+   "elapsed": 0.194,
+   "expected": 22,
+   "checked": 22,
+   "passes": 22,
+   "failures": 0,
+   "blocked": 0,
+   "count_formula_ok": true,
+   "verdict": "pass",
+   "reasons": [],
+   "binary_sha256": "7c07310d26a4ab0111b637f46eb9d03b93802e63e3cb93e58af899025f9828f4",
+   "cases": [
+    {
+     "case": "P04.C00",
+     "probe": "M6c-P04",
+     "ok": true,
+     "expected": "vectors match",
+     "actual": "m6cv_self_check",
+     "desc": "independent model self-check"
+    },
+    {
+     "case": "P04.T01",
+     "probe": "M6c-P04",
+     "ok": true,
+     "expected": "LV_OK + non-NULL host",
+     "actual": "err=LV_OK detail=(null)",
+     "desc": "host_create accepts operator anchor + host deployment + control ops (no process spawned yet)"
+    },
+    {
+     "case": "P04.T02",
+     "probe": "M6c-P04",
+     "ok": true,
+     "expected": "gen1 allocated; control record published gen=1; kernel_bindings_changed=0",
+     "actual": "err=LV_OK gen=1 ctl_err=LV_OK published=1 gen=1 kb_changed=0",
+     "desc": "allocate_control_generation allocates durably monotonic gen 1 and it becomes the unique initially published control generation"
+    },
+    {
+     "case": "P04.T03",
+     "probe": "M6c-P04",
+     "ok": true,
+     "expected": "g2 > g1; published control generation remains g1",
+     "actual": "err=LV_OK g1=1 g2=2 published_gen=1",
+     "desc": "second allocation is strictly greater and is not published before a switch (still exactly one published generation)"
+    },
+    {
+     "case": "P04.T04",
+     "probe": "M6c-P04",
+     "ok": true,
+     "expected": "RUNNING, role CONTROL, generation=g1, identity.control_generation=g1, artifact_verified=1, pid alive",
+     "actual": "err=LV_OK state=2 role=2 gen=1 pid=32020 verified=1 detail=(null)",
+     "desc": "start_control spawns the real initial control process RUNNING with the allocated generation and verified artifact"
+    },
+    {
+     "case": "P04.T05",
+     "probe": "M6c-P04",
+     "ok": true,
+     "expected": "control_running=1, restarts=0, control_process pid/control_generation match",
+     "actual": "status=LV_OK running=1 restarts=0 pid=32020",
+     "desc": "host status reports the supervised control running with 0 restarts and matching control pid"
+    },
+    {
+     "case": "P04.T06",
+     "probe": "M6c-P04",
+     "ok": true,
+     "expected": "LV_E_NOT_READY / host.control_running",
+     "actual": "err=E_NOT_READY detail=host.control_running",
+     "desc": "a second start_control while one control runs is refused with host.control_running"
+    },
+    {
+     "case": "P04.T07",
+     "probe": "M6c-P04",
+     "ok": true,
+     "expected": "terminate OK; control_running=0; old pid no longer alive",
+     "actual": "err=LV_OK running=0 old_pid=32020 alive=0",
+     "desc": "terminate(SIGKILL) stops the control process; status observes control_running=0 and old pid is gone"
+    },
+    {
+     "case": "P04.T08",
+     "probe": "M6c-P04",
+     "ok": true,
+     "expected": "RUNNING new pid, generation>g1, restarts=1, old_control_isolated=1, old pid gone",
+     "actual": "err=LV_OK state=2 gen=3 old_gen=1 pid=32021 old_pid=32020 restarts=1 isolated=1 detail=(null)",
+     "desc": "restart_control after failure allocates a fresh generation > old, spawns a new control with a different pid, old control isolated, restarts=1"
+    },
+    {
+     "case": "P04.T09",
+     "probe": "M6c-P04",
+     "ok": true,
+     "expected": "new RUNNING control with generation>old, old pid gone, restarts=2, only current control alive",
+     "actual": "err=LV_OK gen=4 old_gen=3 newpid=32022 oldpid=32021 old_alive=0 restarts=2 detail=(null)",
+     "desc": "restart_control with a live old control fences it first (old pid gone), then spawns a new control with generation > old; restarts=2"
+    },
+    {
+     "case": "P04.T10",
+     "probe": "M6c-P04",
+     "ok": true,
+     "expected": "LV_E_NOT_READY / host.control_gen; current control still RUNNING/alive",
+     "actual": "err=E_NOT_READY detail=host.control_gen get=LV_OK state=2 alive=1",
+     "desc": "restart_control with a stale explicit generation is refused (host.control_gen) before any fence: current control stays RUNNING and alive"
+    },
+    {
+     "case": "P04.T11",
+     "probe": "M6c-P04",
+     "ok": true,
+     "expected": "running control count <= 1",
+     "actual": "err=LV_OK total=3 running_control=1",
+     "desc": "process table contains at most one RUNNING control process (no two valid control generations concurrently)"
+    },
+    {
+     "case": "P04.T12",
+     "probe": "M6c-P04",
+     "ok": true,
+     "expected": "RUNNING WORKER, artifact_verified=1, pid alive",
+     "actual": "err=LV_OK state=2 role=3 pid=32023 verified=1 detail=(null)",
+     "desc": "worker spawn with verified artifact digest and admitted trusted deployment returns RUNNING with artifact_verified=1"
+    },
+    {
+     "case": "P04.T13",
+     "probe": "M6c-P04",
+     "ok": true,
+     "expected": "non-OK; out.state != RUNNING; running_children unchanged",
+     "actual": "err=E_TYPE_MISMATCH detail=host.artifact out_state=6 running_before=2 running_after=2",
+     "desc": "worker spawn with a mismatched artifact digest is refused and never reported RUNNING; running child count unchanged"
+    },
+    {
+     "case": "P04.T14",
+     "probe": "M6c-P04",
+     "ok": true,
+     "expected": "non-OK; out.state != RUNNING; running_children unchanged",
+     "actual": "err=E_OUT_OF_SCOPE detail=host.isolation_required out_state=6 running_after=2",
+     "desc": "untrusted ISOLATED_WORKER declared same-process is refused by admission and no RUNNING record is returned"
+    },
+    {
+     "case": "P04.T15",
+     "probe": "M6c-P04",
+     "ok": true,
+     "expected": "REFUSE(no RUNNING) or ADMIT with actual isolation/observed_only=0/resource entries>=1",
+     "actual": "err=LV_OK detail=(null) state=2 form=3 applied_res=1 observed_only=0 decision=1",
+     "desc": "untrusted ISOLATED_WORKER with minimal OS perms + enforced resource entry: either ADMIT with actually-applied isolation reported, or REFUSE with no RUNNING record (never silent downgrade)"
+    },
+    {
+     "case": "P04.T16",
+     "probe": "M6c-P04",
+     "ok": true,
+     "expected": "LV_E_NOT_READY / host.wait_timeout; worker still alive",
+     "actual": "err=E_NOT_READY detail=host.wait_timeout alive=1",
+     "desc": "host_wait with a short timeout returns NOT_READY/host.wait_timeout and keeps the running worker tracked"
+    },
+    {
+     "case": "P04.T17",
+     "probe": "M6c-P04",
+     "ok": true,
+     "expected": "terminate OK; pid not alive",
+     "actual": "err=LV_OK alive=0",
+     "desc": "terminate(SIGKILL) on the worker stops it and its pid is no longer alive"
+    },
+    {
+     "case": "P04.T18",
+     "probe": "M6c-P04",
+     "ok": true,
+     "expected": "LV_OK; EXITED/FAILED; exit_signal=SIGKILL",
+     "actual": "err=LV_OK state=5 signal=9",
+     "desc": "host_wait observes the killed worker exit (state EXITED or FAILED with signal 9), not RUNNING"
+    },
+    {
+     "case": "P04.T19",
+     "probe": "M6c-P04",
+     "ok": true,
+     "expected": "LV_E_STALE_HANDLE",
+     "actual": "err=E_STALE_HANDLE detail=host.process_unknown",
+     "desc": "get_process with a wrong pid identity is rejected (STALE_HANDLE; bare pid is not an identity)"
+    },
+    {
+     "case": "P04.T20",
+     "probe": "M6c-P04",
+     "ok": true,
+     "expected": "stop OK; state STOPPED; control_running=0",
+     "actual": "stop=LV_OK status=LV_OK state=5 running=0 detail=(null)",
+     "desc": "host_stop terminates remaining children and reports STOPPED with control_running=0 (no false completion of unresolved work)"
+    },
+    {
+     "case": "P04.T21",
+     "probe": "M6c-P04",
+     "ok": true,
+     "expected": "LV_OK",
+     "actual": "close",
+     "desc": "host_close after stop succeeds"
+    }
+   ]
+  },
+  {
+   "id": "M6c-P05",
+   "name": "control handover 6 steps, proofs, remote four states, shm, rebuild fence/classify",
+   "kind": "probe",
+   "backend": "c",
+   "raw": "raw/m6c-p05.log",
+   "rc": 0,
+   "signal": null,
+   "timed_out": false,
+   "start_error": false,
+   "elapsed": 0.047,
+   "expected": 49,
+   "checked": 49,
+   "passes": 49,
+   "failures": 0,
+   "blocked": 0,
+   "count_formula_ok": true,
+   "verdict": "pass",
+   "reasons": [],
+   "binary_sha256": "9167ad3ee4f659a07d7a55b4c2be6d55ec75adb11de483bbaf2f795b85485a3c",
+   "cases": [
+    {
+     "case": "P05.C00",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "vectors match",
+     "actual": "m6cv_self_check",
+     "desc": "independent model self-check"
+    },
+    {
+     "case": "P05.T01",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "LV_OK + non-NULL control",
+     "actual": "err=LV_OK ops=0x5a9603369ec0 ctl=0x7ae0869c5010",
+     "desc": "real store + arena + lv_control_ops open; control service available"
+    },
+    {
+     "case": "P05.T02",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "allocate OK g1!=0; published=1 at g1; kernel_bindings_changed=0",
+     "actual": "err=LV_OK g1=1 get=LV_OK published=1 gen=1 kb=0",
+     "desc": "first allocate yields a nonzero generation published as the unique current control generation (kernel bindings unchanged)"
+    },
+    {
+     "case": "P05.T03",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "g2>g1; published remains g1",
+     "actual": "err=LV_OK g1=1 g2=2 published=1 cur=1",
+     "desc": "second allocate is strictly monotonic and not published before the single switch/publish point"
+    },
+    {
+     "case": "P05.T04",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "digest != 0",
+     "actual": "digest=0xde83d551c4c7ae55",
+     "desc": "independent takeover-list digest is non-zero (sorted FNV-1a 64 over complete list per header/contract note)"
+    },
+    {
+     "case": "P05.T05",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "non-OK; published remains g1",
+     "actual": "err=E_NOT_READY detail=rebuild.registration_list_missing published=1 gen=1",
+     "desc": "handover_prepare without a complete takeover-list reference is refused; no new generation is published"
+    },
+    {
+     "case": "P05.T06",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "txn_id!=0, HANDOVER/PREPARED, published still g1",
+     "actual": "err=LV_OK detail=(null) kind=1 phase=1 cur=1",
+     "desc": "handover_prepare (step 1) opens a HANDOVER txn at PREPARED with the independent takeover digest; old generation remains the only published one"
+    },
+    {
+     "case": "P05.T07",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "LV_E_NOT_READY / control.handover_unconfirmed; phase PREPARED",
+     "actual": "err=E_NOT_READY detail=control.handover_unconfirmed phase=1",
+     "desc": "handover_inner_stable without confirmation evidence is refused (control.handover_unconfirmed) and phase stays PREPARED"
+    },
+    {
+     "case": "P05.T08",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "INNER_STABLE",
+     "actual": "err=LV_OK phase=2 detail=(null)",
+     "desc": "handover_inner_stable with confirmation evidence advances to INNER_STABLE"
+    },
+    {
+     "case": "P05.T09",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "NOT_READY/unconfirmed; phase INNER_STABLE; old command accepted=1",
+     "actual": "err=E_NOT_READY detail=control.handover_unconfirmed phase=2 old_accepted=1",
+     "desc": "handover_transfer without receipt is refused (control.handover_unconfirmed), phase stays INNER_STABLE, old generation commands still accepted"
+    },
+    {
+     "case": "P05.T10",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "TRANSFERRED",
+     "actual": "err=LV_OK phase=3 detail=(null)",
+     "desc": "handover_transfer with receipt advances to TRANSFERRED"
+    },
+    {
+     "case": "P05.T11",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "SWITCHED; published g2; previous g1; endpoint 22; holder 1002; old_isolated=1 old_released=0",
+     "actual": "err=LV_OK phase=4 cur=2 prev=1 endpoint=22 holder=1002 isolated=1 released=0",
+     "desc": "handover_switch is the atomic publish point: gen2 becomes the unique published generation, gen1 previous/isolated-not-released, endpoint/holder switched"
+    },
+    {
+     "case": "P05.T12",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "LV_OK result; accepted=0; OLD_GENERATION; OUT_OF_SCOPE/control.old_generation",
+     "actual": "err=LV_OK accepted=0 flags=0x2 status=E_OUT_OF_SCOPE detail=control.old_generation",
+     "desc": "after switch, a command under the old control generation is rejected: accepted=0, OLD_GENERATION flag, OUT_OF_SCOPE / control.old_generation"
+    },
+    {
+     "case": "P05.T13",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "accepted=1 ACCEPTED flag",
+     "actual": "err=LV_OK accepted=1 flags=0x1 detail=(null)",
+     "desc": "a command under the new generation/endpoint/holder is accepted (accepted=1, ACCEPTED flag)"
+    },
+    {
+     "case": "P05.T14",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "accepted=0 / control.endpoint_mismatch",
+     "actual": "err=LV_OK accepted=0 detail=control.endpoint_mismatch",
+     "desc": "new generation command with a wrong endpoint is rejected (control.endpoint_mismatch)"
+    },
+    {
+     "case": "P05.T15",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "accepted=0 / control.identity_mismatch",
+     "actual": "err=LV_OK accepted=0 detail=control.identity_mismatch",
+     "desc": "new generation command with the old holder identity is rejected (control.identity_mismatch)"
+    },
+    {
+     "case": "P05.T16",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "RELEASED; old_released=1; OLD_RELEASED flag; current g2",
+     "actual": "err=LV_OK phase=5 old_released=1 cur=2",
+     "desc": "handover_release (step 6) after independent service marks old generation released; no generation becomes writable/active again"
+    },
+    {
+     "case": "P05.T17",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "ABORTED; current remains g2; g2 command accepted=1",
+     "actual": "g3=3 err=LV_OK phase=6 g2_accepted=1 detail=(null)",
+     "desc": "handover_abort before switch leaves generation 2 as the current published generation and its commands accepted (gen3 never published)"
+    },
+    {
+     "case": "P05.T18",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "LV_OK + channels",
+     "actual": "err=LV_OK",
+     "desc": "a real xproc channel connects local and remote side for remote-face tests"
+    },
+    {
+     "case": "P05.T19",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "registered=1, REQUIRE_PROOF, SLOW, target 0x101",
+     "actual": "err=LV_OK registered=1 flags=0x1 path_class=2 detail=(null)",
+     "desc": "register_face succeeds only as slow-path with proof required; target/generation pinned"
+    },
+    {
+     "case": "P05.T20",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "non-OK",
+     "actual": "err=E_INTERNAL detail=face.args",
+     "desc": "a remote face declaring a non-slow path class is rejected (remote calls are never a hot path)"
+    },
+    {
+     "case": "P05.T21",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "resolve 900 OK; unknown -> LV_E_STALE_HANDLE / face.unknown",
+     "actual": "err=LV_OK unknown=E_STALE_HANDLE detail=face.unknown",
+     "desc": "resolve_face returns the registered face and rejects unknown faces with face.unknown (STALE_HANDLE)"
+    },
+    {
+     "case": "P05.T22",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "proof_id!=0, auth_ref=55, SINGLE_OP",
+     "actual": "err=LV_OK proof_id=1 flags=0x3 detail=(null)",
+     "desc": "issue_proof returns a minimal holder-bound, single-operation, deadline-bounded proof reference (non-zero id)"
+    },
+    {
+     "case": "P05.T23",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "valid=1 replay=0 must_revalidate_gate=1 flags VALID|REVALIDATE_GATE",
+     "actual": "err=LV_OK valid=1 replay=0 revalidate=1 flags=0x5",
+     "desc": "verify_proof accepts a matching holder/frame: valid=1, replay=0, must_revalidate_gate=1, REVALIDATE_GATE flag set (a valid proof is never 'allow')"
+    },
+    {
+     "case": "P05.T24",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "valid=0 reason=OWNER_MISMATCH detail=proof.process_mismatch",
+     "actual": "err=LV_OK valid=0 reason=OWNER_MISMATCH detail=proof.process_mismatch",
+     "desc": "proof is holder-bound: a transferred proof verified by a different sender process is invalid (proof.process_mismatch, OWNER_MISMATCH)"
+    },
+    {
+     "case": "P05.T25",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "valid=0 detail=proof.generation_mismatch",
+     "actual": "err=LV_OK valid=0 detail=proof.generation_mismatch",
+     "desc": "proof is bound to the exact target generation (proof.generation_mismatch)"
+    },
+    {
+     "case": "P05.T26",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "ACCEPTED effect_state=2 receipt!=0",
+     "actual": "err=LV_OK state=1 effect=2 receipt=1 detail=(null)",
+     "desc": "face_call returns ACCEPTED (not EXECUTED): effect_state=2 unknown, receipt assigned; sending is not execution"
+    },
+    {
+     "case": "P05.T27",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "valid=1",
+     "actual": "valid=1 detail=(null)",
+     "desc": "an in-flight ACCEPTED operation is not treated as proof replay (valid=1)"
+    },
+    {
+     "case": "P05.T28",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "accepted=1, revalidate=1, receipt match, op seq=100, payload=ping, sender transport identity",
+     "actual": "err=LV_OK accepted=1 reval=1 receipt=1 seq=100",
+     "desc": "face_receive accepts the call for local gate revalidation (must_revalidate_gate=1), receipt matches, payload/op/sender intact"
+    },
+    {
+     "case": "P05.T29",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "reply OK; query EXECUTED effect=1 receipt match RECEIPT_CONFIRMED",
+     "actual": "reply=LV_OK query=LV_OK state=2 effect=1 flags=0x1",
+     "desc": "after face_reply EXECUTED with receipt, query_call observes EXECUTED + effect_state=1 + receipt confirmed (only now is execution settled)"
+    },
+    {
+     "case": "P05.T30",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "same receipt, REPLAY_REJECTED flag",
+     "actual": "err=LV_OK state=2 flags=0x5 receipt=1",
+     "desc": "duplicate operation id returns the existing settled result with REPLAY_REJECTED and never re-executes"
+    },
+    {
+     "case": "P05.T31",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "valid=0 replay=1 detail=proof.replay",
+     "actual": "valid=0 replay=1 detail=proof.replay",
+     "desc": "a proof whose operation is settled is detected as replay (valid=0, replay=1, proof.replay)"
+    },
+    {
+     "case": "P05.T32",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "UNKNOWN, effect_state=2, RESPONSIBILITY_RETAINED",
+     "actual": "err=LV_OK query=LV_OK state=3 effect=2 flags=0x2",
+     "desc": "an UNKNOWN remote outcome stays UNKNOWN with effect_state=2 and RESPONSIBILITY_RETAINED (never zero effect, never completion)"
+    },
+    {
+     "case": "P05.T33",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "non-OK; out.state=NOT_DELIVERED",
+     "actual": "err=E_OUT_OF_SCOPE state=0 detail=face.op_denied",
+     "desc": "face_call with an operation kind outside the face's allowed set is rejected locally and returns NOT_DELIVERED (no execution)"
+    },
+    {
+     "case": "P05.T34",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "non-OK; NOT_DELIVERED",
+     "actual": "err=E_OUT_OF_SCOPE state=0 detail=(null)",
+     "desc": "face_call with a proof whose holder does not match the transport-derived sender is rejected locally (NOT_DELIVERED)"
+    },
+    {
+     "case": "P05.T35",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "STALE_HANDLE / face.unknown",
+     "actual": "err=E_STALE_HANDLE detail=face.unknown",
+     "desc": "unregister_face removes the face: resolve_face -> STALE_HANDLE / face.unknown"
+    },
+    {
+     "case": "P05.T36",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "OK, fd>=0, size>=4096, grant ids/generation/permissions match",
+     "actual": "err=LV_OK fd=4 size_ok=1 perm=0x3 detail=(null)",
+     "desc": "shm_create returns an explicit grant (ids/generation/size/permissions) and a real descriptor of the requested size"
+    },
+    {
+     "case": "P05.T37",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "attach OK",
+     "actual": "err=LV_OK detail=(null)",
+     "desc": "shm_attach validates a received descriptor against the grant and returns the attached grant"
+    },
+    {
+     "case": "P05.T38",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "non-OK",
+     "actual": "err=E_CONSTRAINT_CHANGED detail=shm.generation",
+     "desc": "shm_attach with a mismatched grant generation is rejected"
+    },
+    {
+     "case": "P05.T39",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "non-OK",
+     "actual": "err=E_OUT_OF_SCOPE detail=shm.permission",
+     "desc": "shared memory with an execute permission bit is rejected (permissions are READ/WRITE only, never execute)"
+    },
+    {
+     "case": "P05.T40",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "revoke OK; attach after revoke non-OK; shm_revoked>=1",
+     "actual": "revoke=LV_OK attach_after=E_OUT_OF_SCOPE revoked_stat=1",
+     "desc": "shm_revoke invalidates the grant: a subsequent attach with the revoked grant is refused and shm_revoked stat increments"
+    },
+    {
+     "case": "P05.T41",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "LV_E_NOT_READY / rebuild.old_not_isolated",
+     "actual": "err=E_NOT_READY detail=rebuild.old_not_isolated g4>g2=1",
+     "desc": "rebuild_begin without isolation proof of the old control is refused (rebuild.old_not_isolated) and does not publish"
+    },
+    {
+     "case": "P05.T42",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "REBUILD_FENCED; old rejected OLD_GENERATION; new rejected control.not_published",
+     "actual": "err=LV_OK phase=7 old_accepted=0 new_accepted=0 new_detail=control.not_published",
+     "desc": "rebuild_begin with isolation evidence fences the old generation: old commands rejected (OLD_GENERATION), unpublished new generation rejected (control.not_published), OLD_ISOLATED observed"
+    },
+    {
+     "case": "P05.T43",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "REBUILD_CLASSIFIED; alive=1 lost=1 unverifiable=1 count=3",
+     "actual": "err=LV_OK phase=8 alive=1 lost=1 unver=1 count=3 detail=(null)",
+     "desc": "rebuild_classify counts ALIVE=1 LOST=1 UNVERIFIABLE=1 from the complete takeover list (never defaults unknown to ALIVE)"
+    },
+    {
+     "case": "P05.T44",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "count=3",
+     "actual": "err=LV_OK count=3",
+     "desc": "list_instances returns the complete takeover list (3 instances) with the recorded liveness classification"
+    },
+    {
+     "case": "P05.T45",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "LV_E_NOT_READY",
+     "actual": "err=E_NOT_READY detail=control.not_ready",
+     "desc": "rebuild_recover without a real recovery service refuses (control.not_ready) and does not advance to RECOVERED"
+    },
+    {
+     "case": "P05.T46",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "LV_E_NOT_READY / rebuild.phase; published gen remains g2",
+     "actual": "err=E_NOT_READY detail=rebuild.phase published_gen=2",
+     "desc": "rebuild_publish before a recovered phase is refused (rebuild.phase); no new control generation is published (only gen2 remains listed, fenced)"
+    },
+    {
+     "case": "P05.T47",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "REBUILD_ABORTED; old command still rejected",
+     "actual": "err=LV_OK phase=12 old_accepted=0",
+     "desc": "rebuild_abort before publish leaves the transaction ABORTED and the old generation fenced (no resurrection of old commands)"
+    },
+    {
+     "case": "P05.T48",
+     "probe": "M6c-P05",
+     "ok": true,
+     "expected": "generations_allocated>=4, handovers>=1, old_commands_rejected>=1",
+     "actual": "err=LV_OK gens=4 handovers=2 old_rej=3",
+     "desc": "control stats are readable and report monotonic generation allocation and old-command rejections"
+    }
+   ]
+  },
+  {
+   "id": "M6c-P06",
+   "name": "rebuild recovery-integrated publish gates (not implemented; blocked)",
+   "kind": "probe",
+   "backend": "c",
+   "raw": null,
+   "rc": null,
+   "signal": null,
+   "timed_out": false,
+   "start_error": false,
+   "elapsed": 0.0,
+   "expected": 1,
+   "checked": 0,
+   "passes": 0,
+   "failures": 0,
+   "blocked": 1,
+   "count_formula_ok": true,
+   "verdict": "blocked",
+   "reasons": [
+    "probe source not implemented (documented uncovered; never pass)"
+   ],
+   "binary_sha256": null,
+   "cases": []
+  },
+  {
+   "id": "M6c-P07",
+   "name": "static surface / independence / scope honesty / dependency registry",
+   "kind": "probe",
+   "backend": "py",
+   "raw": "raw/m6c-p07.log",
+   "rc": 0,
+   "signal": null,
+   "timed_out": false,
+   "start_error": false,
+   "elapsed": 0.268,
+   "expected": 10,
+   "checked": 10,
+   "passes": 10,
+   "failures": 0,
+   "blocked": 0,
+   "count_formula_ok": true,
+   "verdict": "pass",
+   "reasons": [],
+   "binary_sha256": null,
+   "cases": [
+    {
+     "case": "P07.S01",
+     "probe": "M6c-P07",
+     "ok": true,
+     "expected": "all oracle docs exist",
+     "actual": "missing=[]",
+     "desc": "oracle index O1-O7 present (derived from D13/P-013/frozen headers)"
+    },
+    {
+     "case": "P07.S02",
+     "probe": "M6c-P07",
+     "ok": true,
+     "expected": "all audit docs exist",
+     "actual": "missing=[]",
+     "desc": "acceptance plan, report, evidence template, dependency registry present"
+    },
+    {
+     "case": "P07.S03",
+     "probe": "M6c-P07",
+     "ok": true,
+     "expected": "no internal/implementation headers",
+     "actual": "disallowed=[]",
+     "desc": "probe sources include only public include/lvmps headers, probe-local m6cv_*.h and standard C/POSIX headers"
+    },
+    {
+     "case": "P07.S04",
+     "probe": "M6c-P07",
+     "ok": true,
+     "expected": "no forbidden tokens",
+     "actual": "hits=[]",
+     "desc": "probes do not reference implementation internals, implementation tests, old expected tables or old 309 evidence"
+    },
+    {
+     "case": "P07.S05",
+     "probe": "M6c-P07",
+     "ok": true,
+     "expected": "entries declared in probe header/source",
+     "actual": "declared=['lvmps_artifact_provider_open', 'lvmps_retire_guard_service_create', 'lvmps_control_ops_v1']",
+     "desc": "implementation-versioned host-supply entries used by the fixture (artifact area open, retire guard service create, control ops) are declared by the probe itself, not via internal includes"
+    },
+    {
+     "case": "P07.S06",
+     "probe": "M6c-P07",
+     "ok": true,
+     "expected": "registry P01..P08; P01-P05 exist; P06 missing",
+     "actual": "reg=['M6c-P01', 'M6c-P02', 'M6c-P03', 'M6c-P04', 'M6c-P05', 'M6c-P06', 'M6c-P07', 'M6c-P08'] srcs_ok=True p06_missing=True",
+     "desc": "registry lists P01-P08; P01-P05 C probes exist; P06 recovery-integrated probe is absent and therefore expected to be recorded blocked (never pass)"
+    },
+    {
+     "case": "P07.S07",
+     "probe": "M6c-P07",
+     "ok": true,
+     "expected": "pending state text present; no passed claim",
+     "actual": "len=729",
+     "desc": "report.md is honest before real-abi signoff (states pending / no pass claim, no 'signoff passed' claim, no MPS/G closure)"
+    },
+    {
+     "case": "P07.S08",
+     "probe": "M6c-P07",
+     "ok": true,
+     "expected": "D13/T5/headers cited; no expected.json",
+     "actual": "oracle_chars=22281",
+     "desc": "oracle documents cite D13 / T5 / frozen headers and do not reference implementation expected tables as authority"
+    },
+    {
+     "case": "P07.S09",
+     "probe": "M6c-P07",
+     "ok": true,
+     "expected": "all key deps listed",
+     "actual": "missing=[]",
+     "desc": "dependency registry covers git, SCM_RIGHTS, SO_PEERCRED//proc, /bin/sleep, signature verification and power-loss limits"
+    },
+    {
+     "case": "P07.S10",
+     "probe": "M6c-P07",
+     "ok": true,
+     "expected": "all filesystem probes use /var/tmp scratch; no Makefile edits",
+     "actual": "probes=5 fs_ok=True",
+     "desc": "probe sources contain no build rule / do not write into the repository (filesystem probes use /var/tmp scratch only); evidence is append-only by runner"
+    }
+   ]
+  },
+  {
+   "id": "M6c-P08",
+   "name": "runner verdict / count formula / false-pass self-test",
+   "kind": "probe",
+   "backend": "py",
+   "raw": "raw/m6c-p08.log",
+   "rc": 0,
+   "signal": null,
+   "timed_out": false,
+   "start_error": false,
+   "elapsed": 0.115,
+   "expected": 10,
+   "checked": 10,
+   "passes": 10,
+   "failures": 0,
+   "blocked": 0,
+   "count_formula_ok": true,
+   "verdict": "pass",
+   "reasons": [],
+   "binary_sha256": null,
+   "cases": [
+    {
+     "case": "P08.R01",
+     "probe": "M6c-P08",
+     "ok": true,
+     "expected": "verdict=pass",
+     "actual": "verdict=pass reasons=[]",
+     "desc": "pass: rc 0, formula balanced, no failures/blockers -> pass"
+    },
+    {
+     "case": "P08.R02",
+     "probe": "M6c-P08",
+     "ok": true,
+     "expected": "verdict=fail",
+     "actual": "verdict=fail",
+     "desc": "any failed criterion forces fail even if the probe claims pass"
+    },
+    {
+     "case": "P08.R03",
+     "probe": "M6c-P08",
+     "ok": true,
+     "expected": "verdict=blocked",
+     "actual": "verdict=blocked",
+     "desc": "blocked criterion is never counted as pass (verdict becomes blocked)"
+    },
+    {
+     "case": "P08.R04",
+     "probe": "M6c-P08",
+     "ok": true,
+     "expected": "verdict=fail",
+     "actual": "verdict=fail formula=False",
+     "desc": "count formula mismatch (checked != passes + failures) forces fail"
+    },
+    {
+     "case": "P08.R05",
+     "probe": "M6c-P08",
+     "ok": true,
+     "expected": "verdict=fail",
+     "actual": "verdict=fail",
+     "desc": "zero criteria is never a pass"
+    },
+    {
+     "case": "P08.R06",
+     "probe": "M6c-P08",
+     "ok": true,
+     "expected": "verdict=fail",
+     "actual": "verdict=fail",
+     "desc": "timeout is never a successful pass/rejection"
+    },
+    {
+     "case": "P08.R07",
+     "probe": "M6c-P08",
+     "ok": true,
+     "expected": "verdict=fail",
+     "actual": "verdict=fail",
+     "desc": "nonzero exit with a pass summary forces fail"
+    },
+    {
+     "case": "P08.R08",
+     "probe": "M6c-P08",
+     "ok": true,
+     "expected": "verdict=fail",
+     "actual": "verdict=fail",
+     "desc": "death by signal forces fail"
+    },
+    {
+     "case": "P08.R09",
+     "probe": "M6c-P08",
+     "ok": true,
+     "expected": "verdict=fail",
+     "actual": "verdict=fail",
+     "desc": "empty output (no summary) is an error, not pass"
+    },
+    {
+     "case": "P08.R10",
+     "probe": "M6c-P08",
+     "ok": true,
+     "expected": "verdict=fail",
+     "actual": "verdict=fail",
+     "desc": "blocked count breaking expected == checked + blocked forces fail"
+    }
+   ]
+  }
+ ],
+ "eu": {
+  "EU1 trust/isolation two axes, no signature verification, actual enforcement": "pass",
+  "EU2 xproc channel / SCM_RIGHTS / send != execute": "pass",
+  "EU3 remote four states / minimal proof / shm": "pass",
+  "EU4 control generation uniqueness / handover 6 / rebuild 6": "blocked",
+  "EU5 A0-A3 / A2 old contract / no self-approval": "pass",
+  "EU6 commit CAS / old retention / rollback new gen / retire hold release": "pass",
+  "EU7 compatible bootstrap decided by actual dependencies": "pass",
+  "EU8 Stage-0 supervision / unique control gen / restart fence / spawn refusal": "pass",
+  "EU9 static surface / independence / no false pass / runner self-test": "pass",
+  "EU10 evidence and dependencies (MPS-18/49 slice)": "pass"
+ },
+ "mps": {
+  "MPS-12 control process separable from instances (M6c slice)": "blocked",
+  "MPS-19 bootstrap checked by old rules, no self-approval (M6c slice)": "pass",
+  "MPS-31 any compatible version bootstrap (M6c slice)": "pass",
+  "MPS-48 meta-process rebuild and recovery binding (M6c slice)": "blocked",
+  "MPS-49 startup order / default fault handling / plugin replace (M6c slice)": "pass",
+  "MPS-51 restricted/unrestricted modes and explicit grants (M6c slice)": "pass"
+ },
+ "exit_criteria": {
+  "all_pass": true,
+  "legacy_309_counted": false,
+  "closes_any_mps_or_gate": false
+ }
+}

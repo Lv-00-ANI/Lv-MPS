@@ -1,0 +1,51 @@
+# command: /var/tmp/lv-mps-m4v-signoff/probes/M4-P06_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.01s
+--- stdout ---
+{"probe": "M4-P06", "case": "boot_resolve_ops", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P06", "case": "gate_type_checker_view_setup", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P06", "case": "setup_root_task_P_target_view", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P06", "case": "absent_AuthBinding_is_binding_absent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_NOT_READY reason=NOT_READY detail=binding.absent"}
+{"probe": "M4-P06", "case": "grant_issued_for_task", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P06", "case": "task_bind_absent_AuthBinding_fail_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_NOT_READY reason=NOT_READY detail=auth.binding_missing"}
+{"probe": "M4-P06", "case": "gate_absent_binding_fail_closed_zero_callback", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED reason=AUTH_MISSING calls=0 faults=0->1 detail=(null)"}
+{"probe": "M4-P06", "case": "decide_without_B_or_binding_fail_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=UNDECIDABLE reason=CONSTRAINT_CHANGED detail=auth.version_changed"}
+{"probe": "M4-P06", "case": "explicit_kernel_default_bind_assigns_generation_hash", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK gen=1 hash=b591032bd29d73d8 detail=(null)"}
+{"probe": "M4-P06", "case": "explicit_default_get_and_validate_active", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK validate=LV_OK state=2 hash=b591032bd29d73d8 detail=(null)"}
+{"probe": "M4-P06", "case": "task_bind_after_explicit_default_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK provhash=b591032bd29d73d8 want=b591032bd29d73d8 detail=(null)"}
+{"probe": "M4-P06", "case": "gate_explicit_default_admits_once", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK calls=1 outcome=1 detail=(null)"}
+{"probe": "M4-P06", "case": "explicit_default_model_decide_legal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=LEGAL flags=5 detail=(null)"}
+{"probe": "M4-P06", "case": "bind_provider_identical_content_idempotent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK gen=1 hash=b591032bd29d73d8 detail=(null)"}
+{"probe": "M4-P06", "case": "bind_provider_explicit_new_generation", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK gen=2 hash=c36c6f306d80b779 detail=(null)"}
+{"probe": "M4-P06", "case": "old_B_stale_after_binding_generation", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=UNDECIDABLE status=E_CONSTRAINT_CHANGED reason=BINDING_STALE detail=auth.binding_stale"}
+{"probe": "M4-P06", "case": "gate_old_B_stale_zero_callback", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_CONSTRAINT_CHANGED calls=0 faults=1->2 detail=(null)"}
+{"probe": "M4-P06", "case": "task_bind_adopts_new_binding_generation", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK provhash=c36c6f306d80b779 want=c36c6f306d80b779 effgen=2 detail=(null)"}
+{"probe": "M4-P06", "case": "gate_new_B_admits_once", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK calls=1 detail=(null)"}
+{"probe": "M4-P06", "case": "unbind_cas_mismatch_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_CONSTRAINT_CHANGED reason=BINDING_STALE detail=binding.generation"}
+{"probe": "M4-P06", "case": "unbind_unauthorized_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OWNER_MISMATCH detail=auth.revoke_unauthorized"}
+{"probe": "M4-P06", "case": "unbind_authorized_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P06", "case": "unbound_binding_reads_revoked", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE detail=binding.revoked"}
+{"probe": "M4-P06", "case": "gate_after_unbind_fail_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED calls=0 faults=2->3 detail=(null)"}
+{"probe": "M4-P06", "case": "re_explicit_kernel_default_after_unbind", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK gen=4 detail=(null)"}
+{"probe": "M4-P06", "case": "task_bind_after_re_explicit_default", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P06", "case": "user_routing_setup", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P06", "case": "bind_user_provider_C_domain_r1", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P06", "case": "bind_user_provider_A_cell_u1", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P06", "case": "bind_user_provider_D_domain_r2", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P06", "case": "user_branch_task_bind_fields", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK policy=3 authver=3 provhash=fa889b45c0eaf339 detail=(null)"}
+{"probe": "M4-P06", "case": "gate_u1_cell_provider_A_allows_once", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK calls=1 A_calls=1 C_calls=0 detail=(null)"}
+{"probe": "M4-P06", "case": "cell_scope_precedence_over_domain_provider", "status": "pass", "expected": 1, "checked": 1, "detail": "A_calls=1 C_calls=0"}
+{"probe": "M4-P06", "case": "user_branch_task_bind_u2", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P06", "case": "gate_u2_provider_deny_fail_closed_zero_callback", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE calls=0 D_calls=1 C_calls=0 faults=3->4 detail=(null)"}
+{"probe": "M4-P06", "case": "user_branch_task_bind_u3", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P06", "case": "gate_u3_domain_provider_C_deny_fail_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE calls=0 C_calls=1 faults=4->5 detail=(null)"}
+{"probe": "M4-P06", "case": "provider_switch_explicit_new_generation", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK gen=2 detail=(null)"}
+{"probe": "M4-P06", "case": "gate_old_user_B_stale_after_switch", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_CONSTRAINT_CHANGED calls=0 A2_calls=0 detail=(null)"}
+{"probe": "M4-P06", "case": "user_B_rebind_new_provider_version", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P06", "case": "gate_u1_new_provider_admits_once", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK calls=1 A2_calls=1 detail=(null)"}
+{"probe": "M4-P06", "case": "list_provider_bindings_coexist", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK count=4 kernel=1 u1=1 r2=1 detail=(null)"}
+{"probe": "M4-P06", "case": "get_provider_binding_cell_u1_current", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK kind=2 pver=6 detail=(null)"}
+{"probe": "M4-P06", "case": "get_unknown_key_absent_not_default", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_NOT_READY detail=binding.absent"}
+{"probe": "M4-P06", "summary": true, "backend": "real-abi", "expected": 44, "checked": 44, "passes": 44, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

@@ -1,0 +1,14 @@
+# command: LVMPS_V111_FIXTURE_DIR=/var/tmp/lv-mps-m0v/real/build/v111/tests/fixtures /var/tmp/lv-mps-m0v/real/probes/probes/fault_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.00s
+--- stdout ---
+{"probe":"M0-P04","case":"F1_emit_read_fields","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"emit=OK id=1 get=OK count=1 kind=denied phase=pre-effect"}
+{"probe":"M0-P04","case":"F2_full_reject_no_overwrite","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"emit_full=EFULL id=0 count=2 unchanged=1"}
+{"probe":"M0-P04","case":"F3_cannot_delete_or_suppress","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"retry=EFULL/EFULL count=2 unchanged=1"}
+{"probe":"M0-P04","case":"F6_zero_small_capacity","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"cap0 create=EINVAL emit=EFULL flush=OK cap=0; cap1 emit1=OK emit2=EFULL count=1"}
+{"probe":"M0-P04","case":"F7_invalid_inputs_bounded","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"null_fs=EINVAL null_rec=EINVAL emit=OK get=OK bounded=1 oor=ENOTFOUND"}
+{"probe":"M0-P04","case":"F8_multi_instance_isolation","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"count_a=2 count_b=1"}
+{"probe":"M0-P04","case":"F9_append_order","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"count=5 last_id=5"}
+{"probe":"M0-P04","summary":true,"backend":"real-abi","mutation":null,"expected":7,"checked":7,"passes":7,"failures":0,"blocked":0,"harness_errors":0,"count_formula_ok":true,"verdict":"pass"}
+
+--- stderr ---
+

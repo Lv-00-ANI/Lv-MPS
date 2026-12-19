@@ -1,0 +1,98 @@
+===== lv-MPS clean independent build (lib-only) =====
+date_start=2026-12-18T12:39:34+08:00
+repo=/mnt/c/Users/xingg/Desktop/lv-MPS HEAD=e1f1a39dc7b5057e27a200eda804ed88c39ea408
+B=/var/tmp/lv-mps-audit-env-PYRezd
+flags: mkdir -p /var/tmp/lv-mps-audit-env-PYRezd/bridge/
+CMD: make -j8 BUILD=/var/tmp/lv-mps-audit-env-PYRezd lib-only
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/bridge/bridge.c -o /var/tmp/lv-mps-audit-env-PYRezd/bridge/bridge.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -I/usr/include/python3.10 -I/usr/include/python3.10 -c src/bridge/python_bridge.c -o /var/tmp/lv-mps-audit-env-PYRezd/bridge/python_bridge.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -I/usr/include/python3.10 -I/usr/include/python3.10 -c src/bridge/python_value.c -o /var/tmp/lv-mps-audit-env-PYRezd/bridge/python_value.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/kernel/arena.c -o /var/tmp/lv-mps-audit-env-PYRezd/kernel/arena.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/kernel/constraint.c -o /var/tmp/lv-mps-audit-env-PYRezd/kernel/constraint.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/kernel/effect.c -o /var/tmp/lv-mps-audit-env-PYRezd/kernel/effect.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/kernel/errors.c -o /var/tmp/lv-mps-audit-env-PYRezd/kernel/errors.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/kernel/handle.c -o /var/tmp/lv-mps-audit-env-PYRezd/kernel/handle.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/kernel/journal.c -o /var/tmp/lv-mps-audit-env-PYRezd/kernel/journal.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/kernel/pool.c -o /var/tmp/lv-mps-audit-env-PYRezd/kernel/pool.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/kernel/registry.c -o /var/tmp/lv-mps-audit-env-PYRezd/kernel/registry.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/kernel/report.c -o /var/tmp/lv-mps-audit-env-PYRezd/kernel/report.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/kernel/store.c -o /var/tmp/lv-mps-audit-env-PYRezd/kernel/store.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/kernel/store_fs.c -o /var/tmp/lv-mps-audit-env-PYRezd/kernel/store_fs.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/kernel/sync.c -o /var/tmp/lv-mps-audit-env-PYRezd/kernel/sync.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/manifest/parse.c -o /var/tmp/lv-mps-audit-env-PYRezd/manifest/parse.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/manifest/schema.c -o /var/tmp/lv-mps-audit-env-PYRezd/manifest/schema.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/meta/blocks.c -o /var/tmp/lv-mps-audit-env-PYRezd/meta/blocks.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/meta/boot.c -o /var/tmp/lv-mps-audit-env-PYRezd/meta/boot.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/meta/handover.c -o /var/tmp/lv-mps-audit-env-PYRezd/meta/handover.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/meta/slots.c -o /var/tmp/lv-mps-audit-env-PYRezd/meta/slots.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/plugin/host.c -o /var/tmp/lv-mps-audit-env-PYRezd/plugin/host.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/runtime/cell.c -o /var/tmp/lv-mps-audit-env-PYRezd/runtime/cell.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/runtime/loader.c -o /var/tmp/lv-mps-audit-env-PYRezd/runtime/loader.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/runtime/outbox.c -o /var/tmp/lv-mps-audit-env-PYRezd/runtime/outbox.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/runtime/protocol.c -o /var/tmp/lv-mps-audit-env-PYRezd/runtime/protocol.o
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -MMD -MP -Isrc -c src/runtime/recover.c -o /var/tmp/lv-mps-audit-env-PYRezd/runtime/recover.o
+ar rcs /var/tmp/lv-mps-audit-env-PYRezd/liblvmps.a /var/tmp/lv-mps-audit-env-PYRezd/bridge/bridge.o /var/tmp/lv-mps-audit-env-PYRezd/bridge/python_bridge.o /var/tmp/lv-mps-audit-env-PYRezd/bridge/python_value.o /var/tmp/lv-mps-audit-env-PYRezd/kernel/arena.o /var/tmp/lv-mps-audit-env-PYRezd/kernel/constraint.o /var/tmp/lv-mps-audit-env-PYRezd/kernel/effect.o /var/tmp/lv-mps-audit-env-PYRezd/kernel/errors.o /var/tmp/lv-mps-audit-env-PYRezd/kernel/handle.o /var/tmp/lv-mps-audit-env-PYRezd/kernel/journal.o /var/tmp/lv-mps-audit-env-PYRezd/kernel/pool.o /var/tmp/lv-mps-audit-env-PYRezd/kernel/registry.o /var/tmp/lv-mps-audit-env-PYRezd/kernel/report.o /var/tmp/lv-mps-audit-env-PYRezd/kernel/store.o /var/tmp/lv-mps-audit-env-PYRezd/kernel/store_fs.o /var/tmp/lv-mps-audit-env-PYRezd/kernel/sync.o /var/tmp/lv-mps-audit-env-PYRezd/manifest/parse.o /var/tmp/lv-mps-audit-env-PYRezd/manifest/schema.o /var/tmp/lv-mps-audit-env-PYRezd/meta/blocks.o /var/tmp/lv-mps-audit-env-PYRezd/meta/boot.o /var/tmp/lv-mps-audit-env-PYRezd/meta/handover.o /var/tmp/lv-mps-audit-env-PYRezd/meta/slots.o /var/tmp/lv-mps-audit-env-PYRezd/plugin/host.o /var/tmp/lv-mps-audit-env-PYRezd/runtime/cell.o /var/tmp/lv-mps-audit-env-PYRezd/runtime/loader.o /var/tmp/lv-mps-audit-env-PYRezd/runtime/outbox.o /var/tmp/lv-mps-audit-env-PYRezd/runtime/protocol.o /var/tmp/lv-mps-audit-env-PYRezd/runtime/recover.o
+[ok] /var/tmp/lv-mps-audit-env-PYRezd/liblvmps.a
+BUILD_EXIT=0 elapsed_s=5
+BUILD_DIR_LISTING:
+$B/bridge/bridge.d
+$B/bridge/bridge.o
+$B/bridge/python_bridge.d
+$B/bridge/python_bridge.o
+$B/bridge/python_value.d
+$B/bridge/python_value.o
+$B/kernel/arena.d
+$B/kernel/arena.o
+$B/kernel/constraint.d
+$B/kernel/constraint.o
+$B/kernel/effect.d
+$B/kernel/effect.o
+$B/kernel/errors.d
+$B/kernel/errors.o
+$B/kernel/handle.d
+$B/kernel/handle.o
+$B/kernel/journal.d
+$B/kernel/journal.o
+$B/kernel/pool.d
+$B/kernel/pool.o
+$B/kernel/registry.d
+$B/kernel/registry.o
+$B/kernel/report.d
+$B/kernel/report.o
+$B/kernel/store.d
+$B/kernel/store.o
+$B/kernel/store_fs.d
+$B/kernel/store_fs.o
+$B/kernel/sync.d
+$B/kernel/sync.o
+$B/liblvmps.a
+$B/manifest/parse.d
+$B/manifest/parse.o
+$B/manifest/schema.d
+$B/manifest/schema.o
+$B/meta/blocks.d
+$B/meta/blocks.o
+$B/meta/boot.d
+$B/meta/boot.o
+$B/meta/handover.d
+$B/meta/handover.o
+$B/meta/slots.d
+$B/meta/slots.o
+$B/plugin/host.d
+$B/plugin/host.o
+$B/runtime/cell.d
+$B/runtime/cell.o
+$B/runtime/loader.d
+$B/runtime/loader.o
+$B/runtime/outbox.d
+$B/runtime/outbox.o
+$B/runtime/protocol.d
+$B/runtime/protocol.o
+$B/runtime/recover.d
+$B/runtime/recover.o
+LIB_SHA256=6b531f6b514102371ac1bc4972aa12789e094a4245e6e39cccb2888e0014fb88
+LIB_SIZE=1848410
+LIB_MEMBERS=27
+--- make lock-check ---
+[lock] free
+LOCK_CHECK_EXIT=0

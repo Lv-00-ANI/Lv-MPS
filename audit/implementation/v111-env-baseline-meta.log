@@ -1,0 +1,47 @@
+===== lv-MPS environment/baseline meta =====
+date_utc=2026-12-18T04:38:35Z
+date_local=2026-12-18T12:38:35+08:00
+hostname=localhost
+kernel=Linux localhost 6.18.33.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun 18 21:54:43 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+distro=Ubuntu 22.04.5 LTS
+user=root uid=0
+repo=/mnt/c/Users/xingg/Desktop/lv-MPS
+repo_pwd=/mnt/c/Users/xingg/Desktop/lv-MPS
+--- tools ---
+gcc: gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0 [/usr/bin/gcc]
+cc: cc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0 [/usr/bin/cc]
+python3: Python 3.10.12 [/usr/bin/python3]
+python3-config: [/usr/bin/python3-config]
+python3-config --includes: -I/usr/include/python3.10 -I/usr/include/python3.10
+python3-config --embed --ldflags: -L/usr/lib/python3.10/config-3.10-x86_64-linux-gnu -L/usr/lib/x86_64-linux-gnu -lpython3.10 -lcrypt -ldl  -lm -lm 
+git: git version 2.34.1 [/usr/bin/git]
+make: GNU Make 4.3 [/usr/bin/make]
+ar: GNU ar (GNU Binutils for Ubuntu) 2.38
+sha256sum: sha256sum (GNU coreutils) 8.32
+bash: GNU bash, version 5.1.16(1)-release (x86_64-pc-linux-gnu)
+nproc=12 mem=7.6Gi
+--- repo state ---
+HEAD=e1f1a39dc7b5057e27a200eda804ed88c39ea408
+git_status_porcelain=[?? audit/implementation/v111-env-baseline-meta.log;]
+git_diff_stat=[]
+branch=master
+--- build lock / old build ---
+buildlock_exists=no
+build_dir_ignored=.gitignore:2:build/	build/
+--- tracked test counts (working tree) ---
+unit_c=27 neg_c=234 adv_c=48
+expected_json_keys=234
+--- source fingerprint (sha256 of tracked source/config/scripts) ---
+fingerprint_file=/var/tmp/lv-mps-audit-fingerprint-before.txt
+fingerprint_sha256=08ead88023bea9eb92d7147f63706c4b565373e001a73a6c80b9b81078374570
+fingerprint_entries=375
+--- outbox commit ancestry ---
+last_outbox_commit=6f42b230f3480ec30d1622d8e7dddda1612c9589 2026-12-16 02:28:51 +0800 feat(runtime): WSL/Linux 原生实现与任务级插件运行时第一阶段
+is_ancestor_of_HEAD=yes
+commits_since_code=22
+outbox_source_sha256=6d6add29b0764bb6b8dc33cf2f98e40485943c0478a2f885c5d9b7f7378c8735
+--- existing Windows build artifacts (ignored) ---
+existing_build_files=307 exe=306
+build/liblvmps.a: current ar archive
+build/test_runtime.exe: cannot open `build/test_runtime.exe' (No such file or directory)
+--- end ---

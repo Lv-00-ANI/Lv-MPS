@@ -1,0 +1,183 @@
+== matrix ==
+PASS 54 MPS rows MPS-01..MPS-54 present
+PASS status counts {'pass': 0, 'partial': 48, 'blocked': 2, 'uncovered': 4}
+PASS uncovered set = MPS-20/22/24/28
+PASS blocked set = MPS-12/48
+PASS no MPS whole item is pass
+
+== original signoff runs (process evidence) ==
+PASS orig M0: result.json exists
+PASS orig M0: summary.md exists
+PASS orig M0: env.md exists
+PASS orig M0: lib SHA 58c18feb0670... present
+PASS orig M0: counts 165/164/164/1/0
+PASS orig M0: probe count 16
+PASS orig M0: tree_hash 467bc26dbbf91fe7 == 467bc26dbbf91fe7
+PASS orig M0: non-pass probes ['M0-P05']
+PASS orig M1: result.json exists
+PASS orig M1: summary.md exists
+PASS orig M1: env.md exists
+PASS orig M1: lib SHA 11f33324b605... present
+PASS orig M1: counts 202/202/202/0/0
+PASS orig M1: probe count 11
+PASS orig M1: tree_hash 5a999bc3694c3f6b == 5a999bc3694c3f6b
+PASS orig M1: non-pass probes []
+PASS orig M2: result.json exists
+PASS orig M2: summary.md exists
+PASS orig M2: env.md exists
+PASS orig M2: lib SHA 3dbe5aeb82af... present
+PASS orig M2: counts 287/287/287/0/0
+PASS orig M2: probe count 11
+PASS orig M2: tree_hash a24f7af6d50eb26e == a24f7af6d50eb26e
+PASS orig M2: non-pass probes []
+PASS orig M3: result.json exists
+PASS orig M3: summary.md exists
+PASS orig M3: env.md exists
+PASS orig M3: lib SHA 973bc31004ac... present
+PASS orig M3: counts 540/540/540/0/0
+PASS orig M3: probe count 10
+PASS orig M3: tree_hash fe7403436d15efb7 == fe7403436d15efb7
+PASS orig M3: non-pass probes []
+PASS orig M4: result.json exists
+PASS orig M4: summary.md exists
+PASS orig M4: env.md exists
+PASS orig M4: lib SHA 88cdd725044f... present
+PASS orig M4: counts 460/460/460/0/0
+PASS orig M4: probe count 13
+PASS orig M4: tree_hash 897efd7422287c78 == 897efd7422287c78
+PASS orig M4: non-pass probes []
+PASS orig M5: result.json exists
+PASS orig M5: summary.md exists
+PASS orig M5: env.md exists
+PASS orig M5: lib SHA 79bc5d5bf89a... present
+PASS orig M5: counts 311/311/311/0/0
+PASS orig M5: probe count 9
+PASS orig M5: tree_hash 4b411115892d1382 == 4b411115892d1382
+PASS orig M5: non-pass probes []
+PASS orig M6a: result.json exists
+PASS orig M6a: summary.md exists
+PASS orig M6a: env.md exists
+PASS orig M6a: lib SHA 79bc5d5bf89a... present
+PASS orig M6a: counts 242/242/242/0/0
+PASS orig M6a: probe count 7
+PASS orig M6a: tree_hash 957223e4ae8e1c79 == 957223e4ae8e1c79
+PASS orig M6a: non-pass probes []
+PASS orig M6b: result.json exists
+PASS orig M6b: summary.md exists
+PASS orig M6b: env.md exists
+PASS orig M6b: lib SHA 88cdd725044f... present
+PASS orig M6b: counts 442/442/442/0/0
+PASS orig M6b: probe count 10
+PASS orig M6b: tree_hash 897efd7422287c78 == 897efd7422287c78
+PASS orig M6b: non-pass probes []
+PASS orig M6c: result.json exists
+PASS orig M6c: summary.md exists
+PASS orig M6c: env.md exists
+PASS orig M6c: lib SHA 79bc5d5bf89a... present
+PASS orig M6c: counts 192/191/191/1/0
+PASS orig M6c: probe count 8
+PASS orig M6c: tree_hash 96947486546522e5 == 96947486546522e5
+PASS orig M6c: non-pass probes ['M6c-P06']
+PASS orig M7: result.json exists
+PASS orig M7: summary.md exists
+PASS orig M7: env.md exists
+PASS orig M7: lib SHA 88cdd725044f... present
+PASS orig M7: counts 363/363/363/0/0
+PASS orig M7: probe count 11
+PASS orig M7: tree_hash 897efd7422287c78 == 897efd7422287c78
+PASS orig M7: non-pass probes []
+PASS orig total independent passing cases = 3202 (expected 3202)
+
+== final4 unified reruns (M9/reruns) ==
+PASS rerun M0: result.json exists (M9/reruns/M0/m9-final4-real-abi-01)
+PASS rerun M0: lib SHA = final4 280ec15c... present
+PASS rerun M0: counts 132/131/128/1/3 expected (132, 131, 128, 1, 3)
+PASS rerun M0: non-pass probes ['M0-P05', 'M0-P06', 'M0-P07', 'M0-P10']
+INFO rerun M0: tree_hash=1ac09a9f2c867f6a
+PASS rerun M0: P06 recorded error/timeout (not pass)
+PASS rerun M0: P07/P10 recorded fail (stale-probe drift, not implementation fail)
+PASS rerun M1: result.json exists (M9/reruns/M1/m9-final4-compat-real-abi-01)
+PASS rerun M1: lib SHA = final4 280ec15c... present
+PASS rerun M1: counts 201/201/199/0/2 expected (201, 201, 199, 0, 2)
+PASS rerun M1: non-pass probes ['M1-P01']
+INFO rerun M1: tree_hash=1ac09a9f2c867f6a
+PASS rerun M1: EU1 fail recorded
+PASS rerun M1: result mps_slice still marks 10 MPS pass despite EU1 fail -> runner metadata inconsistency (documented; not used as pass)
+PASS rerun M2: result.json exists (M9/reruns/M2/m9-final4-compat-real-abi-01)
+PASS rerun M2: lib SHA = final4 280ec15c... present
+PASS rerun M2: counts 287/287/287/0/0 expected (287, 287, 287, 0, 0)
+PASS rerun M2: non-pass probes []
+INFO rerun M2: tree_hash=1ac09a9f2c867f6a
+PASS rerun M2 compat: all 11 probes pass
+PASS rerun M3: result.json exists (M9/reruns/M3/m9-final4-real-abi-01)
+PASS rerun M3: lib SHA = final4 280ec15c... present
+PASS rerun M3: counts 540/540/540/0/0 expected (540, 540, 540, 0, 0)
+PASS rerun M3: non-pass probes []
+INFO rerun M3: tree_hash=4ef41b76e1659600
+PASS rerun M4: result.json exists (M9/reruns/M4/m9-final4-real-abi-01)
+PASS rerun M4: lib SHA = final4 280ec15c... present
+PASS rerun M4: counts 460/460/460/0/0 expected (460, 460, 460, 0, 0)
+PASS rerun M4: non-pass probes []
+INFO rerun M4: tree_hash=4ef41b76e1659600
+PASS rerun M5: result.json exists (M9/reruns/M5/m9-final4-real-abi-01)
+PASS rerun M5: lib SHA = final4 280ec15c... present
+PASS rerun M5: counts 311/311/311/0/0 expected (311, 311, 311, 0, 0)
+PASS rerun M5: non-pass probes []
+INFO rerun M5: tree_hash=1ac09a9f2c867f6a
+PASS rerun M6a: result.json exists (M9/reruns/M6a/m9-final4-real-abi-01)
+PASS rerun M6a: lib SHA = final4 280ec15c... present
+PASS rerun M6a: counts 242/242/242/0/0 expected (242, 242, 242, 0, 0)
+PASS rerun M6a: non-pass probes []
+INFO rerun M6a: tree_hash=1ac09a9f2c867f6a
+PASS rerun M6b: result.json exists (M9/reruns/M6b/m9-final4-real-abi-01)
+PASS rerun M6b: lib SHA = final4 280ec15c... present
+PASS rerun M6b: counts 442/442/442/0/0 expected (442, 442, 442, 0, 0)
+PASS rerun M6b: non-pass probes []
+INFO rerun M6b: tree_hash=4ef41b76e1659600
+PASS rerun M6c: result.json exists (M9/reruns/M6c/m9-final4-real-abi-01)
+PASS rerun M6c: lib SHA = final4 280ec15c... present
+PASS rerun M6c: counts 192/191/191/1/0 expected (192, 191, 191, 1, 0)
+PASS rerun M6c: non-pass probes ['M6c-P06']
+INFO rerun M6c: tree_hash=2a5c0c93a5459d67
+PASS rerun M6c: freeze all_match=true checked=15 ({'provided': True, 'all_match': True, 'mismatches': [], 'checked': 15})
+PASS rerun M6c: P06 blocked retained
+PASS rerun M7: result.json exists (M9/reruns/M7/m9-final4-real-abi-01)
+PASS rerun M7: lib SHA = final4 280ec15c... present
+PASS rerun M7: counts 363/363/363/0/0 expected (363, 363, 363, 0, 0)
+PASS rerun M7: non-pass probes []
+INFO rerun M7: tree_hash=1ac09a9f2c867f6a
+PASS M2 compat runner run present
+
+== M8 signoff ==
+PASS M8 counts 113/113/110/0/3 == 113/113/110/0/3
+PASS M8 freeze 15/15 all_match=true
+PASS M8 all_pass=false and mps17_pass=false
+PASS M8 budget_declared=false (U9)
+PASS M8 EU3 fail
+PASS M8 EU7 fail
+PASS M8 slices: MPS-02/07/12/51 pass
+PASS M8 MPS-17 observations_only (not pass)
+PASS M8 MPS-48 not_executed
+
+== consistency findings ==
+PASS historical M5 run-03 mps_slice mislabeled (contains MPS-07): ['MPS-07', 'MPS-08', 'MPS-15', 'MPS-38', 'MPS-52', 'MPS-53', 'MPS-54']
+PASS M5 signoff-of-record mps_slice = ['MPS-03', 'MPS-09', 'MPS-10', 'MPS-36', 'MPS-37', 'MPS-38']
+PASS M5 signoff-of-record 311/311 exit pass=true
+PASS M4 README still cites pre-freeze run-06 (documented stale; exit review uses 897efd74)
+PASS original M6c mps: MPS-12/MPS-48 blocked
+
+== evidence paths / freeze file ==
+PASS all matrix slice evidence paths exist (missing=[])
+PASS freeze-sha-final4.txt has 15 entries incl. final4 lib (15)
+
+== gates ==
+PASS gate map covers 54 unique MPS
+PASS G1: no pass -> gate not closable
+PASS G2: no pass -> gate not closable
+PASS G3: no pass -> gate not closable
+PASS G4: no pass -> gate not closable
+PASS G5: no pass -> gate not closable
+PASS G6: no pass -> gate not closable
+PASS G7: no pass -> gate not closable
+
+RESULT: ALL CHECKS PASS

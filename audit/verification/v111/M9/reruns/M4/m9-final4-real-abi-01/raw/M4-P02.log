@@ -1,0 +1,39 @@
+# command: /var/tmp/lv-mps-m9-m4/probes/M4-P02_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.00s
+--- stdout ---
+{"probe": "M4-P02", "case": "boot_resolve_ops", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P02", "case": "setup_root_root2_c_sibling", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P02", "case": "P_installed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P02", "case": "parent_delegable_grant_issued", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P02", "case": "delegated_child_grant_issued", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK src=1 detail=(null)"}
+{"probe": "M4-P02", "case": "independent_grant_exceeds_parent_scope", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK src=2 id=3 detail=(null)"}
+{"probe": "M4-P02", "case": "second_independent_from_other_root", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK src=2 detail=(null)"}
+{"probe": "M4-P02", "case": "sibling_grant_issued", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P02", "case": "targets_issued", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M4-P02", "case": "B_bound_to_independent_grant", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P02", "case": "multi_source_TT_A_allowed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=LEGAL reason=NONE detail=(null)"}
+{"probe": "M4-P02", "case": "explain_lists_delegated_and_independent_sources", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK count=3 del=1 ind=1 other_root=1 verdict=LEGAL detail=(null)"}
+{"probe": "M4-P02", "case": "independent_exceeds_parent_TT_B_allowed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=LEGAL reason=NONE detail=(null)"}
+{"probe": "M4-P02", "case": "other_root_independent_TT_X_allowed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=LEGAL reason=NONE"}
+{"probe": "M4-P02", "case": "reject_sibling_borrows_sibling_grant", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OWNER_MISMATCH detail=auth.subject_mismatch"}
+{"probe": "M4-P02", "case": "reject_parent_borrows_child_grant", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OWNER_MISMATCH detail=auth.subject_mismatch"}
+{"probe": "M4-P02", "case": "sibling_own_binding_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P02", "case": "sibling_cannot_use_subject_C_independent_TT_B", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=UNDECIDABLE reason=AUTH_MISSING detail=auth.no_coverage"}
+{"probe": "M4-P02", "case": "reject_unauthorized_revoke", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OWNER_MISMATCH detail=auth.revoke_unauthorized"}
+{"probe": "M4-P02", "case": "reject_revoke_cas_mismatch", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_CONSTRAINT_CHANGED reason=VERSION_MISMATCH detail=auth.version_changed"}
+{"probe": "M4-P02", "case": "parent_revokes_own_delegation_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P02", "case": "parent_revoke_delegation_keeps_independent_TT_A", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=LEGAL reason=NONE"}
+{"probe": "M4-P02", "case": "parent_revoke_delegation_keeps_independent_TT_B", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=LEGAL reason=NONE"}
+{"probe": "M4-P02", "case": "resource_owner_revokes_independent_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P02", "case": "revoked_pinned_grant_explicit_deny", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=PROBLEM reason=AUTH_DENIED detail=auth.grant_revoked"}
+{"probe": "M4-P02", "case": "reissue_independent_grant_after_revoke", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P02", "case": "rebind_after_reissue", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P02", "case": "rebound_fresh_grant_allows_TT_B", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=LEGAL reason=NONE"}
+{"probe": "M4-P02", "case": "stale_binding_gen_fails_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=UNDECIDABLE reason=BINDING_STALE status=E_CONSTRAINT_CHANGED detail=auth.binding_stale"}
+{"probe": "M4-P02", "case": "grant_list_subject_contains_history", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK count=4 del=1 ind2=1"}
+{"probe": "M4-P02", "case": "explicit_deny_grant_issued", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P02", "case": "explicit_deny_wins_over_allows", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=PROBLEM reason=AUTH_DENIED detail=auth.denied"}
+{"probe": "M4-P02", "summary": true, "backend": "real-abi", "expected": 32, "checked": 32, "passes": 32, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

@@ -1,0 +1,13 @@
+# command: python3 /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/scripts/static_surface_probe.py --repo-root /mnt/c/Users/xingg/Desktop/lv-MPS --build-root /var/tmp/lv-mps-m9-m0/real/statictmp --backend external-process --lib /var/tmp/lv-mps-m9-m0/real/build/v111/liblvmps_v111.a
+# rc=1 signal=None timed_out=False start_error=False elapsed=5.18s
+--- stdout ---
+{"probe": "M0-P10", "case": "C1_headers_self_contained", "status": "pass", "expected": 1, "checked": 1, "detail": "headers=52 bad=[]"}
+{"probe": "M0-P10", "case": "C2_required_declarations", "status": "pass", "expected": 1, "checked": 1, "detail": "missing=[]"}
+{"probe": "M0-P10", "case": "C3_fixed_points_not_replaceable_opaque", "status": "pass", "expected": 1, "checked": 1, "detail": "replace_api_hits=[] opaque_ok=True"}
+{"probe": "M0-P10", "case": "C4_fault_immutable_public_surface", "status": "fail", "expected": 1, "checked": 1, "detail": "header_decl_hits=[] lib_fault_syms=['lvmps_fault_action_from_disposition', 'lvmps_fault_count', 'lvmps_fault_emit', 'lvmps_fault_find', 'lvmps_fault_get', 'lvmps_fault_log_create'] forbidden_syms=['lvmps_fault_action_from_disposition']"}
+{"probe": "M0-P10", "case": "C5_loader_stage0_loaded_set", "status": "pass", "expected": 1, "checked": 1, "detail": "loader/boot_symbols=11/11 missing=[]; actual loaded-set/failure-cleanup observed by M0-P15 direct public-ABI probe; Stage-0 A0 boot path tracking in P15 pending m0-boot"}
+{"probe": "M0-P10", "case": "C6_no_legacy_header_in_public_abi", "status": "pass", "expected": 1, "checked": 1, "detail": "legacy_refs=[]"}
+{"probe": "M0-P10", "summary": true, "backend": "external-process", "expected": 6, "checked": 6, "passes": 5, "failures": 1, "blocked": 0, "count_formula_ok": true, "verdict": "fail"}
+
+--- stderr ---
+

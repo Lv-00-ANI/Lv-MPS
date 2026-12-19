@@ -1,0 +1,12 @@
+# command: python3 /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/scripts/legacy_exclusion_probe.py --repo-root /mnt/c/Users/xingg/Desktop/lv-MPS --backend external-process
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.41s
+--- stdout ---
+{"probe": "M0-P08", "case": "E1_readme_excludes_legacy_309", "status": "pass", "expected": 1, "checked": 1, "detail": "readme_exists=True excludes_309=True not_passed_claim=True matrix_ecs=True"}
+{"probe": "M0-P08", "case": "E2_oracles_independent_of_legacy", "status": "pass", "expected": 1, "checked": 1, "detail": "c_probe_hits=[] script_hits=[] independent_makefile_hits=[]"}
+{"probe": "M0-P08", "case": "E3_v111_not_using_legacy_runner", "status": "pass", "expected": 1, "checked": 1, "detail": "v111_bad_refs=[] legacy_runner_in_v111_recipe=False"}
+{"probe": "M0-P08", "case": "E4_run_all_evidence_metadata", "status": "pass", "expected": 1, "checked": 1, "detail": "run_all_present=True missing_fields=[]"}
+{"probe": "M0-P08", "case": "E5_counts_only_v111_probes", "status": "pass", "expected": 1, "checked": 1, "detail": "non_v111_probe_ids=[]"}
+{"probe": "M0-P08", "summary": true, "backend": "external-process", "expected": 5, "checked": 5, "passes": 5, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

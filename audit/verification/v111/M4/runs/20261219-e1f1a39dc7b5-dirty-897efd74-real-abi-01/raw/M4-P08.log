@@ -1,0 +1,84 @@
+# command: /var/tmp/lv-mps-m4v-signoff4/probes/M4-P08_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.41s
+--- stdout ---
+{"probe": "M4-P08", "case": "boot_resolve_ops", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P08", "case": "clock_mono", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M4-P08", "case": "mode_stats_readable", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P08", "case": "setup_roots_parent_child", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P08", "case": "cell_mode_tag_from_cellcore", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK mode=0 want=0"}
+{"probe": "M4-P08", "case": "cell_mode_tag_from_cellcore", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK mode=0 want=0"}
+{"probe": "M4-P08", "case": "m0_cell_core_add_still_rejects_unrestricted", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=MODE_VIOLATION children=2->2"}
+{"probe": "M4-P08", "case": "restricted_cell_add_without_grant_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P08", "case": "restricted_cell_added_mode_restricted", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK mode=0"}
+{"probe": "M4-P08", "case": "unrestricted_cell_add_without_grant_refused", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=MODE_VIOLATION detail=mode.grant_missing children=3->3"}
+{"probe": "M4-P08", "case": "grant_kernel_component_by_kernel_path_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK gen=1 detail=mode.grant_missing"}
+{"probe": "M4-P08", "case": "grant_kernel_component_requires_kernel_path", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=MODE_VIOLATION detail=mode.kernel_path_required"}
+{"probe": "M4-P08", "case": "grant_user_domain_by_root_domain_owner_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK gen=1 detail=mode.kernel_path_required"}
+{"probe": "M4-P08", "case": "grant_by_non_root_cell_refused", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=MODE_VIOLATION detail=mode.user_authority_required"}
+{"probe": "M4-P08", "case": "kernel_path_user_domain_without_material_refused", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=MODE_VIOLATION detail=mode.user_authority_required"}
+{"probe": "M4-P08", "case": "kernel_material_without_kernel_path_refused", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=MODE_VIOLATION detail=mode.kernel_path_required"}
+{"probe": "M4-P08", "case": "grant_for_restricted_mode_refused", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE detail=mode.restricted_not_granted"}
+{"probe": "M4-P08", "case": "grant_checker_plugin_authority_refused", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE detail=mode.plugin_declares"}
+{"probe": "M4-P08", "case": "grant_type_plugin_authority_refused", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE detail=mode.plugin_declares"}
+{"probe": "M4-P08", "case": "grant_self_grantor_cell_refused", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE detail=mode.self_grant"}
+{"probe": "M4-P08", "case": "grant_subject_relation_self_refused", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE detail=mode.self_grant"}
+{"probe": "M4-P08", "case": "cell_add_unrestricted_with_valid_grant_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=mode.self_grant"}
+{"probe": "M4-P08", "case": "cell_mode_tag_from_cellcore", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK mode=1 want=1"}
+{"probe": "M4-P08", "case": "cell_mode_restricted_default_absent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK state=1 mode=0 detail=mode.self_grant"}
+{"probe": "M4-P08", "case": "cell_mode_unrestricted_active_grant", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK state=2 mode=1 gen=1 detail=mode.self_grant"}
+{"probe": "M4-P08", "case": "grant_check_active_unrestricted", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK state=2 mode=1 detail=mode.self_grant"}
+{"probe": "M4-P08", "case": "independent_grant_for_child_domain_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=mode.self_grant"}
+{"probe": "M4-P08", "case": "restricted_parent_independent_grant_creates_unrestricted_child", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=mode.self_grant"}
+{"probe": "M4-P08", "case": "cell_mode_tag_from_cellcore", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK mode=1 want=1"}
+{"probe": "M4-P08", "case": "cell_mode_tag_from_cellcore", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK mode=0 want=0"}
+{"probe": "M4-P08", "case": "derived_grant_under_restricted_parent_refused_at_issue", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=MODE_VIOLATION detail=mode.restricted_parent"}
+{"probe": "M4-P08", "case": "kernel_path_root_domain_grant_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=mode.restricted_parent"}
+{"probe": "M4-P08", "case": "unrestricted_root_created_by_kernel_path_grant", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=mode.restricted_parent"}
+{"probe": "M4-P08", "case": "cell_mode_tag_from_cellcore", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK mode=1 want=1"}
+{"probe": "M4-P08", "case": "cell_add_grant_domain_scope_mismatch_refused", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=MODE_VIOLATION detail=mode.grant_scope children=3->3"}
+{"probe": "M4-P08", "case": "domain_auth_plugin_root_created", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M4-P08", "case": "bind_domain_auth_plugin_with_mode_cap", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P08", "case": "domain_auth_plugin_mode_grant_allowed_by_provider", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK m4_calls=1 detail=(null)"}
+{"probe": "M4-P08", "case": "domain_auth_plugin_denial_blocks_grant", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE m4_calls=1 reason=MODE_VIOLATION detail=mode.plugin_unsupported"}
+{"probe": "M4-P08", "case": "domain_auth_plugin_without_mode_cap_refused", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=MODE_VIOLATION detail=mode.plugin_unsupported"}
+{"probe": "M4-P08", "case": "domain_auth_plugin_binding_hash_mismatch_refused", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OWNER_MISMATCH detail=mode.owner_basis"}
+{"probe": "M4-P08", "case": "domain_auth_plugin_without_proof_refused", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE detail=mode.owner_basis"}
+{"probe": "M4-P08", "case": "domain_auth_plugin_installed_relation_refused", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE detail=mode.self_grant"}
+{"probe": "M4-P08", "case": "l0_m4_09_current_domain_binding", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK hash=b870b272992fdd39 detail=(null)"}
+{"probe": "M4-P08", "case": "l0_m4_09_plugin_grant_issued", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK gen=1 detail=(null)"}
+{"probe": "M4-P08", "case": "l0_m4_09_cell_created_under_plugin_grant", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P08", "case": "l0_m4_09_grant_check_active_before_removal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK state=2 detail=(null)"}
+{"probe": "M4-P08", "case": "l0_m4_09_unbind_domain_binding_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P08", "case": "l0_m4_09_grant_check_fails_after_binding_removal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE state=4 reason=OUT_OF_SCOPE detail=mode.grant_revoked"}
+{"probe": "M4-P08", "case": "l0_m4_09_cell_mode_fails_after_binding_removal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE state=4 detail=mode.grant_revoked"}
+{"probe": "M4-P08", "case": "l0_m4_09_cell_add_fails_after_binding_removal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_CONSTRAINT_CHANGED reason=BINDING_STALE detail=binding.generation children=1->1"}
+{"probe": "M4-P08", "case": "l0_m4_09_rebind_new_provider_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P08", "case": "l0_m4_09_old_grant_not_revived_by_rebind", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE state=4 reason=OUT_OF_SCOPE detail=mode.grant_revoked"}
+{"probe": "M4-P08", "case": "l0_m4_09_old_cell_not_revived_by_rebind", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE state=4 detail=mode.grant_revoked"}
+{"probe": "M4-P08", "case": "l0_m4_09_old_grant_not_usable_after_rebind", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_CONSTRAINT_CHANGED reason=BINDING_STALE detail=binding.generation children=1->1"}
+{"probe": "M4-P08", "case": "l0_m4_09_explicit_regrant_under_new_binding_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK gen=3 detail=binding.generation"}
+{"probe": "M4-P08", "case": "l0_m4_09_regrant_check_active", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK state=2 detail=binding.generation"}
+{"probe": "M4-P08", "case": "l0_m4_09_regrant_creates_new_cell", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=binding.generation"}
+{"probe": "M4-P08", "case": "l0_m4_09_new_cell_mode_active", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK state=2 detail=binding.generation"}
+{"probe": "M4-P08", "case": "time_bound_grant_issued", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK exp=4375341419621 detail=binding.generation"}
+{"probe": "M4-P08", "case": "grant_check_before_expiry_active", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK state=2 detail=binding.generation"}
+{"probe": "M4-P08", "case": "grant_check_at_expiry_boundary_expired", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_LEASE_EXPIRED state=3 reason=LEASE_EXPIRED detail=mode.grant_expired"}
+{"probe": "M4-P08", "case": "time_bound_grant_cross_boot_generation_expired", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_LEASE_EXPIRED reason=LEASE_EXPIRED detail=mode.grant_expired"}
+{"probe": "M4-P08", "case": "cell_add_with_expired_grant_refused", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_LEASE_EXPIRED reason=LEASE_EXPIRED detail=mode.grant_expired children=0->0"}
+{"probe": "M4-P08", "case": "non_expiring_grant_issued_new_generation", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK gen=2 detail=mode.grant_expired"}
+{"probe": "M4-P08", "case": "non_expiring_grant_restores_same_mode_across_boot", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK state=2 mode=1 detail=mode.grant_expired"}
+{"probe": "M4-P08", "case": "unrestricted_cell_from_non_expiring_grant", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=mode.grant_expired"}
+{"probe": "M4-P08", "case": "revocation_target_grant_issued", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=mode.grant_expired"}
+{"probe": "M4-P08", "case": "revocation_target_cell_created", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=mode.grant_expired"}
+{"probe": "M4-P08", "case": "grant_revoke_authorized_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=mode.grant_expired"}
+{"probe": "M4-P08", "case": "cell_mode_tag_from_cellcore", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK mode=1 want=1"}
+{"probe": "M4-P08", "case": "grant_get_reports_revoked", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE detail=binding.revoked"}
+{"probe": "M4-P08", "case": "grant_check_revoked_fail_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE state=4 reason=OUT_OF_SCOPE detail=mode.grant_revoked"}
+{"probe": "M4-P08", "case": "cell_mode_revoked_fail_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE state=4 reason=MODE_VIOLATION detail=mode.grant_revoked"}
+{"probe": "M4-P08", "case": "cell_add_with_revoked_grant_refused", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_CONSTRAINT_CHANGED reason=BINDING_STALE detail=binding.generation children=1->1"}
+{"probe": "M4-P08", "case": "cell_mode_unknown_cell_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_STALE_HANDLE reason=HANDLE_STALE detail=mode.cell_unknown"}
+{"probe": "M4-P08", "case": "mode_stats_increments", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK issued=0->9 cells=0->7 self=0->3 plug=0->2 rev=0->2 checks=0->17"}
+{"probe": "M4-P08", "summary": true, "backend": "real-abi", "expected": 77, "checked": 77, "passes": 77, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

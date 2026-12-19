@@ -1,0 +1,20 @@
+# command: python3 /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m6b/scripts/static_surface_probe.py --backend real-abi
+# rc=0 signal=None timed_out=False start_error=False elapsed=1.81s
+--- stdout ---
+{"probe": "M6b-P09", "case": "S1_plan_oracle_and_focus", "status": "pass", "expected": 1, "checked": 1, "detail": "missing=[] missing_focus=[]"}
+{"probe": "M6b-P09", "case": "S2_m6b_headers_self_contained", "status": "pass", "expected": 1, "checked": 1, "detail": "bad=[]"}
+{"probe": "M6b-P09", "case": "S3_probe_public_includes_only", "status": "pass", "expected": 1, "checked": 1, "detail": "probe_sources=18 bad=[]"}
+{"probe": "M6b-P09", "case": "S4_no_old_expected_or_internal_reads", "status": "pass", "expected": 1, "checked": 1, "detail": "code_files=27 bad=[]"}
+{"probe": "M6b-P09", "case": "S5_scope_honesty", "status": "pass", "expected": 1, "checked": 1, "detail": "why=[]"}
+{"probe": "M6b-P09", "case": "S6_probe_registry", "status": "pass", "expected": 1, "checked": 1, "detail": "ids=['M6b-P01', 'M6b-P02', 'M6b-P03', 'M6b-P04', 'M6b-P05', 'M6b-P06', 'M6b-P07', 'M6b-P08', 'M6b-P09', 'M6b-P10'] missing_src=[]"}
+{"probe": "M6b-P09", "case": "S7_contract_and_constants", "status": "pass", "expected": 1, "checked": 1, "detail": "missing=[] const_ok=True"}
+{"probe": "M6b-P09", "case": "S8_no_delete_api", "status": "pass", "expected": 1, "checked": 1, "detail": "delete_like_ops=[] cache_evict=True"}
+{"probe": "M6b-P09", "case": "S9_user_plugin_abi_isolation", "status": "pass", "expected": 1, "checked": 1, "detail": "plugin_includes=[]"}
+{"probe": "M6b-P09", "case": "S10_oracle_independence", "status": "pass", "expected": 1, "checked": 1, "detail": "bad=[]"}
+{"probe": "M6b-P09", "case": "S11_independent_model", "status": "pass", "expected": 1, "checked": 1, "detail": "model_ok=True"}
+{"probe": "M6b-P09", "case": "S12_dependency_registry_and_no_verify", "status": "pass", "expected": 1, "checked": 1, "detail": "reg_ok=True impl_hits=[] probe_hits=[]"}
+{"probe": "M6b-P09", "case": "S13_documented_entry_whitelist", "status": "pass", "expected": 1, "checked": 1, "detail": "bad=[]"}
+{"probe": "M6b-P09", "summary": true, "backend": "real-abi", "expected": 13, "checked": 13, "passes": 13, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

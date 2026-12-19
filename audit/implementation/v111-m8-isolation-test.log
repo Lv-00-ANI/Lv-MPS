@@ -1,0 +1,54 @@
+PASS store open
+PASS arena
+PASS host create validates anchor/deployment
+PASS initial running children baseline is zero
+PASS unknown seccomp profile refused: no RUNNING, deploy.os_permissions
+PASS refusal left no running child
+PASS independent untrusted: declared-but-not-applied seccomp is refused
+PASS missing cgroup path refused (no RUNNING, observation_not_enforcement)
+PASS pipe for unprivileged refusal helper
+PASS unprivileged caller: PID ns unavailable -> REFUSED, isolation_unavailable
+PASS refusals left the supervisor with no running children
+PASS real independent untrusted process admitted + RUNNING
+PASS evidence carries consistent observed facts
+PASS proc: Uid/Gid all 65534 (real, effective, saved, fs)
+PASS proc: NoNewPrivs=1, Seccomp=0
+PASS proc: CapEff/CapPrm/CapBnd/CapAmb are all zero after DROP_CAPS
+PASS proc: RLIMIT_NOFILE soft limit is the declared 256
+PASS no namespace inode differs (no namespace was declared)
+PASS terminate SIGTERM works without a PID namespace
+PASS wait records SIGTERM failure (never RUNNING)
+PASS real user+pid namespaces admitted + RUNNING
+PASS proc: user ns inode differs, pid ns inode differs, net ns inode same
+PASS proc: NSpid shows outer pid and inner pid 1
+PASS proc: Uid/Gid 65534 inside the user namespace (same view from parent)
+PASS proc: NoNewPrivs=1, Seccomp=0; evidence consistent
+PASS terminate SIGKILL reaches the pid-namespace init
+PASS wait records SIGKILL failure
+PASS pipe for seccomp probe child
+PASS seccomp no-network child admitted + RUNNING
+PASS proc: Seccomp=2 (filter mode) while child runs
+PASS seccomp child: socket() fails with EPERM (errno 1)
+PASS seccomp child exits normally with code 0
+PASS full sandbox admitted + RUNNING with every declared control applied
+PASS proc: Uid/Gid 65534, NoNewPrivs=1, Seccomp=2
+PASS proc: capability sets all zero
+PASS proc: all six namespace inodes differ from the host
+PASS proc: NSpid shows inner pid 1 (PID namespace init)
+PASS proc: root mount is read-only in the child mount namespace
+PASS proc: RLIMIT_NOFILE soft limit is 256
+PASS evidence records root ro mounts and consistent facts
+PASS evidence: root ro observed, seccomp/no_new_privs observed
+PASS full sandbox remains running (sleep 4) before terminate
+PASS terminate SIGKILL full sandbox init
+PASS full sandbox wait records SIGKILL
+PASS test can create owner cgroup directories (v2)
+PASS cgroup memory+pids limits enforced and parent-verified
+PASS cgroup: memory.max and pids.max read back the declared limits
+PASS cgroup: the child pid is in both cgroup.procs
+PASS proc: child cgroup path is inside the declared cgroup
+PASS cgroup child terminate SIGTERM
+PASS host stop terminates any leftovers and reaches STOPPED
+PASS list_processes count > 0
+PASS host close after stop
+[m8_isolation_host] failed=0

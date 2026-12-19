@@ -1,0 +1,7 @@
+# command: /var/tmp/lv-mps-m8v-signoff/bin/m8v_p03_clean latency
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.13s
+--- stdout ---
+{"observe":true,"key":"P03.clean_latency","value":"path=gate+explicit_fast_auth_hook n=10000 ok=10000 bad=0 warmup=500 p50_ns=350.2 p95_ns=406.2 p99_ns=523.2 p99.9_ns=10778.8 max_ns=56656.0 ticks_per_ns=2.4960 no_interposer=1"}
+
+--- stderr ---
+

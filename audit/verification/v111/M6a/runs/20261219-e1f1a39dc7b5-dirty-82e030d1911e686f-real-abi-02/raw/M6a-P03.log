@@ -1,0 +1,36 @@
+# command: /var/tmp/lv-mps-m6av/bin/m6a_p03_disposal_host
+# rc=0 signal=None timed_out=False start_error=False elapsed=3.09s
+--- stdout ---
+{"probe": "M6a-P03", "case": "host.unknown_fault_rejected_before_plugin", "status": "pass", "expected": 1, "checked": 1, "detail": "err=10 detail=disposal.fault_unknown calls=0"}
+{"probe": "M6a-P03", "case": "host.absent_binding_default_recorded", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 flags=100003 default=1 actual=1 calls=0 followup=0 state=1"}
+{"probe": "M6a-P03", "case": "host.get_binding_absent_distinct", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 state=1 detail=binding.absent"}
+{"probe": "M6a-P03", "case": "host.absent_default_audited", "status": "pass", "expected": 1, "checked": 1, "detail": "DEFAULT_DISPOSITION audit missing"}
+{"probe": "M6a-P03", "case": "host.explicit_default_binding_put", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail=NULL"}
+{"probe": "M6a-P03", "case": "host.explicit_default_is_not_absent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 flags=100041 state=2 kind=1 calls=0"}
+{"probe": "M6a-P03", "case": "host.expired_binding_default_no_plugin", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 flags=100009 state=3 calls=0 followup=0"}
+{"probe": "M6a-P03", "case": "host.revoked_binding_default_no_plugin", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 flags=100011 state=4 calls=0 followup=0"}
+{"probe": "M6a-P03", "case": "host.plugin_binding_put", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail=NULL"}
+{"probe": "M6a-P03", "case": "host.plugin_handled_original_still_blocked", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 outcome=1 flags=100400 blocked=1 attempts=1 calls=1 detail=NULL"}
+{"probe": "M6a-P03", "case": "host.fact_recorded_before_plugin_and_hold_taken_released", "status": "pass", "expected": 1, "checked": 1, "detail": "fact_seen=1 holds=0->1 releases=0->1"}
+{"probe": "M6a-P03", "case": "host.plugin_audit_trail_append_only", "status": "pass", "expected": 1, "checked": 1, "detail": "plugin attempt/result audit missing"}
+{"probe": "M6a-P03", "case": "host.plugin_failure_falls_back_default", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 detail=disposal.plugin_failed flags=115001 fallback=1 attempts=1"}
+{"probe": "M6a-P03", "case": "host.followup_fact_fields_and_link", "status": "pass", "expected": 1, "checked": 1, "detail": "followup=7 related=6 cat=100 fallback=1 phase=1 eff=0 default=1 actual=1"}
+{"probe": "M6a-P03", "case": "host.failure_original_fact_unchanged", "status": "pass", "expected": 1, "checked": 1, "detail": "original fact changed"}
+{"probe": "M6a-P03", "case": "host.failure_audit_default_fallback", "status": "pass", "expected": 1, "checked": 1, "detail": "PLUGIN_FAILED/FALLBACK_DEFAULT audit missing"}
+{"probe": "M6a-P03", "case": "host.bounded_retry_capped_at_provider_plus_one", "status": "pass", "expected": 1, "checked": 1, "detail": "calls=3 attempts=3 flags=11d001 err=30 detail=disposal.plugin_failed"}
+{"probe": "M6a-P03", "case": "host.request_max_attempts_one_limits_retry", "status": "pass", "expected": 1, "checked": 1, "detail": "calls=1 attempts=1 err=30"}
+{"probe": "M6a-P03", "case": "host.deadline_now_ge_deadline_no_plugin", "status": "pass", "expected": 1, "checked": 1, "detail": "calls=0 err=30 timedout=1 fallback=1 followup=13 flags=117001 detail=disposal.plugin_timeout"}
+{"probe": "M6a-P03", "case": "host.plugin_over_deadline_return_falls_back", "status": "pass", "expected": 1, "checked": 1, "detail": "calls=1 err=30 timedout=1 fallback=1 attempts=1 flags=117001 detail=disposal.plugin_timeout"}
+{"probe": "M6a-P03", "case": "host.ext_handled_allowed_action_isolate", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 outcome=1 default=1 actual=3 containment=1 detail=NULL"}
+{"probe": "M6a-P03", "case": "host.ext_forbidden_action_falls_back", "status": "pass", "expected": 1, "checked": 1, "detail": "calls=1 err=30 fallback=1 followup=16 actual=1 default=1 flags=115001 detail=disposal.plugin_failed"}
+{"probe": "M6a-P03", "case": "host.ext_deferred_is_not_done_not_retried", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 outcome=2 flags=100800 calls=1 detail=NULL"}
+{"probe": "M6a-P03", "case": "host.provider_version_mismatch_falls_back", "status": "pass", "expected": 1, "checked": 1, "detail": "calls=0 err=20 fallback=1 flags=115101 detail=disposal.provider_mismatch"}
+{"probe": "M6a-P03", "case": "host.provider_category_mismatch_falls_back", "status": "pass", "expected": 1, "checked": 1, "detail": "calls=0 err=20 flags=115101 detail=disposal.provider_mismatch"}
+{"probe": "M6a-P03", "case": "host.provider_unavailable_falls_back_with_followup", "status": "pass", "expected": 1, "checked": 1, "detail": "calls=0 err=30 flags=115081 detail=disposal.provider_unavailable"}
+{"probe": "M6a-P03", "case": "host.reentrant_call_rejected_outer_continues", "status": "pass", "expected": 1, "checked": 1, "detail": "reentrant_rejected=1 err=0 calls=1 detail=NULL"}
+{"probe": "M6a-P03", "case": "host.followup_unrecorded_explicit_fail_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=51 calls=1 followup=0 flags=125001 detail=disposal.followup_unrecorded"}
+INFO p03-scratch /var/tmp/lv-mps-m6av-p03-8586-BpAkbc
+{"probe": "M6a-P03", "summary": true, "backend": "real-abi", "expected": 28, "checked": 28, "passes": 28, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

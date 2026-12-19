@@ -1,0 +1,30 @@
+# command: /var/tmp/lv-mps-m9-m2-compat/probes/M2-P03_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.00s
+--- stdout ---
+{"probe": "M2-P03", "case": "boot_committed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0"}
+{"probe": "M2-P03", "case": "checker_zero_steps_budget_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=2"}
+{"probe": "M2-P03", "case": "checker_zero_bytes_budget_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=2"}
+{"probe": "M2-P03", "case": "checker_zero_depth_budget_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=2"}
+{"probe": "M2-P03", "case": "legal_fast_checker_pair_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0"}
+{"probe": "M2-P03", "case": "checker_binding_exposes_budget_fast_and_deps", "status": "pass", "expected": 1, "checked": 1, "detail": "path=1 budget=200000/65536/8 deps=1 checker_budget=200000"}
+{"probe": "M2-P03", "case": "problem_checker_pair_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0"}
+{"probe": "M2-P03", "case": "undecidable_checker_pair_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0"}
+{"probe": "M2-P03", "case": "error_checker_pair_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0"}
+{"probe": "M2-P03", "case": "invalid_verdict_checker_pair_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0"}
+{"probe": "M2-P03", "case": "budget_checker_pair_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0"}
+{"probe": "M2-P03", "case": "task_binding_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0"}
+{"probe": "M2-P03", "case": "legal_checker_admits_executes_once_settles", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 calls=1 effects=1 outcome=1 admitted 0->1 in_flight=0"}
+{"probe": "M2-P03", "case": "checker_query_carries_declared_budget_type_mode", "status": "pass", "expected": 1, "checked": 1, "detail": "calls=1 steps=200000 bytes=65536 depth=8 type=45057 v=1 mode=0"}
+{"probe": "M2-P03", "case": "problem_checker_rejected_e_out_of_scope_zero_effect", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 cb=1 zero_res=1 rej=1 fault=1 calls=0"}
+{"probe": "M2-P03", "case": "undecidable_checker_rejected_e_unjudged_zero_effect", "status": "pass", "expected": 1, "checked": 1, "detail": "err=21 (E_UNJUDGED) reason=3 cb=1 zero_res=1 rej=1 fault=1"}
+{"probe": "M2-P03", "case": "checker_error_fails_closed_zero_effect", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 (E_INTERNAL) reason=8 cb=1 zero_res=1 rej=1 fault=1"}
+{"probe": "M2-P03", "case": "invalid_verdict_fails_closed_zero_effect", "status": "pass", "expected": 1, "checked": 1, "detail": "err=21 (E_UNJUDGED) reason=3 cb=1 zero_res=1 rej=1 fault=1"}
+{"probe": "M2-P03", "case": "budget_exhausted_checker_e_unjudged_budget_exhausted", "status": "pass", "expected": 1, "checked": 1, "detail": "err=21 (E_UNJUDGED) reason=4 budget_kind=0 cb=1 zero_res=1 rej=1 fault=1"}
+{"probe": "M2-P03", "case": "budget_checker_saw_declared_budget", "status": "pass", "expected": 1, "checked": 1, "detail": "steps=12345 bytes=4096 depth=7"}
+{"probe": "M2-P03", "case": "unknown_type_version_installed_for_probe", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0"}
+{"probe": "M2-P03", "case": "unknown_type_version_fails_closed_zero_effect", "status": "pass", "expected": 1, "checked": 1, "detail": "err=21 (E_UNJUDGED) reason=2 detail=(null) cb=1 zero_res=1 fault=1"}
+{"probe": "M2-P03", "case": "gate_type_version_mismatch_e_constraint_changed_zero_effect", "status": "pass", "expected": 1, "checked": 1, "detail": "err=22 (E_CONSTRAINT_CHANGED) reason=5 cb=1 zero_res=1 rej=1 fault=1"}
+{"probe": "M2-P03", "summary": true, "backend": "real-abi", "expected": 23, "checked": 23, "passes": 23, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

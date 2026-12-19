@@ -1,0 +1,21 @@
+# command: python3 scripts/runner_selftest.py
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.13s
+--- stdout ---
+{"case": "P07.T01", "probe": "M8-P07", "ok": true, "expected": "verdict as specified", "actual": "pass", "desc": "passing probe (expected=5 checked=5 passes=5 failures=0 blocked=0, rc=0) -> pass"}
+{"case": "P07.T02", "probe": "M8-P07", "ok": true, "expected": "verdict as specified", "actual": "fail", "desc": "timed out probe -> fail (timeouts are never successful rejection or pass)"}
+{"case": "P07.T03", "probe": "M8-P07", "ok": true, "expected": "verdict as specified", "actual": "fail", "desc": "signal-killed probe -> fail"}
+{"case": "P07.T04", "probe": "M8-P07", "ok": true, "expected": "verdict as specified", "actual": "fail", "desc": "start error -> fail"}
+{"case": "P07.T05", "probe": "M8-P07", "ok": true, "expected": "verdict as specified", "actual": "fail", "desc": "zero criteria (expected=0 checked=0) -> fail, not vacuous pass"}
+{"case": "P07.T06", "probe": "M8-P07", "ok": true, "expected": "verdict as specified", "actual": "fail", "desc": "expected>0 but checked=0 -> fail"}
+{"case": "P07.T07", "probe": "M8-P07", "ok": true, "expected": "verdict as specified", "actual": "fail", "desc": "count formula broken (checked != passes+failures) -> fail"}
+{"case": "P07.T08", "probe": "M8-P07", "ok": true, "expected": "verdict as specified", "actual": "fail", "desc": "expected != checked+blocked -> fail"}
+{"case": "P07.T09", "probe": "M8-P07", "ok": true, "expected": "verdict as specified", "actual": "fail", "desc": "any failure -> fail even if probe summary claimed pass"}
+{"case": "P07.T10", "probe": "M8-P07", "ok": true, "expected": "verdict as specified", "actual": "blocked", "desc": "blocked>0 with claimed pass -> blocked (never pass)"}
+{"case": "P07.T11", "probe": "M8-P07", "ok": true, "expected": "verdict as specified", "actual": "fail", "desc": "pass verdict with nonzero rc -> fail"}
+{"case": "P07.T12", "probe": "M8-P07", "ok": true, "expected": "verdict as specified", "actual": "fail/error", "desc": "missing summary JSONL -> error -> fail (no implicit pass)"}
+{"case": "P07.T13", "probe": "M8-P07", "ok": true, "expected": "verdict as specified", "actual": "blocked", "desc": "blocked probe (blocked=2 checked=3 expected=5 failures=0, rc=1) stays blocked, never pass"}
+{"case": "P07.T14", "probe": "M8-P07", "ok": true, "expected": "verdict as specified", "actual": "blocked", "desc": "blocked probe with claimed pass verdict and rc=0 still blocked"}
+{"summary": true, "probe": "M8-P07", "verdict": "pass", "expected": 14, "checked": 14, "passes": 14, "failures": 0, "blocked": 0}
+
+--- stderr ---
+

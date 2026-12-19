@@ -1,0 +1,31 @@
+# command: /var/tmp/lv-mps-m7v/probes/M7-P09_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.22s
+--- stdout ---
+{"probe": "M7-P09", "case": "session init", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P09", "case": "A: load slow checker plugin", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P09", "case": "A: checker ops", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P09", "case": "A1: strict-hot rejects slow Python checker before any hook (E_NOT_READY/SLOW_PATH_DISALLOWED)", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_NOT_READY reason=28 hcalls=0 trace=0 tcalls=0 admitted=0 slow=0 cbs=0"}
+{"probe": "M7-P09", "case": "A2 control: non-strict admits and invokes slow Python checker once (trace=1, slow_hook_calls=1)", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK hcalls=1 trace=1 tcalls=1 admitted=1 slow=1"}
+{"probe": "M7-P09", "case": "A3: load slow auth plugin", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P09", "case": "A3: auth ops", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P09", "case": "A3: strict-hot rejects slow Python auth hook before any hook (trace=0)", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_NOT_READY reason=28 acalls=0 trace=0 tcalls=0 slow=0"}
+{"probe": "M7-P09", "case": "A3 control: non-strict admits with slow Python auth (trace=1)", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK acalls=1 trace=1 tcalls=1 admitted=1 slow=1"}
+{"probe": "M7-P09", "case": "A4/A5: load python business target plugin", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P09", "case": "A4: strict-hot gate create", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P09", "case": "A4: add fast C hook", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P09", "case": "A4: set versions", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P09", "case": "A4: strict-hot admits with fast C hook (slow_hook_calls=0, Python trace=0)", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK tcalls=1 fcalls=1 admitted=1 slow=0 trace=0"}
+{"probe": "M7-P09", "case": "A5: rejected admission (mode) never invokes Python business target (trace=0, calls=0, callbacks unchanged)", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=16 tcalls=0 trace=0 callbacks=1 before=1"}
+{"probe": "M7-P09", "case": "A5 control: admitted request invokes Python business target once (counter=2, trace=1)", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK tcalls=1 target_err=LV_OK got=2 outcome=1 trace=1"}
+{"probe": "M7-P09", "case": "B: load business plugin before fork", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P09", "case": "B: parent baseline call (+5 -> 5) before fork", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK got=5"}
+{"probe": "M7-P09", "case": "B: child died in Python callback with expected exit code 9 (process boundary)", "status": "pass", "expected": 1, "checked": 1, "detail": "status=0x900 exited=1 code=9"}
+{"probe": "M7-P09", "case": "B: parent bridge session/plugin still usable after child crash (+1 -> 6)", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK got=6 trace=1"}
+{"probe": "M7-P09", "case": "B: parent stats clean after child crash (inflight=0, outstanding=0)", "status": "pass", "expected": 1, "checked": 1, "detail": "inflight=0 outstanding=0"}
+{"probe": "M7-P09", "case": "B: parent raw Python invoke still works after child crash", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK len=9"}
+{"probe": "M7-P09", "case": "B: parent unload after child crash", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P09", "case": "session fini", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P09", "summary": true, "backend": "real-abi", "expected": 24, "checked": 24, "passes": 24, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

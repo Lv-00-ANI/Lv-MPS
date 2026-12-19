@@ -1,0 +1,4598 @@
+{
+  "run_id": "m9-final4-real-abi-01",
+  "backend": "real-abi",
+  "target": {
+    "commit": "e1f1a39dc7b5057e27a200eda804ed88c39ea408",
+    "dirty": true,
+    "tree_hash": "4ef41b76e1659600",
+    "lib_sha256": "280ec15c190dbce93801cbc6a3dfa391b5a8c36c434ab20afd53e806632a2b1f",
+    "kplug_sha256": {
+      "kplug_protocol_system.so": "3b51537e4d461f5aff1418b90ec83a2c5aea538dc2af3b6294554b7105bf5965",
+      "kplug_slots_handover.so": "57bd7458e15fe12c3ee519e88497cc2b91bfef73dffde79548371ea68a6684bf",
+      "kplug_lifecycle.so": "06b6dbf2b76cf2e1940d66ccbd13f2a0def43bf8e4b9fbaa617ea56efaf440ec",
+      "kplug_meta_loader.so": "a0fb0d363692236a95a4dd861eb2f6527805a304e1bf168922238827845ce949",
+      "kplug_type_system.so": "98abc94a32beda6e18c421086ef95a66ce397cea70a2d2f9fc9e50730d54c321"
+    },
+    "build_dir": "/var/tmp/lv-mps-m9-m3/lib"
+  },
+  "environment": {
+    "host": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "python": "3.10.12",
+    "gcc": "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0",
+    "make": "GNU Make 4.3",
+    "git": "git version 2.34.1"
+  },
+  "probes": [
+    {
+      "id": "M3-P01",
+      "name": "protocol definitions: canonical hashes, seven semantics, compatibility truth table, implementation claims, module-group predicates",
+      "verdict": "pass",
+      "backend": "real-abi",
+      "expected": 75,
+      "checked": 75,
+      "passes": 75,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 5,
+      "raw": "raw/M3-P01.log",
+      "cases": [
+        {
+          "probe": "M3-P01",
+          "case": "boot_initial_group_committed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "start err=0 (LV_OK) "
+        },
+        {
+          "probe": "M3-P01",
+          "case": "m3_kernel_plugins_loaded_and_ops_resolved",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "load err=0 (LV_OK) "
+        },
+        {
+          "probe": "M3-P01",
+          "case": "protocol_system_configured",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "cfg err=0 (LV_OK) "
+        },
+        {
+          "probe": "M3-P01",
+          "case": "probe_cells_created",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "domain_initial_root_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 detail="
+        },
+        {
+          "probe": "M3-P01",
+          "case": "domain_duplicate_registration_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=5 detail=protocol.duplicate"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "vector_name_hash_and_model_constants",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "name_hash=a8c0303dbbba6c3c iface=f8981fd328e72666 content=cb94d434eaa05c25"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "worked_example_registered_hashes_match_independent_model",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 hash=cb94d434eaa05c25 iface=f8981fd328e72666 detail="
+        },
+        {
+          "probe": "M3-P01",
+          "case": "get_definition_by_id_version_returns_record",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 hash=cb94d434eaa05c25"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "get_definition_by_hash_returns_record",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "same_definition_reregistration_idempotent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 hash=cb94d434eaa05c25"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "independent_two_method_vector_hash_matches",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 hash=5991c8aead3ccd6b want=5991c8aead3ccd6b iface=43f785f8717c4250 want=43f785f8717c4250 detail="
+        },
+        {
+          "probe": "M3-P01",
+          "case": "method_and_capability_permutation_same_hash_idempotent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 hash=5991c8aead3ccd6b want=5991c8aead3ccd6b"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "same_key_different_content_conflict_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=5 detail=protocol.duplicate"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "conflict_left_old_definition_unchanged",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 hash=5991c8aead3ccd6b"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "new_version_different_content_new_hash_and_both_retained",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 hash=7f6c98b7961b1b00 want=7f6c98b7961b1b00 old=5991c8aead3ccd6b"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "old_version_retained_after_new_version",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "definition_without_methods_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=protocol.definition"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "definition_with_empty_semantic_clause_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=protocol.definition"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "definition_with_bad_capability_hash_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=protocol.definition"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "definition_with_unsupported_format_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=5 detail=protocol.version"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "definition_null_args_rejected_internal",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=255 (E_INTERNAL) reason=24 detail=protocol.args"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "unknown_definition_lookup_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=2 detail=protocol.unknown"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "unknown_definition_hash_lookup_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=2 detail=protocol.unknown"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "compare_fixture_definitions_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "i=8 err=0"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "compare_same_requirement_legal",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 verdict=0 kind=1"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "compare_capability_added_requirement_legal",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 verdict=0 kind=2"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "compare_provider_superset_requirement_legal_reclassify",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 verdict=0 kind=3 reclass=1"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "compare_missing_method_requirement_problem",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 verdict=1 kind=4"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "compare_missing_capability_requirement_problem",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 verdict=1 kind=5"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "compare_semantics_changed_requirement_undecidable",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 verdict=2 kind=7"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "compare_same_handover_legal",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 verdict=0 kind=1"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "compare_capability_added_handover_legal",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 verdict=0 kind=2"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "compare_provider_superset_handover_problem",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 verdict=1 kind=4"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "compare_missing_method_handover_problem",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 verdict=1 kind=4"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "compare_missing_capability_handover_problem",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 verdict=1 kind=5"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "compare_semantics_changed_handover_undecidable",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 verdict=2 kind=7"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "compare_handover_class_downgrade_problem",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 verdict=1 kind=6"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "compare_handover_class_upgrade_legal",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 verdict=0 kind=1"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "compare_unknown_hash_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=2 detail=protocol.unknown"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "base_memory_type_record_available_for_pins",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "candidate_cells_created",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "implementation_before_definition_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 (E_NOT_READY) reason=23 detail=protocol.phase"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "rejected_implementation_leaves_no_record",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "get err=20"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "group_candidate_protocol_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "valid_implementation_declaration_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 detail="
+        },
+        {
+          "probe": "M3-P01",
+          "case": "same_implementation_declaration_idempotent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "get_implementation_returns_declaration",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 impl_count=1"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "conflicting_implementation_declaration_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=protocol.conflict"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "implementation_with_wrong_interface_hash_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=protocol.conflict"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "implementation_with_undeclared_capability_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=protocol.conflict"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "implementation_unknown_cell_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=10 (E_STALE_HANDLE) reason=18 detail=protocol.candidate"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "conflict_protocol_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "cand2_impl_registered_cap1_only",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "cand3_impl_registered_with_forbidden",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "cand5_impl_registered_without_type_pins",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "module_group_registered_hash_matches_independent_model",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 hash=15ab0d300538743f want=15ab0d300538743f detail="
+        },
+        {
+          "probe": "M3-P01",
+          "case": "group_member_cand1_all_requirements_met",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) state=1 reason=0 detail="
+        },
+        {
+          "probe": "M3-P01",
+          "case": "group_member_cand2_missing_capability_not_member",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=0"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "group_member_cand3_conflicting_protocol_conflict",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=3"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "group_member_cand4_no_declaration_not_member",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=0"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "group_member_unknown_requirement_material_undecidable",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "register=0 eval=0 state=2"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "group_member_cand5_missing_required_type_pin_not_member",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=0"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "evaluate_unknown_group_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=2 detail=protocol.unknown"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "classify_returns_member_and_nonmember_rows",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 count=4"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "classify_short_buffer_returns_arena_full_with_total",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=51 count=4 total=4"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "group_related_instance_published_for_attestation_test",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=2"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "remove_group_without_attestation_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 (E_NOT_READY) reason=23 detail=protocol.relation"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "remove_group_with_attestation_removes_classification_only",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 detail="
+        },
+        {
+          "probe": "M3-P01",
+          "case": "removed_group_not_found",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "remove_group_keeps_implementation_declarations",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "remove_group_keeps_related_published_instance",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=2"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "stats_nonzero_and_consistent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 defs=13 impls=4 groups=1 rejected=19"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "selfcheck_clean_on_consistent_state",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 failed=0 defs=13"
+        },
+        {
+          "probe": "M3-P01",
+          "case": "system_info_matches_domain_controller_and_counts",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 gen=1 defs=13"
+        }
+      ],
+      "binary_sha256": "60b9d2e14913a7dc1869a51c626eb910ac976b94125a00482bc1c8d7705a4892"
+    },
+    {
+      "id": "M3-P02",
+      "name": "protocol instances four states, attestation, cross-realm isolation, domain table, meta install governance and audit",
+      "verdict": "pass",
+      "backend": "real-abi",
+      "expected": 64,
+      "checked": 64,
+      "passes": 64,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 4,
+      "raw": "raw/M3-P02.log",
+      "cases": [
+        {
+          "probe": "M3-P02",
+          "case": "boot_initial_group_committed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "start err=0 (LV_OK) "
+        },
+        {
+          "probe": "M3-P02",
+          "case": "m3_kernel_plugins_loaded_and_ops_resolved",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "load err=0 (LV_OK) "
+        },
+        {
+          "probe": "M3-P02",
+          "case": "protocol_system_configured",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "cfg err=0"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "probe_cells_created",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "domain_a_initial_root_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) "
+        },
+        {
+          "probe": "M3-P02",
+          "case": "domain_b_initial_root_registered_without_controller",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 detail="
+        },
+        {
+          "probe": "M3-P02",
+          "case": "domain_without_initial_root_flag_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=protocol.scope"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "get_domain_by_realm_identity",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "get_unknown_domain_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=2"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "protocol_p02_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "def p02"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "protocol_comp_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "def comp"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "protocol_m1_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "def m1"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "protocol_m2_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "def m2"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "protocol_m3_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "def m3"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "instance_created_constructed_unpublished",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 state=1 id=1 detail="
+        },
+        {
+          "probe": "M3-P02",
+          "case": "unpublished_instance_not_advertised",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 instances=1 published=0"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "publish_instance_published_with_timestamp",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 state=2 published_at=1885287838608 detail="
+        },
+        {
+          "probe": "M3-P02",
+          "case": "double_publish_rejected_state_unchanged",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 (E_NOT_READY) reason=23 detail=protocol.state"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "withdraw_without_attestation_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 (E_NOT_READY) reason=23 detail=protocol.relation"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "failed_withdraw_leaves_instance_published",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=2"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "withdraw_with_attestation_withdrawn",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 state=3 detail="
+        },
+        {
+          "probe": "M3-P02",
+          "case": "retire_from_withdrawn_retired_terminal",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 state=4 detail="
+        },
+        {
+          "probe": "M3-P02",
+          "case": "retired_instance_terminal_no_republish",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "second_instance_created",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "retire_before_withdraw_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 (E_NOT_READY) reason=23 detail=protocol.state"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "second_instance_published",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "second_instance_withdrawn",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "second_instance_retired",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "instance_with_missing_definition_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 (E_NOT_READY) reason=23 detail=protocol.phase"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "instance_with_non_role_cell_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=protocol.scope"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "instance_in_other_realm_with_foreign_cell_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=255 (E_INTERNAL) reason=24 detail=protocol.args"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "publish_unknown_instance_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=2 detail=protocol.unknown"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "list_instances_other_realm_empty",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 count=0"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "list_instances_realm_a_returns_own_instances",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 count=2"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "list_instances_short_buffer_arena_full_with_total",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=51 count=2"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "system_info_realm_b_has_zero_instances_and_defs_global",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 inst=0 pub=0 defs=5"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "member_instances_created",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "composite_instance_with_valid_members_created",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) members=2 detail="
+        },
+        {
+          "probe": "M3-P02",
+          "case": "composite_conflicting_same_name_methods_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=protocol.conflict"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "composite_unknown_member_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) detail=protocol.member"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "group_candidate_cell_created",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "group_candidate_impl_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "group_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "group_candidate_is_member",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=1"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "group_member_instance_published",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "remove_group_succeeds_with_attestation",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "remove_group_does_not_destroy_published_instance",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=2"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "remove_group_does_not_delete_implementation_declaration",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "install_meta_initial_root_on_existing_domain_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 (E_NOT_READY) reason=23 detail=protocol.phase"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "install_meta_candidate_self_approval_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=protocol.self_publish"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "install_meta_stale_control_gen_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=protocol.control_stale"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "install_meta_wrong_controller_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=protocol.control_stale"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "install_meta_rules_control_gen_not_current_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=protocol.validate"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "install_meta_checks_failed_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=protocol.validate"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "install_meta_old_control_gen_mismatch_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=protocol.control_stale"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "failed_meta_installs_leave_control_unchanged",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 controller=11 gen=1"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "install_meta_replace_commits_and_advances_control_gen",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 outcome=1 old=1 new=2 ctrl=12 detail="
+        },
+        {
+          "probe": "M3-P02",
+          "case": "meta_install_audit_record_readable",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 id=1 gen=2"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "old_controller_command_rejected_after_meta_replace",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=protocol.control_stale"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "new_controller_command_accepted_after_meta_replace",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 detail="
+        },
+        {
+          "probe": "M3-P02",
+          "case": "install_meta_self_publish_rejected_for_new_controller",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=protocol.self_publish"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "system_info_reflects_new_controller_and_generation",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 gen=2 ctrl=12 installs=1"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "selfcheck_clean_after_lifecycle_and_meta_replace",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 failed=0 domains=2 installs=1"
+        },
+        {
+          "probe": "M3-P02",
+          "case": "stats_include_stale_and_self_publish_rejects",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 stale=4 selfpub=2 inst=7"
+        }
+      ],
+      "binary_sha256": "9f9bf7a563ed11c6f2668d9a7ac2b52b6c045faea23f5279c1f1884ec5cb10b2"
+    },
+    {
+      "id": "M3-P03",
+      "name": "assembly nine stages, four-segment config provenance, permutation invariance, reverse withdrawal, old service retention",
+      "verdict": "pass",
+      "backend": "real-abi",
+      "expected": 45,
+      "checked": 45,
+      "passes": 45,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 6,
+      "raw": "raw/M3-P03.log",
+      "cases": [
+        {
+          "probe": "M3-P03",
+          "case": "boot_initial_group_committed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "start err=0 (LV_OK) "
+        },
+        {
+          "probe": "M3-P03",
+          "case": "m3_kernel_plugins_loaded_and_ops_resolved",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "load err=0 (LV_OK) "
+        },
+        {
+          "probe": "M3-P03",
+          "case": "protocol_assembly_slots_configured_same_instance_key",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "cfg err=0 (LV_OK) "
+        },
+        {
+          "probe": "M3-P03",
+          "case": "probe_cells_created",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P03",
+          "case": "domain_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) "
+        },
+        {
+          "probe": "M3-P03",
+          "case": "kernel_default_auth_bound_for_providers",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P03",
+          "case": "slots_created_for_assembly_entries",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P03",
+          "case": "merge_config_later_segment_wins_with_provenance",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 count=4 detail="
+        },
+        {
+          "probe": "M3-P03",
+          "case": "provenance_k1_winning_segment_run_group",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "k1=0 seg=3 val=run-override ver=33"
+        },
+        {
+          "probe": "M3-P03",
+          "case": "provenance_k2_winning_segment_plugin",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "k2=1 seg=4 val=plugin-override"
+        },
+        {
+          "probe": "M3-P03",
+          "case": "provenance_k3_module_group_and_k4_run_group",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "k3=2 k4=3"
+        },
+        {
+          "probe": "M3-P03",
+          "case": "merge_config_duplicate_key_in_segment_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=assembly.config"
+        },
+        {
+          "probe": "M3-P03",
+          "case": "merge_config_self_declared_scope_conflict_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=assembly.config"
+        },
+        {
+          "probe": "M3-P03",
+          "case": "merge_config_wrong_segment_order_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=255 (E_INTERNAL) reason=24 detail=assembly.args"
+        },
+        {
+          "probe": "M3-P03",
+          "case": "merge_config_missing_segment_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=255 (E_INTERNAL)"
+        },
+        {
+          "probe": "M3-P03",
+          "case": "merge_config_entry_order_within_segment_invariant",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "ca=4 cb=4 err=0"
+        },
+        {
+          "probe": "M3-P03",
+          "case": "begin_empty_body_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=assembly.request"
+        },
+        {
+          "probe": "M3-P03",
+          "case": "begin_duplicate_definition_identity_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=assembly.request"
+        },
+        {
+          "probe": "M3-P03",
+          "case": "begin_missing_parent_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=255 (E_INTERNAL) reason=24 detail=assembly.args"
+        },
+        {
+          "probe": "M3-P03",
+          "case": "begin_zero_config_version_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=255 (E_INTERNAL)"
+        },
+        {
+          "probe": "M3-P03",
+          "case": "begin_canonical_request_ready",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 state=1 id=1 detail="
+        },
+        {
+          "probe": "M3-P03",
+          "case": "get_stage_before_execution_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 (E_NOT_READY)"
+        },
+        {
+          "probe": "M3-P03",
+          "case": "stage3_registers_definition_and_constructs_unpublished_instance",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "e2=0 hash=a2222cdabb575660 e3=0 constructed=1"
+        },
+        {
+          "probe": "M3-P03",
+          "case": "stage8_gate_versions_and_constraint_binding_installed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "binding_gen=1 task_gen=1 service_gen=1 auth=1 view_epoch=1 cver=1"
+        },
+        {
+          "probe": "M3-P03",
+          "case": "stage9_slot_bound_to_provider_with_definition_identity",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "e3=0 (LV_OK) state=2 provider=15 gen=1 hash=a2222cdabb575660 iface=fa42345ec0c94bd1"
+        },
+        {
+          "probe": "M3-P03",
+          "case": "stage9_publishes_both_instances_no_half_publish",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "publishedA=1 publishedB=1 total=2 e4=0"
+        },
+        {
+          "probe": "M3-P03",
+          "case": "nine_stages_executed_in_order",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "ok=1"
+        },
+        {
+          "probe": "M3-P03",
+          "case": "completed_assembly_reports_completed_and_counts",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=3 stages=9 executed=24 failed=0"
+        },
+        {
+          "probe": "M3-P03",
+          "case": "advance_after_completed_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 (E_NOT_READY) reason=23 detail=assembly.phase"
+        },
+        {
+          "probe": "M3-P03",
+          "case": "abort_after_completed_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 (E_NOT_READY) reason=23 detail=assembly.phase"
+        },
+        {
+          "probe": "M3-P03",
+          "case": "permuted_begin_normalized_same_items_and_config_version",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 items=0 vs 0 cfgver=77 vs 77 detail="
+        },
+        {
+          "probe": "M3-P03",
+          "case": "permuted_attempt_all_stages_executed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "ok=1"
+        },
+        {
+          "probe": "M3-P03",
+          "case": "permuted_attempt_completed_same_counts_as_canonical",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "ge=0 state=3 stages=9 exp=26/26 exec=24/24"
+        },
+        {
+          "probe": "M3-P03",
+          "case": "permuted_attempt_publishes_same_instance_set",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "le=0 pubA=2 pubB=2 total=4"
+        },
+        {
+          "probe": "M3-P03",
+          "case": "permuted_attempt_slot_binding_equivalent_to_canonical",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "e1=0 e2=0 state=2/2 prov=15/15 hash=a2222cdabb575660/a2222cdabb575660 gen=1/1"
+        },
+        {
+          "probe": "M3-P03",
+          "case": "failure_attempt_begin_ready",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK)"
+        },
+        {
+          "probe": "M3-P03",
+          "case": "failure_injected_at_stage9_returns_error",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 (E_NOT_READY) failed_stage=9 detail=assembly.relation"
+        },
+        {
+          "probe": "M3-P03",
+          "case": "failure_attempt_stage8_admission_installed_before_failure",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "installed=1"
+        },
+        {
+          "probe": "M3-P03",
+          "case": "failed_attempt_terminal_aborted_or_isolated_with_honest_residual",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=4 residual=0 cleanup=0"
+        },
+        {
+          "probe": "M3-P03",
+          "case": "failed_attempt_no_half_published_instance",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "publishedC=0 constructedC=1"
+        },
+        {
+          "probe": "M3-P03",
+          "case": "failed_attempt_retains_old_slot_binding",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=2 gen=1 (was 1) provider=15"
+        },
+        {
+          "probe": "M3-P03",
+          "case": "failed_attempt_undoes_new_admission_binding",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "constraint_get_binding=30 gate_get_versions=0"
+        },
+        {
+          "probe": "M3-P03",
+          "case": "failed_attempt_not_resumable",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 (E_NOT_READY) detail=assembly.phase"
+        },
+        {
+          "probe": "M3-P03",
+          "case": "mid_attempt_begin_ready",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK)"
+        },
+        {
+          "probe": "M3-P03",
+          "case": "abort_mid_attempt_undoes_completed_stages",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "e1=0 e2=0 err=0 state=4 undone=2"
+        }
+      ],
+      "binary_sha256": "59faaf941b9da41343da43492fe6a76fdc6bc7e7a7a753d45dc76e15f5b7a504"
+    },
+    {
+      "id": "M3-P04",
+      "name": "slots five states, epochs/binding_gen, leases, stable broker backend_gen vs binding_gen, identity-sensitive pinning",
+      "verdict": "pass",
+      "backend": "real-abi",
+      "expected": 54,
+      "checked": 54,
+      "passes": 54,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 4,
+      "raw": "raw/M3-P04.log",
+      "cases": [
+        {
+          "probe": "M3-P04",
+          "case": "boot_initial_group_committed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "start err=0 (LV_OK) "
+        },
+        {
+          "probe": "M3-P04",
+          "case": "m3_kernel_plugins_loaded_and_ops_resolved",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "load err=0 (LV_OK) "
+        },
+        {
+          "probe": "M3-P04",
+          "case": "slots_configured",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "cfg err=0 (LV_OK) "
+        },
+        {
+          "probe": "M3-P04",
+          "case": "probe_cells_created",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "slot_created_empty",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 detail="
+        },
+        {
+          "probe": "M3-P04",
+          "case": "fresh_slot_state_empty_zero_binding_gen",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=1 gen=0 epoch=1"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "get_binding_on_empty_slot_ok_state_reported",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=1"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "resolve_on_empty_slot_rejected_not_ready",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 (E_NOT_READY) reason=23 detail=slot.state"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "acquire_on_empty_slot_rejected_not_ready",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 (E_NOT_READY) reason=23 detail=slot.state"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "duplicate_slot_realm_key_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=slot.duplicate"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "resolve_unknown_key_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=2 detail=slot.unknown"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "direct_bind_publishes_bound_binding_gen_1",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 state=2 gen=1 provider=11 detail="
+        },
+        {
+          "probe": "M3-P04",
+          "case": "resolve_by_realm_key_returns_bound_provider",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=2 provider=11"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "bind_on_bound_slot_rejected_draining",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=31 (E_DRAINING) reason=23 detail=slot.state"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "acquire_returns_lease_pinned_to_binding_gen",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 gen=1 lease=1 detail="
+        },
+        {
+          "probe": "M3-P04",
+          "case": "binding_lease_count_reflects_live_lease",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 leases=1"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "acquire_stale_expected_binding_gen_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=10 (E_STALE_HANDLE) reason=18 detail=slot.binding"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "acquire_expected_content_hash_mismatch_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=slot.protocol"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "acquire_required_provider_mismatch_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=slot.provider"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "acquire_unknown_slot_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=10 (E_STALE_HANDLE) reason=17 detail=slot.unknown"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "second_lease_acquired",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "lease_release_ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "duplicate_lease_release_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=10 (E_STALE_HANDLE) reason=17 detail=slot.lease"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "unbind_with_live_lease_rejected_draining",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=31 (E_DRAINING) reason=23 detail=slot.lease"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "remaining_lease_released",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "unbind_stale_expected_gen_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=10 (E_STALE_HANDLE) reason=18 detail=slot.binding"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "unbind_after_leases_zero_unbound",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 state=5 detail="
+        },
+        {
+          "probe": "M3-P04",
+          "case": "resolve_on_unbound_slot_rejected_not_ready",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 (E_NOT_READY) detail=slot.state"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "acquire_old_binding_gen_after_unbind_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 (E_NOT_READY) detail=slot.state"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "rebind_stale_expected_epoch_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=10 (E_STALE_HANDLE) reason=18 detail=slot.binding"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "rebind_advances_slot_epoch_and_binding_gen",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) epoch=2 (was 1) gen=2 provider=12"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "acquire_previous_binding_gen_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=10"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "acquire_new_binding_gen_ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 gen=2"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "resolve_in_other_realm_does_not_match",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) detail=slot.unknown"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "broker_slot_created",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "broker_slot_bound_binding_gen_1",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 kind=2 gen=1"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "acquire_broker_without_current_backend_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 (E_NOT_READY) reason=23 detail=slot.broker"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "broker_add_backend_registers_not_current",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) gen=1 detail="
+        },
+        {
+          "probe": "M3-P04",
+          "case": "broker_duplicate_backend_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=slot.broker"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "acquire_broker_after_add_without_select_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "broker_select_sets_current_and_advances_backend_gen",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=1 backend=15 gen=2 (was 1)"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "nonsensitive_acquire_hides_backend_keeps_binding_gen",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 binding_gen=1 backend=0 backend_gen=0"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "identity_sensitive_acquire_pins_backend_and_backend_gen",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 backend=15 backend_gen=2 (want 2) binding_gen=1"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "broker_backend_add_advances_backend_gen_not_binding_gen",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 backend_gen=3 (was 2) binding_gen=1"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "identity_sensitive_acquire_observes_backend_switch",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 bg4=4 backend=16"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "broker_remove_backend_pinned_by_lease_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=31 (E_DRAINING) reason=23 detail=slot.broker"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "old_identity_lease_released",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "broker_remove_backend_after_unpin_succeeds",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 detail="
+        },
+        {
+          "probe": "M3-P04",
+          "case": "acquire_required_backend_gen_mismatch_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=10 (E_STALE_HANDLE) reason=18 detail=slot.broker"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "broker_remove_unknown_backend_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=10"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "list_slots_returns_created_slots",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 count=2"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "list_slots_short_buffer_arena_full_with_total",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=51 count=2"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "slots_stats_nonzero_and_reject_counters",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 slots=2 binds=3 acq=6 rel=5 dbl=1 stale=5 state=5 badd=2 bsw=2"
+        },
+        {
+          "probe": "M3-P04",
+          "case": "create_slot_empty_key_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=255 (E_INTERNAL) detail=slot.args"
+        }
+      ],
+      "binary_sha256": "5b231a38f614f8f30cbd12633289d1c61e69ddb5cc434d0533ef8aeef009ea0c"
+    },
+    {
+      "id": "M3-P05",
+      "name": "handover prepare/drain/fence/commit/abort/retire, revalidation at fence/commit, ordinary vs controlled compat, state hooks, residual/isolated",
+      "verdict": "pass",
+      "backend": "real-abi",
+      "expected": 75,
+      "checked": 75,
+      "passes": 75,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 4,
+      "raw": "raw/M3-P05.log",
+      "cases": [
+        {
+          "probe": "M3-P05",
+          "case": "boot_initial_group_committed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "start err=0 (LV_OK) "
+        },
+        {
+          "probe": "M3-P05",
+          "case": "m3_kernel_plugins_loaded_and_ops_resolved",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "load err=0 (LV_OK) "
+        },
+        {
+          "probe": "M3-P05",
+          "case": "slots_configured",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "handover_configured_with_hooks",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "ho_cfg=1"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "probe_cells_created",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "handover_slot_bound_gen1",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "ordinary_handover_type_pin_change_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=handover.compat"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "ordinary_handover_auth_version_change_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=22 (E_CONSTRAINT_CHANGED) reason=14 detail=handover.compat"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "ordinary_handover_mode_change_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=22 (E_CONSTRAINT_CHANGED) reason=14 detail=handover.compat"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "interface_hash_change_rejected_even_controlled",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=handover.compat"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "unknown_handover_class_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 (E_NOT_READY) reason=23 detail=handover.class"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "candidate_same_as_old_provider_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) detail=handover.provider"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "prepare_stale_expected_binding_gen_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=10 (E_STALE_HANDLE) reason=18 detail=handover.slot"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "prepare_revalidate_problem_fails_closed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=handover.revalidate"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "failed_prepare_leaves_slot_bound_old_gen",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=2 gen=1 provider=11"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "old_lease_acquired_before_prepare",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "prepare_enters_draining_closes_admission",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 phase=2 hid=1 reval_prepare=1 detail="
+        },
+        {
+          "probe": "M3-P05",
+          "case": "draining_slot_rejects_new_acquire",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=31 (E_DRAINING) detail=slot.state"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "draining_slot_rejects_resolve",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=31"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "drain_with_live_lease_stays_draining_with_counts",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 phase=2 old_in_flight=1"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "lease_released_for_drain",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "drain_with_probe_pending_writes_stays_draining",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 phase=2 pending=2"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "drain_with_probe_background_stays_draining",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 phase=2"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "drain_all_old_work_zero_reaches_drained",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 phase=3"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "fence_publishes_candidate_trial_only_new_binding_gen",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 phase=4 new_gen=2 reval_fence=1 detail="
+        },
+        {
+          "probe": "M3-P05",
+          "case": "fenced_slot_bound_candidate_trial_only",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=2 provider=12 gen=2 flags=1"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "fenced_old_binding_gen_acquire_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=10 (E_STALE_HANDLE) reason=18 detail=slot.binding"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "fenced_new_binding_gen_acquire_ok_trial_flag",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 gen=2 flags=1"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "commit_clears_trial_only_calls_revalidate",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 phase=5 reval_commit=1 detail="
+        },
+        {
+          "probe": "M3-P05",
+          "case": "committed_slot_clears_trial_only",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "flags=0 gen=2"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "committed_new_binding_gen_acquire_without_trial_flag",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 flags=0"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "abort_after_commit_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 (E_NOT_READY) reason=23 detail=handover.phase"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "retire_with_old_residual_keeps_committed_and_flags_pending",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=31 (E_DRAINING) reason=23 phase=5 pending=1 residual=1 cleanup=1 detail=handover.retire"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "retire_after_residual_cleared_reaches_retired",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 phase=6 reval_retire=0 detail="
+        },
+        {
+          "probe": "M3-P05",
+          "case": "second_handover_prepared_from_gen2",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK)"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "second_handover_drained",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 phase=3"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "fence_revalidate_problem_fails_closed_stays_drained",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 phase=3 ge=0 detail=handover.revalidate"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "failed_fence_keeps_old_binding",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "gen=2 provider=12"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "fence_after_revalidate_legal_fenced",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 phase=4 new_gen=3"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "commit_revalidate_undecidable_fails_closed_stays_fenced",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=21 (E_UNJUDGED) reason=3 phase=4 ge=0 detail=handover.revalidate"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "commit_after_revalidate_legal_committed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 phase=5"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "second_handover_retired",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 phase=6"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "abort_fenced_handover_prepared",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK)"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "abort_fenced_handover_fenced_gen4",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 phase=4 new_gen=4"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "candidate_lease_acquired_at_fenced",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "abort_at_fenced_with_candidate_lease_rejected_draining",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=31 (E_DRAINING) reason=23 detail=handover.drain"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "abort_at_fenced_restores_old_at_new_binding_gen",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 phase=7 restored_gen=5 new_gen=4 reval_abort=1 detail="
+        },
+        {
+          "probe": "M3-P05",
+          "case": "abort_at_fenced_slot_bound_old_provider_gen5",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=2 provider=11 gen=5"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "aborted_candidate_gen4_acquire_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=10"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "restored_old_gen5_acquire_ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "pre_fence_abort_prepared",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "pre_fence_abort_drained",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 phase=3"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "abort_at_drained_restores_old_at_gen6_without_fence",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) phase=7 restored=6 new_gen=0"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "isolated_case_fenced_gen7",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 phase=4"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "abort_revalidate_failure_reports_isolated_not_aborted",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 phase=8 lr_verdict=1 detail=handover.abort"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "isolated_slot_stops_accepting_new_rights",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "slot_state=4"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "second_slot_bound",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "controlled_update_type_pin_change_prepare_allowed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 detail="
+        },
+        {
+          "probe": "M3-P05",
+          "case": "controlled_update_missing_op_or_evidence_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 (E_NOT_READY) detail=handover.control"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "definition_additive_with_evidence_prepare_allowed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 detail="
+        },
+        {
+          "probe": "M3-P05",
+          "case": "content_change_without_additive_evidence_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) detail=handover.compat"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "reinit_only_without_state_loss_ack_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=handover.compat"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "reinit_only_with_state_loss_ack_prepare_allowed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 detail="
+        },
+        {
+          "probe": "M3-P05",
+          "case": "serializable_slot_bound",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "serializable_prepare_ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) detail="
+        },
+        {
+          "probe": "M3-P05",
+          "case": "serializable_drain_calls_export_and_freezes_baseline",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 phase=3 export_calls=2 baseline_len=8"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "export_baseline_query_then_bytes_match_frozen_state",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "qok=1 e1=51 e2=0 len=8 got=abcdef0123456789 want=abcdef0123456789"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "serializable_fence_calls_restore",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 phase=4 restore_calls=1 restored=abcdef0123456789"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "serializable_commit_and_retire_ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 phase=6"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "third_slot_bound",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "idempotency_prepare_ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "prepare_replay_same_op_returns_existing_handover",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "e2=0 id=10 want=10"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "drain_replay_same_op_idempotent_no_duplicate_state",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "e2=0 e3=0 phase=3"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "same_control_op_different_candidate_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) detail=handover.control"
+        },
+        {
+          "probe": "M3-P05",
+          "case": "handover_stats_nonzero_and_reject_counters",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 prepared=10 drained=7 fenced=5 committed=3 retired=3 aborted=5 isolated=1 reval_rej=4 prep_rej=12"
+        }
+      ],
+      "binary_sha256": "c1d8b316fbd2bab92c3e903cdf51c56788fb803bf31e27d921da5ccf7f059a76"
+    },
+    {
+      "id": "M3-P06",
+      "name": "lifecycle task plans, stop/drain/fail/destroy, two-phase END not-terminal rules, same-generation transfer, observer",
+      "verdict": "pass",
+      "backend": "real-abi",
+      "expected": 82,
+      "checked": 82,
+      "passes": 82,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 4,
+      "raw": "raw/M3-P06.log",
+      "cases": [
+        {
+          "probe": "M3-P06",
+          "case": "boot_initial_group_committed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "start err=0 (LV_OK) "
+        },
+        {
+          "probe": "M3-P06",
+          "case": "m3_kernel_plugins_loaded_and_ops_resolved",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "load err=0 (LV_OK) "
+        },
+        {
+          "probe": "M3-P06",
+          "case": "lifecycle_configured_with_probe_and_observer",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) "
+        },
+        {
+          "probe": "M3-P06",
+          "case": "probe_cells_created",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "create_task_child_ready_independent_fields",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 state=2 plan=1 tset=17 quota=500 req=1 opt=1 disp=1 detail="
+        },
+        {
+          "probe": "M3-P06",
+          "case": "get_task_returns_task_info",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "get_task_on_non_task_cell_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=lifecycle.phase"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "create_task_empty_subject_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=255 (E_INTERNAL) detail=lifecycle.args"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "create_task_zero_plan_version_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=255 (E_INTERNAL)"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "create_task_zero_quota_source_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=255 (E_INTERNAL)"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "create_task_zero_max_inflight_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=255 (E_INTERNAL)"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "create_task_parent_not_ready_or_running_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 (E_NOT_READY) reason=23 detail=lifecycle.phase"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "create_task_mode_escalation_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=16 detail=lifecycle.scope"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "observer_received_task_created_child_flag",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "events=1"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "activate_ready_to_running_emits_activated",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 state=3 detail="
+        },
+        {
+          "probe": "M3-P06",
+          "case": "activate_non_ready_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 (E_NOT_READY) reason=23 detail=lifecycle.phase"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "revise_plan_additive_increases_version_quota_effects",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 plan=2 revs=1 quota=600 eff=6 req=2 detail="
+        },
+        {
+          "probe": "M3-P06",
+          "case": "revise_plan_same_version_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=5 detail=lifecycle.plan"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "revise_plan_lower_version_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=5 detail=lifecycle.plan"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "revise_plan_invalid_effect_bits_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) detail=lifecycle.plan"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "child_task_created_under_running_task",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "child_task_activated",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "stop_four_facts_independent_work_stopped_zero",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 state=4 closed=1 cancel=1 withdrawn=1 stopped=0 children=1 detail="
+        },
+        {
+          "probe": "M3-P06",
+          "case": "repeat_stop_on_draining_idempotent_work_stopped_zero",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=4 stopped=0"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "propagated_stop_child_draining",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 child_state=4"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "drain_pending_writes_keeps_draining_with_reason",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=4 reasons=10 pending=1"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "drain_background_keeps_draining_with_reason",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=4 reasons=12"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "drain_in_flight_keeps_draining_with_reason",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=4 reasons=9"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "drain_probe_failure_fails_closed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=255 (E_INTERNAL) state=0"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "drain_three_classes_zero_reaches_drained_with_live_child",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=5 children=1 reasons=8 rtd=0"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "repeat_drain_on_drained_idempotent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=5"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "destroy_with_live_child_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=31 (E_DRAINING) detail=lifecycle.drain"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "child_drain_reaches_drained",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=5"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "child_destroy_reaches_destroyed_destroyed_event",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=6"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "parent_destroy_after_child_terminal_succeeds",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 state=6 detail="
+        },
+        {
+          "probe": "M3-P06",
+          "case": "stop_on_destroyed_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=32 (E_DESTROYED) reason=23 detail=lifecycle.phase"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "destroy_on_destroyed_rejected_no_revival",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=32 (E_DESTROYED) detail=lifecycle.phase"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "fail_task_created",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "fail_task_activated",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "fail_moves_to_failed_emits_failed_event",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=7"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "drain_on_failed_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 (E_NOT_READY) detail=lifecycle.phase"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "destroy_failed_without_settled_evidence_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=31 (E_DRAINING) reason=23 detail=lifecycle.drain"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "destroy_failed_with_settled_evidence_succeeds",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) state=6 detail="
+        },
+        {
+          "probe": "M3-P06",
+          "case": "end_task_ready_running",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "end_begin_declared_closes_admission_no_effect",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 state=1 items=3 pending=3 detail="
+        },
+        {
+          "probe": "M3-P06",
+          "case": "end_begin_transitions_running_cell_to_draining",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=4"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "end_finish_before_drained_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 (E_NOT_READY) reason=23 detail=lifecycle.phase"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "drain_with_pending_end_items_reaches_drained_rtd_zero",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=5 end_items=3 reasons=16 rtd=0"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "destroy_with_pending_end_items_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=31 (E_DRAINING) reason=23 detail=lifecycle.end"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "end_finish_partial_became_finalizing_not_terminal",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 state=2 terminal=1 pending=2 events=0 detail="
+        },
+        {
+          "probe": "M3-P06",
+          "case": "end_finish_conflicting_result_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=lifecycle.end"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "end_finish_all_terminal_reaches_terminal_event",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 state=3 terminal=3 pending=0 detail="
+        },
+        {
+          "probe": "M3-P06",
+          "case": "end_items_record_pool_key_gen_and_transfer_receiver",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "pool=1 xfer=1"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "end_terminal_cell_still_not_destroyed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=5"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "end_finish_repeat_same_results_idempotent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=3"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "destroy_after_end_terminal_succeeds_as_separate_event",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) state=6 detail="
+        },
+        {
+          "probe": "M3-P06",
+          "case": "end_record_retained_after_destroy",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=3"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "bad_end_task_ready_running",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "end_begin_duplicate_item_id_rejected_no_effect",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=lifecycle.end"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "failed_end_begin_leaves_cell_running",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=3"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "end_begin_duplicate_op_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=lifecycle.end"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "end_begin_transfer_without_confirmation_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) detail=lifecycle.end"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "end_begin_pool_without_key_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) detail=lifecycle.end"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "refused_case_end_begin_ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "end_refused_item_failed_state_not_terminal",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 state=4 refused=1 terminal=1 detail="
+        },
+        {
+          "probe": "M3-P06",
+          "case": "destroy_with_refused_end_item_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=31 (E_DRAINING) reason=23 detail=lifecycle.end"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "transfer_task_ready_running",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "service_slot_bound_to_task_cell",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "owner_record_initial_parent_owner",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 owner=12"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "transfer_wrong_from_owner_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=lifecycle.owner"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "transfer_missing_confirmation_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=31 (E_DRAINING) reason=23 detail=lifecycle.transfer"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "valid_same_generation_transfer_to_receiver",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 owner=13 prev=12 owner_gen=1 (was 0) detail="
+        },
+        {
+          "probe": "M3-P06",
+          "case": "transfer_emits_owner_transferred_and_reauth_same_generation",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "transferred=1 reauth=7"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "service_binding_not_transferred_with_lifecycle_owner",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 provider=22 gen=1 (was 1)"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "transfer_unknown_receiver_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=10 (E_STALE_HANDLE) reason=17 detail=lifecycle.transfer"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "transfer_receiver_same_as_owner_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) detail=lifecycle.transfer"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "pending_transfer_task_with_child_created",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "transfer_with_untransferred_children_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=31 (E_DRAINING) reason=23 detail=lifecycle.transfer"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "transfer_children_with_flag_succeeds",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 detail="
+        },
+        {
+          "probe": "M3-P06",
+          "case": "transferred_child_has_single_valid_owner",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 child_owner=23 receiver=13 creator=23"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "lifecycle_stats_nonzero_and_reject_counters",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 tasks=8 rev=1 stops=2 dcomp=4 dinc=3 destr=4 fail=1 xfer=2 xrej=5 edecl=2 efin=4 eterm=1 econf=5 prej=6"
+        },
+        {
+          "probe": "M3-P06",
+          "case": "observer_saw_key_events",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "events=47 created_idx=0 activated_idx=2"
+        }
+      ],
+      "binary_sha256": "e9e89c3b3989c27249145222dcf142936eea76f8de1492a6a9ee435b104eda45"
+    },
+    {
+      "id": "M3-P07",
+      "name": "retire guard, type/checker tombstone, no resurrection, base non-retirable, unload_checked, get_hook_ops/resolve_symbol",
+      "verdict": "pass",
+      "backend": "real-abi",
+      "expected": 66,
+      "checked": 66,
+      "passes": 66,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 6,
+      "raw": "raw/M3-P07.log",
+      "cases": [
+        {
+          "probe": "M3-P07",
+          "case": "boot_initial_group_committed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "start err=0 (LV_OK) "
+        },
+        {
+          "probe": "M3-P07",
+          "case": "m3_kernel_plugins_loaded_and_ops_resolved",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "load err=0 (LV_OK) "
+        },
+        {
+          "probe": "M3-P07",
+          "case": "retire_guard_configured",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) "
+        },
+        {
+          "probe": "M3-P07",
+          "case": "probe_cells_created",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "base_memory_record_available",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "user_type_checker_pairs_v1_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) detail="
+        },
+        {
+          "probe": "M3-P07",
+          "case": "guard_hold_registers_refs",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) detail="
+        },
+        {
+          "probe": "M3-P07",
+          "case": "second_holder_hold_registers",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "guard_query_counts_holds_refs_holders_by_kind",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "holds=2 refs=3 holders=2 by_type=3"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "guard_release_ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "guard_release_twice_rejected_stale",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=10 (E_STALE_HANDLE) reason=17 detail=retire.hold"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "guard_query_after_release_updates_counts",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "holds=1 refs=1 holders=1"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "second_hold_released",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "guard_query_zero_target_ok_empty",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "holds=0"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "guard_hold_unknown_holder_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=10 (E_STALE_HANDLE) reason=17 detail=retire.hold"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "base_type_retire_rejected_kernel_material",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=retire.kernel_material tomb=0"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "base_type_state_not_retired",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 retired=0 registered=1 current=1"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "base_checker_retire_rejected_kernel_material",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=retire.kernel_material"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "retire_unknown_type_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=2 detail=retire.unknown"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "retire_without_guard_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 (E_NOT_READY) reason=23 detail=retire.guard"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "retire_current_type_rejected_must_supersede",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 (E_NOT_READY) reason=23 detail=retire.current"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "type_v2_supersedes_v1",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) detail="
+        },
+        {
+          "probe": "M3-P07",
+          "case": "hold_on_superseded_type_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "retire_type_with_live_refs_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=31 (E_DRAINING) reason=23 detail=retire.refs live_refs=1 tomb=0"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "rejected_retire_leaves_state_active",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 retired=0 reg=1 cur=0 refs=1"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "hold_released_before_retire",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "retire_superseded_unreferenced_type_tombstoned",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 outcome=1 tomb=1 detail="
+        },
+        {
+          "probe": "M3-P07",
+          "case": "retire_state_tombstoned_history_retained",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 retired=1 registered=1 current=0"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "retire_already_retired_idempotent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 outcome=2 tomb=1"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "reregister_tombstoned_type_rejected_retired",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=retire.retired"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "compile_view_for_tombstoned_type_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=retire.retired"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "retired_pin_not_resurrected_to_current",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) detail=retire.retired"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "current_v2_pin_still_verifies_after_v1_retire",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "retire_checker_bound_to_live_type_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=31 (E_DRAINING) reason=23 detail=retire.type_binding bindings=1"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "hold_on_checker_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "retire_checker_with_live_refs_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=31 (E_DRAINING) reason=23 detail=retire.refs refs=1"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "checker_hold_released",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "retire_unbound_unreferenced_checker_tombstoned",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 outcome=1 tomb=1 detail="
+        },
+        {
+          "probe": "M3-P07",
+          "case": "retire_checker_already_retired_idempotent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 outcome=2"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "reregister_tombstoned_checker_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=retire.retired"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "type_b_v2_supersedes_v1",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) detail="
+        },
+        {
+          "probe": "M3-P07",
+          "case": "retire_superseded_type_b_v1_before_checker",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) outcome=1 detail="
+        },
+        {
+          "probe": "M3-P07",
+          "case": "retire_checker_unbound_after_supersede_ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) outcome=1 detail="
+        },
+        {
+          "probe": "M3-P07",
+          "case": "type_b_v2_unaffected_by_v1_checker_retire",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 status=1"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "current_v2_checker_still_bound_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=31 (E_DRAINING) detail=retire.type_binding"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "user_fixture_dir_available",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "fixdir=/var/tmp/lv-mps-m9-m3/user_fixtures"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "business_fixture_loaded_through_meta_loader",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) state=1 hooks=0x1 detail="
+        },
+        {
+          "probe": "M3-P07",
+          "case": "get_hook_ops_business_has_no_hook_ops_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=2 detail=retire.unsupported"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "resolve_symbol_returns_exported_symbol",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 sym=0x7519203da580"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "resolve_symbol_absent_rejected_missing_coverage",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=2"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "resolve_symbol_unknown_load_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=10 (E_STALE_HANDLE)"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "hold_on_plugin_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "unload_checked_with_live_hold_rejected_stays_active",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=31 (E_DRAINING) reason=23 detail=retire.refs"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "plugin_remains_active_after_rejected_unload",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=1"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "plugin_hold_released",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "unload_checked_after_release_succeeds",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 detail="
+        },
+        {
+          "probe": "M3-P07",
+          "case": "unloaded_plugin_state_unloaded",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=4"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "checker_fixture_loaded_through_meta_loader",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) state=1 hooks=0x8 detail="
+        },
+        {
+          "probe": "M3-P07",
+          "case": "get_hook_ops_checker_returns_ops",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 ops=0x7519203dd1a0"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "get_hook_ops_checker_matches_get_checker_ops",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 match=1"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "resolve_symbol_checker_entry_present",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "fixture_checker_registered_user",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) detail="
+        },
+        {
+          "probe": "M3-P07",
+          "case": "fixture_checker_retire_unbound_ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) outcome=1 detail="
+        },
+        {
+          "probe": "M3-P07",
+          "case": "checker_plugin_unload_after_retire_succeeds",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) detail="
+        },
+        {
+          "probe": "M3-P07",
+          "case": "guard_stats_nonzero_and_stale_rejects",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 holds=5 releases=5 stale=1"
+        },
+        {
+          "probe": "M3-P07",
+          "case": "type_retire_stats_nonzero_and_reject_kinds",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 types=2 checkers=3 already=2 refs=2 bind=2 cur=1 base=2 unk=1 res=2"
+        }
+      ],
+      "binary_sha256": "79cf2e4d3231c2a1be4c2235b0248dc6aae404b7266ba7189b3edcfd608d3706"
+    },
+    {
+      "id": "M3-P08",
+      "name": "MPS-21 units: A.4 vector, layer change keeps atomic, root/face/edge rules, cycles, depth, reachable hash, layer not priority",
+      "verdict": "pass",
+      "backend": "real-abi",
+      "expected": 59,
+      "checked": 59,
+      "passes": 59,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 5,
+      "raw": "raw/M3-P08.log",
+      "cases": [
+        {
+          "probe": "M3-P08",
+          "case": "boot_initial_group_committed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "start err=0 (LV_OK) "
+        },
+        {
+          "probe": "M3-P08",
+          "case": "m3_kernel_plugins_loaded_and_ops_resolved",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "load err=0 (LV_OK) "
+        },
+        {
+          "probe": "M3-P08",
+          "case": "unit_service_configured",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) "
+        },
+        {
+          "probe": "M3-P08",
+          "case": "a4_atomic_units_registered_content_hash_matches_model",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 hash=0 model=eb1b99431015c7f4 atomic=0"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "get_unit_computes_layer_and_keeps_atomic",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 layer=0 valid=1 atomic=1"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "flow_f_root_registered_atomic0_root_face1_orders_preserved",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 atomic=0 root=1 orch=3 ref=1 edges=4 detail="
+        },
+        {
+          "probe": "M3-P08",
+          "case": "analyze_a4_graph_ok_with_limitations_flags",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 result=0 n=6 max_layer=1 flags=0x7"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "a4_atomic_units_layer0_atomic1",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "h=1 c=1 w=1 l=1 p=1"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "a4_flow_f_layer1_nonatomic_reachable_hash_matches_independent_model",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "f=1 layer=1 atomic=0 reach=4 hash=75f6f4cb1a7ab48 want=75f6f4cb1a7ab48"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "h2_with_readonly_ref_registered_new_content_hash",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 hash=926608b2c7303da6 h1=eb1b99431015c7f4"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "f2_registered_with_same_work_orders",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "h2_layer1_still_atomic_and_f2_layer2_still_nonatomic",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 h2=1 layer=1 atomic=1 f2=1 layer=2 atomic=0"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "f2_reachable_set_includes_p_transitively",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "reach=5 max_layer=2 max_reach=5"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "analysis_rows_sorted_by_unit_id_version",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "n=6 sorted=1"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "f2_work_order_unchanged_despite_layer_change",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "e2=0 orders_ok=3"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "h3_without_ref_and_f3_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "removing_readonly_ref_restores_h0_f1_old_versions_retained",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "h3ok=1 f3ok=1 h2ok=1 f2ok=1 e=0/0/0/0"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "reordered_faces_same_independent_content_hash_idempotent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "e1=0 e2=0 hx=96d3d6b5bc14d47c hy=96d3d6b5bc14d47c"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "row_missing_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=unit.root_missing"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "root_duplicate_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=unit.root_duplicate"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "root_empty_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=unit.root_empty"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "root_on_domain_face_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=unit.root_domain"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "atomic_unit_without_atomic_entry_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=unit.atomic_entry"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "two_atomic_entries_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=unit.atomic_entry"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "aux_on_non_control_face_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=unit.entry"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "unbound_orchestration_face_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=unit.entry"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "domain_rule_zero_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=unit.rule"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "duplicate_domain_rule_id_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=unit.rule"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "orchestrates_order_zero_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=unit.edge_order"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "references_nonzero_order_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=unit.edge_order"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "duplicate_face_id_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=unit.face"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "edge_target_missing_face_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=unit.face"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "edge_unknown_target_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 (E_NOT_READY) reason=23 detail=unit.unknown_target"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "edge_content_pin_mismatch_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=unit.edge"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "unit_with_private_face_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "private_face_reference_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=unit.private_face"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "control_face_reference_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=unit.face_kind"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "same_rule_units_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "root_duplicate_step_rule_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=unit.rule"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "self_reference_cycle_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=unit.cycle"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "cycle_units_registered_locally",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "e1=0 e2=0"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "cross_unit_cycle_detected_before_layers",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=unit.cycle cycles=1 failed=m3v.cyc.b"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "expected_reachable_hash_correct_passes",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "e1=0 e2=0"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "expected_reachable_hash_mismatch_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=unit.reachable"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "chain_66_units_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "ok=1"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "chain_layer_64_is_legal",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "e=0 (LV_OK) layer=64 rows=65"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "chain_layer_65_exceeds_max_depth_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "e=50 (E_DEPTH_EXCEEDED) reason=15 detail=unit.depth"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "same_unit_key_same_content_idempotent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 hash=eb1b99431015c7f4"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "same_unit_key_different_content_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=5 detail=unit.duplicate"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "get_unknown_unit_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=2 detail=unit.unknown"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "list_units_reports_total_and_leaves_layer_unset",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 cnt=90 lv0=1"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "list_units_short_buffer_arena_full_with_total",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=51 cnt=90 total=90"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "unit_without_faces_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=255 (E_INTERNAL) reason=24 detail=unit.args"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "entry_referencing_missing_face_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=unit.entry"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "private_face_as_entry_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=unit.entry"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "empty_signature_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=255 (E_INTERNAL) reason=24 detail=unit.args"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "layer_not_priority_structural_roles_and_orders_invariant",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "e1=0 e2=0 layer=1/2 atomic=0/0 root=1/1 orch=3/3"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "layer_changed_atomic_role_unchanged_h1_vs_h2",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "e1=0 e2=0 layer=0/1 atomic=1/1"
+        },
+        {
+          "probe": "M3-P08",
+          "case": "unit_stats_nonzero_and_reject_counters",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 units=90 atomic=85 flow=5 analyses=4 cycle=2 depth=1 root=8 atom=2 face=4 rule=3 reach=1 target=4 dup=1"
+        }
+      ],
+      "binary_sha256": "f48b3237f12fe2ef659cdf14b65a332f992423aa39e5f122f507ce44532f63a0"
+    },
+    {
+      "id": "M3-P09",
+      "name": "static surface, scope honesty, oracle provenance and independence checks",
+      "verdict": "pass",
+      "backend": "real-abi",
+      "expected": 12,
+      "checked": 12,
+      "passes": 12,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 5638,
+      "raw": "raw/M3-P09.log",
+      "cases": [
+        {
+          "probe": "M3-P09",
+          "case": "S1_plan_oracle_and_focus",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "missing=[] missing_focus=[]"
+        },
+        {
+          "probe": "M3-P09",
+          "case": "S2_public_headers_self_contained",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "headers=52 bad=[]"
+        },
+        {
+          "probe": "M3-P09",
+          "case": "S3_probe_public_includes_only",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "probe_sources=24 bad_includes=[]"
+        },
+        {
+          "probe": "M3-P09",
+          "case": "S4_no_old_expected_or_old_tests",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "code_files=37 old_refs=[]"
+        },
+        {
+          "probe": "M3-P09",
+          "case": "S5_scope_honesty_statements",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "problems=[]"
+        },
+        {
+          "probe": "M3-P09",
+          "case": "S6_configured_probes_present",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "configured=10 missing=[]"
+        },
+        {
+          "probe": "M3-P09",
+          "case": "S7_m3_contract_headers_and_freeze_docs",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "missing_headers=[] contract=True review=True"
+        },
+        {
+          "probe": "M3-P09",
+          "case": "S8_fault_facts_no_delete_api",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "headers=52 delete_api_hits=[]"
+        },
+        {
+          "probe": "M3-P09",
+          "case": "S9_user_abi_no_kernel_surface",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "user_headers=7 violations=[]"
+        },
+        {
+          "probe": "M3-P09",
+          "case": "S10_oracle_provenance",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "oracles=9 problems=[]"
+        },
+        {
+          "probe": "M3-P09",
+          "case": "S11_m3_scope_shape_retire_extension_unit_limits_protocol_magic",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "frozen_type_hits=[] no_selector=True no_priority=True shape_ok=True"
+        },
+        {
+          "probe": "M3-P09",
+          "case": "S12_m3_services_loaded_via_public_plugin_loader_and_ops_symbols",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "load_ok=True bad_symbols=[]"
+        }
+      ],
+      "binary_sha256": "2d8adf170f290a0bbdff9af89e23c7e76256566d7722c0d55029062ce9748167"
+    },
+    {
+      "id": "M3-P10",
+      "name": "runner/diagnostic honesty self-test",
+      "verdict": "pass",
+      "backend": "real-abi",
+      "expected": 8,
+      "checked": 8,
+      "passes": 8,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 406,
+      "raw": "raw/M3-P10.log",
+      "cases": [
+        {
+          "probe": "M3-P10",
+          "case": "R1_zero_criteria_fails",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "empty: rc=1 verdict=fail; checked=0: rc=1 verdict=fail; normal: rc=0 verdict=pass"
+        },
+        {
+          "probe": "M3-P10",
+          "case": "R2_timeout_signal_exec_classified",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "timeout: timed_out=True rc=None; signal: signal=9; exec: start_error=True rc=None"
+        },
+        {
+          "probe": "M3-P10",
+          "case": "R3_negative_pass_conditions",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "good=pass bad={'timeout': 'fail', 'signal': 'fail', 'exec': 'fail', 'wrong_rc': 'fail', 'no_reason': 'fail', 'side_effect': 'fail'}"
+        },
+        {
+          "probe": "M3-P10",
+          "case": "R4_count_formula_and_coverage",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mixed: rc=1 counts=2/1/1 formula=True; mismatch: rc=1 formula=False"
+        },
+        {
+          "probe": "M3-P10",
+          "case": "R5_run_dir_append_only",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "recreate_refused=True old_intact=True new_dir_ok=True"
+        },
+        {
+          "probe": "M3-P10",
+          "case": "R6_mutation_controls_detected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "buggy_timeout_accept_detected=True (mutation acceptance shows check would catch); buggy_count_formula_accept=False (must be False)"
+        },
+        {
+          "probe": "M3-P10",
+          "case": "R7_blocked_only_is_blocked",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "rc=2 verdict=blocked"
+        },
+        {
+          "probe": "M3-P10",
+          "case": "R8_runner_postcheck_planning_legacy_honesty",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "good=pass zero=fail timeout=fail signal=fail missing=error plan_unexec=True legacy=True uncover=True"
+        }
+      ],
+      "binary_sha256": "b903f1d106855cb4bd6df07309c09b9179905fc2fcfecfeef11fcb73487702d7"
+    }
+  ],
+  "exit_criteria": {
+    "EU1 协议定义/内容身份/兼容性/模块组谓词": "通过",
+    "EU2 实例/系统/域表/元协议治理": "通过",
+    "EU3 装配九阶段/四段来源/逆序撤回": "通过",
+    "EU4 槽位五态/lease/稳定代理/身份敏感": "通过",
+    "EU5 交接全程/fence/commit 重验/普通 vs 受控": "通过",
+    "EU6 生命周期 stop/drain/END/移交/服务权分离": "通过",
+    "EU7 retire tombstone/引用拒绝/base 不退休/不复活": "通过",
+    "EU8 MPS-21 单元/原子/层号/可达集/环/层号不作优先级": "通过",
+    "EU9 静态面/独立性/无假通过/运行器自检": "通过"
+  },
+  "mps_slice": {
+    "MPS-01 任务与固化插件共享契约": "通过",
+    "MPS-04 协议先于实现，配置可追溯": "通过",
+    "MPS-10 依赖视图在退出期间可追溯": "通过",
+    "MPS-11 交接只有一个有效准入代": "通过",
+    "MPS-21 原子性与引用深度分别计算": "通过",
+    "MPS-25 协议实例可独立组合和替换": "通过",
+    "MPS-26 协议系统与模块组职责分离": "通过",
+    "MPS-27 元协议作用于协议本身": "通过",
+    "MPS-30 除固定点外内核由 C 插件组成": "通过",
+    "MPS-45 统一生命周期与内核/半内核角色": "通过",
+    "MPS-47 交接中的类型/检查/授权兼容": "通过"
+  },
+  "legacy_309_counted": false,
+  "legacy_309_note": "Old v1.2 slice (27 unit + 234 negative + 48 adversarial) is excluded from v1.11/M3 evidence and counts.",
+  "uncovered": [
+    "M3 切片只补充 MPS-01/04/10/11/21/25/26/27/30/45/47 的 M3 证据；不关闭任何 MPS 整项或 G 门。",
+    "Crash/durability/recovery orchestration, persistent tombstones/retirement records and structure-layer recovery (M6b/M6c) are not covered; M3 retire evidence is in-memory tombstone semantics within the public retire extension.",
+    "Dependency-view D/R/V, incremental refresh and service-resolution strategies (M5); user authorization plugins/multi-source/unrestricted modes (M4); Python bridge (M7); cross-process/isolation/real race stress/performance/TSan (M8) are not covered.",
+    "install_meta A0-A3 actual validation/evidence is M6c; M3 records checks bits and verifies old/current control rules, candidate non-self-validation and audit.",
+    "TRIAL_ONLY is verified only as a slot binding flag exposed at fence and cleared at commit; enforcement on external effects belongs to M6a/callers and is not claimed here.",
+    "Handover revalidation is verified fail-closed against the configured public revalidate hook; the real type/checker/auth binding semantics behind that hook belong to M2/M4.",
+    "M3 service wiring was verified through the public kernel-plugin loader and public configure/instance binding as documented; cross-service assembly stage 8/9 effects are asserted only when the implementation wiring is observable (otherwise recorded BLOCKED, never passed).",
+    "Concurrency is limited to single-process deterministic ordering/interleaving checks; no stress/race/thread-sanitizer coverage.",
+    "Old 309 tests (legacy v1.2), old expected.json and implementation expected tables are excluded from v1.11/M3 evidence and counts.",
+    "Internal recursion termination is not proven by unit structure analysis (limitations flags asserted); face behavior (root not inlining domain rules, faces not replicating selection) is observed structurally/behaviorally only as far as public records expose it.",
+    "Power-loss durability, real release/signing, GPU/Lean and untrusted isolation deployment are external/future (U1-U10)."
+  ],
+  "started_utc": "2026-12-19T05:29:18Z",
+  "finished_utc": "2026-12-19T05:30:42Z"
+}

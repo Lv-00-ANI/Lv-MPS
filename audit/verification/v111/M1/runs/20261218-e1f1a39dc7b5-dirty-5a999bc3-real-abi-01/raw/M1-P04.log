@@ -1,0 +1,31 @@
+# command: /var/tmp/lv-mps-m1v/probes/M1-P04_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.02s
+--- stdout ---
+{"probe": "M1-P04", "case": "fixture_start", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M1-P04", "case": "base_catalogue_names_and_required_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "catalogue=11 registered=11 required_registered=4"}
+{"probe": "M1-P04", "case": "base_type_count_matches_registry", "status": "pass", "expected": 1, "checked": 1, "detail": "stats_base_types=11 registered=11 optional_missing=0"}
+{"probe": "M1-P04", "case": "compile_assigns_identity_and_hash", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK id=1 ver=1 hash=3e8775bf62478da7 same_hash=1"}
+{"probe": "M1-P04", "case": "compile_different_entries_different_hash", "status": "pass", "expected": 1, "checked": 1, "detail": "hash_changed=1 ver=1->3"}
+{"probe": "M1-P04", "case": "compile_invalid_inputs_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "viewfmt=E_TYPE_MISMATCH entryfmt=E_TYPE_MISMATCH entrysize=E_TYPE_MISMATCH count=E_INTERNAL flags=E_INTERNAL"}
+{"probe": "M1-P04", "case": "user_pair_registers", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M1-P04", "case": "task_allow_view_bound", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK view_epoch=1 cv=4"}
+{"probe": "M1-P04", "case": "get_binding_matches_installed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M1-P04", "case": "reinstall_advances_epoch", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK epoch=1->2"}
+{"probe": "M1-P04", "case": "old_view_epoch_request_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED reason=VERSION_MISMATCH calls=0"}
+{"probe": "M1-P04", "case": "rebind_and_gate_versions", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M1-P04", "case": "allow_entry_within_max_units_executes_once", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK calls=1 effects=1 outcome=1"}
+{"probe": "M1-P04", "case": "allow_entry_over_max_units_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE(want E_OUT_OF_SCOPE) reason=OUT_OF_SCOPE zero=1 fault_increased=1 calls=0"}
+{"probe": "M1-P04", "case": "deny_entry_wins", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE(want E_OUT_OF_SCOPE) reason=OUT_OF_SCOPE zero=1 fault_increased=1 calls=0"}
+{"probe": "M1-P04", "case": "explicit_empty_allow_set_rejected_problem", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE(want E_OUT_OF_SCOPE) reason=OUT_OF_SCOPE zero=1 fault_increased=1 calls=0"}
+{"probe": "M1-P04", "case": "missing_key_undecidable_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED(want E_UNJUDGED) reason=MISSING_COVERAGE zero=1 fault_increased=1 calls=0"}
+{"probe": "M1-P04", "case": "wildcard_allow_entry_matches", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK calls=1"}
+{"probe": "M1-P04", "case": "state_effect_without_disposal_fails_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_NOT_READY reason=DISPOSAL_UNAVAILABLE"}
+{"probe": "M1-P04", "case": "install_unknown_view_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE"}
+{"probe": "M1-P04", "case": "install_unknown_task_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_STALE_HANDLE"}
+{"probe": "M1-P04", "case": "uninstall_removes_binding", "status": "pass", "expected": 1, "checked": 1, "detail": "uninstall=LV_OK get=E_NOT_READY"}
+{"probe": "M1-P04", "case": "missing_view_binding_fails_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED reason=MISSING_COVERAGE calls=0"}
+{"probe": "M1-P04", "case": "missing_view_epoch_binding_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_INTERNAL"}
+{"probe": "M1-P04", "summary": true, "backend": "real-abi", "expected": 24, "checked": 24, "passes": 24, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

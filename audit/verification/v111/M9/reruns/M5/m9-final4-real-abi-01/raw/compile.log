@@ -1,0 +1,13 @@
+# command: compile_check.sh /var/tmp/lv-mps-m9-m5/lib /var/tmp/lv-mps-m9-m5/bin
+# rc=0 signal=None timed_out=False start_error=False elapsed=15.38s
+--- stdout ---
+COMPILE OK m5_p01_deps_core
+COMPILE OK m5_p02_views_refresh
+COMPILE OK m5_p03_deps_host
+COMPILE OK m5_p04_revocation_core
+COMPILE OK m5_p05_revocation_flow
+COMPILE OK m5_p08_nocomp
+COMPILE OK m5_p09_noisolate
+
+--- stderr ---
+

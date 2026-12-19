@@ -1,0 +1,73 @@
+# command: /var/tmp/lv-mps-m7v/probes/M7-P04_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.42s
+--- stdout ---
+{"probe": "M7-P04", "case": "C identity bridge: C/FAST identity", "status": "pass", "expected": 1, "checked": 1, "detail": "lang=1 path=1"}
+{"probe": "M7-P04", "case": "C identity bridge init", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P04", "case": "C identity echo INT without CPython", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK len=9 PyInit=0"}
+{"probe": "M7-P04", "case": "python session init", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P04", "case": "value NONE echo (py+C, independent wire)", "status": "pass", "expected": 1, "checked": 1, "detail": "py err=LV_OK len=1 c err=LV_OK len=1"}
+{"probe": "M7-P04", "case": "value BYTES empty", "status": "pass", "expected": 1, "checked": 1, "detail": "py err=LV_OK len=5 c err=LV_OK len=5"}
+{"probe": "M7-P04", "case": "value BYTES binary with NUL/FF", "status": "pass", "expected": 1, "checked": 1, "detail": "py err=LV_OK len=11 c err=LV_OK len=11"}
+{"probe": "M7-P04", "case": "value INT bound 0", "status": "pass", "expected": 1, "checked": 1, "detail": "py err=LV_OK len=9 c err=LV_OK len=9"}
+{"probe": "M7-P04", "case": "value INT bound 1", "status": "pass", "expected": 1, "checked": 1, "detail": "py err=LV_OK len=9 c err=LV_OK len=9"}
+{"probe": "M7-P04", "case": "value INT bound 2", "status": "pass", "expected": 1, "checked": 1, "detail": "py err=LV_OK len=9 c err=LV_OK len=9"}
+{"probe": "M7-P04", "case": "value INT bound 3", "status": "pass", "expected": 1, "checked": 1, "detail": "py err=LV_OK len=9 c err=LV_OK len=9"}
+{"probe": "M7-P04", "case": "value INT bound 4", "status": "pass", "expected": 1, "checked": 1, "detail": "py err=LV_OK len=9 c err=LV_OK len=9"}
+{"probe": "M7-P04", "case": "value BOOL false", "status": "pass", "expected": 1, "checked": 1, "detail": "py err=LV_OK len=2 c err=LV_OK len=2"}
+{"probe": "M7-P04", "case": "value BOOL true", "status": "pass", "expected": 1, "checked": 1, "detail": "py err=LV_OK len=2 c err=LV_OK len=2"}
+{"probe": "M7-P04", "case": "value STRING empty", "status": "pass", "expected": 1, "checked": 1, "detail": "py err=LV_OK len=5 c err=LV_OK len=5"}
+{"probe": "M7-P04", "case": "value STRING multi-byte UTF-8", "status": "pass", "expected": 1, "checked": 1, "detail": "py err=LV_OK len=20 c err=LV_OK len=20"}
+{"probe": "M7-P04", "case": "oracle: BYTES and STRING encodings differ", "status": "pass", "expected": 1, "checked": 1, "detail": "string_len=20 bytes_len=20"}
+{"probe": "M7-P04", "case": "value STRING ascii", "status": "pass", "expected": 1, "checked": 1, "detail": "py err=LV_OK len=20 c err=LV_OK len=20"}
+{"probe": "M7-P04", "case": "value LIST empty", "status": "pass", "expected": 1, "checked": 1, "detail": "py err=LV_OK len=5 c err=LV_OK len=5"}
+{"probe": "M7-P04", "case": "value LIST nested mixed", "status": "pass", "expected": 1, "checked": 1, "detail": "py err=LV_OK len=50 c err=LV_OK len=50"}
+{"probe": "M7-P04", "case": "value MAP empty", "status": "pass", "expected": 1, "checked": 1, "detail": "py err=LV_OK len=5 c err=LV_OK len=5"}
+{"probe": "M7-P04", "case": "value MAP canonical ascending keys", "status": "pass", "expected": 1, "checked": 1, "detail": "py err=LV_OK len=36 c err=LV_OK len=36"}
+{"probe": "M7-P04", "case": "reject trailing byte after value", "status": "pass", "expected": 1, "checked": 1, "detail": "want E_TYPE_MISMATCH: py err=E_TYPE_MISMATCH len=0 trace=0 | c err=E_TYPE_MISMATCH len=0"}
+{"probe": "M7-P04", "case": "reject truncated INT", "status": "pass", "expected": 1, "checked": 1, "detail": "want E_TYPE_MISMATCH: py err=E_TYPE_MISMATCH len=0 trace=0 | c err=E_TYPE_MISMATCH len=0"}
+{"probe": "M7-P04", "case": "reject unknown value kind 8", "status": "pass", "expected": 1, "checked": 1, "detail": "want E_TYPE_MISMATCH: py err=E_TYPE_MISMATCH len=0 trace=0 | c err=E_TYPE_MISMATCH len=0"}
+{"probe": "M7-P04", "case": "reject BOOL byte 2", "status": "pass", "expected": 1, "checked": 1, "detail": "want E_TYPE_MISMATCH: py err=E_TYPE_MISMATCH len=0 trace=0 | c err=E_TYPE_MISMATCH len=0"}
+{"probe": "M7-P04", "case": "reject invalid UTF-8 STRING", "status": "pass", "expected": 1, "checked": 1, "detail": "want E_TYPE_MISMATCH: py err=E_TYPE_MISMATCH len=0 trace=0 | c err=E_TYPE_MISMATCH len=0"}
+{"probe": "M7-P04", "case": "reject non-canonical MAP order", "status": "pass", "expected": 1, "checked": 1, "detail": "want E_TYPE_MISMATCH: py err=E_TYPE_MISMATCH len=0 trace=0 | c err=E_TYPE_MISMATCH len=0"}
+{"probe": "M7-P04", "case": "reject duplicate MAP key", "status": "pass", "expected": 1, "checked": 1, "detail": "want E_TYPE_MISMATCH: py err=E_TYPE_MISMATCH len=0 trace=0 | c err=E_TYPE_MISMATCH len=0"}
+{"probe": "M7-P04", "case": "reject non-STRING MAP key", "status": "pass", "expected": 1, "checked": 1, "detail": "want E_TYPE_MISMATCH: py err=E_TYPE_MISMATCH len=0 trace=0 | c err=E_TYPE_MISMATCH len=0"}
+{"probe": "M7-P04", "case": "reject LIST count 4097 over limit", "status": "pass", "expected": 1, "checked": 1, "detail": "want E_ARENA_FULL: py err=E_ARENA_FULL len=0 trace=0 | c err=E_ARENA_FULL len=0"}
+{"probe": "M7-P04", "case": "reject MAP count 1025 over limit", "status": "pass", "expected": 1, "checked": 1, "detail": "want E_ARENA_FULL: py err=E_ARENA_FULL len=0 trace=0 | c err=E_ARENA_FULL len=0"}
+{"probe": "M7-P04", "case": "reject BYTES length > 4MiB", "status": "pass", "expected": 1, "checked": 1, "detail": "want E_ARENA_FULL: py err=E_ARENA_FULL len=0 trace=0 | c err=E_ARENA_FULL len=0"}
+{"probe": "M7-P04", "case": "reject malformed handle domain=0", "status": "pass", "expected": 1, "checked": 1, "detail": "want E_STALE_HANDLE: py err=E_STALE_HANDLE len=0 trace=0 | c err=E_STALE_HANDLE len=0"}
+{"probe": "M7-P04", "case": "reject malformed handle boot=0", "status": "pass", "expected": 1, "checked": 1, "detail": "want E_STALE_HANDLE: py err=E_STALE_HANDLE len=0 trace=0 | c err=E_STALE_HANDLE len=0"}
+{"probe": "M7-P04", "case": "reject malformed handle resource=0", "status": "pass", "expected": 1, "checked": 1, "detail": "want E_STALE_HANDLE: py err=E_STALE_HANDLE len=0 trace=0 | c err=E_STALE_HANDLE len=0"}
+{"probe": "M7-P04", "case": "reject malformed handle generation=0", "status": "pass", "expected": 1, "checked": 1, "detail": "want E_STALE_HANDLE: py err=E_STALE_HANDLE len=0 trace=0 | c err=E_STALE_HANDLE len=0"}
+{"probe": "M7-P04", "case": "reject malformed handle type=0", "status": "pass", "expected": 1, "checked": 1, "detail": "want E_STALE_HANDLE: py err=E_STALE_HANDLE len=0 trace=0 | c err=E_STALE_HANDLE len=0"}
+{"probe": "M7-P04", "case": "reject malformed handle mode=2", "status": "pass", "expected": 1, "checked": 1, "detail": "want E_STALE_HANDLE: py err=E_STALE_HANDLE len=0 trace=0 | c err=E_STALE_HANDLE len=0"}
+{"probe": "M7-P04", "case": "reject malformed handle flags=reserved", "status": "pass", "expected": 1, "checked": 1, "detail": "want E_STALE_HANDLE: py err=E_STALE_HANDLE len=0 trace=0 | c err=E_STALE_HANDLE len=0"}
+{"probe": "M7-P04", "case": "reject malformed handle flags=0x80000000", "status": "pass", "expected": 1, "checked": 1, "detail": "want E_STALE_HANDLE: py err=E_STALE_HANDLE len=0 trace=0 | c err=E_STALE_HANDLE len=0"}
+{"probe": "M7-P04", "case": "reject LIST with 257 handles (max 256)", "status": "pass", "expected": 1, "checked": 1, "detail": "want E_ARENA_FULL: py err=E_ARENA_FULL len=0 trace=0 | c err=E_ARENA_FULL len=0"}
+{"probe": "M7-P04", "case": "oracle: 8 single-field variations give distinct 48B identities", "status": "pass", "expected": 1, "checked": 1, "detail": "wire[0]=01001111"}
+{"probe": "M7-P04", "case": "handle identity echo variant 0", "status": "pass", "expected": 1, "checked": 1, "detail": "py err=LV_OK len=49 c err=LV_OK len=49"}
+{"probe": "M7-P04", "case": "handle identity echo variant 1", "status": "pass", "expected": 1, "checked": 1, "detail": "py err=LV_OK len=49 c err=LV_OK len=49"}
+{"probe": "M7-P04", "case": "handle identity echo variant 2", "status": "pass", "expected": 1, "checked": 1, "detail": "py err=LV_OK len=49 c err=LV_OK len=49"}
+{"probe": "M7-P04", "case": "handle identity echo variant 3", "status": "pass", "expected": 1, "checked": 1, "detail": "py err=LV_OK len=49 c err=LV_OK len=49"}
+{"probe": "M7-P04", "case": "handle identity echo variant 4", "status": "pass", "expected": 1, "checked": 1, "detail": "py err=LV_OK len=49 c err=LV_OK len=49"}
+{"probe": "M7-P04", "case": "handle identity echo variant 5", "status": "pass", "expected": 1, "checked": 1, "detail": "py err=LV_OK len=49 c err=LV_OK len=49"}
+{"probe": "M7-P04", "case": "handle identity echo variant 6", "status": "pass", "expected": 1, "checked": 1, "detail": "py err=LV_OK len=49 c err=LV_OK len=49"}
+{"probe": "M7-P04", "case": "handle identity echo variant 7", "status": "pass", "expected": 1, "checked": 1, "detail": "py err=LV_OK len=49 c err=LV_OK len=49"}
+{"probe": "M7-P04", "case": "handle identity echo variant 8", "status": "pass", "expected": 1, "checked": 1, "detail": "py err=LV_OK len=49 c err=LV_OK len=49"}
+{"probe": "M7-P04", "case": "lv_mps.Handle: non-constructible, readonly, eq, no dict", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK bits=79 (want ctor|type|setattr|eq|nodict=79)"}
+{"probe": "M7-P04", "case": "Handle equality/hash by full identity (type differs)", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK bits=127 (want 127)"}
+{"probe": "M7-P04", "case": "handle swap: [H0,H6] -> [H6,H0] allowed (full identity)", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK len=103 want=103"}
+{"probe": "M7-P04", "case": "handle duplicate output (1 held -> 2 emitted) rejected E_STALE_HANDLE", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_STALE_HANDLE len=0 flags=0x2 trace=1"}
+{"probe": "M7-P04", "case": "handle duplicate inside LIST (1 held -> 2 emitted) rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_STALE_HANDLE len=0"}
+{"probe": "M7-P04", "case": "handle duplicate output allowed when held twice", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK len=103"}
+{"probe": "M7-P04", "case": "handle unused inbound occurrence released (out=H0)", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK len=49 want=49"}
+{"probe": "M7-P04", "case": "stash handle in call 1", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK len=49"}
+{"probe": "M7-P04", "case": "stashed handle from earlier call rejected in later call (E_STALE_HANDLE+EFFECT_UNKNOWN, zero output)", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_STALE_HANDLE len=0 flags=0x2 trace=1"}
+{"probe": "M7-P04", "case": "stash replay allowed when H0 is held again", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK len=49"}
+{"probe": "M7-P04", "case": "handle account clean: outstanding=0, inflight=0", "status": "pass", "expected": 1, "checked": 1, "detail": "outstanding=0 inflight=0 stale=3"}
+{"probe": "M7-P04", "case": "handle_stale statistics recorded", "status": "pass", "expected": 1, "checked": 1, "detail": "handle_stale=3"}
+{"probe": "M7-P04", "case": "C identity fini after echoes", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P04", "case": "python session fini", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P04", "summary": true, "backend": "real-abi", "expected": 66, "checked": 66, "passes": 66, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

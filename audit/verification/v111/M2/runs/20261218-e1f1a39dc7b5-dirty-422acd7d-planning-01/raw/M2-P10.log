@@ -1,0 +1,17 @@
+# command: python3 tests/v111/independent/m2/scripts/static_surface_probe.py
+# rc=2 signal=None timed_out=False start_error=False elapsed=4.29s
+--- stdout ---
+{"probe": "M2-P10", "case": "S1_plan_oracle_and_focus", "status": "pass", "expected": 1, "checked": 1, "detail": "missing=[] missing_focus=[]"}
+{"probe": "M2-P10", "case": "S2_public_headers_self_contained", "status": "pass", "expected": 1, "checked": 1, "detail": "headers=25 bad=[]"}
+{"probe": "M2-P10", "case": "S3_probe_public_includes_only", "status": "pass", "expected": 1, "checked": 1, "detail": "probe_sources=17 bad_includes=[]"}
+{"probe": "M2-P10", "case": "S4_no_old_expected_or_old_tests", "status": "pass", "expected": 1, "checked": 1, "detail": "code_files=30 old_refs=[]"}
+{"probe": "M2-P10", "case": "S5_scope_honesty_statements", "status": "pass", "expected": 1, "checked": 1, "detail": "problems=[]"}
+{"probe": "M2-P10", "case": "S6_configured_probes_present", "status": "pass", "expected": 1, "checked": 1, "detail": "configured=11 missing=[]"}
+{"probe": "M2-P10", "case": "S7_m2_contract_on_disk", "status": "blocked", "expected": 1, "checked": 0, "detail": "contract_report=False m2_ops_markers=5 (planning-only state is not acceptance)"}
+{"probe": "M2-P10", "case": "S8_fault_facts_no_delete_api", "status": "pass", "expected": 1, "checked": 1, "detail": "headers=25 delete_api_hits=[]"}
+{"probe": "M2-P10", "case": "S9_user_abi_no_kernel_surface", "status": "pass", "expected": 1, "checked": 1, "detail": "user_headers=4 violations=[]"}
+{"probe": "M2-P10", "case": "S10_oracle_provenance", "status": "pass", "expected": 1, "checked": 1, "detail": "oracles=10 problems=[]"}
+{"probe": "M2-P10", "summary": true, "backend": "planning", "expected": 10, "checked": 9, "passes": 9, "failures": 0, "blocked": 1, "count_formula_ok": true, "verdict": "blocked"}
+
+--- stderr ---
+

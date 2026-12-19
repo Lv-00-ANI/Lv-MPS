@@ -1,0 +1,32 @@
+# command: /var/tmp/lv-mps-m2v-signoff/probes/M2-P05_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.01s
+--- stdout ---
+{"probe": "M2-P05", "case": "boot_committed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0"}
+{"probe": "M2-P05", "case": "type_v1_registered_auto_compiles_view", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0"}
+{"probe": "M2-P05", "case": "registered_type_has_valid_check_view", "status": "pass", "expected": 1, "checked": 1, "detail": "state=0 fmt=0 repr=0 checker=(null) v=0 path=0 steps=0 closure=0 root=0/0 ev_kind=0 ev_v=0"}
+{"probe": "M2-P05", "case": "compile_valid_view_idempotent_hit", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 view=12/12 vs 12/12 state=1"}
+{"probe": "M2-P05", "case": "compile_hit_counted", "status": "pass", "expected": 1, "checked": 1, "detail": "hits 0->1 compiles 12->12"}
+{"probe": "M2-P05", "case": "compile_unknown_type_rejected_view_unknown", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=2 detail=view.unknown"}
+{"probe": "M2-P05", "case": "compile_unknown_view_format_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=5 detail=view.args"}
+{"probe": "M2-P05", "case": "compile_unknown_representation_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=5"}
+{"probe": "M2-P05", "case": "task_bound", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0"}
+{"probe": "M2-P05", "case": "v1_valid_view_gate_passes_once", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 calls=1 effects=1 outcome=1"}
+{"probe": "M2-P05", "case": "invalidate_none_reason_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 (E_INTERNAL) reason=24"}
+{"probe": "M2-P05", "case": "invalidate_valid_view_marks_stale", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 matched=1 invalidated=1 epoch=13/12"}
+{"probe": "M2-P05", "case": "invalidated_view_is_stale_with_reason", "status": "pass", "expected": 1, "checked": 1, "detail": "state=0 stale_reason=0"}
+{"probe": "M2-P05", "case": "stale_view_gate_rejected_e_constraint_changed_zero_effect", "status": "pass", "expected": 1, "checked": 1, "detail": "err=22 (E_CONSTRAINT_CHANGED) reason=5 gate_detail=(null) calls=0 in_flight=0->0 rejected=0->1 fault=0->1"}
+{"probe": "M2-P05", "case": "view_stats_count_invalidation_and_state_reject", "status": "pass", "expected": 1, "checked": 1, "detail": "invalidations 0->1 state_rejects 0->1"}
+{"probe": "M2-P05", "case": "revalidate_stale_view_recompiles_new_valid", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 matched=1 recompiled=1 failed=0 state=1 new_id=13 old_id=12 hash_eq=1"}
+{"probe": "M2-P05", "case": "recompiled_view_gate_passes_once", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 calls=1 effects=1"}
+{"probe": "M2-P05", "case": "revalidate_stats_counted", "status": "pass", "expected": 1, "checked": 1, "detail": "revalidations=1 recompiled=1 epoch=14"}
+{"probe": "M2-P05", "case": "type_v2_registered_bound_to_checker_C2", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0"}
+{"probe": "M2-P05", "case": "new_version_does_not_invalidate_old_view", "status": "pass", "expected": 1, "checked": 1, "detail": "v1_state=0 v1_id=1 expected=13"}
+{"probe": "M2-P05", "case": "old_pinned_version_still_gate_passes_with_old_checker", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 calls=1 effects=1"}
+{"probe": "M2-P05", "case": "new_version_uses_new_checker_problem_rejected_zero_effect", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 calls=0"}
+{"probe": "M2-P05", "case": "installed_tuple_restored_to_v1", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0"}
+{"probe": "M2-P05", "case": "constraint_reinstall_assigns_new_view_epoch", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 epoch 1->2"}
+{"probe": "M2-P05", "case": "stale_constraint_view_epoch_gate_rejected_zero_effect", "status": "pass", "expected": 1, "checked": 1, "detail": "err=21 (E_UNJUDGED) reason=5 calls=0 admitted=3->3"}
+{"probe": "M2-P05", "summary": true, "backend": "real-abi", "expected": 25, "checked": 25, "passes": 25, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

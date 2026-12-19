@@ -1,0 +1,6 @@
+# command: cc -std=c17 -O2 -g -Wall -Wextra -Werror -I/mnt/c/Users/xingg/Desktop/lv-MPS/include -I/mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m6c/probes /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m6c/probes/m6cv_p04_host.c /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m6c/probes/m6cv_model.c /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m6c/probes/m6cv_fixture.c -Wl,--whole-archive /var/tmp/lv-mps-m6cv/lib/v111/liblvmps_v111.a /var/tmp/lv-mps-m6cv/lib/v111/libcic.a -Wl,--no-whole-archive -rdynamic -ldl -lm -pthread -L/usr/lib/python3.10/config-3.10-x86_64-linux-gnu -L/usr/lib/x86_64-linux-gnu -lpython3.10 -lcrypt -ldl -lm -lm -o /var/tmp/lv-mps-m6cv/bin/m6cv_p04_host
+# rc=0 signal=None timed_out=False start_error=False elapsed=2.55s
+--- stdout ---
+
+--- stderr ---
+

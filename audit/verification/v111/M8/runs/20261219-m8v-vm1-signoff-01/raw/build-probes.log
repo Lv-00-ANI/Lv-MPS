@@ -1,0 +1,12 @@
+# command: bash build_probe.sh ...
+# rc=0 signal=None timed_out=False start_error=False elapsed=12.79s
+--- stdout ---
+[build] OK m8v_p01_isolation
+[build] OK m8v_p02_admission
+[build] OK m8v_p03_hotpath
+[build] OK m8v_p04_obs
+[build] OK m8v_p05_multiproc
+[build] OK m8v_p03_clean
+
+--- stderr ---
+

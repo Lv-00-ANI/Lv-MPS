@@ -1,0 +1,20 @@
+===== independent probes against current lib =====
+date_start=2026-12-18T12:50:17+08:00
+B1=/var/tmp/lv-mps-audit-env-PYRezd lib_sha256=6b531f6b514102371ac1bc4972aa12789e094a4245e6e39cccb2888e0014fb88
+--- value_contract.c ---
+compile_exit=0
+PASS: independent consumer: authority, isolation, rejection, rollback
+value_contract_exit=0
+--- outbox_crash.c ---
+compile_exit=0
+PASS: crash after external send; one byte observed, no replay, receipt conflict refused
+outbox_crash_exit=0
+--- no-op rebuild mtime check ---
+noop_exit=0 lib_mtime_before=1797568780 after=1797568780 changed=no
+[ok] /var/tmp/lv-mps-audit-env-PYRezd/liblvmps.a
+--- run-tests.py from wrong cwd (path assumption) ---
+wrongcwd_exit=1
+  File "/usr/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: 'tests/negative/expected.json'
+date_end=2026-12-18T12:50:33+08:00

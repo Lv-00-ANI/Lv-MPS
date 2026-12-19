@@ -1,0 +1,16 @@
+# command: /var/tmp/lv-mps-m1v/probes/M1-P09_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.02s
+--- stdout ---
+{"probe": "M1-P09", "case": "fixture_start", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M1-P09", "case": "user_pair_registers", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M1-P09", "case": "task_bound", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M1-P09", "case": "rejection_records_blocked_fault_fact", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED count=0->1 phase=1 mode=0 reason=MISSING_COVERAGE default=1 actual=1 fallback=0 plugin_ref=0"}
+{"probe": "M1-P09", "case": "fault_log_append_only_old_fact_intact", "status": "pass", "expected": 1, "checked": 1, "detail": "before=1 after=5 old_unchanged=1"}
+{"probe": "M1-P09", "case": "fault_get_find_missing_named", "status": "pass", "expected": 1, "checked": 1, "detail": "get=E_OUT_OF_SCOPE find=E_STALE_HANDLE"}
+{"probe": "M1-P09", "case": "unknown_outcome_fact_not_completion", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK calls=1 outcome=3 phase=3 count=5->6 in_flight=0 reserved=0"}
+{"probe": "M1-P09", "case": "phase_vocabulary_preserved_and_bad_emit_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "effective=LV_OK bypass=LV_OK oversized=E_INTERNAL badphase=E_INTERNAL count=8->8"}
+{"probe": "M1-P09", "case": "fault_log_full_fails_closed_and_reports_unrecorded", "status": "pass", "expected": 1, "checked": 1, "detail": "attempts=114 all_rejected=1 unrecorded_at=104 count=112 emit_failures=0->11 old_intact=1"}
+{"probe": "M1-P09", "summary": true, "backend": "real-abi", "expected": 9, "checked": 9, "passes": 9, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

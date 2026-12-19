@@ -1,0 +1,65 @@
+# command: /var/tmp/lv-mps-m5v-signoff-01/bin/m5_p05_revocation_flow
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.00s
+--- stdout ---
+{"probe": "M5-P05", "case": "p05.configure", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail="}
+{"probe": "M5-P05", "case": "fx.templates", "status": "pass", "expected": 1, "checked": 1, "detail": "four templates"}
+{"probe": "M5-P05", "case": "fx.items_created", "status": "pass", "expected": 1, "checked": 1, "detail": "39 items"}
+{"probe": "M5-P05", "case": "order.dependent_first_topological", "status": "pass", "expected": 1, "checked": 1, "detail": "re=0 phase=6 complete=1 undone=3 pos=0,1,2"}
+{"probe": "M5-P05", "case": "pause.dependency_pending_blocks_dependency", "status": "pass", "expected": 1, "checked": 1, "detail": "re=0 phase=5 complete=0 undone=1 pending=2 calls33/34/35=1/0/1 i34cat=6 i34basis=revocation.basis_dependency_pending"}
+{"probe": "M5-P05", "case": "pause.unknown_not_retried_blindly", "status": "pass", "expected": 1, "checked": 1, "detail": "re=0 phase=5 calls33/34/35=1/0/1"}
+{"probe": "M5-P05", "case": "pause.resolved_unknown_continues_and_settles", "status": "pass", "expected": 1, "checked": 1, "detail": "re=0 phase=6 complete=1 undone=3 skipped=0 calls33/34/35=2/1/1"}
+{"probe": "M5-P05", "case": "run.terminal_item_stays_undone_no_reexecution", "status": "pass", "expected": 1, "checked": 1, "detail": "rb=0 cat=1 calls35=1"}
+{"probe": "M5-P05", "case": "pause.refused_dependency_refuses_dependent", "status": "pass", "expected": 1, "checked": 1, "detail": "re=0 phase=7 complete=0 calls37=0 i37cat=3 basis=revocation.basis_dependency_not_restored"}
+{"probe": "M5-P05", "case": "cycle.deny_refused_with_chain", "status": "pass", "expected": 1, "checked": 1, "detail": "re=0 phase=8 verdict=4 cycle_len=2 ids=40,41 basis=revocation.basis_dependency_cycle"}
+{"probe": "M5-P05", "case": "cycle.isolate_policy_isolates_no_dispose", "status": "pass", "expected": 1, "checked": 1, "detail": "re=0 phase=9 verdict=5 iso_calls=1 mode=1 n=2"}
+{"probe": "M5-P05", "case": "order.dependency_outside_selected_allowed", "status": "pass", "expected": 1, "checked": 1, "detail": "re=0 phase=6 complete=1 calls44/45=1/0"}
+{"probe": "M5-P05", "case": "cross.foreign_owner_compensates_without_dispose", "status": "pass", "expected": 1, "checked": 1, "detail": "re=0 phase=6 verdict=1 complete=1 comp=1 undone=0 calls=0 compCalls=0->1 cat=5 est=2"}
+{"probe": "M5-P05", "case": "cross.foreign_template_compensates_without_dispose", "status": "pass", "expected": 1, "checked": 1, "detail": "re=0 phase=6 verdict=1 complete=1 comp=1 undone=0 calls=0 compCalls=1->2 cat=5 est=2"}
+{"probe": "M5-P05", "case": "cross.external_effect_compensates_without_dispose", "status": "pass", "expected": 1, "checked": 1, "detail": "re=0 phase=6 verdict=1 complete=1 comp=1 undone=0 calls=0 compCalls=2->3 cat=5 est=2"}
+{"probe": "M5-P05", "case": "cross.compensated_without_evidence_stays_pending", "status": "pass", "expected": 1, "checked": 1, "detail": "re=0 phase=5 complete=0 compensated=0 pending=1 basis=revocation.basis_compensation_pending"}
+{"probe": "M5-P05", "case": "cross.adapter_pending_retains_responsibility", "status": "pass", "expected": 1, "checked": 1, "detail": "re=0 phase=5 complete=0 pending=1"}
+{"probe": "M5-P05", "case": "cross.query_confirmed_compensated_completes_without_retry", "status": "pass", "expected": 1, "checked": 1, "detail": "re=0 phase=6 complete=1 compensated=1 pending=0 q=0->1 comp=5->5"}
+{"probe": "M5-P05", "case": "cross.adapter_refused_reports_failed", "status": "pass", "expected": 1, "checked": 1, "detail": "re=0 phase=7 complete=0 refused=1 cat=3 basis=revocation.basis_compensation_refused"}
+{"probe": "M5-P05", "case": "cross.adapter_failed_reports_residual", "status": "pass", "expected": 1, "checked": 1, "detail": "re=0 phase=7 complete=0 residual=1 cat=4 basis=revocation.basis_residual"}
+{"probe": "M5-P05", "case": "cross.pending_unknown_query_never_blind_recompensates", "status": "pass", "expected": 1, "checked": 1, "detail": "re=0 phase=5 complete=0 comp_calls=8->8 queries=2"}
+{"probe": "M5-P05", "case": "oob.same_domain_forward_compensation_not_undone", "status": "pass", "expected": 1, "checked": 1, "detail": "re=0 phase=6 complete=1 compensated=1 undone=0 calls57=1 compHook=8->8 cat=5"}
+{"probe": "M5-P05", "case": "oob.forward_unavailable_reroutes_to_adapter", "status": "pass", "expected": 1, "checked": 1, "detail": "re=0 phase=6 complete=1 compensated=1 undone=0 calls58=1 compHook=8->9 cat=5"}
+{"probe": "M5-P05", "case": "skip.takeover_settled_unpublished_no_dispose", "status": "pass", "expected": 1, "checked": 1, "detail": "re=0 phase=6 complete=1 skipped=3 bases=revocation.basis_takeover/revocation.basis_already_settled/revocation.basis_unpublished calls=0/0/0"}
+{"probe": "M5-P05", "case": "verify.unverified_claim_not_undone", "status": "pass", "expected": 1, "checked": 1, "detail": "re=0 phase=7 complete=0 undone=0 cat=4 calls=1"}
+{"probe": "M5-P05", "case": "verify.missing_evidence_not_undone", "status": "pass", "expected": 1, "checked": 1, "detail": "re=0 phase=7 complete=0 undone=0 cat=4 calls=1"}
+{"probe": "M5-P05", "case": "verify.state_not_updated_not_undone", "status": "pass", "expected": 1, "checked": 1, "detail": "re=0 phase=7 complete=0 undone=0 cat=4 calls=1"}
+{"probe": "M5-P05", "case": "map.already_done_skipped_with_basis", "status": "pass", "expected": 1, "checked": 1, "detail": "phase=6 complete=1 skipped=1 cat=2 basis=revocation.basis_already_done ev=16"}
+{"probe": "M5-P05", "case": "map.unverified_skip_becomes_refused_failed", "status": "pass", "expected": 1, "checked": 1, "detail": "phase=7 complete=0 unverified=1 refused=1 cat=3 basis=revocation.basis_skip_unverified"}
+{"probe": "M5-P05", "case": "map.failed_with_residual_is_residual_failed", "status": "pass", "expected": 1, "checked": 1, "detail": "phase=7 complete=0 residual=1 cat=4 basis=revocation.basis_residual"}
+{"probe": "M5-P05", "case": "map.partial_is_residual_failed", "status": "pass", "expected": 1, "checked": 1, "detail": "phase=7 complete=0 residual=1 cat=4"}
+{"probe": "M5-P05", "case": "unknown.not_reported_complete", "status": "pass", "expected": 1, "checked": 1, "detail": "phase=5 complete=0 pending=1 calls70=1"}
+{"probe": "M5-P05", "case": "unknown.no_blind_retry_stays_pending", "status": "pass", "expected": 1, "checked": 1, "detail": "phase=5 complete=0 calls70=1"}
+{"probe": "M5-P05", "case": "unknown.after_evidence_disposes_once", "status": "pass", "expected": 1, "checked": 1, "detail": "phase=6 complete=1 undone=1 calls70=2"}
+{"probe": "M5-P05", "case": "reapplied.first_undo_complete", "status": "pass", "expected": 1, "checked": 1, "detail": "phase=6 complete=1 calls71=1"}
+{"probe": "M5-P05", "case": "terminal.run_returns_report_without_reexecution", "status": "pass", "expected": 1, "checked": 1, "detail": "phase=6 complete=1 calls71=1 cat=1"}
+{"probe": "M5-P05", "case": "export.pending_record_ready", "status": "pass", "expected": 1, "checked": 1, "detail": "re=0 phase=5 pending=1"}
+{"probe": "M5-P05", "case": "export.short_buffer_reports_required_len", "status": "pass", "expected": 1, "checked": 1, "detail": "err=51 reason=27 detail=revocation.list len=1070"}
+{"probe": "M5-P05", "case": "export.canonical_snapshot_header", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 len=1070 fmt=1 codec=1 hdr=48 total=1070 payload=1022"}
+{"probe": "M5-P05", "case": "export.resume_truncated_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 reason=23 detail=revocation.recovery_missing"}
+{"probe": "M5-P05", "case": "export.resume_payload_flip_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 reason=23 detail=revocation.recovery_missing"}
+{"probe": "M5-P05", "case": "export.resume_bad_magic_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 reason=23 detail=revocation.recovery_missing"}
+{"probe": "M5-P05", "case": "export.resume_bad_format_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 reason=23 detail=revocation.recovery_missing"}
+{"probe": "M5-P05", "case": "export.resume_bad_codec_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 reason=23 detail=revocation.recovery_missing"}
+{"probe": "M5-P05", "case": "export.resume_bad_header_size_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 reason=23 detail=revocation.recovery_missing"}
+{"probe": "M5-P05", "case": "export.resume_bad_total_len_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 reason=23 detail=revocation.recovery_missing"}
+{"probe": "M5-P05", "case": "export.resume_bad_content_hash_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 reason=23 detail=revocation.recovery_missing"}
+{"probe": "M5-P05", "case": "export.corrupt_resume_zero_change", "status": "pass", "expected": 1, "checked": 1, "detail": "reget=0 phase=5 pending=1 missing=0->8 resumes=0->0"}
+{"probe": "M5-P05", "case": "resume.same_active_snapshot_idempotent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 phase=5 pending=1 resumes=0->1 comp=10->10"}
+{"probe": "M5-P05", "case": "resume.advanced_record_completed", "status": "pass", "expected": 1, "checked": 1, "detail": "re=0 phase=6 complete=1 compensated=1"}
+{"probe": "M5-P05", "case": "resume.stale_snapshot_conflicts_no_rollback", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 detail=revocation.recovery_conflict conflicts=0->1"}
+{"probe": "M5-P05", "case": "resume.conflict_leaves_record_unchanged", "status": "pass", "expected": 1, "checked": 1, "detail": "phase=6 complete=1 compensated=1"}
+{"probe": "M5-P05", "case": "resume.completed_snapshot_idempotent_no_execution", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 phase=6 complete=1 comp=10->10"}
+{"probe": "M5-P05", "case": "deps.barrier_setup_old_gen_retiring", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 pub=1 ep=2 retired=1"}
+{"probe": "M5-P05", "case": "deps.barrier_actual_refs_has_retiring", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 cnt=1 placement=3"}
+{"probe": "M5-P05", "case": "barrier.deps_retiring_ref_blocks_freeze", "status": "pass", "expected": 1, "checked": 1, "detail": "re=0 phase=2 in_flight=1 collect=0->0 calls90/91=0/0"}
+{"probe": "M5-P05", "case": "deps.barrier_release_retiring", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail="}
+{"probe": "M5-P05", "case": "barrier.deps_zero_after_cleanup_collects_and_completes", "status": "pass", "expected": 1, "checked": 1, "detail": "re=0 phase=6 complete=1 undone=2 collect=0->1 calls90/91=1/1"}
+{"probe": "M5-P05", "summary": true, "backend": "real-abi", "expected": 58, "checked": 58, "passes": 58, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

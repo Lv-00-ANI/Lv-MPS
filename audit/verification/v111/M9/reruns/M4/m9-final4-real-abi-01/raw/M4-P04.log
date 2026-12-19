@@ -1,0 +1,27 @@
+# command: /var/tmp/lv-mps-m9-m4/probes/M4-P04_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.00s
+--- stdout ---
+{"probe": "M4-P04", "case": "boot_resolve_ops", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P04", "case": "setup_cells_targets", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P04", "case": "P_installed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P04", "case": "cross_grant_issued", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P04", "case": "cross_B_bound", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P04", "case": "non_owner_cross_object_with_grant_and_process_allowed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=LEGAL action=1 reason=NONE detail=(null)"}
+{"probe": "M4-P04", "case": "target_owner_passthrough_not_owner_only", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=LEGAL reason=NONE detail=(null)"}
+{"probe": "M4-P04", "case": "cross_object_require_process_missing_denied", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=PROBLEM reason=AUTH_DENIED detail=auth.process_required"}
+{"probe": "M4-P04", "case": "cross_object_without_authorization_not_legal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=UNDECIDABLE action=3 reason=CONSTRAINT_CHANGED detail=auth.version_changed"}
+{"probe": "M4-P04", "case": "meta_role_identity_no_implicit_permission", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=UNDECIDABLE reason=CONSTRAINT_CHANGED detail=auth.version_changed"}
+{"probe": "M4-P04", "case": "kernel_or_owner_identity_no_implicit_permission", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=UNDECIDABLE reason=CONSTRAINT_CHANGED detail=auth.version_changed"}
+{"probe": "M4-P04", "case": "cross_require_process_zero_denied_process_required", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=PROBLEM reason=AUTH_DENIED detail=auth.process_required"}
+{"probe": "M4-P04", "case": "cross_revision_bound_zero_fail_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=UNDECIDABLE reason=MISSING_COVERAGE detail=auth.facts"}
+{"probe": "M4-P04", "case": "cross_query_flag_without_op_flag_fail_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=UNDECIDABLE reason=MISSING_COVERAGE detail=auth.facts"}
+{"probe": "M4-P04", "case": "cross_op_flag_without_query_flag_fail_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=UNDECIDABLE reason=MISSING_COVERAGE detail=auth.facts"}
+{"probe": "M4-P04", "case": "cross_unknown_op_flags_fail_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_INTERNAL verdict=LEGAL reason=NONE detail=auth.facts"}
+{"probe": "M4-P04", "case": "cross_unknown_facts_codec_fail_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=UNDECIDABLE reason=MISSING_COVERAGE detail=auth.facts"}
+{"probe": "M4-P04", "case": "cross_target_type_mismatch_fail_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=UNDECIDABLE reason=MISSING_COVERAGE detail=auth.target_mismatch"}
+{"probe": "M4-P04", "case": "cross_object_out_of_grant_scope_not_legal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=UNDECIDABLE reason=AUTH_MISSING detail=auth.no_coverage"}
+{"probe": "M4-P04", "case": "cross_object_over_units_denied", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=PROBLEM reason=AUTH_DENIED detail=auth.denied"}
+{"probe": "M4-P04", "summary": true, "backend": "real-abi", "expected": 20, "checked": 20, "passes": 20, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

@@ -1,0 +1,11 @@
+# command: compile_check.sh /var/tmp/lv-mps-m6av/lib /var/tmp/lv-mps-m6av/bin
+# rc=0 signal=None timed_out=False start_error=False elapsed=8.89s
+--- stdout ---
+COMPILE OK m6a_p01_effect
+COMPILE OK m6a_p02_effect_lifecycle
+COMPILE OK m6a_p03_disposal_host
+COMPILE OK m6a_p04_outbox
+COMPILE OK m6a_p05_faults
+
+--- stderr ---
+

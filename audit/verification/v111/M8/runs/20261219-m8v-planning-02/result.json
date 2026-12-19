@@ -1,0 +1,374 @@
+{
+ "run_id": "20261219-m8v-planning-02",
+ "backend": "planning",
+ "acceptance": false,
+ "dry": false,
+ "date_utc": "2026-12-19T05:05:27Z",
+ "git_head": "e1f1a39dc7b5057e27a200eda804ed88c39ea408",
+ "tree_hash": "0f02d699068ca2d6",
+ "dirty": true,
+ "build_ok": true,
+ "artifact_sha256": {},
+ "freeze": {
+  "provided": false,
+  "all_match": null,
+  "mismatches": [],
+  "checked": 0
+ },
+ "probes": [
+  {
+   "id": "M8-P01",
+   "name": "real OS isolation admission + parent /proc facts + helper syscall attempts",
+   "kind": "probe",
+   "backend": "planning",
+   "verdict": "not_run",
+   "acceptance": false,
+   "expected": 0,
+   "checked": 0,
+   "passes": 0,
+   "failures": 0,
+   "blocked": 0,
+   "cases": [],
+   "reasons": [
+    "planning backend: not executed"
+   ]
+  },
+  {
+   "id": "M8-P02",
+   "name": "untrusted cannot bypass: refusal matrix + trust/isolation/mode axes",
+   "kind": "probe",
+   "backend": "planning",
+   "verdict": "not_run",
+   "acceptance": false,
+   "expected": 0,
+   "checked": 0,
+   "passes": 0,
+   "failures": 0,
+   "blocked": 0,
+   "cases": [],
+   "reasons": [
+    "planning backend: not executed"
+   ]
+  },
+  {
+   "id": "M8-P03",
+   "name": "hotpath gate/type/auth latency, independent counts, slow/STRICT_HOT, N vs 10N",
+   "kind": "probe",
+   "backend": "planning",
+   "verdict": "not_run",
+   "acceptance": false,
+   "expected": 0,
+   "checked": 0,
+   "passes": 0,
+   "failures": 0,
+   "blocked": 0,
+   "cases": [],
+   "reasons": [
+    "planning backend: not executed"
+   ]
+  },
+  {
+   "id": "M8-P04",
+   "name": "observability internal diag: default off, zero-alloc, counters, bounded trace, budget, disable",
+   "kind": "probe",
+   "backend": "planning",
+   "verdict": "not_run",
+   "acceptance": false,
+   "expected": 0,
+   "checked": 0,
+   "passes": 0,
+   "failures": 0,
+   "blocked": 0,
+   "cases": [],
+   "reasons": [
+    "planning backend: not executed"
+   ]
+  },
+  {
+   "id": "M8-P05",
+   "name": "real multiprocess control vs isolated worker slice (MPS-12/51)",
+   "kind": "probe",
+   "backend": "planning",
+   "verdict": "not_run",
+   "acceptance": false,
+   "expected": 0,
+   "checked": 0,
+   "passes": 0,
+   "failures": 0,
+   "blocked": 0,
+   "cases": [],
+   "reasons": [
+    "planning backend: not executed"
+   ]
+  },
+  {
+   "id": "M8-P06",
+   "name": "static reachability / syscall delta audit / independence / applicability honesty",
+   "kind": "probe",
+   "backend": "py",
+   "raw": "raw/m8-p06.log",
+   "rc": 1,
+   "signal": null,
+   "timed_out": false,
+   "start_error": false,
+   "elapsed": 0.413,
+   "expected": 10,
+   "checked": 4,
+   "passes": 4,
+   "failures": 0,
+   "blocked": 6,
+   "count_formula_ok": true,
+   "verdict": "blocked",
+   "reasons": [],
+   "binary_sha256": null,
+   "cases": [
+    {
+     "case": "P06.S01",
+     "probe": "M8-P06",
+     "ok": true,
+     "expected": "no unexpected includes; perf_internal.h exactly 2; no forbidden refs",
+     "actual": "bad_includes=[] allowed_perf=2 forbidden=[]",
+     "desc": "probe sources include only public lvmps headers, local probe headers, m1 independent fixture headers (P03) and the explicitly-labelled internal perf diagnostic header (P03/P04 only); no unit-test/implementation internal headers"
+    },
+    {
+     "case": "P06.S02",
+     "probe": "M8-P06",
+     "ok": true,
+     "expected": "oracles present; U9 + honesty keys present",
+     "actual": "missing_oracles=[] dep_len=2472 plan_len=8356",
+     "desc": "acceptance plan/oracles/dependency registry exist; dependency registry records U9 budget undeclared and WSL/target-HW limits; runner declares no MPS/gate closure and MPS-17 budget undeclared"
+    },
+    {
+     "case": "P06.S03",
+     "probe": "M8-P06",
+     "ok": true,
+     "expected": "all 7 probe ids registered",
+     "actual": "missing=[]",
+     "desc": "probes.conf registers M8-P01..P07 with kinds/sources/timeouts and no placeholder entries"
+    },
+    {
+     "case": "P06.S04",
+     "probe": "M8-P06",
+     "blocked": true,
+     "desc": "static reachability from gate entries",
+     "reason": "private-build liblvmps_v111.a not found"
+    },
+    {
+     "case": "P06.S05",
+     "probe": "M8-P06",
+     "blocked": true,
+     "desc": "strict-hot static precondition (no forbidden symbol reachable)",
+     "reason": "lib missing"
+    },
+    {
+     "case": "P06.S06",
+     "probe": "M8-P06",
+     "blocked": true,
+     "desc": "m8-perf report cross-check of static reachable forbidden facts",
+     "reason": "audit/implementation/v111-m8-perf-report.md not present yet"
+    },
+    {
+     "case": "P06.S07",
+     "probe": "M8-P06",
+     "blocked": true,
+     "desc": "strace syscall delta audit (N vs 10N)",
+     "reason": "P03 binary not built"
+    },
+    {
+     "case": "P06.S08",
+     "probe": "M8-P06",
+     "blocked": true,
+     "desc": "per-op syscall delta == 0",
+     "reason": "P03 binary not built"
+    },
+    {
+     "case": "P06.S09",
+     "probe": "M8-P06",
+     "blocked": true,
+     "desc": "N/10N syscall delta ~= 0",
+     "reason": "P03 binary not built"
+    },
+    {
+     "case": "P06.S10",
+     "probe": "M8-P06",
+     "ok": true,
+     "expected": "legacy not counted",
+     "actual": "ok",
+     "desc": "no old 309/legacy/implementation expected tables are read or counted: runner declares legacy_309_counted=false and probe scripts never open tests/v111/unit or old expected files"
+    }
+   ],
+   "observes": []
+  },
+  {
+   "id": "M8-P07",
+   "name": "runner verdict / count formula / false-pass self-test",
+   "kind": "probe",
+   "backend": "py",
+   "raw": "raw/m8-p07.log",
+   "rc": 0,
+   "signal": null,
+   "timed_out": false,
+   "start_error": false,
+   "elapsed": 0.211,
+   "expected": 14,
+   "checked": 14,
+   "passes": 14,
+   "failures": 0,
+   "blocked": 0,
+   "count_formula_ok": true,
+   "verdict": "pass",
+   "reasons": [],
+   "binary_sha256": null,
+   "cases": [
+    {
+     "case": "P07.T01",
+     "probe": "M8-P07",
+     "ok": true,
+     "expected": "verdict as specified",
+     "actual": "pass",
+     "desc": "passing probe (expected=5 checked=5 passes=5 failures=0 blocked=0, rc=0) -> pass"
+    },
+    {
+     "case": "P07.T02",
+     "probe": "M8-P07",
+     "ok": true,
+     "expected": "verdict as specified",
+     "actual": "fail",
+     "desc": "timed out probe -> fail (timeouts are never successful rejection or pass)"
+    },
+    {
+     "case": "P07.T03",
+     "probe": "M8-P07",
+     "ok": true,
+     "expected": "verdict as specified",
+     "actual": "fail",
+     "desc": "signal-killed probe -> fail"
+    },
+    {
+     "case": "P07.T04",
+     "probe": "M8-P07",
+     "ok": true,
+     "expected": "verdict as specified",
+     "actual": "fail",
+     "desc": "start error -> fail"
+    },
+    {
+     "case": "P07.T05",
+     "probe": "M8-P07",
+     "ok": true,
+     "expected": "verdict as specified",
+     "actual": "fail",
+     "desc": "zero criteria (expected=0 checked=0) -> fail, not vacuous pass"
+    },
+    {
+     "case": "P07.T06",
+     "probe": "M8-P07",
+     "ok": true,
+     "expected": "verdict as specified",
+     "actual": "fail",
+     "desc": "expected>0 but checked=0 -> fail"
+    },
+    {
+     "case": "P07.T07",
+     "probe": "M8-P07",
+     "ok": true,
+     "expected": "verdict as specified",
+     "actual": "fail",
+     "desc": "count formula broken (checked != passes+failures) -> fail"
+    },
+    {
+     "case": "P07.T08",
+     "probe": "M8-P07",
+     "ok": true,
+     "expected": "verdict as specified",
+     "actual": "fail",
+     "desc": "expected != checked+blocked -> fail"
+    },
+    {
+     "case": "P07.T09",
+     "probe": "M8-P07",
+     "ok": true,
+     "expected": "verdict as specified",
+     "actual": "fail",
+     "desc": "any failure -> fail even if probe summary claimed pass"
+    },
+    {
+     "case": "P07.T10",
+     "probe": "M8-P07",
+     "ok": true,
+     "expected": "verdict as specified",
+     "actual": "blocked",
+     "desc": "blocked>0 with claimed pass -> blocked (never pass)"
+    },
+    {
+     "case": "P07.T11",
+     "probe": "M8-P07",
+     "ok": true,
+     "expected": "verdict as specified",
+     "actual": "fail",
+     "desc": "pass verdict with nonzero rc -> fail"
+    },
+    {
+     "case": "P07.T12",
+     "probe": "M8-P07",
+     "ok": true,
+     "expected": "verdict as specified",
+     "actual": "fail/error",
+     "desc": "missing summary JSONL -> error -> fail (no implicit pass)"
+    },
+    {
+     "case": "P07.T13",
+     "probe": "M8-P07",
+     "ok": true,
+     "expected": "verdict as specified",
+     "actual": "blocked",
+     "desc": "blocked probe (blocked=2 checked=3 expected=5 failures=0, rc=1) stays blocked, never pass"
+    },
+    {
+     "case": "P07.T14",
+     "probe": "M8-P07",
+     "ok": true,
+     "expected": "verdict as specified",
+     "actual": "blocked",
+     "desc": "blocked probe with claimed pass verdict and rc=0 still blocked"
+    }
+   ],
+   "observes": []
+  }
+ ],
+ "eu": {
+  "EU1 real OS isolation admission and actual enforcement (O1)": "not_executed",
+  "EU2 untrusted cannot bypass / no silent downgrade / mode-trust axes (O1/O3)": "not_executed",
+  "EU3 hot-path runtime cost observation (alloc/syscall/lock/clock/latency) (O2)": "blocked",
+  "EU4 N/10N meta-domain increment and boundary control (MPS-02/17)": "not_executed",
+  "EU5 slow path cost / strict-hot / type service slow checker (O2.6)": "not_executed",
+  "EU6 observability zero-alloc/disableable/bounded/no decision change (O2.5)": "not_executed",
+  "EU7 static reachability and applicability honesty (O2.3/O2.7)": "blocked",
+  "EU8 real multiprocess control vs isolated worker slice (O3.2)": "not_executed",
+  "EU9 evidence/dependencies/runner self-test/independence (MPS-18 slice)": "blocked"
+ },
+ "mps_slice": {
+  "MPS-02 meta system does not carry per-task business decisions (M8 slice)": "not_executed",
+  "MPS-07 revocation semantics (M8 slice: real isolation as resource-entry fence evidence only)": "not_executed",
+  "MPS-12 control process separable from instances (M8 slice)": "not_executed",
+  "MPS-17 high-frequency mechanism path has checkable upper bound (observations only; budget undeclared)": "observations_only (budget undeclared: U9; not pass)",
+  "MPS-48 meta-process rebuild and recovery binding (not covered in M8; M6c P06 blocked)": "not_executed",
+  "MPS-51 restricted/unrestricted modes and explicit grants (M8 slice: trust/isolation axes)": "not_executed"
+ },
+ "mps_raw_gate": {
+  "MPS-02 meta system does not carry per-task business decisions (M8 slice)": "not_executed",
+  "MPS-07 revocation semantics (M8 slice: real isolation as resource-entry fence evidence only)": "not_executed",
+  "MPS-12 control process separable from instances (M8 slice)": "not_executed",
+  "MPS-17 high-frequency mechanism path has checkable upper bound (observations only; budget undeclared)": "blocked",
+  "MPS-48 meta-process rebuild and recovery binding (not covered in M8; M6c P06 blocked)": "not_executed",
+  "MPS-51 restricted/unrestricted modes and explicit grants (M8 slice: trust/isolation axes)": "not_executed"
+ },
+ "exit_criteria": {
+  "all_pass": true,
+  "all_executed": true,
+  "budget_declared": false,
+  "mps17_pass": false,
+  "closes_any_mps_or_gate": false,
+  "legacy_309_counted": false
+ }
+}

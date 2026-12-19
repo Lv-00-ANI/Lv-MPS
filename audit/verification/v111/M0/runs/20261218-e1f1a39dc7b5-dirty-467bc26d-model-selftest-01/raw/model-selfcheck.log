@@ -1,0 +1,39 @@
+# command: bash tests/v111/independent/scripts/check_model.sh /var/tmp/lv-mps-m0v/probes
+# rc=0 signal=None timed_out=False start_error=False elapsed=4.30s
+--- stdout ---
+PASS  probe=arena mutation=none rc=0 verdict=pass
+PASS  probe=arena mutation=arena_heap_fallback rc=1 verdict=fail
+PASS  probe=arena mutation=arena_reset_leak rc=1 verdict=fail
+PASS  probe=arena mutation=arena_overlap rc=1 verdict=fail
+PASS  probe=arena mutation=arena_capacity_over rc=1 verdict=fail
+PASS  probe=handle mutation=none rc=0 verdict=pass
+PASS  probe=handle mutation=handle_aba rc=1 verdict=fail
+PASS  probe=handle mutation=handle_stale_access rc=1 verdict=fail
+PASS  probe=handle mutation=handle_mode_ignore rc=1 verdict=fail
+PASS  probe=handle mutation=handle_kind_ignore rc=1 verdict=fail
+PASS  probe=handle mutation=handle_capacity_over rc=1 verdict=fail
+PASS  probe=handle mutation=handle_cross_table rc=1 verdict=fail
+PASS  probe=gate mutation=none rc=0 verdict=pass
+PASS  probe=gate mutation=gate_deny_callback rc=1 verdict=fail
+PASS  probe=gate mutation=gate_unknown_allow rc=1 verdict=fail
+PASS  probe=gate mutation=gate_double_reserve rc=1 verdict=fail
+PASS  probe=gate mutation=gate_lock_in_callback rc=1 verdict=fail
+PASS  probe=gate mutation=gate_ticket_reuse rc=1 verdict=fail
+PASS  probe=gate mutation=gate_settle_leak rc=1 verdict=fail
+PASS  probe=gate mutation=gate_fault_missing rc=1 verdict=fail
+PASS  probe=gate mutation=gate_fault_full_allow rc=1 verdict=fail
+PASS  probe=gate mutation=gate_no_callback rc=1 verdict=fail
+PASS  probe=fault mutation=none rc=0 verdict=pass
+PASS  probe=fault mutation=fault_full_overwrite rc=1 verdict=fail
+PASS  probe=fault mutation=fault_reopen_lose rc=1 verdict=fail
+PASS  probe=fault mutation=fault_shared_state rc=1 verdict=fail
+PASS  probe=loader mutation=none rc=0 verdict=pass
+PASS  probe=loader mutation=loader_fail_no_cleanup rc=1 verdict=fail
+PASS  probe=loader mutation=loader_abi_ignore rc=1 verdict=fail
+PASS  probe=loader mutation=loader_meta_ignore rc=1 verdict=fail
+PASS  probe=loader mutation=loader_dup_overwrite rc=1 verdict=fail
+PASS  probe=loader mutation=loader_failed_replace_drops_old rc=1 verdict=fail
+PASS  probe=loader mutation=loader_list_drop rc=1 verdict=fail
+
+--- stderr ---
+

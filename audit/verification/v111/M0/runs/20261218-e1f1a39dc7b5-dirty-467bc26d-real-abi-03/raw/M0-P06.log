@@ -1,0 +1,40 @@
+# command: python3 /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/scripts/build_lock_probe.py --repo-root /mnt/c/Users/xingg/Desktop/lv-MPS --config /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/config/entrypoints.conf --build-root /var/tmp/lv-mps-m0v/real/locktmp --backend external-process
+# rc=0 signal=None timed_out=False start_error=False elapsed=260.67s
+--- stdout ---
+{"probe": "M0-P06", "case": "B1_idle_status", "status": "pass", "expected": 1, "checked": 1, "detail": "mode=flock status='[lock] free' rc=0"}
+{"probe": "M0-P06", "case": "B1b_check_free", "status": "pass", "expected": 1, "checked": 1, "detail": "check rc=0 out='[lock] free'"}
+{"probe": "M0-P06", "case": "B3_owner_pid_metadata", "status": "pass", "expected": 1, "checked": 1, "detail": "holder_pid=593 status='[lock] held by pid 593 owner=m0v-probe-owner started=1797582240 cmd=bash -c echo $$ > \"$1\"; while [ ! -e \"$2\" ]; do sleep 0.05; done; exit 0 _ /var/tmp/m0v-lockprobe-i3fa2dgr/holder/ready /var/tmp/m0v-lockprobe-i3fa2dgr/holder/release' owner_match=True alive=True"}
+{"probe": "M0-P06", "case": "B4_non_owner_release_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "release rc=2 out='usage: /mnt/c/Users/xingg/Desktop/lv-MPS/scripts/build-lock.sh run [--] <command> [args...] | status | check' still_held=True pid_same=True"}
+{"probe": "M0-P06", "case": "B2_held_all", "status": "pass", "expected": 1, "checked": 1, "detail": "target=all waited while held (still running after 1.5s; no artifacts)"}
+{"probe": "M0-P06", "case": "B2_held_lib-only", "status": "pass", "expected": 1, "checked": 1, "detail": "target=lib-only waited while held (still running after 1.5s; no artifacts)"}
+{"probe": "M0-P06", "case": "B2_held_test", "status": "pass", "expected": 1, "checked": 1, "detail": "target=test waited while held (still running after 1.5s; no artifacts)"}
+{"probe": "M0-P06", "case": "B2_held_demo", "status": "pass", "expected": 1, "checked": 1, "detail": "target=demo waited while held (still running after 1.5s; no artifacts)"}
+{"probe": "M0-P06", "case": "B2_held_clean", "status": "pass", "expected": 1, "checked": 1, "detail": "target=clean waited while held (still running after 1.5s; no artifacts)"}
+{"probe": "M0-P06", "case": "B2_held_v111-build", "status": "pass", "expected": 1, "checked": 1, "detail": "target=v111-build waited while held (still running after 1.5s; no artifacts)"}
+{"probe": "M0-P06", "case": "B2_held_v111", "status": "pass", "expected": 1, "checked": 1, "detail": "target=v111 waited while held (still running after 1.5s; no artifacts)"}
+{"probe": "M0-P06", "case": "B2_held_v111-check", "status": "pass", "expected": 1, "checked": 1, "detail": "target=v111-check waited while held (still running after 1.5s; no artifacts)"}
+{"probe": "M0-P06", "case": "B2_held_v111-harness", "status": "pass", "expected": 1, "checked": 1, "detail": "target=v111-harness waited while held (still running after 1.5s; no artifacts)"}
+{"probe": "M0-P06", "case": "B2_held_v111-unit", "status": "pass", "expected": 1, "checked": 1, "detail": "target=v111-unit waited while held (still running after 1.5s; no artifacts)"}
+{"probe": "M0-P06", "case": "B2_held_v111-negative", "status": "pass", "expected": 1, "checked": 1, "detail": "target=v111-negative waited while held (still running after 1.5s; no artifacts)"}
+{"probe": "M0-P06", "case": "B2_held_v111-adversarial", "status": "pass", "expected": 1, "checked": 1, "detail": "target=v111-adversarial waited while held (still running after 1.5s; no artifacts)"}
+{"probe": "M0-P06", "case": "B2_held_v111-test", "status": "pass", "expected": 1, "checked": 1, "detail": "target=v111-test waited while held (still running after 1.5s; no artifacts)"}
+{"probe": "M0-P06", "case": "B2z_holder_released", "status": "pass", "expected": 1, "checked": 1, "detail": "freed_pid=593 after_release status='[lock] free' (other holders allowed)"}
+{"probe": "M0-P06", "case": "B2c_complete_clean", "status": "pass", "expected": 1, "checked": 1, "detail": "target=clean rc=0 dir_removed=True err=''"}
+{"probe": "M0-P06", "case": "B2c_complete_v111-build", "status": "pass", "expected": 1, "checked": 1, "detail": "target=v111-build rc=0 timed_out=False elapsed=4.8s"}
+{"probe": "M0-P06", "case": "B2c_complete_v111", "status": "pass", "expected": 1, "checked": 1, "detail": "target=v111 rc=0 timed_out=False elapsed=11.5s"}
+{"probe": "M0-P06", "case": "B2c_complete_v111-check", "status": "pass", "expected": 1, "checked": 1, "detail": "target=v111-check rc=0 timed_out=False elapsed=13.2s"}
+{"probe": "M0-P06", "case": "B2c_complete_v111-harness", "status": "pass", "expected": 1, "checked": 1, "detail": "target=v111-harness rc=0 timed_out=False elapsed=36.4s"}
+{"probe": "M0-P06", "case": "B2c_complete_v111-unit", "status": "pass", "expected": 1, "checked": 1, "detail": "target=v111-unit rc=0 timed_out=False elapsed=29.0s"}
+{"probe": "M0-P06", "case": "B2c_complete_v111-negative", "status": "pass", "expected": 1, "checked": 1, "detail": "target=v111-negative rc=0 timed_out=False elapsed=26.9s"}
+{"probe": "M0-P06", "case": "B2c_complete_v111-adversarial", "status": "pass", "expected": 1, "checked": 1, "detail": "target=v111-adversarial rc=0 timed_out=False elapsed=20.5s"}
+{"probe": "M0-P06", "case": "B2c_complete_v111-test", "status": "pass", "expected": 1, "checked": 1, "detail": "target=v111-test rc=0 timed_out=False elapsed=69.7s"}
+{"probe": "M0-P06", "case": "B6_custom_build_clean", "status": "pass", "expected": 1, "checked": 1, "detail": "rc=0 build_dir_removed=True peer_intact=True out=\"make: Entering directory '/mnt/c/Users/xingg/Desktop/lv-MPS'\\n[clean] removing /var/tmp/m0v-clean-8chk6ozv\\nmake: Leaving directory '/mnt/c/Users/xingg/Desktop/lv\""}
+{"probe": "M0-P06", "case": "B7_lock_wait_timeout", "status": "pass", "expected": 1, "checked": 1, "detail": "target=v111-build rc=2 timed_out=False elapsed=2.3s lock_still_held=True out=\"make: Entering directory '/mnt/c/Users/xingg/Desktop/lv-MPS'\\n[lock] waiting: held by pid 6683 owner=m0v-probe-owner started=1797582480 cmd=b\""}
+{"probe": "M0-P06", "case": "B5_stale_after_sigkill", "status": "pass", "expected": 1, "checked": 1, "detail": "killed_pid=6826 status_after_kill='[lock] free' new_holder_started=True new_status='[lock] held by pid 6841 owner=m0v-probe-owner started=1797582483 cmd=bash -c echo $$ > \"$1\"; while [ ! -e \"$2\" ]; do sleep 0.05; done; exit 0 _ /var/tmp/m0v-lockprobe-i3fa2dgr/holder4/ready /var/tmp/m0v-lockprobe-i3fa2dgr/holder4/release'"}
+{"probe": "M0-P06", "case": "B8_lock_test_script", "status": "pass", "expected": 1, "checked": 1, "detail": "rc=0 PASS=True illegal_option=False uses_sh_call=False rm_buildlock=False out='status: [lock] held by pid 6888 owner=m0v-probe-owner started=1797582484 cmd=bash -c date +%s%N > \"$1\"; sleep 2; date +%s%N > \"$2\" _ /tmp/lv-mps-lock-test.965LF5/a-start /tmp/lv-mp'"}
+{"probe": "M0-P06", "case": "B9_cwd_independent", "status": "pass", "expected": 1, "checked": 1, "detail": "from /tmp status='[lock] held by pid 7454 owner=m0v-probe-owner started=1797582506 cmd=bash -c echo $$ > \"$1\"; while [ ! -e \"$2\" ]; do sleep 0.05; done; exit 0 _ /var/tmp/m0v-lockprobe-i3fa2dgr/holder9/ready /var/tmp/m0v-lockprobe-i3fa2dgr/holder9/release' holder=7454"}
+{"probe": "M0-P06", "case": "B10_lock_persists_sources_unmodified", "status": "pass", "expected": 1, "checked": 1, "detail": "lock_file_present=True build_sources_hash_same=True other_new_root_entries(ignored)=[]"}
+{"probe": "M0-P06", "summary": true, "backend": "external-process", "expected": 33, "checked": 33, "passes": 33, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

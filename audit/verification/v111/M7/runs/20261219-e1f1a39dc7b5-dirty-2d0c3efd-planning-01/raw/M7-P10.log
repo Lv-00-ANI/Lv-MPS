@@ -1,0 +1,19 @@
+# command: python3 tests/v111/independent/m7v/scripts/static_surface_probe.py
+# rc=1 signal=None timed_out=False start_error=False elapsed=2.55s
+--- stdout ---
+{"probe": "M7-P10", "case": "plan+oracles+template present (10 oracles)", "status": "fail", "expected": 1, "checked": 1, "detail": "plan=False template=False oracles=0"}
+{"probe": "M7-P10", "case": "oracles cite D13/P-013/T5 or AGENTS (provenance, not implementation expected tables)", "status": "pass", "expected": 1, "checked": 1, "detail": "oracles=0 missing=[]"}
+{"probe": "M7-P10", "case": "plan states M7 slice / no MPS closure / old 309 excluded", "status": "fail", "expected": 1, "checked": 1, "detail": "missing=['M7 切片', '不关闭', 'MPS-13', 'MPS-17', 'MPS-29', '旧 309', 'legacy_309_counted']"}
+{"probe": "M7-P10", "case": "probe registry lists M7-P01..P11 and all sources exist", "status": "pass", "expected": 1, "checked": 1, "detail": "ids=['M7-P01', 'M7-P02', 'M7-P03', 'M7-P04', 'M7-P05', 'M7-P06', 'M7-P07', 'M7-P08', 'M7-P09', 'M7-P10', 'M7-P11'] sources_ok=True"}
+{"probe": "M7-P10", "case": "probe sources include only public headers, bridge_service.h, local headers, standard/CPython headers", "status": "pass", "expected": 1, "checked": 1, "detail": "c_files=11 bad=[]"}
+{"probe": "M7-P10", "case": "probes/fixtures/runner do not read implementation tests, old expected or m7-bridge independent probes", "status": "fail", "expected": 1, "checked": 1, "detail": "scanned=26 hits=['run_all.py:tests/v111/independent/m7/', 'run_all.py:expected.json', 'm7v_common.py:expected.json']"}
+{"probe": "M7-P10", "case": "single interpreter: Py_Initialize*=1 and Py_FinalizeEx=1, only bridge_python.c", "status": "fail", "expected": 1, "checked": 1, "detail": "init=[] fini=[] other=[]"}
+
+--- stderr ---
+Traceback (most recent call last):
+  File "/mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m7v/scripts/static_surface_probe.py", line 275, in <module>
+    sys.exit(main())
+  File "/mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m7v/scripts/static_surface_probe.py", line 188, in main
+    for f in os.listdir(BRIDGE) if f.endswith(".c"))
+FileNotFoundError: [Errno 2] No such file or directory: '/mnt/c/Users/xingg/Desktop/src/v111/kernel/bridge'
+

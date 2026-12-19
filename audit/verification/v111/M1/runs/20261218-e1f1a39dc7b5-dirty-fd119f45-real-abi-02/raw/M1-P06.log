@@ -1,0 +1,25 @@
+# command: /var/tmp/lv-mps-m1v/probes/M1-P06_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=1.52s
+--- stdout ---
+{"probe": "M1-P06", "case": "fixture_start", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M1-P06", "case": "user_pair_registers", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M1-P06", "case": "task_bound_quota2", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M1-P06", "case": "probe_hook_added", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M1-P06", "case": "version_change_in_hook_rejected_at_commit", "status": "pass", "expected": 1, "checked": 1, "detail": "invoke=E_CONSTRAINT_CHANGED calls=1 target_calls=0 admitted=0->0 in_flight=0 reserved=0 fault_phase=1"}
+{"probe": "M1-P06", "case": "restore_versions_after_hook_test", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M1-P06", "case": "allow_executes_once_releases_reservation", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK calls=1 callbacks=0->1 in_flight=0 reserved=0"}
+{"probe": "M1-P06", "case": "quota_exceeded_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_POOL_FULL reason=CAPACITY in_flight=0 reserved=0"}
+{"probe": "M1-P06", "case": "quota_conserved_after_settlement", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK calls=2"}
+{"probe": "M1-P06", "case": "deny_zero_callback_zero_reserve", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE target_calls=0 rejected=2->3"}
+{"probe": "M1-P06", "case": "last_unit_race_round_0", "status": "pass", "expected": 1, "checked": 1, "detail": "success=1 pool_full=1 other=0 in_flight=0 reserved=0 target_calls=1 gate_callbacks=3"}
+{"probe": "M1-P06", "case": "post_settlement_control_allowed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK calls=1"}
+{"probe": "M1-P06", "case": "last_unit_race_round_1", "status": "pass", "expected": 1, "checked": 1, "detail": "success=1 pool_full=1 other=0 in_flight=0 reserved=0 target_calls=2 gate_callbacks=5"}
+{"probe": "M1-P06", "case": "last_unit_race_round_2", "status": "pass", "expected": 1, "checked": 1, "detail": "success=1 pool_full=1 other=0 in_flight=0 reserved=0 target_calls=3 gate_callbacks=7"}
+{"probe": "M1-P06", "case": "last_unit_race_round_3", "status": "pass", "expected": 1, "checked": 1, "detail": "success=1 pool_full=1 other=0 in_flight=0 reserved=0 target_calls=4 gate_callbacks=9"}
+{"probe": "M1-P06", "case": "last_unit_race_round_4", "status": "pass", "expected": 1, "checked": 1, "detail": "success=1 pool_full=1 other=0 in_flight=0 reserved=0 target_calls=5 gate_callbacks=11"}
+{"probe": "M1-P06", "case": "last_unit_race_five_rounds_exact_one_winner", "status": "pass", "expected": 1, "checked": 1, "detail": "rounds_with_exactly_one_winner=5/5 target_calls=5"}
+{"probe": "M1-P06", "case": "inflight_limit_one_winner", "status": "pass", "expected": 1, "checked": 1, "detail": "success=1 pool_full=1 other=0 in_flight=0 reserved=0 target_calls=1 gate_callbacks=13"}
+{"probe": "M1-P06", "summary": true, "backend": "real-abi", "expected": 18, "checked": 18, "passes": 18, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

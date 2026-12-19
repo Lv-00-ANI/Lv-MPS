@@ -1,0 +1,58 @@
+# command: /var/tmp/lv-mps-m6av/bin/m6a_p01_effect
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.15s
+--- stdout ---
+{"probe": "M6a-P01", "case": "template.inbound.register", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 hash=4793272533831928848"}
+{"probe": "M6a-P01", "case": "template.same_identity_idempotent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 hash=4793272533831928848 want=4793272533831928848"}
+{"probe": "M6a-P01", "case": "template.same_version_conflict", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 detail=effect.template_conflict"}
+{"probe": "M6a-P01", "case": "template.inbound_needs_inverse", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 detail=effect.boundary_mismatch"}
+{"probe": "M6a-P01", "case": "template.missing", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 detail=effect.template_missing"}
+{"probe": "M6a-P01", "case": "template.outbound.register", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail=NULL"}
+{"probe": "M6a-P01", "case": "domain.create.open_empty", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=1 id=1"}
+{"probe": "M6a-P01", "case": "begin.registered_persisted_ids", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=1 recstate=1 persisted=1 cid=1 rid=1 gen=1"}
+{"probe": "M6a-P01", "case": "contribution.fields_complete", "status": "pass", "expected": 1, "checked": 1, "detail": "state=1 gen=1 flags=202"}
+{"probe": "M6a-P01", "case": "contribution.begin_record_content", "status": "pass", "expected": 1, "checked": 1, "detail": "fields matched"}
+{"probe": "M6a-P01", "case": "contribution.begin_record_content", "status": "pass", "expected": 1, "checked": 1, "detail": "gen=1 flags=202 wlen=5 wdig=883614956064150044 wantdig=883614956064150044"}
+{"probe": "M6a-P01", "case": "disposal_record.per_operation_basis", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=1 baseline_len=8 entry=probe.entry.inverse"}
+{"probe": "M6a-P01", "case": "begin.duplicate_same_content_same_ids", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 cid=1 rid=1 flags=1 detail=NULL"}
+{"probe": "M6a-P01", "case": "begin.duplicate_op_diff_content_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 detail=effect.record_conflict cid=0"}
+{"probe": "M6a-P01", "case": "begin.idempotency_scope_outside_template_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 detail=effect.args"}
+{"probe": "M6a-P01", "case": "begin.inbound_missing_baseline_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 detail=effect.args"}
+{"probe": "M6a-P01", "case": "apply.before_shadow_refused", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 detail=effect.shadow_required"}
+{"probe": "M6a-P01", "case": "apply.before_shadow_zero_state", "status": "pass", "expected": 1, "checked": 1, "detail": "state=1 spread=0 gen=1"}
+{"probe": "M6a-P01", "case": "shadow.real_writes_nonzero_zero_effect", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 passed=0 rw=1 flags=2 detail=effect.shadow_writes"}
+{"probe": "M6a-P01", "case": "shadow.real_writes_failure_zero_state", "status": "pass", "expected": 1, "checked": 1, "detail": "state=1 spread=0 gen=1"}
+{"probe": "M6a-P01", "case": "shadow.trial_inverse_not_callable", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 passed=0 flags=4 detail=effect.shadow_inverse"}
+{"probe": "M6a-P01", "case": "shadow.inverse_restore_baseline_mismatch", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 passed=0 flags=8 detail=effect.shadow_baseline"}
+{"probe": "M6a-P01", "case": "shadow.undeclared_region_changed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 passed=0 flags=10 detail=effect.shadow_unbound"}
+{"probe": "M6a-P01", "case": "shadow.failures_zero_state", "status": "pass", "expected": 1, "checked": 1, "detail": "state=1 spread=0 gen=1"}
+{"probe": "M6a-P01", "case": "shadow.pass_zero_real_writes", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 passed=1 ref=1 rw=0 steps=7f detail=NULL"}
+{"probe": "M6a-P01", "case": "shadow.probe_calls_observed", "status": "pass", "expected": 1, "checked": 1, "detail": "iso=1 apply=1 rel=1 cmp=4 fp=2"}
+{"probe": "M6a-P01", "case": "shadow.record_bound_and_generation_bumped", "status": "pass", "expected": 1, "checked": 1, "detail": "state=1 ref=1 gen=2 flags=602"}
+{"probe": "M6a-P01", "case": "shadow.disposal_record_shadow_validated", "status": "pass", "expected": 1, "checked": 1, "detail": "state=2 ref=1"}
+{"probe": "M6a-P01", "case": "apply.wrong_shadow_ref_refused", "status": "pass", "expected": 1, "checked": 1, "detail": "err=22 detail=effect.shadow_stale"}
+{"probe": "M6a-P01", "case": "apply.performed_verified_applied", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=2 rec=3 persisted=1 detail=NULL"}
+{"probe": "M6a-P01", "case": "apply.same_outcome_idempotent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 flags=1 detail=NULL"}
+{"probe": "M6a-P01", "case": "apply.different_outcome_conflict", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 state=0 detail=effect.state_conflict"}
+{"probe": "M6a-P01", "case": "dispose.wrong_responsible_refused", "status": "pass", "expected": 1, "checked": 1, "detail": "err=12 detail=effect.not_responsible calls=0"}
+{"probe": "M6a-P01", "case": "dispose.refusal_zero_state", "status": "pass", "expected": 1, "checked": 1, "detail": "state=2 outcome=4"}
+{"probe": "M6a-P01", "case": "dispose.inverse_verified_undone", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 outcome=1 state=5 rec=5 attempts=1 calls=1"}
+{"probe": "M6a-P01", "case": "dispose.callback_reentrant_read_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "checked=1 ok=1 err=0 (callback ran outside service lock)"}
+{"probe": "M6a-P01", "case": "dispose.repeat_already_done_no_second_call", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 outcome=3 calls=1"}
+{"probe": "M6a-P01", "case": "dispose.record_final_state", "status": "pass", "expected": 1, "checked": 1, "detail": "state=5 resolution=0"}
+{"probe": "M6a-P01", "case": "outbound.begin_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=1 detail=NULL"}
+{"probe": "M6a-P01", "case": "outbound.apply_no_shadow_required", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=2 detail=NULL"}
+{"probe": "M6a-P01", "case": "outbound.compensation_verified_compensated", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 outcome=2 state=6"}
+{"probe": "M6a-P01", "case": "shared.begin_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail=NULL"}
+{"probe": "M6a-P01", "case": "shared.dispose_refused_no_execution", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 detail=effect.shared_write_no_exclusive calls=2->2 state=2"}
+{"probe": "M6a-P01", "case": "alias.begin_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail=NULL"}
+{"probe": "M6a-P01", "case": "alias.dispose_refused_no_execution", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 detail=effect.shared_write_no_exclusive calls=2->2 state=2"}
+{"probe": "M6a-P01", "case": "independence.proven_required_tests_accepted", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 id=1 hash=997934675272249990 detail=NULL"}
+{"probe": "M6a-P01", "case": "independence.get_returns_same_evidence", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 id=1"}
+{"probe": "M6a-P01", "case": "independence.proven_missing_required_test_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 detail=effect.evidence_conflict"}
+{"probe": "M6a-P01", "case": "independence.shared_write_without_exclusive_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 status=0 detail=effect.evidence_conflict"}
+{"probe": "M6a-P01", "case": "independence.unknown_id_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=10 detail=effect.evidence_missing"}
+INFO p01-scratch /var/tmp/lv-mps-m6av-p01-8584-ZvztxW
+{"probe": "M6a-P01", "summary": true, "backend": "real-abi", "expected": 50, "checked": 50, "passes": 50, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

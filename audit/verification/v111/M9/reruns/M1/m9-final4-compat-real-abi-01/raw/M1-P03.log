@@ -1,0 +1,24 @@
+# command: /var/tmp/lv-mps-m9-m1-compat/probes/M1-P03_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.00s
+--- stdout ---
+{"probe": "M1-P03", "case": "fixture_start", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M1-P03", "case": "valid_minimal_model_registers", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK reason=NONE"}
+{"probe": "M1-P03", "case": "cic_problem_model_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "model_len=154 err=E_TYPE_MISMATCH reason=TYPE_MISMATCH budget=0 cic_problem=0->1"}
+{"probe": "M1-P03", "case": "cic_deep_model_undecidable_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "model_len=6522 err=E_UNJUDGED reason=DEPTH_EXCEEDED budget_kind=3 cic_undecidable=0->1"}
+{"probe": "M1-P03", "case": "cic_malformed_model_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH reason=TYPE_MISMATCH"}
+{"probe": "M1-P03", "case": "cic_noncanonical_model_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH reason=TYPE_MISMATCH"}
+{"probe": "M1-P03", "case": "valid_model_with_matching_hash_registers", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M1-P03", "case": "empty_model_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "checker=LV_OK register=E_TYPE_MISMATCH"}
+{"probe": "M1-P03", "case": "missing_decider_fails_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "unbind=LV_OK err=E_UNJUDGED reason=CHECKER_UNAVAILABLE"}
+{"probe": "M1-P03", "case": "rebind_decider_control_succeeds", "status": "pass", "expected": 1, "checked": 1, "detail": "rebind=LV_OK reg=LV_OK"}
+{"probe": "M1-P03", "case": "tristate_legal_invoke", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK calls=1 effects=1 checker_calls=1 type=8480 hash_ok=1 budget=200000/65536/8"}
+{"probe": "M1-P03", "case": "tristate_problem_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE zero_effect=1 fault_increased=1 fault_phase=1"}
+{"probe": "M1-P03", "case": "tristate_undecidable_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED reason=UNDECIDABLE zero_effect=1 fault_increased=1 fault_phase=1"}
+{"probe": "M1-P03", "case": "tristate_error_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_INTERNAL reason=CHECKER_FAILED zero_effect=1 fault_increased=1 fault_phase=1"}
+{"probe": "M1-P03", "case": "tristate_invalid_verdict_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED reason=UNDECIDABLE zero_effect=1 fault_increased=1 fault_phase=1"}
+{"probe": "M1-P03", "case": "checker_budget_exhaustion_fails_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "setup=LV_OK admit=E_UNJUDGED reason=BUDGET_EXHAUSTED checker_calls=1 budget_steps=200000"}
+{"probe": "M1-P03", "case": "unknown_type_version_fails_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_NOT_READY reason=VERSION_MISMATCH"}
+{"probe": "M1-P03", "summary": true, "backend": "real-abi", "expected": 17, "checked": 17, "passes": 17, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

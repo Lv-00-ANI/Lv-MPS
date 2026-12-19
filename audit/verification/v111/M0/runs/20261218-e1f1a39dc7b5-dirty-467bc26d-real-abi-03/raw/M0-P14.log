@@ -1,0 +1,19 @@
+# command: LVMPS_V111_FIXTURE_DIR=/var/tmp/lv-mps-m0v/real/build/v111/tests/fixtures /var/tmp/lv-mps-m0v/real/M0-P14_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.00s
+--- stdout ---
+{"probe":"M0-P14","case":"G0_setup","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"arena=LV_OK handles=LV_OK cells=LV_OK add=LV_OK running=LV_OK/LV_OK/LV_OK issue=LV_OK fault=LV_OK gate=LV_OK hook=LV_OK versions=LV_OK"}
+{"probe":"M0-P14","case":"G1_invoke_allow_once","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"rc=LV_OK callbacks=1 outcome=1 faults=0->0 in_flight=0 reserved=0 admitted=1"}
+{"probe":"M0-P14","case":"G2_deny_zero_callback_fault_fact","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"rc=E_OUT_OF_SCOPE callbacks=0 faults=0->1 phase=1 disp=1 in_flight=0"}
+{"probe":"M0-P14","case":"G3_undecidable_zero_callback","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"rc=E_UNJUDGED callbacks=0 faults=1->2 in_flight=0"}
+{"probe":"M0-P14","case":"G4_hook_error_fail_closed","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"rc=E_LEASE_EXPIRED callbacks=0 reason=LEASE_EXPIRED"}
+{"probe":"M0-P14","case":"G5_quota_exhaustion_reservation","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"admit1=LV_OK admit2=E_POOL_FULL inflight_held=1 reserved_held=2 finish=LV_OK after_inflight=0"}
+{"probe":"M0-P14","case":"G6_concurrent_admit_atomic","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"wins=1 rcs=E_POOL_FULL/LV_OK barrier_arrived=2 timeouts=0 in_flight=1"}
+{"probe":"M0-P14","case":"G7_no_lock_during_callback","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"main_rc=LV_OK helper_rc=LV_OK helper_ok=1 timed_out=0 in_flight=0"}
+{"probe":"M0-P14","case":"G8_version_change_at_commit","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"rc=E_CONSTRAINT_CHANGED reason=VERSION_MISMATCH callbacks=0 restore=LV_OK retry=LV_OK callbacks2=1 inflight=0"}
+{"probe":"M0-P14","case":"G9_finish_idempotent_conflict_unknown","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"admit=LV_OK finish1=LV_OK finish2=LV_OK diff_report=E_TYPE_MISMATCH reason=FINISH_CONFLICT unknown=LV_OK fault_phase=3 inflight=0"}
+{"probe":"M0-P14","case":"G10_fault_full_fail_closed_unrecorded","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"fault_count=8 rc=E_OUT_OF_SCOPE callbacks=0 unrecorded_flag=1 emit_failures=0->1"}
+{"probe":"M0-P14","case":"G11_expired_deadline_rejected","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"rc=E_LEASE_EXPIRED reason=LEASE_EXPIRED callbacks=0"}
+{"probe":"M0-P14","summary":true,"backend":"real-abi-contract","mutation":null,"expected":12,"checked":12,"passes":12,"failures":0,"blocked":0,"harness_errors":0,"count_formula_ok":true,"verdict":"pass"}
+
+--- stderr ---
+

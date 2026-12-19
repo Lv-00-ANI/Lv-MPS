@@ -1,0 +1,40 @@
+===== CIC failing criterion diagnosis =====
+date=2026-12-18T12:53:58+08:00
+temp_copy=/var/tmp/lv-mps-cic-par-nYwEUU
+external_head=3f81a322b1881086e651fc4f9873e602d112b9a3
+--- 1. exact runner command (as tools/run_all_c.py) ---
+tests/test_obj_locate_scale_class.c: In function ‘now_us’:
+tests/test_obj_locate_scale_class.c:68:11: warning: implicit declaration of function ‘clock_gettime’ [-Wimplicit-function-declaration]
+   68 |     (void)clock_gettime(CLOCK_MONOTONIC, &ts);
+      |           ^~~~~~~~~~~~~
+tests/test_obj_locate_scale_class.c:68:25: error: ‘CLOCK_MONOTONIC’ undeclared (first use in this function)
+   68 |     (void)clock_gettime(CLOCK_MONOTONIC, &ts);
+      |                         ^~~~~~~~~~~~~~~
+tests/test_obj_locate_scale_class.c:68:25: note: each undeclared identifier is reported only once for each function it appears in
+exact_compile_exit=1
+--- 2. same with -D_POSIX_C_SOURCE=200809L ---
+posix_compile_exit=0
+posix_run_exit=0
+
+[违规样例：错误实现给出的答案]
+  实测：500=0.268 us/name  2000=0.299 us/name  ratio=1.12
+
+======================================================================
+PASS 14/14
+--- 3. where else is CLOCK_MONOTONIC / clock_gettime used in tests/src ---
+tests/test_obj_locate_scale_class.c:68:    (void)clock_gettime(CLOCK_MONOTONIC, &ts);
+--- 4. other tests with 'no PASS line' ---
+7
+  probe_constants_cfg.c                    OK       rc=0 (no PASS line)
+  test_a13_case_conv.c                     OK       rc=0 (no PASS line)
+  test_cic_positivity.c                    OK       rc=0 (no PASS line)
+  test_construct_residual.c                OK       rc=0 (no PASS line)
+  test_indexed.c                           OK       rc=0 (no PASS line)
+  test_x19.c                               OK       rc=0 (no PASS line)
+  test_x79.c                               OK       rc=0 (no PASS line)
+--- 5. external unchanged check ---
+external_status_win_count=0
+external_src_hash=ef1ea4481d6f0840b7587be662d7c0f635d329cd8e9892e18b36b7403966914f
+--- 6. stray official-run processes ---
+none
+date_end=2026-12-18T12:54:11+08:00

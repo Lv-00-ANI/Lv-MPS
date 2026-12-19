@@ -1,0 +1,82 @@
+# command: /var/tmp/lv-mps-m3v-signoff/probes/M3-P01_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.01s
+--- stdout ---
+{"probe": "M3-P01", "case": "boot_initial_group_committed", "status": "pass", "expected": 1, "checked": 1, "detail": "start err=0 (LV_OK) "}
+{"probe": "M3-P01", "case": "m3_kernel_plugins_loaded_and_ops_resolved", "status": "pass", "expected": 1, "checked": 1, "detail": "load err=0 (LV_OK) "}
+{"probe": "M3-P01", "case": "protocol_system_configured", "status": "pass", "expected": 1, "checked": 1, "detail": "cfg err=0 (LV_OK) "}
+{"probe": "M3-P01", "case": "probe_cells_created", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P01", "case": "domain_initial_root_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 detail="}
+{"probe": "M3-P01", "case": "domain_duplicate_registration_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=5 detail=protocol.duplicate"}
+{"probe": "M3-P01", "case": "vector_name_hash_and_model_constants", "status": "pass", "expected": 1, "checked": 1, "detail": "name_hash=a8c0303dbbba6c3c iface=f8981fd328e72666 content=cb94d434eaa05c25"}
+{"probe": "M3-P01", "case": "worked_example_registered_hashes_match_independent_model", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 hash=cb94d434eaa05c25 iface=f8981fd328e72666 detail="}
+{"probe": "M3-P01", "case": "get_definition_by_id_version_returns_record", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 hash=cb94d434eaa05c25"}
+{"probe": "M3-P01", "case": "get_definition_by_hash_returns_record", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P01", "case": "same_definition_reregistration_idempotent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 hash=cb94d434eaa05c25"}
+{"probe": "M3-P01", "case": "independent_two_method_vector_hash_matches", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 hash=5991c8aead3ccd6b want=5991c8aead3ccd6b iface=43f785f8717c4250 want=43f785f8717c4250 detail="}
+{"probe": "M3-P01", "case": "method_and_capability_permutation_same_hash_idempotent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 hash=5991c8aead3ccd6b want=5991c8aead3ccd6b"}
+{"probe": "M3-P01", "case": "same_key_different_content_conflict_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=5 detail=protocol.duplicate"}
+{"probe": "M3-P01", "case": "conflict_left_old_definition_unchanged", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 hash=5991c8aead3ccd6b"}
+{"probe": "M3-P01", "case": "new_version_different_content_new_hash_and_both_retained", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 hash=7f6c98b7961b1b00 want=7f6c98b7961b1b00 old=5991c8aead3ccd6b"}
+{"probe": "M3-P01", "case": "old_version_retained_after_new_version", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P01", "case": "definition_without_methods_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=protocol.definition"}
+{"probe": "M3-P01", "case": "definition_with_empty_semantic_clause_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=protocol.definition"}
+{"probe": "M3-P01", "case": "definition_with_bad_capability_hash_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=protocol.definition"}
+{"probe": "M3-P01", "case": "definition_with_unsupported_format_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=5 detail=protocol.version"}
+{"probe": "M3-P01", "case": "definition_null_args_rejected_internal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 (E_INTERNAL) reason=24 detail=protocol.args"}
+{"probe": "M3-P01", "case": "unknown_definition_lookup_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=2 detail=protocol.unknown"}
+{"probe": "M3-P01", "case": "unknown_definition_hash_lookup_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=2 detail=protocol.unknown"}
+{"probe": "M3-P01", "case": "compare_fixture_definitions_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "i=8 err=0"}
+{"probe": "M3-P01", "case": "compare_same_requirement_legal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 verdict=0 kind=1"}
+{"probe": "M3-P01", "case": "compare_capability_added_requirement_legal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 verdict=0 kind=2"}
+{"probe": "M3-P01", "case": "compare_provider_superset_requirement_legal_reclassify", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 verdict=0 kind=3 reclass=1"}
+{"probe": "M3-P01", "case": "compare_missing_method_requirement_problem", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 verdict=1 kind=4"}
+{"probe": "M3-P01", "case": "compare_missing_capability_requirement_problem", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 verdict=1 kind=5"}
+{"probe": "M3-P01", "case": "compare_semantics_changed_requirement_undecidable", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 verdict=2 kind=7"}
+{"probe": "M3-P01", "case": "compare_same_handover_legal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 verdict=0 kind=1"}
+{"probe": "M3-P01", "case": "compare_capability_added_handover_legal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 verdict=0 kind=2"}
+{"probe": "M3-P01", "case": "compare_provider_superset_handover_problem", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 verdict=1 kind=4"}
+{"probe": "M3-P01", "case": "compare_missing_method_handover_problem", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 verdict=1 kind=4"}
+{"probe": "M3-P01", "case": "compare_missing_capability_handover_problem", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 verdict=1 kind=5"}
+{"probe": "M3-P01", "case": "compare_semantics_changed_handover_undecidable", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 verdict=2 kind=7"}
+{"probe": "M3-P01", "case": "compare_handover_class_downgrade_problem", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 verdict=1 kind=6"}
+{"probe": "M3-P01", "case": "compare_handover_class_upgrade_legal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 verdict=0 kind=1"}
+{"probe": "M3-P01", "case": "compare_unknown_hash_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=2 detail=protocol.unknown"}
+{"probe": "M3-P01", "case": "base_memory_type_record_available_for_pins", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P01", "case": "candidate_cells_created", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P01", "case": "implementation_before_definition_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 (E_NOT_READY) reason=23 detail=protocol.phase"}
+{"probe": "M3-P01", "case": "rejected_implementation_leaves_no_record", "status": "pass", "expected": 1, "checked": 1, "detail": "get err=20"}
+{"probe": "M3-P01", "case": "group_candidate_protocol_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P01", "case": "valid_implementation_declaration_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 detail="}
+{"probe": "M3-P01", "case": "same_implementation_declaration_idempotent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P01", "case": "get_implementation_returns_declaration", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 impl_count=1"}
+{"probe": "M3-P01", "case": "conflicting_implementation_declaration_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=protocol.conflict"}
+{"probe": "M3-P01", "case": "implementation_with_wrong_interface_hash_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=protocol.conflict"}
+{"probe": "M3-P01", "case": "implementation_with_undeclared_capability_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=protocol.conflict"}
+{"probe": "M3-P01", "case": "implementation_unknown_cell_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=10 (E_STALE_HANDLE) reason=18 detail=protocol.candidate"}
+{"probe": "M3-P01", "case": "conflict_protocol_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P01", "case": "cand2_impl_registered_cap1_only", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P01", "case": "cand3_impl_registered_with_forbidden", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P01", "case": "cand5_impl_registered_without_type_pins", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P01", "case": "module_group_registered_hash_matches_independent_model", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 hash=15ab0d300538743f want=15ab0d300538743f detail="}
+{"probe": "M3-P01", "case": "group_member_cand1_all_requirements_met", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) state=1 reason=0 detail="}
+{"probe": "M3-P01", "case": "group_member_cand2_missing_capability_not_member", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=0"}
+{"probe": "M3-P01", "case": "group_member_cand3_conflicting_protocol_conflict", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=3"}
+{"probe": "M3-P01", "case": "group_member_cand4_no_declaration_not_member", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=0"}
+{"probe": "M3-P01", "case": "group_member_unknown_requirement_material_undecidable", "status": "pass", "expected": 1, "checked": 1, "detail": "register=0 eval=0 state=2"}
+{"probe": "M3-P01", "case": "group_member_cand5_missing_required_type_pin_not_member", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=0"}
+{"probe": "M3-P01", "case": "evaluate_unknown_group_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=2 detail=protocol.unknown"}
+{"probe": "M3-P01", "case": "classify_returns_member_and_nonmember_rows", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 count=4"}
+{"probe": "M3-P01", "case": "classify_short_buffer_returns_arena_full_with_total", "status": "pass", "expected": 1, "checked": 1, "detail": "err=51 count=4 total=4"}
+{"probe": "M3-P01", "case": "group_related_instance_published_for_attestation_test", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=2"}
+{"probe": "M3-P01", "case": "remove_group_without_attestation_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 (E_NOT_READY) reason=23 detail=protocol.relation"}
+{"probe": "M3-P01", "case": "remove_group_with_attestation_removes_classification_only", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 detail="}
+{"probe": "M3-P01", "case": "removed_group_not_found", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20"}
+{"probe": "M3-P01", "case": "remove_group_keeps_implementation_declarations", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P01", "case": "remove_group_keeps_related_published_instance", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=2"}
+{"probe": "M3-P01", "case": "stats_nonzero_and_consistent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 defs=13 impls=4 groups=1 rejected=19"}
+{"probe": "M3-P01", "case": "selfcheck_clean_on_consistent_state", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 failed=0 defs=13"}
+{"probe": "M3-P01", "case": "system_info_matches_domain_controller_and_counts", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 gen=1 defs=13"}
+{"probe": "M3-P01", "summary": true, "backend": "real-abi", "expected": 75, "checked": 75, "passes": 75, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

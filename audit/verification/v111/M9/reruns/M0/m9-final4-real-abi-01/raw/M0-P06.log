@@ -1,0 +1,36 @@
+# command: python3 /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/scripts/build_lock_probe.py --repo-root /mnt/c/Users/xingg/Desktop/lv-MPS --config /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/config/entrypoints.conf --build-root /var/tmp/lv-mps-m9-m0/real/locktmp --backend external-process
+# rc=None signal=None timed_out=True start_error=False elapsed=600.08s
+--- stdout ---
+{"probe": "M0-P06", "case": "B1_idle_status", "status": "pass", "expected": 1, "checked": 1, "detail": "mode=flock status='[lock] free' rc=0"}
+{"probe": "M0-P06", "case": "B1b_check_free", "status": "pass", "expected": 1, "checked": 1, "detail": "check rc=0 out='[lock] free'"}
+{"probe": "M0-P06", "case": "B3_owner_pid_metadata", "status": "pass", "expected": 1, "checked": 1, "detail": "holder_pid=19773 status='[lock] held by pid 19773 owner=m0v-probe-owner started=1797658534 cmd=bash -c echo $$ > \"$1\"; while [ ! -e \"$2\" ]; do sleep 0.05; done; exit 0 _ /var/tmp/m0v-lockprobe-9i7d6g10/holder/ready /var/tmp/m0v-lockprobe-9i7d6g10/holder/release' owner_match=True alive=True"}
+{"probe": "M0-P06", "case": "B4_non_owner_release_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "release rc=2 out='usage: /mnt/c/Users/xingg/Desktop/lv-MPS/scripts/build-lock.sh run [--] <command> [args...] | status | check' still_held=True pid_same=True"}
+{"probe": "M0-P06", "case": "B2_held_all", "status": "pass", "expected": 1, "checked": 1, "detail": "target=all waited while held (still running after 1.5s; no artifacts)"}
+{"probe": "M0-P06", "case": "B2_held_lib-only", "status": "pass", "expected": 1, "checked": 1, "detail": "target=lib-only waited while held (still running after 1.5s; no artifacts)"}
+{"probe": "M0-P06", "case": "B2_held_test", "status": "pass", "expected": 1, "checked": 1, "detail": "target=test waited while held (still running after 1.5s; no artifacts)"}
+{"probe": "M0-P06", "case": "B2_held_demo", "status": "pass", "expected": 1, "checked": 1, "detail": "target=demo waited while held (still running after 1.5s; no artifacts)"}
+{"probe": "M0-P06", "case": "B2_held_clean", "status": "pass", "expected": 1, "checked": 1, "detail": "target=clean waited while held (still running after 1.5s; no artifacts)"}
+{"probe": "M0-P06", "case": "B2_held_v111-build", "status": "pass", "expected": 1, "checked": 1, "detail": "target=v111-build waited while held (still running after 1.5s; no artifacts)"}
+{"probe": "M0-P06", "case": "B2_held_v111", "status": "pass", "expected": 1, "checked": 1, "detail": "target=v111 waited while held (still running after 1.5s; no artifacts)"}
+{"probe": "M0-P06", "case": "B2_held_v111-check", "status": "pass", "expected": 1, "checked": 1, "detail": "target=v111-check waited while held (still running after 1.5s; no artifacts)"}
+{"probe": "M0-P06", "case": "B2_held_v111-cic", "status": "pass", "expected": 1, "checked": 1, "detail": "target=v111-cic waited while held (still running after 1.5s; no artifacts)"}
+{"probe": "M0-P06", "case": "B2_held_v111-plugins", "status": "pass", "expected": 1, "checked": 1, "detail": "target=v111-plugins waited while held (still running after 1.5s; no artifacts)"}
+{"probe": "M0-P06", "case": "B2_held_v111-examples", "status": "pass", "expected": 1, "checked": 1, "detail": "target=v111-examples waited while held (still running after 1.5s; no artifacts)"}
+{"probe": "M0-P06", "case": "B2_held_v111-harness", "status": "pass", "expected": 1, "checked": 1, "detail": "target=v111-harness waited while held (still running after 1.5s; no artifacts)"}
+{"probe": "M0-P06", "case": "B2_held_v111-unit", "status": "pass", "expected": 1, "checked": 1, "detail": "target=v111-unit waited while held (still running after 1.5s; no artifacts)"}
+{"probe": "M0-P06", "case": "B2_held_v111-negative", "status": "pass", "expected": 1, "checked": 1, "detail": "target=v111-negative waited while held (still running after 1.5s; no artifacts)"}
+{"probe": "M0-P06", "case": "B2_held_v111-adversarial", "status": "pass", "expected": 1, "checked": 1, "detail": "target=v111-adversarial waited while held (still running after 1.5s; no artifacts)"}
+{"probe": "M0-P06", "case": "B2_held_v111-test", "status": "pass", "expected": 1, "checked": 1, "detail": "target=v111-test waited while held (still running after 1.5s; no artifacts)"}
+{"probe": "M0-P06", "case": "B2z_holder_released", "status": "pass", "expected": 1, "checked": 1, "detail": "freed_pid=19773 after_release status='[lock] free' (other holders allowed)"}
+{"probe": "M0-P06", "case": "B2c_complete_clean", "status": "pass", "expected": 1, "checked": 1, "detail": "target=clean rc=0 dir_removed=True err=''"}
+{"probe": "M0-P06", "case": "B2c_complete_v111-build", "status": "pass", "expected": 1, "checked": 1, "detail": "target=v111-build rc=0 timed_out=False elapsed=66.9s"}
+{"probe": "M0-P06", "case": "B2c_complete_v111", "status": "pass", "expected": 1, "checked": 1, "detail": "target=v111 rc=0 timed_out=False elapsed=84.3s"}
+{"probe": "M0-P06", "case": "B2c_complete_v111-check", "status": "pass", "expected": 1, "checked": 1, "detail": "target=v111-check rc=0 timed_out=False elapsed=82.6s"}
+{"probe": "M0-P06", "case": "B2c_complete_v111-cic", "status": "pass", "expected": 1, "checked": 1, "detail": "target=v111-cic rc=0 timed_out=False elapsed=7.2s"}
+{"probe": "M0-P06", "case": "B2c_complete_v111-plugins", "status": "pass", "expected": 1, "checked": 1, "detail": "target=v111-plugins rc=0 timed_out=False elapsed=10.4s"}
+{"probe": "M0-P06", "case": "B2c_complete_v111-examples", "status": "pass", "expected": 1, "checked": 1, "detail": "target=v111-examples rc=0 timed_out=False elapsed=4.4s"}
+{"probe": "M0-P06", "case": "B2c_complete_v111-harness", "status": "fail", "expected": 1, "checked": 1, "detail": "target=v111-harness rc=None timed_out=True elapsed=120.0s err=\"make: Entering directory '/mnt/c/Users/xingg/Desktop/lv-MPS'\\ncc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -Wshadow -Wstrict-prot\""}
+{"probe": "M0-P06", "case": "B2c_complete_v111-unit", "status": "fail", "expected": 1, "checked": 1, "detail": "target=v111-unit rc=None timed_out=True elapsed=120.0s err=\"make: Entering directory '/mnt/c/Users/xingg/Desktop/lv-MPS'\\n[lock] waiting: held by pid 24606 owner=m0v-probe-owner started=1797658817 cmd=make --no-print-dire\""}
+
+--- stderr ---
+

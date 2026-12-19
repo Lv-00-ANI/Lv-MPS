@@ -1,0 +1,36 @@
+# command: /var/tmp/lv-mps-m1v/probes/M1-P01_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.10s
+--- stdout ---
+{"probe": "M1-P01", "case": "cat_available", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK count=8"}
+{"probe": "M1-P01", "case": "cat_required_seven_in_order", "status": "pass", "expected": 1, "checked": 1, "detail": "required_available=7"}
+{"probe": "M1-P01", "case": "cat_boot_update_reserved_m6c", "status": "pass", "expected": 1, "checked": 1, "detail": "boot_update=kplug.boot_update available=0"}
+{"probe": "M1-P01", "case": "cat_constraint_depends_on_base_types_and_auth", "status": "pass", "expected": 1, "checked": 1, "detail": "constraint deps include BASE_TYPES and KERNEL_AUTH"}
+{"probe": "M1-P01", "case": "prepare_fixture", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK plan_count=7 dir=/var/tmp/lv-mps-m1v/lib/v111/kplug"}
+{"probe": "M1-P01", "case": "plan_canonical_valid", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK reason=NONE"}
+{"probe": "M1-P01", "case": "plan_valid_without_image", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M1-P01", "case": "plan_missing_required_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=MISSING_COVERAGE"}
+{"probe": "M1-P01", "case": "plan_dependency_order_violation_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE"}
+{"probe": "M1-P01", "case": "plan_duplicate_entry_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE"}
+{"probe": "M1-P01", "case": "plan_boot_update_reserved_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE"}
+{"probe": "M1-P01", "case": "plan_unknown_entry_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE"}
+{"probe": "M1-P01", "case": "plan_artifact_not_in_image_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE"}
+{"probe": "M1-P01", "case": "plan_empty_artifact_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE"}
+{"probe": "M1-P01", "case": "plan_bad_arguments_internal", "status": "pass", "expected": 1, "checked": 1, "detail": "null=E_INTERNAL bad_size=E_INTERNAL"}
+{"probe": "M1-P01", "case": "boot_create", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M1-P01", "case": "select_verify_staging_a0_only", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK stage=2 checks=0x1"}
+{"probe": "M1-P01", "case": "load_group_order_and_active", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK count=7 first=kplug.meta_loader"}
+{"probe": "M1-P01", "case": "services_opened", "status": "pass", "expected": 1, "checked": 1, "detail": "loaded_count=7"}
+{"probe": "M1-P01", "case": "boot_staging_seven_active", "status": "pass", "expected": 1, "checked": 1, "detail": "stage=2 loader_records=7"}
+{"probe": "M1-P01", "case": "commit_active_and_services_usable", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK stage=5 sealed=1 base_types=11 base_checkers=11"}
+{"probe": "M1-P01", "case": "load_group_after_commit_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_NOT_READY loader_records=7 stage=5"}
+{"probe": "M1-P01", "case": "fault_copy_plugin_dir", "status": "pass", "expected": 1, "checked": 1, "detail": "copy=0 dir=/var/tmp/m1v-plug-xwsE3x so_files=7"}
+{"probe": "M1-P01", "case": "fault_corrupt_target_written", "status": "pass", "expected": 1, "checked": 1, "detail": "target=/var/tmp/m1v-plug-xwsE3x/kplug_base_checkers.so existed=1"}
+{"probe": "M1-P01", "case": "fault_corrupt_verify_still_passes", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M1-P01", "case": "fault_corrupt_group_fails_and_cleans_prior", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_NOT_READY loaded_before=4 stage=7 loader_records=5"}
+{"probe": "M1-P01", "case": "fault_commit_after_failed_load_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "commit_err=E_NOT_READY"}
+{"probe": "M1-P01", "case": "fault_missing_target_removed", "status": "pass", "expected": 1, "checked": 1, "detail": "target=/var/tmp/m1v-plug-baOppn/kplug_base_types.so existed=1"}
+{"probe": "M1-P01", "case": "fault_missing_artifact_group_fails_and_cleans_prior", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_NOT_READY loaded_before=5 stage=7"}
+{"probe": "M1-P01", "summary": true, "backend": "real-abi", "expected": 29, "checked": 29, "passes": 29, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

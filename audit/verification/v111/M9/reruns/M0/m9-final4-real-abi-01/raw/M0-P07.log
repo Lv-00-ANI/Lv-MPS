@@ -1,0 +1,15 @@
+# command: python3 /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/scripts/tree_isolation_probe.py --repo-root /mnt/c/Users/xingg/Desktop/lv-MPS --build-root /var/tmp/lv-mps-m9-m0/real/treetmp --backend external-process
+# rc=1 signal=None timed_out=False start_error=False elapsed=88.13s
+--- stdout ---
+{"probe": "M0-P07", "case": "T1_v111_targets_discovery", "status": "fail", "expected": 1, "checked": 1, "detail": "targets=True discovery_line=\"V111_SRC := $(sort $(shell find src/v111 -type f -name '*.c' ! -path 'src/v111/plugins/*' 2>/dev/nul\" discovery_ok=True broad_discovery=True"}
+{"probe": "M0-P07", "case": "T2_v111_src_explicit_matches_disk", "status": "fail", "expected": 1, "checked": 1, "detail": "listed=105 disk=118 only_v111=True matches=False disjoint_from_legacy=True"}
+{"probe": "M0-P07", "case": "T3_build_objects_isolated", "status": "pass", "expected": 1, "checked": 1, "detail": "build_rc=0 compile_srcs=105 all_v111=True objs=105 expected=105 stray=[]"}
+{"probe": "M0-P07", "case": "T4_symbols_no_legacy_abi", "status": "pass", "expected": 1, "checked": 1, "detail": "defined=931 lvmps_=491 legacy_prefix_hits=[]"}
+{"probe": "M0-P07", "case": "T5_v111_test_entry_not_legacy", "status": "pass", "expected": 1, "checked": 1, "detail": "v111_section_forbidden_refs=[] v111_runner_chain=True"}
+{"probe": "M0-P07", "case": "T8_new_test_entries_locked", "status": "pass", "expected": 1, "checked": 1, "detail": "unlocked_or_missing=[] checked=v111-unit,v111-negative,v111-adversarial,v111-test"}
+{"probe": "M0-P07", "case": "T6_legacy_tree_readonly", "status": "pass", "expected": 1, "checked": 1, "detail": "content_hash_same=True git_status_same=True"}
+{"probe": "M0-P07", "case": "T7_public_abi_only_under_include", "status": "pass", "expected": 1, "checked": 1, "detail": "include_lvmps=True quoted_or_legacy=[] independent_probes_-Isrc=False header_check_rc=0"}
+{"probe": "M0-P07", "summary": true, "backend": "external-process", "expected": 8, "checked": 8, "passes": 6, "failures": 2, "blocked": 0, "count_formula_ok": true, "verdict": "fail"}
+
+--- stderr ---
+

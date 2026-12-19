@@ -1,0 +1,34 @@
+# command: /var/tmp/lv-mps-m9-m6b/probes/M6b-P08_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.54s
+--- stdout ---
+{"probe": "M6b-P08", "case": "fault.fsync_file.open", "status": "pass", "expected": 1, "checked": 1, "detail": "open err=0"}
+{"probe": "M6b-P08", "case": "fault.fsync_file.publish", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 outcome=1 achieved=0 persisted=0 required=1"}
+{"probe": "M6b-P08", "case": "fault.fsync_file.detail", "status": "pass", "expected": 1, "checked": 1, "detail": "detail=store.sync_failed"}
+{"probe": "M6b-P08", "case": "fault.fsync_file.not_completed", "status": "pass", "expected": 1, "checked": 1, "detail": "outcome=1"}
+{"probe": "M6b-P08", "case": "fault.fsync_file.reopen_consistent", "status": "pass", "expected": 1, "checked": 1, "detail": "reopen read err=10 len=0 detail=store.object_missing"}
+{"probe": "M6b-P08", "case": "fault.rename.open", "status": "pass", "expected": 1, "checked": 1, "detail": "open err=0"}
+{"probe": "M6b-P08", "case": "fault.rename.publish", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 outcome=1 achieved=0 persisted=0 required=1"}
+{"probe": "M6b-P08", "case": "fault.rename.not_visible", "status": "pass", "expected": 1, "checked": 1, "detail": "read err=10 detail=store.object_missing"}
+{"probe": "M6b-P08", "case": "fault.write.publish", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 outcome=1 achieved=0 persisted=0 required=1"}
+{"probe": "M6b-P08", "case": "fault.write.not_visible", "status": "pass", "expected": 1, "checked": 1, "detail": "read err=10"}
+{"probe": "M6b-P08", "case": "fault.enospc.publish", "status": "pass", "expected": 1, "checked": 1, "detail": "err=51 outcome=1 achieved=0 persisted=0 required=1"}
+{"probe": "M6b-P08", "case": "fault.enospc.class", "status": "pass", "expected": 1, "checked": 1, "detail": "err=51 detail=store.no_space"}
+{"probe": "M6b-P08", "case": "fault.short_write.completed_content_full", "status": "pass", "expected": 1, "checked": 1, "detail": "short write handled by retry; full content served (err=0 len=5 persisted=1)"}
+{"probe": "M6b-P08", "case": "fault.log_fsync.not_completed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 outcome=2 persisted=0 detail=store.sync_unknown"}
+{"probe": "M6b-P08", "case": "fault.log_dir_fsync.not_completed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 outcome=2 persisted=0 detail=store.sync_unknown"}
+{"probe": "M6b-P08", "case": "fault.commit_fail.publish", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 outcome=1 achieved=0 persisted=0 required=3"}
+{"probe": "M6b-P08", "case": "fault.commit_fail.detail", "status": "pass", "expected": 1, "checked": 1, "detail": "detail=store.io"}
+{"probe": "M6b-P08", "case": "fault.commit_unknown.not_success", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 reason=22 detail=store.sync_unknown outcome=4 persisted=0"}
+{"probe": "M6b-P08", "case": "fault.binding_commit_unknown", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 outcome=4 persisted=0 detail=store.sync_unknown"}
+{"probe": "M6b-P08", "case": "fault.archive.not_completed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 outcome=1 persisted=0 detail=store.io"}
+{"probe": "M6b-P08", "case": "fault.archive.sources_retained", "status": "pass", "expected": 1, "checked": 1, "detail": "source records err=0 n=2"}
+{"probe": "M6b-P08", "case": "gitdep.create", "status": "pass", "expected": 1, "checked": 1, "detail": "create err=0"}
+{"probe": "M6b-P08", "case": "gitdep.commit1", "status": "pass", "expected": 1, "checked": 1, "detail": "commit err=0"}
+{"probe": "M6b-P08", "case": "gitdep.missing_git_explicit_failure", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 detail=git could not be executed"}
+{"probe": "M6b-P08", "case": "gitdep.ref_unchanged", "status": "pass", "expected": 1, "checked": 1, "detail": "head before=0f7074e3e455bde1ed7e72e9d61b435ffcd40c47 after=0f7074e3e455bde1ed7e72e9d61b435ffcd40c47"}
+{"probe": "M6b-P08", "case": "gitdep.restored_git_works", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M6b-P08", "case": "gitdep.structure_publish_fails", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 outcome=1 persisted=0 detail=store.io"}
+{"probe": "M6b-P08", "summary": true, "backend": "real-abi", "expected": 27, "checked": 27, "passes": 27, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

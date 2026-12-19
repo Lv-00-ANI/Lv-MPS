@@ -1,0 +1,33 @@
+# command: /var/tmp/lv-mps-m2v-signoff/probes/M2-P08_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.01s
+--- stdout ---
+{"probe": "M2-P08", "case": "boot_committed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0"}
+{"probe": "M2-P08", "case": "base_material_snapshot_taken", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 base_checker=base.checker.memory hash=cb8be0c803ddaac7"}
+{"probe": "M2-P08", "case": "shared_checker_v1_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0"}
+{"probe": "M2-P08", "case": "type_v1_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0"}
+{"probe": "M2-P08", "case": "shared_checker_v2_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0"}
+{"probe": "M2-P08", "case": "type_v2_registered_supersedes_v1", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0"}
+{"probe": "M2-P08", "case": "checker_v1_retained_after_v2_same_id", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 hash=e1e1e1e1 type_v=1"}
+{"probe": "M2-P08", "case": "checker_v2_coexists_same_id", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 hash=e2e2e2e2 type_v=2"}
+{"probe": "M2-P08", "case": "old_instance_task_bound_to_v1", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0"}
+{"probe": "M2-P08", "case": "new_instance_task_bound_to_v2", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0"}
+{"probe": "M2-P08", "case": "old_instance_v1_uses_old_legal_checker_passes", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) calls=1"}
+{"probe": "M2-P08", "case": "new_instance_v2_uses_new_problem_checker_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) calls=0"}
+{"probe": "M2-P08", "case": "old_instance_unaffected_by_new_version_and_new_instance", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) calls=1"}
+{"probe": "M2-P08", "case": "old_pin_verifies_old_version_and_checker", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 v=1 checker_v=1"}
+{"probe": "M2-P08", "case": "user_cannot_register_base_checker_identity", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1"}
+{"probe": "M2-P08", "case": "user_cannot_register_base_type_identity", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1"}
+{"probe": "M2-P08", "case": "base_type_record_unchanged_after_attempts", "status": "pass", "expected": 1, "checked": 1, "detail": "hash=cd36dd21afa07769/cd36dd21afa07769 origin=1 status=1"}
+{"probe": "M2-P08", "case": "base_checker_record_unchanged_after_attempts", "status": "pass", "expected": 1, "checked": 1, "detail": "hash=cb8be0c803ddaac7/cb8be0c803ddaac7 origin=1"}
+{"probe": "M2-P08", "case": "fixture_dir_available", "status": "pass", "expected": 1, "checked": 1, "detail": "fixdir=/var/tmp/lv-mps-m2v-signoff/user_fixtures err=0"}
+{"probe": "M2-P08", "case": "user_checker_plugin_loaded_through_meta_loader", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) state=1 hooks=0x8 reason=0 detail=(null)"}
+{"probe": "M2-P08", "case": "user_checker_ops_obtained", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 ops=0x77fa949d21a0"}
+{"probe": "M2-P08", "case": "user_checker_ops_registered_with_type_system", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 deps=1"}
+{"probe": "M2-P08", "case": "user_type_bound_to_fixture_checker_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0"}
+{"probe": "M2-P08", "case": "fixture_user_checker_legal_passes_once", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) calls=1"}
+{"probe": "M2-P08", "case": "fixture_user_checker_problem_rejected_zero_effect", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) calls=0"}
+{"probe": "M2-P08", "case": "old_version_remains_retrievable_no_delete", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 v=1 status=2"}
+{"probe": "M2-P08", "summary": true, "backend": "real-abi", "expected": 26, "checked": 26, "passes": 26, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

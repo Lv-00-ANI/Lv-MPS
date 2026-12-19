@@ -1,0 +1,3831 @@
+{
+  "run_id": "20261219-e1f1a39dc7b5-dirty-f49bc1b5-real-abi-01",
+  "backend": "real-abi",
+  "target": {
+    "commit": "e1f1a39dc7b5057e27a200eda804ed88c39ea408",
+    "dirty": true,
+    "tree_hash": "f49bc1b544db1dd3",
+    "lib_sha256": "ba367f56d48aae635d7064b8ed50a3a73377c6fb6c621d0f456c89f87fbb07e8",
+    "libcic_sha256": "fba3893013a37ddfb33756b2e79f3689bb5624442340dac3f372c644531ac0b0",
+    "kplug_sha256": {
+      "kplug_type_system.so": "96e73a486efe7ed92c5d1df7941e256981824bd6260dd4ef69fb41929fddebb6",
+      "kplug_base_types.so": "d8b2f9ba200f52c6b3e257d6c520ef15c20e232415f3ffbf5aefb65c381e7714",
+      "kplug_base_checkers.so": "d638aea1d658fd8009e598dda9a30c82818f0bcaabd5a903f04d8fa5aac23e31",
+      "kplug_meta_loader.so": "9138fd17924a34a42072369e081457fcc51a5048ee806a6c97b7ea8778f0ef89",
+      "kplug_kernel_auth.so": "39718f139b7272dfaf246aaa933726bec23b559257a7c3c153baaa56e4735dd9",
+      "kplug_constraint.so": "b72125e912e42a3d06a681049c7104bf69a1266be9559b3c95372b6c45a3b67e",
+      "kplug_decider_cic.so": "c8178097b09d80008276b2c8a3e86675e73c5b0312825956c918d88169872073"
+    },
+    "build_dir": "/var/tmp/lv-mps-m6bv-dry/lib"
+  },
+  "environment": {
+    "host": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "python": "3.10.12",
+    "gcc": "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0",
+    "make": "GNU Make 4.3",
+    "git": "git version 2.34.1"
+  },
+  "probes": [
+    {
+      "id": "M6b-P01",
+      "name": "三平面/耐久AT0-AT4/显式降级/写结果不变量",
+      "kind": "probe",
+      "backend": "real-abi",
+      "raw": "raw/M6b-P01.log",
+      "rc": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "elapsed": 0.619,
+      "expected": 59,
+      "checked": 59,
+      "passes": 59,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "verdict": "pass",
+      "reasons": [],
+      "binary_sha256": "2adab78769a354b99de1b44acac9aebcf963acb3fa59d9d029355c38159eab26",
+      "cases": [
+        {
+          "probe": "M6b-P01",
+          "case": "open.posix",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "open err=0"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "info.ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "info err=0"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "caps.ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "caps err=0"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "caps.effective_derivation",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "effective=3 derived_cap_max=3 declared_max=3 mask=0xdf"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "caps.claim_not_over",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "declared max=3 <= capability-derived max=3"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "info.posix.level",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "posix effective durability=3 (expect >= AT3)"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "info.powerloss_unverified",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "WSL/9p power-loss must be reported unverified (info flags=0x4 caps flags=0x4)"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "info.read_only_clear",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "not read-only"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "open.at4_insufficient",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=20(E_OUT_OF_SCOPE) reason=2(MISSING_COVERAGE) detail=store.durability_insufficient; want err=20 reason=2 detail=store.durability_insufficient"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "open.at4.no_handle",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "failed open must not leave state"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "open.volatile_not_explicit",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=20(E_OUT_OF_SCOPE) reason=2(MISSING_COVERAGE) detail=store.volatile_not_explicit; want err=20 reason=2 detail=store.volatile_not_explicit"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "open.volatile_not_explicit.no_handle",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "no handle"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "open.volatile_explicit",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "explicit volatile open err=0"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "volatile.info",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "effective=0 flags=0x5"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "volatile.at0_complete",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 outcome=3 achieved=0 persisted=0 ()"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "volatile.at0_not_persisted",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "AT0 completion must report persisted=0 (outcome=3 achieved=0 persisted=0)"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "volatile.durable_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=20(E_OUT_OF_SCOPE) reason=2(MISSING_COVERAGE) detail=store.durability_insufficient; want err=20 reason=2 detail=store.durability_insufficient"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "volatile.root_untouched",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "volatile backend must not write root_path (entries=0)"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "volatile.close",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "close err=0"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "obj.publish.ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 outcome=3 achieved=3 persisted=1 ()"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "obj.publish.identity",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "size=5 digest_match=1 commit=66f69b152240a4d70367ec53c569123f8db56078"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "obj.publish.commit_nonzero",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "structure commit=66f69b152240a4d70367ec53c569123f8db56078"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "obj.read.ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 len=5 size=5 commit=66f69b152240a4d70367ec53c569123f8db56078"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "obj.read.capacity",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=51(E_ARENA_FULL) reason=27(CAPACITY) detail=store.size; want err=51 reason=27 detail=store.size"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "obj.read.capacity_no_write",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "out.len=5 buf[0]=0xaa buf[1]=0xaa"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "obj.read.digest_mismatch",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=store.corrupt; want err=11 reason=26 detail=store.corrupt"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "obj.read.missing",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=10(E_STALE_HANDLE) reason=17(HANDLE_STALE) detail=store.object_missing; want err=10 reason=17 detail=store.object_missing"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "obj.publish.conflict",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=store.object_conflict; want err=11 reason=26 detail=store.object_conflict"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "obj.publish.conflict_keeps_old",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "old content must remain 'hello'"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "obj.publish.escape",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=20(E_OUT_OF_SCOPE) reason=1(OUT_OF_SCOPE) detail=store.name; want err=20 reason=1 detail=store.name"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "obj.publish.absolute",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=20(E_OUT_OF_SCOPE) reason=1(OUT_OF_SCOPE) detail=store.name; want err=20 reason=1 detail=store.name"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "obj.publish.structure_needs_at3",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=20(E_OUT_OF_SCOPE) reason=2(MISSING_COVERAGE) detail=store.durability_insufficient; want err=20 reason=2 detail=store.durability_insufficient"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "obj.publish.idempotent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 commit=66f69b152240a4d70367ec53c569123f8db56078 (first=66f69b152240a4d70367ec53c569123f8db56078)"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "log.append1",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 seq=1 persisted=1 checksum=8042103190569938350 ()"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "log.append2",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 seq=2 persisted=1 checksum=469265569480277284 ()"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "log.append3",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 seq=3 persisted=1 checksum=15825279015147828981 ()"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "log.scan.writer",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 n=3 flags=0x0 seq0=1 kind0=1 len0=8"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "log.scan.unknown_writer_empty",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "unknown writer err=0 n=0"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "cache.put",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 persisted=1"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "cache.get",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 len=16 digest=14520566719313302150"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "cache.get.missing",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=30(E_NOT_READY) reason=23(NOT_READY) detail=cache.missing; want err=30 reason=23 detail=cache.missing"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "planes.structure_is_git",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "git repo=/var/tmp/lv-mps-m6bv-p01-38008-1-69T2bn/store/structure head=66f69b152240a4d70367ec53c569123f8db56078"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "planes.structure_commit_exists",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "head is commit"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "planes.structure_object_in_git",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "structure object path in git tree (rc=0)"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "planes.log_not_in_git",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "journal payload must not be in structure tree"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "planes.log_marker_not_in_git",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "journal marker must not appear in structure commit"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "planes.cache_marker_not_in_git",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "cache marker must not appear in structure commit"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "close.posix",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "close err=0"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "reopen.posix",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "reopen err=0"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "reopen.object_persisted",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "reopen object err=0 len=5"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "reopen.journal_persisted",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "reopen journal err=0 n=3"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "reopen.cache_persisted",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "reopen cache err=0 len=16"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "readonly.open",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "ro open err=0"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "readonly.info",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "flags=0x6"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "readonly.read_ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "read err=0"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "readonly.publish_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=30(E_NOT_READY) reason=23(NOT_READY) detail=store.read_only; want err=30 reason=23 detail=store.read_only"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "readonly.append_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=30(E_NOT_READY) reason=23(NOT_READY) detail=store.read_only; want err=30 reason=23 detail=store.read_only"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "readonly.cache_put_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=30(E_NOT_READY) reason=23(NOT_READY) detail=store.read_only; want err=30 reason=23 detail=store.read_only"
+        },
+        {
+          "probe": "M6b-P01",
+          "case": "readonly.close",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "close err=0"
+        }
+      ]
+    },
+    {
+      "id": "M6b-P02",
+      "name": "对象/分段日志撕裂尾与中段损坏/缓存/归档",
+      "kind": "probe",
+      "backend": "real-abi",
+      "raw": "raw/M6b-P02.log",
+      "rc": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "elapsed": 0.803,
+      "expected": 58,
+      "checked": 58,
+      "passes": 58,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "verdict": "pass",
+      "reasons": [],
+      "binary_sha256": "231af52b1345a74d4970590abf60519ff09bae81e0f270bb70bb82527701cdcc",
+      "cases": [
+        {
+          "probe": "M6b-P02",
+          "case": "obj.source_path.ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 size=14 outcome=3 persisted=1"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "obj.source_path.roundtrip",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 len=14"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "obj.zero.publish",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 size=0"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "obj.zero.read",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 len=0"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "obj.both_sources_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=255 detail=store.args"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "obj.dev.publish",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 size=8"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "obj.dev.read",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 len=8"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "obj.release.publish",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 persisted=1"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "obj.release.at0_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=20(E_OUT_OF_SCOPE) reason=2(MISSING_COVERAGE) detail=store.durability_insufficient; want err=20 reason=2 detail=store.durability_insufficient"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "obj.name.control",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=20(E_OUT_OF_SCOPE) reason=1(OUT_OF_SCOPE) detail=store.name; want err=20 reason=1 detail=store.name"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "obj.name.dot",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=20(E_OUT_OF_SCOPE) reason=1(OUT_OF_SCOPE) detail=store.name; want err=20 reason=1 detail=store.name"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "cache.put",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "cache.put.idempotent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "cache.put.distinct_key",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "cache.get.distinct_key",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 len=22"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "cache.first_entry_kept",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 len=22 digest=3537201360744884382"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "cache.list",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 count=2"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "cache.verify",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 len=22"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "cache.evict",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 revision=1"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "cache.evict.idempotent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 revision=0"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "cache.evict.get_missing",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=30(E_NOT_READY) reason=23(NOT_READY) detail=cache.missing; want err=30 reason=23 detail=cache.missing"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "cache.put.bad_digest",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=cache.corrupt; want err=11 detail in {cache.corrupt,store.corrupt}"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "torn.open",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "torn.append1",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 seq=1"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "torn.append2",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 seq=2"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "torn.append3",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 seq=3"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "torn.segment_found",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "journal segment containing 3rd record"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "torn.truncate_external",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "truncated /var/tmp/lv-mps-m6bv-p02-38410-1-RbU6ev/storeT/journal/w0000000000000064/seg-0000000000000001.log from 497 to 490"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "torn.reopen",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "torn.scan_flag",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 flags=0x1 torn_bytes=160 n=2"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "torn.complete_records_returned",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "first two complete records preserved"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "torn.torn_record_not_returned",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "torn record not returned as complete"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "corrupt.setup",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "append 4 err=0"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "corrupt.segment_found",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "journal segment containing 2nd record"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "corrupt.flip_external",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "flipped payload byte at 318 in /var/tmp/lv-mps-m6bv-p02-38410-1-RbU6ev/storeM/journal/w0000000000000065/seg-0000000000000001.log"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "corrupt.scan_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=log.corrupt; want err=11 reason=26 detail=log.corrupt"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "corrupt.offset_reported",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "corrupt_offset=166"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "archive.open",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "archive.setup.seq1",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "archive.setup",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "append 5 err=0"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "archive.range1.ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=NULL outcome=3 persisted=1 flags=0x3 records=3 items=1"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "archive.sources_retained",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "source journal still has 5 records (n=5)"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "archive.output_exists",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "archive unit present under root (/var/tmp/lv-mps-m6bv-p02-38410-1-RbU6ev/storeK/archive/arch-001/journal/0000000000000032-0000000000000001-0000000000000003.log size=60432)"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "archive.repeat_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=20(E_OUT_OF_SCOPE) reason=1(OUT_OF_SCOPE) detail=store.archive_empty; want archive_empty/overlap"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "archive.range2.ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=NULL records=2"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "archive.unsettled_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=30(E_NOT_READY) reason=23(NOT_READY) detail=store.archive_unsettled; want err=30 reason=23 detail=store.archive_unsettled"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "archive.active_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=30(E_NOT_READY) reason=23(NOT_READY) detail=store.archive_active; want err=30 reason=23 detail=store.archive_active"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "archive.pending_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=30(E_NOT_READY) reason=23(NOT_READY) detail=store.archive_unsettled; want err=30 reason=23 detail=store.archive_unsettled"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "archive.settled_after_unsettled_ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=NULL records=2"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "archive.empty_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=20(E_OUT_OF_SCOPE) reason=1(OUT_OF_SCOPE) detail=store.archive_empty; want err=20 detail in {store.archive_empty,-}"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "archive.object.publish",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "publish err=0"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "archive.object.ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=NULL items=1 outcome=3 flags=0x3"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "archive.object.source_retained",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "source object retained after archive"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "cachecorrupt.setup",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "put err=0"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "cachecorrupt.file_found",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "cache file containing payload"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "cachecorrupt.flip",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "flipped cache payload byte at 133 in /var/tmp/lv-mps-m6bv-p02-38410-1-RbU6ev/storeC/cache/00000001-0000000000002002-0000000000000003-000000000000bb66-54a5ea4e5c0ea178-0000000000000088.entry"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "cachecorrupt.get_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=cache.corrupt; want err=11 detail in {cache.corrupt,store.corrupt}"
+        },
+        {
+          "probe": "M6b-P02",
+          "case": "cachecorrupt.verify_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=cache.corrupt; want err=11 detail in {cache.corrupt,store.corrupt}"
+        }
+      ]
+    },
+    {
+      "id": "M6b-P03",
+      "name": "类型快照/缓存/关键绑定持久化",
+      "kind": "probe",
+      "backend": "real-abi",
+      "raw": "raw/M6b-P03.log",
+      "rc": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "elapsed": 2.931,
+      "expected": 51,
+      "checked": 51,
+      "passes": 51,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "verdict": "pass",
+      "reasons": [],
+      "binary_sha256": "9f9e557370c7a2746f1f77633a871d40779ebcf820503b8f1f5aa344b2787c57",
+      "cases": [
+        {
+          "probe": "M6b-P03",
+          "case": "snap.export.size_query",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "size query err=51 len=16902"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "snap.export.ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "export err=0 len=16902 parsed=1"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "snap.export.independent_header",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "independent parse vs info: gen=22/22 payload=16838/16838 hash=7977966998510535380/7977966998510535380"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "snap.put.ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 outcome=3 achieved=3 persisted=1 size=16902 commit=e8d5862da497f36b292902c3e6a5e14772ad0fdf"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "snap.get.generation",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 len=16902 gen=22 hash=7977966998510535380"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "snap.get.hash",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "snap.get.latest",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "snap.list",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 n=1"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "snap.put.idempotent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 commit=e8d5862da497f36b292902c3e6a5e14772ad0fdf"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "snap.get.missing",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=10(E_STALE_HANDLE) reason=17(HANDLE_STALE) detail=store.snapshot_missing; want err=10 reason=17 detail=store.snapshot_missing"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "snap.put.bad_magic",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=snapshot.magic; want err=11 reason=26 detail=snapshot.magic"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "snap.put.bad_version",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=11(E_TYPE_MISMATCH) reason=5(VERSION_MISMATCH) detail=snapshot.version; want err=11 reason=5 detail=snapshot.version"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "snap.put.bad_hash",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=snapshot.hash; want err=11 reason=26 detail=snapshot.hash"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "snap.put.truncated",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=snapshot.malformed; want err=11 reason=26 detail in {snapshot.malformed,snapshot.hash}"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "snap.put.same_gen_conflict",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=11(E_TYPE_MISMATCH) reason=5(VERSION_MISMATCH) detail=snapshot.conflict; want err=11 reason=5 detail=snapshot.conflict"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "snap.put.higher_gen",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "snap.put.regression",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=11(E_TYPE_MISMATCH) reason=5(VERSION_MISMATCH) detail=snapshot.regression; want err=11 reason=5 detail=snapshot.regression"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "snap.old_gen_still_readable",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 len=16902"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "bind.oracle.encoding",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "canonical len=228 envelope len=292"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "bind.put.auth_default",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 outcome=3 persisted=1 revision=1 commit=4825f3352eb3ccfabcf7628131c9437e88c24176"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "bind.put.digest",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "digest matches canonical=0 envelope=1"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "bind.put.size",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "size=292 canon=228 env=292"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "bind.get.auth_default",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=2 gen=1 auth_kind=1"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "bind.get.absent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=30(E_NOT_READY) reason=23(NOT_READY) detail=binding.absent; want err=30 reason=23 detail=binding.absent"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "bind.get.absent_state_zeroed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=1 struct_size=0"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "bind.put.auth_user",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "bind.get.auth_user_distinct",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=2 kind=2"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "bind.put.gen2",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 rev=2"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "bind.head.is_gen2",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "head gen=2 kind=2"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "bind.anchor_reads_gen1",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "anchored gen=1 kind=1 (err=0)"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "bind.anchor_unknown_commit",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=10(E_STALE_HANDLE) reason=17(HANDLE_STALE) detail=git.unknown_commit; want err=10 reason=17 detail=git.unknown_commit"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "bind.put.same_gen_idempotent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "bind.put.same_gen_conflict",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=22(E_CONSTRAINT_CHANGED) reason=18(BINDING_STALE) detail=binding.generation; want err=22 reason=18 detail=binding.generation"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "bind.put.lower_gen_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=22(E_CONSTRAINT_CHANGED) reason=18(BINDING_STALE) detail=binding.generation; want err=22 reason=18 detail=binding.generation"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "bind.put.disposal_default",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "bind.get.disposal_default",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=2 kind=1"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "bind.get.disposal_absent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=30(E_NOT_READY) reason=23(NOT_READY) detail=binding.absent; want err=30 reason=23 detail=binding.absent"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "bind.put.mode_grant",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "bind.get.mode_grant",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=2 mode=1 authority=2"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "bind.type_record_available",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "get_type err=0"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "bind.put.type_match",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=NULL"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "bind.get.type_match",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=2 type=4097"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "bind.list.auth",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 count=2 (expect 2 auth logical keys)"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "bind.put.revoked",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=NULL"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "bind.get.revoked",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=20(E_OUT_OF_SCOPE) reason=1(OUT_OF_SCOPE) detail=binding.revoked; want err=20 reason=1 detail=binding.revoked"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "bind.get.revoked_state",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=4"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "bind.put.time_bound",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=NULL"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "bind.get.valid_before_expiry",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=2"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "bind.get.expired",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=23(E_LEASE_EXPIRED) reason=19(LEASE_EXPIRED) detail=binding.expired; want err=23 reason=19 detail=binding.expired"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "bind.get.expired_state",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=3"
+        },
+        {
+          "probe": "M6b-P03",
+          "case": "bind.get.now_null_structural_active",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "now=NULL must skip expiry evaluation (err=0 state=2)"
+        }
+      ]
+    },
+    {
+      "id": "M6b-P04",
+      "name": "真实git写入/CAS/tag/回滚/段归档/Continues-From/段链",
+      "kind": "probe",
+      "backend": "real-abi",
+      "raw": "raw/M6b-P04.log",
+      "rc": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "elapsed": 1.494,
+      "expected": 97,
+      "checked": 97,
+      "passes": 97,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "verdict": "pass",
+      "reasons": [],
+      "binary_sha256": "66fbaac4ef4735aeeb736a01ef423aa4f86d12d2a70731607ede9411620e5496",
+      "cases": [
+        {
+          "probe": "M6b-P04",
+          "case": "create_repo.ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 ok"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "create_repo.worktree",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "git rev-parse --is-inside-work-tree: "
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "create_repo.branch",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "HEAD symbolic ref must be refs/heads/main"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "create_repo.exists",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=30(E_NOT_READY) reason=23(NOT_READY) detail=git.exists; want (30/23 or 30/23) detail=git.exists"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "worktree.sentinel_write",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "write sentinel"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "commit.root.ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 ok"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "commit.root.fields",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "flags=1 files=4 parent_zero=1 old_zero=1"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "commit.root.ref",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "main must point at new commit"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "commit.root.type",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "commit object exists"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "commit.root.file_a",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "a.txt content"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "commit.root.file_exec",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "bin/run.sh content"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "commit.root.file_empty",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "empty.txt zero length"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "commit.root.file_nested",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "nested content"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "commit.root.exec_mode",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "executable bit 100755"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "commit.root.not_worktree",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "worktree sentinel must not enter commit"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "commit.root.untracked_kept",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "worktree status must still show untracked file"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "commit.root.worktree_content",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "worktree sentinel untouched"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "commit.ff.ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 ok"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "commit.ff.fields",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "parent=f7132099cd1f13c2a94363ca214dfd5ae939be98 old=f7132099cd1f13c2a94363ca214dfd5ae939be98 files=3"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "commit.ff.ref",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "main==c2"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "commit.ff.old_reachable",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "c1 still reachable"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "commit.ff.a_updated",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "a.txt updated"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "commit.ff.c_added",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "c.txt added"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "commit.ff.empty_deleted",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "empty.txt removed"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "commit.ff.worktree_dirty_still",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "worktree untouched after direct commit"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "commit.cas_stale",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=10(E_STALE_HANDLE) reason=17(HANDLE_STALE) detail=git.ref_stale; want err=10 reason=17 detail=git.ref_stale"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "commit.cas_stale.no_advance",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "ref must stay at c2"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "commit.cas_stale.no_tree",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "stale commit must not alter tree (c2:d.txt absent)"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "commit.ref_namespace",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=20(E_OUT_OF_SCOPE) reason=1(OUT_OF_SCOPE) detail=git.ref_namespace; want err=20 reason=1 detail=git.ref_namespace"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "commit.delete_missing",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=10(E_STALE_HANDLE) reason=17(HANDLE_STALE) detail=git.path_missing; want err=10 reason=17 detail=git.path_missing"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "commit.dup_path",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=255(E_INTERNAL) reason=24(INTERNAL) detail=git.path_conflict; want err=255 reason=24 detail=git.path_conflict"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "commit.path_escape",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=255(E_INTERNAL) reason=24(INTERNAL) detail=git.path; want (255/24 or 20/1) detail=git.path"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "commit.empty_message",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=255(E_INTERNAL) reason=24(INTERNAL) detail=git.args; want E_INTERNAL detail git.message or git.args"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "update_ref.create",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 ok"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "update_ref.create.old_zero",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "side ref created at c1"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "update_ref.ff",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 ok"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "update_ref.ff.old",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "side advanced c1->c2"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "update_ref.not_ff",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=20(E_OUT_OF_SCOPE) reason=1(OUT_OF_SCOPE) detail=git.not_fast_forward; want (20/1 or 10/17) detail=git.not_fast_forward"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "update_ref.not_ff.unchanged",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "non-ff must not move ref"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "update_ref.cas_stale",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=10(E_STALE_HANDLE) reason=17(HANDLE_STALE) detail=git.ref_stale; want err=10 reason=17 detail=git.ref_stale"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "is_ancestor.true",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "c1 ancestor of c2"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "is_ancestor.false",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "c2 not ancestor of c1"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "is_ancestor.git_crosscheck",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "git merge-base agrees c1<c2"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "is_ancestor.git_crosscheck_false",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "git merge-base disagrees c2<c1"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "tag.create",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 ok"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "tag.annotated",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "annotated tag points to c2"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "tag.tagger",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "tagger identity present"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "tag.unsigned",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "no signature block created"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "tag.exists",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=20(E_OUT_OF_SCOPE) reason=1(OUT_OF_SCOPE) detail=git.tag_exists; want err=20 reason=1 detail=git.tag_exists"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "commit.third.ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 ok"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "rollback.ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 ok"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "rollback.fields",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "parent==c3 old==c3 target==c1 new=e0780226a61c75bb0c255ec540f81dec2470ab03"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "rollback.ref",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "main==c4"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "rollback.tree_query",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "tree c1"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "rollback.tree_query2",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "tree c4"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "rollback.tree_restored",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "tree(c4)==tree(c1)"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "rollback.old_is_ancestor",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "c1 remains ancestor of c4 in history"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "rollback.history_kept",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "all c1..c4 reachable"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "rollback.commit_count",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "4 commits on main"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "rollback.content",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "a.txt restored to alpha"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "rollback.worktree_untouched",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "worktree untouched"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "rollback.no_change",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=git.no_change; want err=11 reason=26 detail=git.no_change"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "rollback.no_change.no_commit",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "ref unchanged, no new commit"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "rollback.cas_stale",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=10(E_STALE_HANDLE) reason=17(HANDLE_STALE) detail=git.ref_stale; want err=10 reason=17 detail=git.ref_stale"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "rollback.unknown_target",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=10(E_STALE_HANDLE) reason=17(HANDLE_STALE) detail=git.unknown_commit; want err=10 reason=17 detail=git.unknown_commit"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "seg.create_repo",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 ok"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "seg.a1",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 ok"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "seg.a2",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 ok"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "seg.a3",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 ok"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "archive.seg001.ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 ok"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "archive.seg001.created",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "flags=1 archive=/var/tmp/lv-mps-m6bv-git-39248-1-Gdz1Zc/archives2/seg-001.git count=3"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "archive.seg001.count",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "commit_count=3 (expect 3)"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "archive.seg001.has_a1",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "archive contains a1"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "archive.seg001.has_a3",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "archive contains a3"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "archive.seg001.fsck",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "archive fsck"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "archive.seg001.source_tail_kept",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "source repo unchanged"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "archive.seg001.idempotent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 ok"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "archive.seg001.already",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "flags=2"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "archive.seg001.conflict",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=git.archive_conflict; want err=11 reason=26 detail=git.archive_conflict"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "seg.b1.ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 ok"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "seg.b1.flags",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "flags=2 parent==a3"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "seg.b1.trailer",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "commit body trailer (out=b1 starts seg-002  Continues-From: seg-001#013004e5ace75adc00d3f5557d4c299eb340a43e  )"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "seg.b1.trailer_once",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "exactly one Continues-From line"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "seg.b2.ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 ok"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "archive.seg002.ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 ok"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "archive.seg002.count",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "complete reachable prefix count=5 (expect 5)"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "chain.valid.ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 ok"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "chain.valid.counts",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "segments=2 commits=5 root=681685bd861992fb4d3428eadd7ce391eee07288 tip=6b3b427bcbf5435d8056ba04012683cf8e94997d"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "chain.bad_anchor_commit",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=git.segment_anchor; want err=11 reason=26 detail=git.segment_anchor"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "chain.bad_anchor_segment",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=git.segment_anchor; want err=11 reason=26 detail=git.segment_anchor"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "chain.tip_mismatch",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=11(E_TYPE_MISMATCH) reason=5(VERSION_MISMATCH) detail=git.segment_tip; want (11/5 or 11/26) detail=git.segment_tip"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "chain.archive_missing",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=10(E_STALE_HANDLE) reason=17(HANDLE_STALE) detail=git.archive_missing; want err=10 reason=17 detail=git.archive_missing"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "chain.archive_mismatch",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=git.archive_mismatch; want err=11 reason=26 detail=git.archive_mismatch"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "chain.root_claims_continues",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=git.segment_anchor; want err=11 reason=26 detail=git.segment_anchor"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "negrepo.create",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 ok"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "chain.missing_trailer",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=git.segment_trailer; want err=11 reason=26 detail=git.segment_trailer"
+        },
+        {
+          "probe": "M6b-P04",
+          "case": "chain.extra_trailer",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=git.segment_trailer; want err=11 reason=26 detail=git.segment_trailer"
+        }
+      ]
+    },
+    {
+      "id": "M6b-P05",
+      "name": "ProgramImage/制品/LVMPS-RM/可复现/签名引用不验签/发布",
+      "kind": "probe",
+      "backend": "real-abi",
+      "raw": "raw/M6b-P05.log",
+      "rc": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "elapsed": 0.181,
+      "expected": 39,
+      "checked": 39,
+      "passes": 39,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "verdict": "pass",
+      "reasons": [],
+      "binary_sha256": "24112a3b01f7b1c0f02ec9b0792e129df0c2777b0a22781ebf40f587d9d0019a",
+      "cases": [
+        {
+          "probe": "M6b-P05",
+          "case": "dev.put.ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 zone=1 flags=0x1 size=17"
+        },
+        {
+          "probe": "M6b-P05",
+          "case": "dev.verify.ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 matched=1"
+        },
+        {
+          "probe": "M6b-P05",
+          "case": "dev.verify.digest_mismatch",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=artifact.digest; want err=11 reason=26 detail=artifact.digest"
+        },
+        {
+          "probe": "M6b-P05",
+          "case": "dev.locate.ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "locate err=0 len=58 file_len=17"
+        },
+        {
+          "probe": "M6b-P05",
+          "case": "dev.not_in_release",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=10(E_STALE_HANDLE) reason=17(HANDLE_STALE) detail=artifact.missing; want err=10 reason=17 detail=artifact.missing"
+        },
+        {
+          "probe": "M6b-P05",
+          "case": "release.put.a",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 zone=2 flags=0x2 size=18"
+        },
+        {
+          "probe": "M6b-P05",
+          "case": "release.put.b",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 size=19"
+        },
+        {
+          "probe": "M6b-P05",
+          "case": "release.put.idempotent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M6b-P05",
+          "case": "release.put.conflict",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=artifact.conflict; want err=11 reason=26 detail=artifact.conflict"
+        },
+        {
+          "probe": "M6b-P05",
+          "case": "manifest.independent_encode",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "independent canonical bytes len=344 content=b13ba71e087622995bfc84805eb0d4c07d132a7efd575e7bf90b14480e22149a"
+        },
+        {
+          "probe": "M6b-P05",
+          "case": "manifest.encode.size_query",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "size query err=51 len=344 (expect 344)"
+        },
+        {
+          "probe": "M6b-P05",
+          "case": "manifest.encode.equal_independent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 len=344 equal=1 manifest_hash=12513218492588456332/12513218492588456332"
+        },
+        {
+          "probe": "M6b-P05",
+          "case": "manifest.encode.deterministic",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "second encode identical"
+        },
+        {
+          "probe": "M6b-P05",
+          "case": "verify.ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=NULL sig_verified=0 flags=0x3 consistent=1 artifacts=2/2"
+        },
+        {
+          "probe": "M6b-P05",
+          "case": "verify.forged_ref_not_verified",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 sig_verified=0 flags=0x3 (presence must not mean trust)"
+        },
+        {
+          "probe": "M6b-P05",
+          "case": "verify.tamper_hash",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=release.hash; want err=11 reason=26 detail=release.hash"
+        },
+        {
+          "probe": "M6b-P05",
+          "case": "verify.bad_magic",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=release.magic; want err=11 reason=26 detail=release.magic"
+        },
+        {
+          "probe": "M6b-P05",
+          "case": "verify.bad_signed_digest",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=release.signature; want err=11 reason=26 detail=release.signature"
+        },
+        {
+          "probe": "M6b-P05",
+          "case": "verify.manifest_root_mismatch",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=release.manifest_ref; want err=11 reason=26 detail=release.manifest_ref"
+        },
+        {
+          "probe": "M6b-P05",
+          "case": "verify.signature_ref_mismatch",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=release.signature_ref; want err=11 reason=26 detail=release.signature_ref"
+        },
+        {
+          "probe": "M6b-P05",
+          "case": "verify.commit_mismatch",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=20(E_OUT_OF_SCOPE) reason=1(OUT_OF_SCOPE) detail=release.commit; want err=20 reason=1 detail=release.commit"
+        },
+        {
+          "probe": "M6b-P05",
+          "case": "verify.artifacts_mismatch",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=release.artifacts; want err=11 reason=26 detail=release.artifacts"
+        },
+        {
+          "probe": "M6b-P05",
+          "case": "verify.dev_image_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=20(E_OUT_OF_SCOPE) reason=1(OUT_OF_SCOPE) detail=release.dev_image; want err=20 reason=1 detail=release.dev_image"
+        },
+        {
+          "probe": "M6b-P05",
+          "case": "verify.signature_missing",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=20(E_OUT_OF_SCOPE) reason=1(OUT_OF_SCOPE) detail=release.signature_missing; want err=20 reason=1 detail=release.signature_missing"
+        },
+        {
+          "probe": "M6b-P05",
+          "case": "verify.not_reproducible_flag",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=20(E_OUT_OF_SCOPE) reason=1(OUT_OF_SCOPE) detail=release.not_reproducible; want err=20 reason=1 detail=release.not_reproducible"
+        },
+        {
+          "probe": "M6b-P05",
+          "case": "repro.ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reproducible=1 runs=2 flags=0x0 reason=0"
+        },
+        {
+          "probe": "M6b-P05",
+          "case": "repro.artifact_digest_mismatch",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=20(E_OUT_OF_SCOPE) reason=1(OUT_OF_SCOPE) detail=build.not_reproducible; want err=20 reason=1 detail=build.not_reproducible"
+        },
+        {
+          "probe": "M6b-P05",
+          "case": "repro.artifact_digest_mismatch.fields",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "repro=0 flags=0x9 kind=4 idx=1 art=r-b.bin"
+        },
+        {
+          "probe": "M6b-P05",
+          "case": "repro.input_mismatch",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=20(E_OUT_OF_SCOPE) reason=1(OUT_OF_SCOPE) detail=build.not_reproducible; want err=20 reason=1 detail=build.not_reproducible"
+        },
+        {
+          "probe": "M6b-P05",
+          "case": "repro.input_mismatch.fields",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "flags=0x3 kind=1"
+        },
+        {
+          "probe": "M6b-P05",
+          "case": "repro.insufficient_runs",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=30(E_NOT_READY) reason=2(MISSING_COVERAGE) detail=build.runs_not_independent; want err=30 reason=2 detail=build.runs_not_independent"
+        },
+        {
+          "probe": "M6b-P05",
+          "case": "repro.duplicate_run_id",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=30(E_NOT_READY) reason=2(MISSING_COVERAGE) detail=build.runs_not_independent; want err=30 reason=2 detail=build.runs_not_independent"
+        },
+        {
+          "probe": "M6b-P05",
+          "case": "repro.dirty_run_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 detail=build.not_reproducible flags=0x3"
+        },
+        {
+          "probe": "M6b-P05",
+          "case": "publish.ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 flags=0x3 count=2 written=0 reused=2"
+        },
+        {
+          "probe": "M6b-P05",
+          "case": "publish.verify_after",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 sig_verified=0 artifacts=2"
+        },
+        {
+          "probe": "M6b-P05",
+          "case": "publish.idempotent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 written=0 reused=2"
+        },
+        {
+          "probe": "M6b-P05",
+          "case": "publish.negprovider",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "open err=0"
+        },
+        {
+          "probe": "M6b-P05",
+          "case": "publish.not_reproducible",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=release.artifacts; want rejection (build.not_reproducible/release.artifacts)"
+        },
+        {
+          "probe": "M6b-P05",
+          "case": "publish.failed_no_release_claimed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "verify must fail when manifest was never published (err=10 detail=artifact.missing)"
+        }
+      ]
+    },
+    {
+      "id": "M6b-P06",
+      "name": "恢复先决条件/历史/快照首差异/绑定/实例/缓存/tombstone",
+      "kind": "probe",
+      "backend": "real-abi",
+      "raw": "raw/M6b-P06.log",
+      "rc": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "elapsed": 25.365,
+      "expected": 45,
+      "checked": 45,
+      "passes": 45,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "verdict": "pass",
+      "reasons": [],
+      "binary_sha256": "13f7e2ae21ecef6e4ed8bd1405a1a056b57408b3ef631f50bcafa67f04d049af",
+      "cases": [
+        {
+          "probe": "M6b-P06",
+          "case": "snapshot.ready",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "exported gen=22 hash=7977966998510535380 len=16902"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "precond.open",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "recovery open"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "precond.control_not_newer",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=30(E_NOT_READY) reason=23(NOT_READY) detail=recovery.writers_not_isolated; want err=30 reason=23 detail=recovery.writers_not_isolated"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "precond.control_not_newer.state",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=3"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "precond.isolation_missing",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=30(E_NOT_READY) reason=23(NOT_READY) detail=recovery.writers_not_isolated; want err=30 reason=23 detail=recovery.writers_not_isolated"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "precond.no_side_effect",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "journal before=0 after=0"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "history.unknown_anchor",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=11(E_TYPE_MISMATCH) reason=5(VERSION_MISMATCH) detail=recovery.history; want err=11 reason=5 detail=recovery.history"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "history.unknown_anchor.state",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=3"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "history.previous_not_ancestor",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=11(E_TYPE_MISMATCH) reason=5(VERSION_MISMATCH) detail=recovery.history; want err=11 reason=5 detail=recovery.history"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "history.previous_not_ancestor.state",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=3"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "precond.structure_unchanged",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "head before/after"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "positive.open",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "recovery open err=?"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "positive.crash_rebuild.ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=NULL"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "positive.state_complete",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=1 pending=0 residual=0 skipped=0 flags=0x50"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "positive.bindings",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "auth=2 disp=2 mode=2 type=2 exp=1 user=0 grants=1 pins=1"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "positive.crash_cache_missing",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "cache_missing=1 cache_checked=0 material=1 mm=0 diff=0"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "positive.anchor_echo",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "gen=22/22 hash=7977966998510535380/7977966998510535380 commit=c1dac7375339f8562bb9dd73bccdb85d95216067/c1dac7375339f8562bb9dd73bccdb85d95216067 writer=16838633155387480810 seq=2"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "positive.no_pending",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "pending count=0 err=0"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "positive.ledger_scan",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=NULL n=2 flags=0x0"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "positive.reopen_no_pending",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "pending=0 err=0"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "normal.cache_missing_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=30(E_NOT_READY) reason=2(MISSING_COVERAGE) detail=recovery.cache_required; want err=30 reason=2 detail=recovery.cache_required"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "normal.cache_missing.not_complete",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=3 cache_missing=1 cache_checked=0"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "normal.cache_present.ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=1 checked=1 matched=1 missing=0 flags=0x51"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "cache_mismatch.rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 detail=recovery.material_mismatch state=4 kind=2 off=7 cm=1 mm=1"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "snapshot.anchor_missing_blocks",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=10 detail=store.snapshot_missing state=3"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "auth.missing_fail_closed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=30(E_NOT_READY) reason=9(AUTH_MISSING) detail=recovery.auth_binding; want err=30 reason=9 detail=recovery.auth_binding"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "auth.missing_fail_closed.report",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=3 auth_state=1"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "type.missing_blocks",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "got err=30(E_NOT_READY) reason=2(MISSING_COVERAGE) detail=recovery.type_binding; want err=30 reason=2 detail=recovery.type_binding"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "type.missing_blocks.report",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=3 type_state=1"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "type.foreign_blocks",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 detail=recovery.type_binding state=3 verified=0"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "disposal_mode.missing_ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=NULL state=1 disp=1 mode=1 grants=0 flags=0x5c"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "mode.expired_restricted_only",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=1 mode=3 grants=0 flags=0x58"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "instance.reg_encode",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "encode err=0 len=239 ()"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "instance.alive",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=NULL state=1 alive=1 rebuilt=0 unver=0"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "instance.alive_image_mismatch",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 detail=recovery.registration_mismatch state=3 blocked=1"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "instance.unverifiable",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 detail=recovery.pending state=3 unver=1 blocked=1"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "instance.registration_digest_mismatch",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 detail=recovery.registration_mismatch state=3 blocked=1"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "instance.lost.reg_encode",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 ()"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "instance.lost_rebuilt",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=NULL state=1 rebuilt=1 alive=0"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "instance.lost_no_artifacts",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 detail=recovery.artifact_unavailable state=3 blocked=1"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "instance.lost_artifact_mismatch",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 detail=recovery.artifact_mismatch state=3 blocked=1"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "retire.path",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "path=type/0000000000001001/0000000000000001"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "retire.publish",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "publish err=0 detail=NULL"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "retire.read_object",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "read err=0 len=219 magic=1"
+        },
+        {
+          "probe": "M6b-P06",
+          "case": "retire.base_retire_fail_closed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 detail=recovery.type_binding state=3"
+        }
+      ]
+    },
+    {
+      "id": "M6b-P07",
+      "name": "待定/2x2探测/回填/对账/责任移交/未持久不完成",
+      "kind": "probe",
+      "backend": "real-abi",
+      "raw": "raw/M6b-P07.log",
+      "rc": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "elapsed": 15.346,
+      "expected": 44,
+      "checked": 44,
+      "passes": 44,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "verdict": "pass",
+      "reasons": [],
+      "binary_sha256": "f074e401fa3016af0549c6a14ca38b4b4ee22db7f6455cab0107e6f8f68cadb0",
+      "cases": [
+        {
+          "probe": "M6b-P07",
+          "case": "quad.setup",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "setup err=0"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "quad.open",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "recovery open"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "quad.unresolved_not_complete",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 detail=recovery.pending state=2 pending=4 skipped=2 confirmed=0 flags=0x52"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "quad.list_pending",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 n=4 actions=4,6,4,6"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "probes.setup",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "setup err=0"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "probes.incomplete_not_complete",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 detail=recovery.pending state=2 confirmed=2 pending=4 skipped=0"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "probes.actions",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "n=6 actions=2,1,3,3,3,3 res1=1"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "probes.provider_called",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "provider calls=6 last_seq=15"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "backfill.setup",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "setup err=0"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "backfill.run_pending",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 state=2 pending=3"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "backfill.unknown_target_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 detail=recovery.backfill_unknown accepted=0"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "backfill.expected_version_mismatch",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 detail=recovery.backfill_unknown accepted=0"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "backfill.valid_batch",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 accepted=2 idem=0 conflict=0"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "backfill.idempotent_repeat",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 accepted=0 idem=2 conflict=0"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "backfill.conflict_isolated",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 detail=recovery.backfill_conflict accepted=1 conflicted=1 first_conflict=20"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "backfill.ledger_resolutions",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "n=3 res=1,2,1"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "backfill.resolved_complete",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=NULL state=1 pending=0 confirmed=3"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "backfill.reopen_state_persisted",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "reopen n=3 res1=2 action1=0"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "transfer.setup",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "setup err=0"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "transfer.run_pending",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "pending=2 skipped=2"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "transfer.wrong_gen",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 detail=recovery.handover transferred=0"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "transfer.unconfirmed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 detail=recovery.handover_unconfirmed transferred=0"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "transfer.unknown_op",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 detail=recovery.handover_unknown_op transferred=0"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "transfer.ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 transferred=2 remaining=0 handover=10834167022442801811 flags=0x3"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "transfer.items_updated",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "n=2 h0=10834167022442801811 h1=10834167022442801811 resp=new-party action=6"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "transfer.reopen_persisted",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "reopen n=2 h0=10834167022442801811 resp=new-party"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "transfer.empty_setup_run",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "setup run err=0 state=1"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "transfer.no_pending",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 detail=recovery.handover"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "reconcile.setup",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "setup err=0"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "reconcile.intent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 detail=recovery.reconcile state=2 findings=1 open=1"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "reconcile.intent.finding",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "n=1 case=1 disp=1 flags=0x1"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "reconcile.commit",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 detail=recovery.reconcile state=2 findings=1 open=1"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "reconcile.commit.finding",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "n=1 case=2 disp=2 flags=0x1"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "reconcile.ref_missing",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 detail=recovery.reconcile state=3 findings=1 open=1"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "reconcile.ref_missing.finding",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "n=1 case=3 disp=3 flags=0x5"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "reconcile.digest",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 detail=recovery.reconcile state=4 findings=1 open=1"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "reconcile.digest.finding",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "n=1 case=4 disp=4 flags=0x9"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "reconcile.combined",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 state=4 findings=4 open=4 counts=1,1,1,1"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "reconcile.list_order",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "fc=4 kinds=1,2,3,4"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "reconcile.resolved_complete",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=NULL state=1 findings=2 open=0"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "reconcile.resolved_flags",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "fc=2 flags=2,2"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "persist.setup",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "setup err=0"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "persist.ro_open",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "ro open err=0"
+        },
+        {
+          "probe": "M6b-P07",
+          "case": "persist.readonly_not_complete",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 detail=store.read_only state=3 seq=0"
+        }
+      ]
+    },
+    {
+      "id": "M6b-P08",
+      "name": "存储故障注入/只读/git前提移除/不谎报",
+      "kind": "probe",
+      "backend": "real-abi",
+      "raw": "raw/M6b-P08.log",
+      "rc": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "elapsed": 0.495,
+      "expected": 27,
+      "checked": 27,
+      "passes": 27,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "verdict": "pass",
+      "reasons": [],
+      "binary_sha256": "932bb7cbc7108e49f34d3df00a68754207ea27887050df34e7473c601b2ca08c",
+      "cases": [
+        {
+          "probe": "M6b-P08",
+          "case": "fault.fsync_file.open",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "open err=0"
+        },
+        {
+          "probe": "M6b-P08",
+          "case": "fault.fsync_file.publish",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 outcome=1 achieved=0 persisted=0 required=1"
+        },
+        {
+          "probe": "M6b-P08",
+          "case": "fault.fsync_file.detail",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "detail=store.sync_failed"
+        },
+        {
+          "probe": "M6b-P08",
+          "case": "fault.fsync_file.not_completed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "outcome=1"
+        },
+        {
+          "probe": "M6b-P08",
+          "case": "fault.fsync_file.reopen_consistent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "reopen read err=10 len=0 detail=store.object_missing"
+        },
+        {
+          "probe": "M6b-P08",
+          "case": "fault.rename.open",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "open err=0"
+        },
+        {
+          "probe": "M6b-P08",
+          "case": "fault.rename.publish",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 outcome=1 achieved=0 persisted=0 required=1"
+        },
+        {
+          "probe": "M6b-P08",
+          "case": "fault.rename.not_visible",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "read err=10 detail=store.object_missing"
+        },
+        {
+          "probe": "M6b-P08",
+          "case": "fault.write.publish",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 outcome=1 achieved=0 persisted=0 required=1"
+        },
+        {
+          "probe": "M6b-P08",
+          "case": "fault.write.not_visible",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "read err=10"
+        },
+        {
+          "probe": "M6b-P08",
+          "case": "fault.enospc.publish",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=51 outcome=1 achieved=0 persisted=0 required=1"
+        },
+        {
+          "probe": "M6b-P08",
+          "case": "fault.enospc.class",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=51 detail=store.no_space"
+        },
+        {
+          "probe": "M6b-P08",
+          "case": "fault.short_write.completed_content_full",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "short write handled by retry; full content served (err=0 len=5 persisted=1)"
+        },
+        {
+          "probe": "M6b-P08",
+          "case": "fault.log_fsync.not_completed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 outcome=2 persisted=0 detail=store.sync_unknown"
+        },
+        {
+          "probe": "M6b-P08",
+          "case": "fault.log_dir_fsync.not_completed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 outcome=2 persisted=0 detail=store.sync_unknown"
+        },
+        {
+          "probe": "M6b-P08",
+          "case": "fault.commit_fail.publish",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 outcome=1 achieved=0 persisted=0 required=3"
+        },
+        {
+          "probe": "M6b-P08",
+          "case": "fault.commit_fail.detail",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "detail=store.io"
+        },
+        {
+          "probe": "M6b-P08",
+          "case": "fault.commit_unknown.not_success",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 reason=22 detail=store.sync_unknown outcome=4 persisted=0"
+        },
+        {
+          "probe": "M6b-P08",
+          "case": "fault.binding_commit_unknown",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 outcome=4 persisted=0 detail=store.sync_unknown"
+        },
+        {
+          "probe": "M6b-P08",
+          "case": "fault.archive.not_completed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 outcome=1 persisted=0 detail=store.io"
+        },
+        {
+          "probe": "M6b-P08",
+          "case": "fault.archive.sources_retained",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "source records err=0 n=2"
+        },
+        {
+          "probe": "M6b-P08",
+          "case": "gitdep.create",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "create err=0"
+        },
+        {
+          "probe": "M6b-P08",
+          "case": "gitdep.commit1",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "commit err=0"
+        },
+        {
+          "probe": "M6b-P08",
+          "case": "gitdep.missing_git_explicit_failure",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 detail=git could not be executed"
+        },
+        {
+          "probe": "M6b-P08",
+          "case": "gitdep.ref_unchanged",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "head before=0f7074e3e455bde1ed7e72e9d61b435ffcd40c47 after=0f7074e3e455bde1ed7e72e9d61b435ffcd40c47"
+        },
+        {
+          "probe": "M6b-P08",
+          "case": "gitdep.restored_git_works",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M6b-P08",
+          "case": "gitdep.structure_publish_fails",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 outcome=1 persisted=0 detail=store.io"
+        }
+      ]
+    },
+    {
+      "id": "M6b-P09",
+      "name": "静态面/独立性/范围诚实/依赖登记",
+      "kind": "probe",
+      "backend": "real-abi",
+      "raw": "raw/M6b-P09.log",
+      "rc": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "elapsed": 1.805,
+      "expected": 13,
+      "checked": 13,
+      "passes": 13,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "verdict": "pass",
+      "reasons": [],
+      "binary_sha256": "8de7be2317c41da08f44a98e80b71ac0efdc965e91da1e46e774dfef73f77b0e",
+      "cases": [
+        {
+          "probe": "M6b-P09",
+          "case": "S1_plan_oracle_and_focus",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "missing=[] missing_focus=[]"
+        },
+        {
+          "probe": "M6b-P09",
+          "case": "S2_m6b_headers_self_contained",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "bad=[]"
+        },
+        {
+          "probe": "M6b-P09",
+          "case": "S3_probe_public_includes_only",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "probe_sources=18 bad=[]"
+        },
+        {
+          "probe": "M6b-P09",
+          "case": "S4_no_old_expected_or_internal_reads",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "code_files=27 bad=[]"
+        },
+        {
+          "probe": "M6b-P09",
+          "case": "S5_scope_honesty",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "why=[]"
+        },
+        {
+          "probe": "M6b-P09",
+          "case": "S6_probe_registry",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "ids=['M6b-P01', 'M6b-P02', 'M6b-P03', 'M6b-P04', 'M6b-P05', 'M6b-P06', 'M6b-P07', 'M6b-P08', 'M6b-P09', 'M6b-P10'] missing_src=[]"
+        },
+        {
+          "probe": "M6b-P09",
+          "case": "S7_contract_and_constants",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "missing=[] const_ok=True"
+        },
+        {
+          "probe": "M6b-P09",
+          "case": "S8_no_delete_api",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "delete_like_ops=[] cache_evict=True"
+        },
+        {
+          "probe": "M6b-P09",
+          "case": "S9_user_plugin_abi_isolation",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "plugin_includes=[]"
+        },
+        {
+          "probe": "M6b-P09",
+          "case": "S10_oracle_independence",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "bad=[]"
+        },
+        {
+          "probe": "M6b-P09",
+          "case": "S11_independent_model",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "model_ok=True"
+        },
+        {
+          "probe": "M6b-P09",
+          "case": "S12_dependency_registry_and_no_verify",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "reg_ok=True impl_hits=[] probe_hits=[]"
+        },
+        {
+          "probe": "M6b-P09",
+          "case": "S13_documented_entry_whitelist",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "bad=[]"
+        }
+      ]
+    },
+    {
+      "id": "M6b-P10",
+      "name": "运行器与诊断诚信自检",
+      "kind": "probe",
+      "backend": "real-abi",
+      "raw": "raw/M6b-P10.log",
+      "rc": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "elapsed": 0.479,
+      "expected": 9,
+      "checked": 9,
+      "passes": 9,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "verdict": "pass",
+      "reasons": [],
+      "binary_sha256": "504dd81cbe213d1d6b33e7af7610ef879e71014da1d55b743bd98f34ff2b6c1f",
+      "cases": [
+        {
+          "probe": "M6b-P10",
+          "case": "R1_zero_criteria_fails",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "empty: rc=1 verdict=fail; checked=0: rc=1 verdict=fail; normal: rc=0 verdict=pass"
+        },
+        {
+          "probe": "M6b-P10",
+          "case": "R2_timeout_signal_exec_classified",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "timeout: timed_out=True rc=None; signal: signal=9; exec: start_error=True rc=None"
+        },
+        {
+          "probe": "M6b-P10",
+          "case": "R3_negative_pass_conditions",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "good=pass bad={'timeout': 'fail', 'signal': 'fail', 'exec': 'fail', 'wrong_rc': 'fail', 'no_reason': 'fail', 'side_effect': 'fail'}"
+        },
+        {
+          "probe": "M6b-P10",
+          "case": "R4_count_formula_and_coverage",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mixed: rc=1 counts=2/1/1 formula=True; mismatch: rc=1 formula=False"
+        },
+        {
+          "probe": "M6b-P10",
+          "case": "R5_run_dir_append_only",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "recreate_refused=True old_intact=True new_dir_ok=True"
+        },
+        {
+          "probe": "M6b-P10",
+          "case": "R6_mutation_controls",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "buggy_timeout=pass buggy_reason=pass real_timeout=fail real_reason=fail (buggy must be rejected by R3)"
+        },
+        {
+          "probe": "M6b-P10",
+          "case": "R7_blocked_only_never_passed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "rc=2 verdict=blocked blocked=2"
+        },
+        {
+          "probe": "M6b-P10",
+          "case": "R8_runner_postcheck_honesty",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "pass=True timeout=fail signal=fail start=fail rc1pass=fail zero=fail formula=fail"
+        },
+        {
+          "probe": "M6b-P10",
+          "case": "R9_scope_and_planning_honesty",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "not_executed=True uncovered_keys_ok=True"
+        }
+      ]
+    }
+  ],
+  "exit_criteria": {
+    "EU1 三平面/耐久AT0-AT4/显式降级/写结果不变量": "通过",
+    "EU2 对象/分段日志撕裂尾与中段损坏/缓存/归档": "通过",
+    "EU3 类型快照/缓存/关键绑定持久化": "通过",
+    "EU4 真实git写入/CAS/tag/回滚/段归档/Continues-From/段链": "通过",
+    "EU5 ProgramImage/制品/LVMPS-RM/可复现/签名引用不验签/发布": "通过",
+    "EU6 恢复先决/历史/快照首差异/绑定/实例/缓存/tombstone": "通过",
+    "EU7 待定/2x2探测/回填/对账/责任移交/未持久不完成": "通过",
+    "EU8 存储故障注入/只读/git前提移除/依赖登记": "通过",
+    "EU9 静态面/独立性/无假通过/运行器自检": "通过"
+  },
+  "mps_slice": {
+    "MPS-12 控制进程与实例可分离（恢复分类/不重授/登记核验）": "通过",
+    "MPS-14 恢复依据独立于缓存（快照+登记权威/首差异/不复活授权）": "通过",
+    "MPS-15 未确认外发不得盲目重放（待定/2x2/回填/移交）": "通过",
+    "MPS-18 外部依赖必须有出处（git/fsync/WSL/U2-U4登记）": "通过",
+    "MPS-32 git程序版本与发布/开发规则（历史/段锚/可复现/不验签）": "通过",
+    "MPS-54 关键绑定持久化与存储降级（显式默认/同绑定/显式降级）": "通过"
+  },
+  "legacy_309_counted": false,
+  "legacy_309_note": "Old v1.2 slice (27 unit + 234 negative + 48 adversarial) is excluded from v1.11/M6b evidence and counts.",
+  "uncovered": [
+    "M6b 切片只补充 MPS-12/14/15/18/32/54 的 M6b 证据；不关闭任何 MPS 整项或 G 门，不宣称生产可用。",
+    "真实多进程/控制进程 SIGKILL/唯一控制代/存活实例上下文与见证（M6c/M8）不在 M6b；M6b 恢复通过公开 ABI 与真实 store/type_system/artifact 验证决策、分类与报告，不替代元进程重建联调。",
+    "真实 outbox/外发适配/外部收据/五故障切面与实际外部效果（M6a）不在 M6b；M6b 验证待定账本/2x2 矩阵/只读探测/回填/对账/责任移交的恢复侧契约，不验证发送与外部效果计数。",
+    "真实 GitHub Releases/独立制品区承载与发布流程（U2）、签名形式/密钥/信任锚与真实验签（U4）不在本地验证范围：M6b 只验证签名引用形状/摘要一致与“底层不验签、存在签名不等于信任”。",
+    "断电/介质耐久（U3）不在 WSL 验证范围：实现声明 POWERLOSS_UNVERIFIED；M6b 覆盖进程内写/同步/提交失败注入、外部撕裂尾/中段损坏与重开，不外推到任意 Linux 断电保证。",
+    "M6b 不重新证明 M2 类型语义/CIC 判定与 M4 授权相对权威规则；M6b 验证快照容器字节、恢复导入/重导出比对、绑定 envelope/锚点/代际/状态与恢复同绑定，其余以 M2/M4 证据为准。",
+    "D-2/D-3/D-4 内部 codec（缓存材料表示、实例登记、待定账本、retirement record）由实现版本化并登记；探针通过 documented 构造 helper 生成合法输入并独立校验公开规范（LVMPS-RM/LVMPS-BR/绑定/LVMPS-TS），内部 codec 字节布局不作独立 oracle；日志 checksum 规范字节未在公共头固定，仅验证非零/稳定/损坏检测。",
+    "D-4 retirement 正例“用户类型 retirement 后不复活”需要可退休非 base 类型；CIC 用户类型注册依赖内部前端，探针未构造；M6b 覆盖 retirement 记录发布/读取、base 类型 retire fail-closed 与冲突不 COMPLETE，其余以 M3/M2 与实现报告为限。",
+    "并发/压力/TSan/热路径性能（M8）不在 M6b；探针为单进程确定性黑盒与故障/损坏注入。",
+    "旧 309 项、旧 expected.json、实现方测试预期表与实现内部测试不计入 M6b 证据与计数。"
+  ],
+  "started_utc": "2026-12-18T21:59:57Z",
+  "finished_utc": "2026-12-18T22:02:08Z"
+}

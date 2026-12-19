@@ -1,0 +1,3190 @@
+{
+  "run_id": "m9-final4-real-abi-01",
+  "backend": "real-abi",
+  "target": {
+    "commit": "e1f1a39dc7b5057e27a200eda804ed88c39ea408",
+    "dirty": true,
+    "tree_hash": "1ac09a9f2c867f6a",
+    "lib_sha256": "280ec15c190dbce93801cbc6a3dfa391b5a8c36c434ab20afd53e806632a2b1f",
+    "c_fixture_sha256": "3772788b4c9ef377bc7f46d38341eead8824f778b7ead1c67656117b5e8237d3",
+    "build_dir": "/var/tmp/lv-mps-m9-m7/lib",
+    "build_skipped": false
+  },
+  "environment": {
+    "host": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "python": "3.10.12",
+    "gcc": "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0",
+    "make": "GNU Make 4.3",
+    "git": "git version 2.34.1"
+  },
+  "probes": [
+    {
+      "id": "M7-P01",
+      "name": "own CPython lifecycle: single owner, multi-session, owner-thread finalize, re-init, static entry",
+      "verdict": "pass",
+      "backend": "real-abi",
+      "expected": 32,
+      "checked": 32,
+      "passes": 32,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 881,
+      "raw": "raw/M7-P01.log",
+      "cases": [
+        {
+          "probe": "M7-P01",
+          "case": "pre: process CPython not initialized",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "Py_IsInitialized=0"
+        },
+        {
+          "probe": "M7-P01",
+          "case": "pre: bridge reports not owned and zero sessions",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "owned=0 sessions=0"
+        },
+        {
+          "probe": "M7-P01",
+          "case": "open s1",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P01",
+          "case": "open s2",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P01",
+          "case": "new session state NEW and interpreter not yet held",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=0 owned=0 sessions=0"
+        },
+        {
+          "probe": "M7-P01",
+          "case": "s1 init owns interpreter",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK owned=1 sessions=1 PyInit=1"
+        },
+        {
+          "probe": "M7-P01",
+          "case": "s1 stats ACTIVE/owned/sessions=1",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=1 owned=1 isess=1 lang=2"
+        },
+        {
+          "probe": "M7-P01",
+          "case": "s1 invoke",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK got=41"
+        },
+        {
+          "probe": "M7-P01",
+          "case": "s1 invoke actually entered Python",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "trace=1"
+        },
+        {
+          "probe": "M7-P01",
+          "case": "s2 init shares interpreter (sessions=2, not re-owned)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK owned=1 sessions=2"
+        },
+        {
+          "probe": "M7-P01",
+          "case": "s2 invoke on shared interpreter",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK got=42"
+        },
+        {
+          "probe": "M7-P01",
+          "case": "non-last session fini from other thread detaches without finalize",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "other_err=LV_OK sessions=1 owned=1 PyInit=1"
+        },
+        {
+          "probe": "M7-P01",
+          "case": "s1 FINISHED after detach; s1 invoke E_NOT_READY; s2 still works",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=3 got=42"
+        },
+        {
+          "probe": "M7-P01",
+          "case": "close detached s1 OK",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P01",
+          "case": "last session fini from non-owner thread -> E_OWNER_MISMATCH",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "other_err=E_OWNER_MISMATCH (12)"
+        },
+        {
+          "probe": "M7-P01",
+          "case": "non-owner fini leaves s2 ACTIVE, sessions=1, interpreter owned",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=1 sessions=1 owned=1 PyInit=1"
+        },
+        {
+          "probe": "M7-P01",
+          "case": "s2 still usable after refused non-owner fini",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK got=44"
+        },
+        {
+          "probe": "M7-P01",
+          "case": "close ACTIVE session -> E_NOT_READY",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_NOT_READY"
+        },
+        {
+          "probe": "M7-P01",
+          "case": "owner fini last session finalizes CPython",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK sessions=0 owned=0 PyInit=0"
+        },
+        {
+          "probe": "M7-P01",
+          "case": "FINISHED session refuses invoke E_NOT_READY",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_NOT_READY"
+        },
+        {
+          "probe": "M7-P01",
+          "case": "repeat fini on FINISHED is idempotent OK",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P01",
+          "case": "close FINISHED s2 OK",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P01",
+          "case": "open+init s3 after full finalize (interpreter rebuilt)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK owned=1 sessions=1 PyInit=1"
+        },
+        {
+          "probe": "M7-P01",
+          "case": "invoke on rebuilt interpreter",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK got=46"
+        },
+        {
+          "probe": "M7-P01",
+          "case": "fini rebuilt interpreter",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK sessions=0 PyInit=0"
+        },
+        {
+          "probe": "M7-P01",
+          "case": "close s3 OK",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P01",
+          "case": "FINISHED session re-init rebuilds and serves (47), then finalizes",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "reinit=LV_OK invoke=LV_OK got=47 fini=LV_OK"
+        },
+        {
+          "probe": "M7-P01",
+          "case": "close s4 OK",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P01",
+          "case": "static default bridge: PYTHON/SLOW identity",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "lang=2 path=2 id=bridge.python"
+        },
+        {
+          "probe": "M7-P01",
+          "case": "static default init owns interpreter",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK owned=1 sessions=1"
+        },
+        {
+          "probe": "M7-P01",
+          "case": "static default invoke",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK got=48"
+        },
+        {
+          "probe": "M7-P01",
+          "case": "static default fini releases interpreter",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK sessions=0 owned=0 PyInit=0"
+        }
+      ],
+      "binary_sha256": "ec9e4e72fae370782715a2e8be870fbc9b8c700fa2a0e16449025e47c102c676"
+    },
+    {
+      "id": "M7-P02",
+      "name": "borrowed host interpreter: never finalized, host lv_mps conflict fails closed, retry borrow",
+      "verdict": "pass",
+      "backend": "real-abi",
+      "expected": 17,
+      "checked": 17,
+      "passes": 17,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 193,
+      "raw": "raw/M7-P02.log",
+      "cases": [
+        {
+          "probe": "M7-P02",
+          "case": "host initialized CPython",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "Py_IsInitialized=1"
+        },
+        {
+          "probe": "M7-P02",
+          "case": "bridge owns nothing before attach",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "owned=0 sessions=0"
+        },
+        {
+          "probe": "M7-P02",
+          "case": "host installs its own lv_mps module",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "rc=0"
+        },
+        {
+          "probe": "M7-P02",
+          "case": "open session in borrowed mode",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P02",
+          "case": "init fails closed when host already has lv_mps",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_NOT_READY (30)"
+        },
+        {
+          "probe": "M7-P02",
+          "case": "failed borrow leaves bridge unowned and host interpreter alive",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "owned=0 sessions=0 PyInit=1"
+        },
+        {
+          "probe": "M7-P02",
+          "case": "host lv_mps module preserved (not overwritten)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "rc=0"
+        },
+        {
+          "probe": "M7-P02",
+          "case": "remove host dummy lv_mps",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "rc=0"
+        },
+        {
+          "probe": "M7-P02",
+          "case": "retry init borrows host interpreter (not owned)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK owned=0 sessions=1 PyInit=1"
+        },
+        {
+          "probe": "M7-P02",
+          "case": "borrowed stats: ACTIVE, interpreter_owned=0, sessions=1",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=1 owned=0 isess=1"
+        },
+        {
+          "probe": "M7-P02",
+          "case": "borrowed invoke works and Python ran with GIL held",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK got=77 outlen=9"
+        },
+        {
+          "probe": "M7-P02",
+          "case": "borrowed invoke entered fixture",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "trace=1"
+        },
+        {
+          "probe": "M7-P02",
+          "case": "borrowed fini leaves host interpreter alive and unowned",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK PyInit=1 sessions=0 owned=0"
+        },
+        {
+          "probe": "M7-P02",
+          "case": "host still executes Python after bridge fini",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "rc=0"
+        },
+        {
+          "probe": "M7-P02",
+          "case": "finished borrowed session refuses invoke",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_NOT_READY"
+        },
+        {
+          "probe": "M7-P02",
+          "case": "close borrowed session OK",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P02",
+          "case": "host finalizes its own interpreter",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "rc=0 PyInit=0"
+        }
+      ],
+      "binary_sha256": "09a0c6fb7cef69bb13b258d6a0c7f98d5233f28efeb9fcafb357d45c750f146b"
+    },
+    {
+      "id": "M7-P03",
+      "name": "GIL/refcounts/exceptions(ValueError,KeyboardInterrupt,SystemExit)/missing entry/timeout/cleanup",
+      "verdict": "pass",
+      "backend": "real-abi",
+      "expected": 30,
+      "checked": 30,
+      "passes": 30,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 688,
+      "raw": "raw/M7-P03.log",
+      "cases": [
+        {
+          "probe": "M7-P03",
+          "case": "session init",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P03",
+          "case": "caller holds no GIL before invoke",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "PyGILState_Check=0"
+        },
+        {
+          "probe": "M7-P03",
+          "case": "echo_gil OK (Python saw GIL held)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK got=5"
+        },
+        {
+          "probe": "M7-P03",
+          "case": "caller holds no GIL after invoke",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "PyGILState_Check=0"
+        },
+        {
+          "probe": "M7-P03",
+          "case": "sleeping Python call started",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "sleep_enter=1"
+        },
+        {
+          "probe": "M7-P03",
+          "case": "second thread enters Python during time.sleep (GIL released)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK echo_dt_ms=0 (sleep=250ms)"
+        },
+        {
+          "probe": "M7-P03",
+          "case": "sleeping worker call completed OK",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK got=1"
+        },
+        {
+          "probe": "M7-P03",
+          "case": "sleep completed after",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "sleep_exit=1"
+        },
+        {
+          "probe": "M7-P03",
+          "case": "ref/gc baseline readable",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "refs=2 gc=5963"
+        },
+        {
+          "probe": "M7-P03",
+          "case": "60 mixed-value echo calls roundtrip",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "len<=2048"
+        },
+        {
+          "probe": "M7-P03",
+          "case": "20 leak_noise calls OK",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P03",
+          "case": "20 Python exceptions stay E_UNJUDGED and zero-output",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_UNJUDGED"
+        },
+        {
+          "probe": "M7-P03",
+          "case": "8 KeyboardInterrupt calls stay E_UNJUDGED/zero-output",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_UNJUDGED"
+        },
+        {
+          "probe": "M7-P03",
+          "case": "sentinel refcount stable across calls/exceptions",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "before=2 after=2"
+        },
+        {
+          "probe": "M7-P03",
+          "case": "GC object growth bounded (<= baseline+64)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "before=5963 after=5960 delta=-3"
+        },
+        {
+          "probe": "M7-P03",
+          "case": "raise_value",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_UNJUDGED reason=3 flags=0x2 dflags=0x2 len=0 detail=ValueError: m7v-boom"
+        },
+        {
+          "probe": "M7-P03",
+          "case": "raise_keyboard",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_UNJUDGED reason=3 flags=0x2 dflags=0x2 len=0 detail=KeyboardInterrupt: m7v-kb"
+        },
+        {
+          "probe": "M7-P03",
+          "case": "raise_system",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_UNJUDGED reason=3 flags=0x2 dflags=0x2 len=0 detail=SystemExit: 3"
+        },
+        {
+          "probe": "M7-P03",
+          "case": "missing attribute -> E_NOT_READY/NOT_READY, not EFFECT_UNKNOWN",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_NOT_READY reason=23 flags=0x0 len=0"
+        },
+        {
+          "probe": "M7-P03",
+          "case": "missing module -> E_NOT_READY/NOT_READY, not EFFECT_UNKNOWN",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_NOT_READY reason=23 flags=0x0"
+        },
+        {
+          "probe": "M7-P03",
+          "case": "non-callable entry -> E_TYPE_MISMATCH",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_TYPE_MISMATCH reason=26 len=0"
+        },
+        {
+          "probe": "M7-P03",
+          "case": "entry without call: prefix -> E_TYPE_MISMATCH",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_TYPE_MISMATCH"
+        },
+        {
+          "probe": "M7-P03",
+          "case": "missing/malformed entries never entered Python (trace=0)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "trace_len=0"
+        },
+        {
+          "probe": "M7-P03",
+          "case": "non-bridge Python result -> E_TYPE_MISMATCH + EFFECT_UNKNOWN, zero output",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_TYPE_MISMATCH flags=0x2 len=0 detail=unsupported Python value type"
+        },
+        {
+          "probe": "M7-P03",
+          "case": "timeout -> E_UNJUDGED/BUDGET_EXHAUSTED/TIME_NS/EFFECT_UNKNOWN",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_UNJUDGED reason=4 budget_kind=4 flags=0x2"
+        },
+        {
+          "probe": "M7-P03",
+          "case": "timeout call did enter Python (sleep_enter traced)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "sleep_enter=1"
+        },
+        {
+          "probe": "M7-P03",
+          "case": "invoke works after timeout (trace hook restored)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK got=6"
+        },
+        {
+          "probe": "M7-P03",
+          "case": "cleanup: inflight/outstanding/active_plugins zero",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "inflight=0 outstanding=0 active_plugins=0"
+        },
+        {
+          "probe": "M7-P03",
+          "case": "stats: exceptions/timeouts/budget/failures recorded",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "exceptions=31 timeouts=1 budget=1 failures=37"
+        },
+        {
+          "probe": "M7-P03",
+          "case": "session fini OK",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        }
+      ],
+      "binary_sha256": "b3f170d9ffb0c6b7f07cc58fb3386d0831fafc7a8df24df6f5a4bbab4e1415e2"
+    },
+    {
+      "id": "M7-P04",
+      "name": "bridge value codec, malformed/limits, complete 48B handle identity, duplicate/stash/unheld outputs, Handle readonly",
+      "verdict": "pass",
+      "backend": "real-abi",
+      "expected": 66,
+      "checked": 66,
+      "passes": 66,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 172,
+      "raw": "raw/M7-P04.log",
+      "cases": [
+        {
+          "probe": "M7-P04",
+          "case": "C identity bridge: C/FAST identity",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "lang=1 path=1"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "C identity bridge init",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "C identity echo INT without CPython",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK len=9 PyInit=0"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "python session init",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "value NONE echo (py+C, independent wire)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "py err=LV_OK len=1 c err=LV_OK len=1"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "value BYTES empty",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "py err=LV_OK len=5 c err=LV_OK len=5"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "value BYTES binary with NUL/FF",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "py err=LV_OK len=11 c err=LV_OK len=11"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "value INT bound 0",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "py err=LV_OK len=9 c err=LV_OK len=9"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "value INT bound 1",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "py err=LV_OK len=9 c err=LV_OK len=9"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "value INT bound 2",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "py err=LV_OK len=9 c err=LV_OK len=9"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "value INT bound 3",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "py err=LV_OK len=9 c err=LV_OK len=9"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "value INT bound 4",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "py err=LV_OK len=9 c err=LV_OK len=9"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "value BOOL false",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "py err=LV_OK len=2 c err=LV_OK len=2"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "value BOOL true",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "py err=LV_OK len=2 c err=LV_OK len=2"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "value STRING empty",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "py err=LV_OK len=5 c err=LV_OK len=5"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "value STRING multi-byte UTF-8",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "py err=LV_OK len=20 c err=LV_OK len=20"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "oracle: BYTES and STRING encodings differ",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "string_len=20 bytes_len=20"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "value STRING ascii",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "py err=LV_OK len=20 c err=LV_OK len=20"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "value LIST empty",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "py err=LV_OK len=5 c err=LV_OK len=5"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "value LIST nested mixed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "py err=LV_OK len=50 c err=LV_OK len=50"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "value MAP empty",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "py err=LV_OK len=5 c err=LV_OK len=5"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "value MAP canonical ascending keys",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "py err=LV_OK len=36 c err=LV_OK len=36"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "reject trailing byte after value",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "want E_TYPE_MISMATCH: py err=E_TYPE_MISMATCH len=0 trace=0 | c err=E_TYPE_MISMATCH len=0"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "reject truncated INT",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "want E_TYPE_MISMATCH: py err=E_TYPE_MISMATCH len=0 trace=0 | c err=E_TYPE_MISMATCH len=0"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "reject unknown value kind 8",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "want E_TYPE_MISMATCH: py err=E_TYPE_MISMATCH len=0 trace=0 | c err=E_TYPE_MISMATCH len=0"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "reject BOOL byte 2",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "want E_TYPE_MISMATCH: py err=E_TYPE_MISMATCH len=0 trace=0 | c err=E_TYPE_MISMATCH len=0"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "reject invalid UTF-8 STRING",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "want E_TYPE_MISMATCH: py err=E_TYPE_MISMATCH len=0 trace=0 | c err=E_TYPE_MISMATCH len=0"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "reject non-canonical MAP order",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "want E_TYPE_MISMATCH: py err=E_TYPE_MISMATCH len=0 trace=0 | c err=E_TYPE_MISMATCH len=0"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "reject duplicate MAP key",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "want E_TYPE_MISMATCH: py err=E_TYPE_MISMATCH len=0 trace=0 | c err=E_TYPE_MISMATCH len=0"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "reject non-STRING MAP key",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "want E_TYPE_MISMATCH: py err=E_TYPE_MISMATCH len=0 trace=0 | c err=E_TYPE_MISMATCH len=0"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "reject LIST count 4097 over limit",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "want E_ARENA_FULL: py err=E_ARENA_FULL len=0 trace=0 | c err=E_ARENA_FULL len=0"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "reject MAP count 1025 over limit",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "want E_ARENA_FULL: py err=E_ARENA_FULL len=0 trace=0 | c err=E_ARENA_FULL len=0"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "reject BYTES length > 4MiB",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "want E_ARENA_FULL: py err=E_ARENA_FULL len=0 trace=0 | c err=E_ARENA_FULL len=0"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "reject malformed handle domain=0",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "want E_STALE_HANDLE: py err=E_STALE_HANDLE len=0 trace=0 | c err=E_STALE_HANDLE len=0"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "reject malformed handle boot=0",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "want E_STALE_HANDLE: py err=E_STALE_HANDLE len=0 trace=0 | c err=E_STALE_HANDLE len=0"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "reject malformed handle resource=0",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "want E_STALE_HANDLE: py err=E_STALE_HANDLE len=0 trace=0 | c err=E_STALE_HANDLE len=0"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "reject malformed handle generation=0",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "want E_STALE_HANDLE: py err=E_STALE_HANDLE len=0 trace=0 | c err=E_STALE_HANDLE len=0"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "reject malformed handle type=0",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "want E_STALE_HANDLE: py err=E_STALE_HANDLE len=0 trace=0 | c err=E_STALE_HANDLE len=0"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "reject malformed handle mode=2",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "want E_STALE_HANDLE: py err=E_STALE_HANDLE len=0 trace=0 | c err=E_STALE_HANDLE len=0"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "reject malformed handle flags=reserved",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "want E_STALE_HANDLE: py err=E_STALE_HANDLE len=0 trace=0 | c err=E_STALE_HANDLE len=0"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "reject malformed handle flags=0x80000000",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "want E_STALE_HANDLE: py err=E_STALE_HANDLE len=0 trace=0 | c err=E_STALE_HANDLE len=0"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "reject LIST with 257 handles (max 256)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "want E_ARENA_FULL: py err=E_ARENA_FULL len=0 trace=0 | c err=E_ARENA_FULL len=0"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "oracle: 8 single-field variations give distinct 48B identities",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "wire[0]=01001111"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "handle identity echo variant 0",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "py err=LV_OK len=49 c err=LV_OK len=49"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "handle identity echo variant 1",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "py err=LV_OK len=49 c err=LV_OK len=49"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "handle identity echo variant 2",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "py err=LV_OK len=49 c err=LV_OK len=49"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "handle identity echo variant 3",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "py err=LV_OK len=49 c err=LV_OK len=49"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "handle identity echo variant 4",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "py err=LV_OK len=49 c err=LV_OK len=49"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "handle identity echo variant 5",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "py err=LV_OK len=49 c err=LV_OK len=49"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "handle identity echo variant 6",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "py err=LV_OK len=49 c err=LV_OK len=49"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "handle identity echo variant 7",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "py err=LV_OK len=49 c err=LV_OK len=49"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "handle identity echo variant 8",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "py err=LV_OK len=49 c err=LV_OK len=49"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "lv_mps.Handle: non-constructible, readonly, eq, no dict",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK bits=79 (want ctor|type|setattr|eq|nodict=79)"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "Handle equality/hash by full identity (type differs)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK bits=127 (want 127)"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "handle swap: [H0,H6] -> [H6,H0] allowed (full identity)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK len=103 want=103"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "handle duplicate output (1 held -> 2 emitted) rejected E_STALE_HANDLE",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_STALE_HANDLE len=0 flags=0x2 trace=1"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "handle duplicate inside LIST (1 held -> 2 emitted) rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_STALE_HANDLE len=0"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "handle duplicate output allowed when held twice",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK len=103"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "handle unused inbound occurrence released (out=H0)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK len=49 want=49"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "stash handle in call 1",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK len=49"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "stashed handle from earlier call rejected in later call (E_STALE_HANDLE+EFFECT_UNKNOWN, zero output)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_STALE_HANDLE len=0 flags=0x2 trace=1"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "stash replay allowed when H0 is held again",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK len=49"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "handle account clean: outstanding=0, inflight=0",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "outstanding=0 inflight=0 stale=3"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "handle_stale statistics recorded",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "handle_stale=3"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "C identity fini after echoes",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P04",
+          "case": "python session fini",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        }
+      ],
+      "binary_sha256": "234e4e248be1474a629ef3022f42ca9bf085b9c671b01488b194b6ac93ca0940"
+    },
+    {
+      "id": "M7-P05",
+      "name": "writeback short: required/zero-write/EFFECT_UNKNOWN/effect retained; mode violation before Python",
+      "verdict": "pass",
+      "backend": "real-abi",
+      "expected": 23,
+      "checked": 23,
+      "passes": 23,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 176,
+      "raw": "raw/M7-P05.log",
+      "cases": [
+        {
+          "probe": "M7-P05",
+          "case": "session init",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P05",
+          "case": "load business plugin",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK "
+        },
+        {
+          "probe": "M7-P05",
+          "case": "short writeback: E_ARENA_FULL, required=9, zero bytes written",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_ARENA_FULL status=E_ARENA_FULL required=9 canary=1"
+        },
+        {
+          "probe": "M7-P05",
+          "case": "short writeback: outcome NOT_PERFORMED + EFFECT_UNKNOWN in flags/diag",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "outcome=1 flags=0x2 dflags=0x2 reason=27"
+        },
+        {
+          "probe": "M7-P05",
+          "case": "short writeback: Python call ran (trace biz_call=1)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "biz_call=1"
+        },
+        {
+          "probe": "M7-P05",
+          "case": "short writeback did not roll back the already-performed effect (counter=5)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK got=5 outcome=2 req=9"
+        },
+        {
+          "probe": "M7-P05",
+          "case": "zero-cap writeback: E_ARENA_FULL required=9, NOT_PERFORMED+EFFECT_UNKNOWN",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_ARENA_FULL required=9 outcome=1 flags=0x2"
+        },
+        {
+          "probe": "M7-P05",
+          "case": "exact-fit writeback succeeds (counter=7)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK got=7 req=9 outcome=2"
+        },
+        {
+          "probe": "M7-P05",
+          "case": "larger-than-required buffer succeeds (len=9, counter=9)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK req=9 got=9"
+        },
+        {
+          "probe": "M7-P05",
+          "case": "raw python invoke short buffer: E_ARENA_FULL required=9, zero write, EFFECT_UNKNOWN",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_ARENA_FULL required=9 flags=0x2"
+        },
+        {
+          "probe": "M7-P05",
+          "case": "C identity short buffer: E_ARENA_FULL required=9, zero write, no EFFECT_UNKNOWN",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_ARENA_FULL required=9 flags=0x0"
+        },
+        {
+          "probe": "M7-P05",
+          "case": "C identity exact buffer succeeds",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK len=9"
+        },
+        {
+          "probe": "M7-P05",
+          "case": "target RESTRICTED with call UNRESTRICTED -> E_OUT_OF_SCOPE/MODE_VIOLATION, no Python",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_OUT_OF_SCOPE reason=16 outcome=1 req=0 trace=0"
+        },
+        {
+          "probe": "M7-P05",
+          "case": "target UNRESTRICTED with call RESTRICTED -> E_OUT_OF_SCOPE/MODE_VIOLATION, no Python",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_OUT_OF_SCOPE reason=16 req=0 trace=0"
+        },
+        {
+          "probe": "M7-P05",
+          "case": "mode-rejected calls left business state unchanged (counter=9)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK got=9"
+        },
+        {
+          "probe": "M7-P05",
+          "case": "control: matching target mode invokes Python and succeeds (counter=10)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK got=10 trace=1"
+        },
+        {
+          "probe": "M7-P05",
+          "case": "C identity: target/call mode mismatch -> E_OUT_OF_SCOPE/MODE_VIOLATION, zero output",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_OUT_OF_SCOPE reason=16 len=0"
+        },
+        {
+          "probe": "M7-P05",
+          "case": "C identity: matching mode with valid target succeeds",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK len=9"
+        },
+        {
+          "probe": "M7-P05",
+          "case": "mode does not bypass arg validation (malformed args -> E_TYPE_MISMATCH, no Python)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_TYPE_MISMATCH trace=0"
+        },
+        {
+          "probe": "M7-P05",
+          "case": "writeback_short stat counted across plugin-adapter and raw paths; handle/inflight clean",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "short=3 outstanding=0 inflight=0"
+        },
+        {
+          "probe": "M7-P05",
+          "case": "unload business plugin",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P05",
+          "case": "C identity fini",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P05",
+          "case": "session fini",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        }
+      ],
+      "binary_sha256": "77025d530d8ed0166978a8c25153fddd8ecc24e3778467f42a6311924a4fe70f"
+    },
+    {
+      "id": "M7-P06",
+      "name": "C<->Python calls and bridge handover: commit/abort/import/export/prepare/abort-fail/retire-fail; zero unrecorded effect",
+      "verdict": "pass",
+      "backend": "real-abi",
+      "expected": 42,
+      "checked": 42,
+      "passes": 42,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 197,
+      "raw": "raw/M7-P06.log",
+      "cases": [
+        {
+          "probe": "M7-P06",
+          "case": "load C fixture .so (public user plugin ABI)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "dl=0x60b09f953700 entry=0x70831cf3c560"
+        },
+        {
+          "probe": "M7-P06",
+          "case": "python session init",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P06",
+          "case": "C fixture plugin init",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P06",
+          "case": "C-only baseline: +5,+7 -> 5,12",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "e1=LV_OK c1=5 e2=LV_OK c2=12"
+        },
+        {
+          "probe": "M7-P06",
+          "case": "python fixture plugin load",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P06",
+          "case": "Python-only baseline: +5,+7 -> 5,12 and 8-byte LE state=12",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "e1=LV_OK p1=5 e2=LV_OK p2=12 state=12 err=LV_OK"
+        },
+        {
+          "probe": "M7-P06",
+          "case": "C and Python baselines output identical INT values",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "c=5,12 py=5,12"
+        },
+        {
+          "probe": "M7-P06",
+          "case": "C plugin short writeback: E_ARENA_FULL required=9 zero-write NOT_PERFORMED; effect retained (counter=13)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "e1=E_ARENA_FULL(51) need=9 short=1 canary=1 e2=LV_OK after=13"
+        },
+        {
+          "probe": "M7-P06",
+          "case": "B: load fresh Python candidate",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P06",
+          "case": "B: python endpoint ops",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P06",
+          "case": "B: C->Python handover commits at RETIRE_OLD(8)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK status=LV_OK stage=8 committed=1 rollback=0 pending=0 detail="
+        },
+        {
+          "probe": "M7-P06",
+          "case": "B: C old endpoint retired, Python new committed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "retired=1 drain=1 commit=0 fence=1"
+        },
+        {
+          "probe": "M7-P06",
+          "case": "B: state moved as bytes (Python counter=12)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "counter=0"
+        },
+        {
+          "probe": "M7-P06",
+          "case": "B: Python continues business (+3 -> 15)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK v=15"
+        },
+        {
+          "probe": "M7-P06",
+          "case": "B: trace order prepare->import->commit(retire C side)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "prepare=1 import=1 commit=1"
+        },
+        {
+          "probe": "M7-P06",
+          "case": "C: Python->C handover commits at RETIRE_OLD(8)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK stage=8 committed=1 pending=0 detail="
+        },
+        {
+          "probe": "M7-P06",
+          "case": "C: C new endpoint has counter 15 and was committed (not retired); old Python retired",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "counter=15 committed=1 retired=0 py_retire=1"
+        },
+        {
+          "probe": "M7-P06",
+          "case": "C: trace order prepare->drain->export->retire (old Python)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "prepare=1 drain=1 export=1 retire=1"
+        },
+        {
+          "probe": "M7-P06",
+          "case": "C: C continues business (+3 -> 18)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK v=18"
+        },
+        {
+          "probe": "M7-P06",
+          "case": "C: retired Python old state untouched at 15 (no rollback/replay)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "old_py_counter=15"
+        },
+        {
+          "probe": "M7-P06",
+          "case": "D: candidate import failure -> E_UNJUDGED, stage=EXPORT_STATE completed(4), rollback_ok=1, not committed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_UNJUDGED stage=4 committed=0 rollback=1 pending=0 detail=handover failed at import_state(new): E_UNJUDGED"
+        },
+        {
+          "probe": "M7-P06",
+          "case": "D: candidate aborted, old C aborted (drain cleared), no commit/retire",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "abort=1 commit=0 retire=0 draining=0"
+        },
+        {
+          "probe": "M7-P06",
+          "case": "D: candidate Python not committed (counter=0)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "candidate_counter=99"
+        },
+        {
+          "probe": "M7-P06",
+          "case": "D: old C state unchanged (12) and still callable (+1 -> 13)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=12 v=0"
+        },
+        {
+          "probe": "M7-P06",
+          "case": "D: trace shows prepare/import/abort (no commit)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "import=1 abort=1 commit=0"
+        },
+        {
+          "probe": "M7-P06",
+          "case": "E: old export exception -> E_UNJUDGED, stage=DRAIN_OLD completed(3), rollback_ok=1, not committed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_UNJUDGED stage=3 committed=0 rollback=1 detail=handover failed at export_state(old): E_UNJUDGED"
+        },
+        {
+          "probe": "M7-P06",
+          "case": "E: candidate C aborted and state untouched (0), old Python aborted",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "c_abort=1 c_commit=0 c_state=0 py_abort=1"
+        },
+        {
+          "probe": "M7-P06",
+          "case": "E: old Python state unchanged (12) and callable after abort (+1 -> 13)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK v=13"
+        },
+        {
+          "probe": "M7-P06",
+          "case": "E: old Python state is 13 after resuming",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "py_counter=13"
+        },
+        {
+          "probe": "M7-P06",
+          "case": "F: candidate prepare exception -> E_UNJUDGED, stage=0, rollback_ok=1, not committed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_UNJUDGED stage=0 committed=0 rollback=1 detail=handover failed at prepare(new): E_UNJUDGED"
+        },
+        {
+          "probe": "M7-P06",
+          "case": "F: old C never touched (0 prepare/drain/abort), candidate aborted",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "c_prep=0 c_drain=0 c_abort=0 py_abort=1 state=5"
+        },
+        {
+          "probe": "M7-P06",
+          "case": "F: old C still callable with unchanged state (+1 -> 6)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK v=6"
+        },
+        {
+          "probe": "M7-P06",
+          "case": "G: old abort failure -> rollback_ok=0, committed=0, detail names failed abort",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_UNJUDGED stage=4 committed=0 rollback=0 detail=handover failed at import_state(new): E_UNJUDGED; old abort failed: E_UNJUDGED"
+        },
+        {
+          "probe": "M7-P06",
+          "case": "G: candidate aborted, old abort attempted and failed, no commit",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "c_abort=1 c_commit=0 c_retire=0 py_abort=1"
+        },
+        {
+          "probe": "M7-P06",
+          "case": "G: candidate not committed (counter=0), old C state 9 untouched",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "py=0 c=9"
+        },
+        {
+          "probe": "M7-P06",
+          "case": "H: retire failure after commit -> E_UNJUDGED, committed=1, retire_pending=1, stage=COMMIT(7)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_UNJUDGED stage=7 committed=1 rollback=0 pending=1 detail=handover committed but retire(old) failed: python plugin retire failed: RuntimeError: m7v-retire-fail"
+        },
+        {
+          "probe": "M7-P06",
+          "case": "H: committed C new state=15, no rollback/replay (no old abort)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=15 committed=1 c_abort=0 c_retired=0 py_retire=1 py_abort=0"
+        },
+        {
+          "probe": "M7-P06",
+          "case": "H: committed new endpoint keeps serving (+3 -> 18)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK v=18"
+        },
+        {
+          "probe": "M7-P06",
+          "case": "I: business call echoes a live HANDLE value",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK len=49 outcome=2"
+        },
+        {
+          "probe": "M7-P06",
+          "case": "I: export_state containing a live HANDLE rejected E_TYPE_MISMATCH",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_TYPE_MISMATCH len=0 detail=plugin state must not contain live handles"
+        },
+        {
+          "probe": "M7-P06",
+          "case": "I: import_state containing a live HANDLE rejected E_TYPE_MISMATCH",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_TYPE_MISMATCH detail=plugin state must not contain live handles"
+        },
+        {
+          "probe": "M7-P06",
+          "case": "I: import/export of handover state with HANDLE byte rejected before Python (trace=0 under reset)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "handle-bearing state rejected"
+        }
+      ],
+      "binary_sha256": "62c24d0394a417c3df59e2fac6483fa6dc85f504dee839c8a9964b5430196a85"
+    },
+    {
+      "id": "M7-P07",
+      "name": "role slow paths: business/checker/auth/disposal fail-closed, fast claims rejected, budgets/timeouts",
+      "verdict": "pass",
+      "backend": "real-abi",
+      "expected": 57,
+      "checked": 57,
+      "passes": 57,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 627,
+      "raw": "raw/M7-P07.log",
+      "cases": [
+        {
+          "probe": "M7-P07",
+          "case": "session init",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "checker load",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK "
+        },
+        {
+          "probe": "M7-P07",
+          "case": "checker plugin ACTIVE role=CHECKER",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=1 role=2"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "checker ops obtained",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "checker ops forced SLOW and metadata consistent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "path=2 steps=20000 depth=16"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "checker declared dependencies preserved in ops (count=1, hash valid)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "dependency_count=1 dependencies=0x559866448598"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "checker mode legal",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK status=LV_OK verdict=LEGAL digest=c0422ecc7359607d trace=1"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "checker mode problem",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK status=LV_OK verdict=PROBLEM reason=1"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "checker mode undecidable",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK status=LV_OK verdict=UNDECIDABLE reason=3"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "checker mode raise",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_UNJUDGED want=E_UNJUDGED status=E_UNJUDGED verdict=UNDECIDABLE trace=1"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "checker mode status_nonok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_UNJUDGED want=E_UNJUDGED status=E_UNJUDGED verdict=UNDECIDABLE trace=1"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "checker mode bad_verdict",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_TYPE_MISMATCH want=E_TYPE_MISMATCH status=E_TYPE_MISMATCH verdict=UNDECIDABLE trace=1"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "checker swallowed step budget",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_UNJUDGED status=E_UNJUDGED verdict=UNDECIDABLE reason=4 bkind=1 want=1 trace=1"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "checker swallowed depth budget",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_UNJUDGED status=E_UNJUDGED verdict=UNDECIDABLE reason=4 bkind=3 want=3 trace=1"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "checker timeout",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_UNJUDGED status=E_UNJUDGED verdict=UNDECIDABLE reason=4 bkind=4 want=4 trace=1"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "checker usable after failures (LEGAL)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK verdict=LEGAL"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "checker unload",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "auth load",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK "
+        },
+        {
+          "probe": "M7-P07",
+          "case": "auth ops obtained",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "auth ops forced SLOW and provider identity consistent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "path=2 provider=m7v.py.auth.v1"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "auth mode allow",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK status=LV_OK verdict=LEGAL action=1 pv=7 trace=1"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "auth mode deny",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK status=LV_OK verdict=PROBLEM action=2"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "auth mode undecided",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK status=LV_OK verdict=UNDECIDABLE action=3"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "auth mode wait",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK status=LV_OK verdict=UNDECIDABLE action=4 allowed=0 trace=1"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "auth mode rebind",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_UNJUDGED status=E_UNJUDGED verdict=UNDECIDABLE action=3 allowed=0 trace=1"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "auth mode raise",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_UNJUDGED status=E_UNJUDGED verdict=UNDECIDABLE action=3 allowed=0 trace=1"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "auth mode nonok_allow",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_UNJUDGED status=E_UNJUDGED verdict=UNDECIDABLE action=3 allowed=0 trace=1"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "auth mode problem_allow",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK status=LV_OK verdict=PROBLEM action=3 allowed=0 trace=1"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "auth mode legal_deny",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_UNJUDGED status=E_UNJUDGED verdict=UNDECIDABLE action=3 allowed=0 trace=1"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "auth mode undecided_allow",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_UNJUDGED status=E_UNJUDGED verdict=UNDECIDABLE action=3 allowed=0 trace=1"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "auth mode bad_verdict",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_TYPE_MISMATCH status=E_TYPE_MISMATCH verdict=UNDECIDABLE action=3 allowed=0 trace=1"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "auth mode bad_action",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_TYPE_MISMATCH status=E_TYPE_MISMATCH verdict=UNDECIDABLE action=3 allowed=0 trace=1"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "auth: only OK+LEGAL+ALLOW allowed (exactly 1 allow case)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "allowed_count=1"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "auth usable after failures (ALLOW)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK verdict=LEGAL action=1"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "auth unload",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "disposal load",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK "
+        },
+        {
+          "probe": "M7-P07",
+          "case": "disposal ops obtained",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "disposal ops forced SLOW, categories/max_retries/identity valid",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "path=2 cats=7 retries=4"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "disposal mode handled",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK status=LV_OK outcome=1 verdict=UNDECIDABLE trace=1"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "disposal mode deferred",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK status=LV_OK outcome=2"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "disposal mode failed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_UNJUDGED status=E_UNJUDGED outcome=3"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "disposal mode raise",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_UNJUDGED status=E_UNJUDGED outcome=3"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "disposal mode nonok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_UNJUDGED status=E_UNJUDGED outcome=3"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "disposal mode allow",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_TYPE_MISMATCH status=E_TYPE_MISMATCH outcome=3 verdict=UNDECIDABLE trace=1"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "disposal mode exempt",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_TYPE_MISMATCH status=E_TYPE_MISMATCH outcome=3 verdict=UNDECIDABLE trace=1"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "disposal mode delete",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_TYPE_MISMATCH status=E_TYPE_MISMATCH outcome=3 verdict=UNDECIDABLE trace=1"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "disposal mode numeric4",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_TYPE_MISMATCH status=E_TYPE_MISMATCH outcome=3 verdict=UNDECIDABLE trace=1"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "disposal mode legal_handled",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK status=LV_OK outcome=1 verdict=UNDECIDABLE (LEGAL normalized)"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "disposal: outcomes only HANDLED(1) from handled + legal_handled, DEFERRED(2) once, rest FAILED(3); no allow/exempt/delete",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "handled=2 deferred=1 other=0"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "disposal usable after failures (HANDLED)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK outcome=1"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "disposal unload",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "fast claim rejected: m7v_py_checker_fast.py",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_TYPE_MISMATCH ptr=(nil) reason=26 detail=python checker must declare slow path (path_class='slow')"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "fast claim rejected: m7v_py_auth_fast.py",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_TYPE_MISMATCH ptr=(nil) reason=26 detail=python auth must declare slow path (path_class='slow')"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "fast claim rejected: m7v_py_disposal_fast.py",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_TYPE_MISMATCH ptr=(nil) reason=26 detail=python disposal must declare slow path (path_class='slow')"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "no fast-claim plugin became active; session clean",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "active=0 inflight=0 outstanding=0"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "stats: budget/timeouts/exceptions/failures counted",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "budget=2 timeouts=1 exceptions=3 failures=23"
+        },
+        {
+          "probe": "M7-P07",
+          "case": "session fini",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        }
+      ],
+      "binary_sha256": "84044e725799c59622f61abe64757bef25e6328c2b1aad3bc396c3ccb055c0b0"
+    },
+    {
+      "id": "M7-P08",
+      "name": "init-fail fini, fini retry/UNLOAD_FAILED, in-flight unload E_DRAINING, session detach refusal, stale",
+      "verdict": "pass",
+      "backend": "real-abi",
+      "expected": 33,
+      "checked": 33,
+      "passes": 33,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 966,
+      "raw": "raw/M7-P08.log",
+      "cases": [
+        {
+          "probe": "M7-P08",
+          "case": "session init",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P08",
+          "case": "init failure: load fails closed (E_UNJUDGED), no handle",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_UNJUDGED p=(nil) reason=3 detail=python plugin init failed: RuntimeError: m7v-init-fail"
+        },
+        {
+          "probe": "M7-P08",
+          "case": "init failure: fini still invoked exactly once after init",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "init=1 fini=1"
+        },
+        {
+          "probe": "M7-P08",
+          "case": "init failure leaves no active plugin/inflight/handle",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "active=0 inflight=0 outstanding=0"
+        },
+        {
+          "probe": "M7-P08",
+          "case": "B: load plugin after failed-load cleanup",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P08",
+          "case": "B: fini failure -> unload fails E_UNJUDGED, failure not swallowed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_UNJUDGED detail=python plugin fini failed: RuntimeError: m7v-fini-fail fini_trace=1"
+        },
+        {
+          "probe": "M7-P08",
+          "case": "B: state UNLOAD_FAILED(3), retryable",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=3 inflight=0"
+        },
+        {
+          "probe": "M7-P08",
+          "case": "B: call while UNLOAD_FAILED -> E_NOT_READY, Python not invoked",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_NOT_READY trace=0 before=0"
+        },
+        {
+          "probe": "M7-P08",
+          "case": "B: retry unload succeeds; fini invoked twice total",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK fini_trace=2"
+        },
+        {
+          "probe": "M7-P08",
+          "case": "B: state UNLOADED(4)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=4"
+        },
+        {
+          "probe": "M7-P08",
+          "case": "B: old handle stale after unload -> E_STALE_HANDLE",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_STALE_HANDLE outcome=1"
+        },
+        {
+          "probe": "M7-P08",
+          "case": "B: repeat unload -> E_STALE_HANDLE",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_STALE_HANDLE"
+        },
+        {
+          "probe": "M7-P08",
+          "case": "C: load plugin for in-flight unload",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P08",
+          "case": "C: in-flight call started",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "biz_call_start=1"
+        },
+        {
+          "probe": "M7-P08",
+          "case": "C: unload while in-flight -> E_DRAINING/NOT_READY",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_DRAINING reason=23"
+        },
+        {
+          "probe": "M7-P08",
+          "case": "C: plugin still ACTIVE with inflight=1 (not half-unloaded)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=1 inflight=1"
+        },
+        {
+          "probe": "M7-P08",
+          "case": "C: in-flight call completed OK with effect (got=5)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK got=5"
+        },
+        {
+          "probe": "M7-P08",
+          "case": "C: sleep actually executed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "slept=1"
+        },
+        {
+          "probe": "M7-P08",
+          "case": "C: unload after in-flight completes OK",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P08",
+          "case": "C: handle stale after unload -> E_STALE_HANDLE",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_STALE_HANDLE"
+        },
+        {
+          "probe": "M7-P08",
+          "case": "D: load plugin for detach test",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P08",
+          "case": "D: close ACTIVE session -> E_NOT_READY",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_NOT_READY"
+        },
+        {
+          "probe": "M7-P08",
+          "case": "D: session fini while plugin call in-flight -> E_NOT_READY (active plugin; no silent discard)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_NOT_READY started=1"
+        },
+        {
+          "probe": "M7-P08",
+          "case": "D: in-flight call completed OK during refused detach",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK got=1"
+        },
+        {
+          "probe": "M7-P08",
+          "case": "D: session still ACTIVE with plugin after refused fini",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=1 active=1 sessions=1"
+        },
+        {
+          "probe": "M7-P08",
+          "case": "D: plugin still usable after refused detach (counter 1+2=3)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK got=3"
+        },
+        {
+          "probe": "M7-P08",
+          "case": "D: session fini while raw invoke in-flight -> E_DRAINING",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_DRAINING rstarted=1"
+        },
+        {
+          "probe": "M7-P08",
+          "case": "D: raw in-flight call completed OK during refused detach",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P08",
+          "case": "D: fini with active plugin -> E_NOT_READY (no silent discard)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_NOT_READY"
+        },
+        {
+          "probe": "M7-P08",
+          "case": "D: unload active plugin",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P08",
+          "case": "D: stale plugin handle after unload (before session fini)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_STALE_HANDLE"
+        },
+        {
+          "probe": "M7-P08",
+          "case": "D: fini after unload succeeds; sessions zero",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK sessions=0"
+        },
+        {
+          "probe": "M7-P08",
+          "case": "D: close FINISHED session OK",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        }
+      ],
+      "binary_sha256": "3b158f32ce1e73a3dd38ef3c6cfb9829816e5f3681fe87cd08b720255e419126"
+    },
+    {
+      "id": "M7-P09",
+      "name": "real gate STRICT_HOT rejects slow Python checker/auth with trace=0; fast hook passes; rejected admission skips Python target; fork crash isolation",
+      "verdict": "pass",
+      "backend": "real-abi",
+      "expected": 24,
+      "checked": 24,
+      "passes": 24,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 205,
+      "raw": "raw/M7-P09.log",
+      "cases": [
+        {
+          "probe": "M7-P09",
+          "case": "session init",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P09",
+          "case": "A: load slow checker plugin",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P09",
+          "case": "A: checker ops",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P09",
+          "case": "A1: strict-hot rejects slow Python checker before any hook (E_NOT_READY/SLOW_PATH_DISALLOWED)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_NOT_READY reason=28 hcalls=0 trace=0 tcalls=0 admitted=0 slow=0 cbs=0"
+        },
+        {
+          "probe": "M7-P09",
+          "case": "A2 control: non-strict admits and invokes slow Python checker once (trace=1, slow_hook_calls=1)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK hcalls=1 trace=1 tcalls=1 admitted=1 slow=1"
+        },
+        {
+          "probe": "M7-P09",
+          "case": "A3: load slow auth plugin",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P09",
+          "case": "A3: auth ops",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P09",
+          "case": "A3: strict-hot rejects slow Python auth hook before any hook (trace=0)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_NOT_READY reason=28 acalls=0 trace=0 tcalls=0 slow=0"
+        },
+        {
+          "probe": "M7-P09",
+          "case": "A3 control: non-strict admits with slow Python auth (trace=1)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK acalls=1 trace=1 tcalls=1 admitted=1 slow=1"
+        },
+        {
+          "probe": "M7-P09",
+          "case": "A4/A5: load python business target plugin",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P09",
+          "case": "A4: strict-hot gate create",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P09",
+          "case": "A4: add fast C hook",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P09",
+          "case": "A4: set versions",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P09",
+          "case": "A4: strict-hot admits with fast C hook (slow_hook_calls=0, Python trace=0)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK tcalls=1 fcalls=1 admitted=1 slow=0 trace=0"
+        },
+        {
+          "probe": "M7-P09",
+          "case": "A5: rejected admission (mode) never invokes Python business target (trace=0, calls=0, callbacks unchanged)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_OUT_OF_SCOPE reason=16 tcalls=0 trace=0 callbacks=1 before=1"
+        },
+        {
+          "probe": "M7-P09",
+          "case": "A5 control: admitted request invokes Python business target once (counter=2, trace=1)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK tcalls=1 target_err=LV_OK got=2 outcome=1 trace=1"
+        },
+        {
+          "probe": "M7-P09",
+          "case": "B: load business plugin before fork",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P09",
+          "case": "B: parent baseline call (+5 -> 5) before fork",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK got=5"
+        },
+        {
+          "probe": "M7-P09",
+          "case": "B: child died in Python callback with expected exit code 9 (process boundary)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "status=0x900 exited=1 code=9"
+        },
+        {
+          "probe": "M7-P09",
+          "case": "B: parent bridge session/plugin still usable after child crash (+1 -> 6)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK got=6 trace=1"
+        },
+        {
+          "probe": "M7-P09",
+          "case": "B: parent stats clean after child crash (inflight=0, outstanding=0)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "inflight=0 outstanding=0"
+        },
+        {
+          "probe": "M7-P09",
+          "case": "B: parent raw Python invoke still works after child crash",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK len=9"
+        },
+        {
+          "probe": "M7-P09",
+          "case": "B: parent unload after child crash",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M7-P09",
+          "case": "session fini",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        }
+      ],
+      "binary_sha256": "f0c47075338af0ded478fa3171b7e6b05d8bd43a7faa2642f2027a1f9f68de7d"
+    },
+    {
+      "id": "M7-P10",
+      "name": "static surface: single interpreter call sites, FAST path no alloc/CPython, public headers Python-free, SLOW forced, independence/scope honesty",
+      "verdict": "pass",
+      "backend": "real-abi",
+      "expected": 15,
+      "checked": 15,
+      "passes": 15,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 2020,
+      "raw": "raw/M7-P10.log",
+      "cases": [
+        {
+          "probe": "M7-P10",
+          "case": "plan+oracles+template present (10 oracles)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "plan=True template=True oracles=10"
+        },
+        {
+          "probe": "M7-P10",
+          "case": "oracles cite D13/P-013/T5 or AGENTS (provenance, not implementation expected tables)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "oracles=10 missing=[]"
+        },
+        {
+          "probe": "M7-P10",
+          "case": "plan states M7 slice / no MPS closure / old 309 excluded",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "missing=[]"
+        },
+        {
+          "probe": "M7-P10",
+          "case": "probe registry lists M7-P01..P11 and all sources exist",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "ids=['M7-P01', 'M7-P02', 'M7-P03', 'M7-P04', 'M7-P05', 'M7-P06', 'M7-P07', 'M7-P08', 'M7-P09', 'M7-P10', 'M7-P11'] sources_ok=True"
+        },
+        {
+          "probe": "M7-P10",
+          "case": "probe sources include only public headers, bridge_service.h, local headers, standard/CPython headers",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "c_files=11 bad=[]"
+        },
+        {
+          "probe": "M7-P10",
+          "case": "probes/fixtures/runner do not read implementation tests, old expected or m7-bridge independent probes",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "scanned=26 hits=[]"
+        },
+        {
+          "probe": "M7-P10",
+          "case": "single interpreter: Py_Initialize*=1 and Py_FinalizeEx=1, only bridge_python.c",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "init=[('bridge_python.c', 1)] fini=[('bridge_python.c', 1)] other=[]"
+        },
+        {
+          "probe": "M7-P10",
+          "case": "no secondary/duplicate CPython lifecycle calls in bridge sources",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "bridge sources init/finalize counts"
+        },
+        {
+          "probe": "M7-P10",
+          "case": "C identity/value/handover sources contain no CPython API",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "offenders=[]"
+        },
+        {
+          "probe": "M7-P10",
+          "case": "C identity invoke body: no allocator/CPython/file/syscall tokens",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "body_len=4566 forbidden=[]"
+        },
+        {
+          "probe": "M7-P10",
+          "case": "public headers Python-free; bridge.h/common.h carry frozen bridge contract tokens",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "pub_hits=[] missing=[]"
+        },
+        {
+          "probe": "M7-P10",
+          "case": "Python checker/auth/disposal ops forced SLOW; metadata non-'slow' rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "force_ok=[True, True, True] fast_guard=True"
+        },
+        {
+          "probe": "M7-P10",
+          "case": "disposal ABI exposes only HANDLED/DEFERRED/FAILED outcomes (no allow/exempt/delete)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "offenders=[]"
+        },
+        {
+          "probe": "M7-P10",
+          "case": "MPS-17 static slice: Python bridge path_class=SLOW, C identity=FAST, no fast Python hook",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "bridge_fill_ops slow/seq=True"
+        },
+        {
+          "probe": "M7-P10",
+          "case": "runner writes only run directory / build root / /var/tmp (no repo implementation writes)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "bad=[]"
+        }
+      ],
+      "binary_sha256": "870fed9d138ebede77a6be4ee6e763971a7673f5c20f889844f84f2c2c3fcfe9"
+    },
+    {
+      "id": "M7-P11",
+      "name": "runner/diagnostic honesty: zero criteria, formula, negative four conditions, fake pass post-check, append-only runs",
+      "verdict": "pass",
+      "backend": "real-abi",
+      "expected": 24,
+      "checked": 24,
+      "passes": 24,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 248,
+      "raw": "raw/M7-P11.log",
+      "cases": [
+        {
+          "probe": "M7-P11",
+          "case": "zero criteria fails",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "{'expected': 0, 'checked': 0, 'passes': 0, 'failures': 0, 'blocked': 0, 'count_formula_ok': True, 'verdict': 'fail'}"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "two consistent passes -> pass",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "{'expected': 2, 'checked': 2, 'passes': 2, 'failures': 0, 'blocked': 0, 'count_formula_ok': True, 'verdict': 'pass'}"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "imbalanced count formula -> fail",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "{'expected': 3, 'checked': 3, 'passes': 1, 'failures': 1, 'blocked': 0, 'count_formula_ok': False, 'verdict': 'fail'}"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "blocked-only -> blocked",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "{'expected': 1, 'checked': 0, 'passes': 0, 'failures': 0, 'blocked': 1, 'count_formula_ok': True, 'verdict': 'blocked'}"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "negative: all four conditions -> pass",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "rc=1 reason=1 zero_effect=1"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "negative: missing named reason -> fail",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "reason=0"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "negative: missing zero-side-effect proof -> fail",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "effect=0"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "negative: timeout is not a rejection -> fail",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "timed_out"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "negative: signal death is not a rejection -> fail",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "signal=11"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "negative: start error is not a rejection -> fail",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "start_error"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "negative: wrong exit code -> fail",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "rc=2"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "valid consistent pass summary accepted",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "pass"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "fake pass with non-zero exit code downgraded",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "exit_code=1"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "fake pass hiding a fail case downgraded (mutation control)",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "cases verdict=fail; passes mismatch summary=2 cases=1; failures mismatch summary=0 cases=1"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "pass summary with timeout downgraded",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "timeout/signal/start_error"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "pass summary with signal downgraded",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "timeout/signal/start_error"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "pass summary with start_error downgraded",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "timeout/signal/start_error"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "missing summary -> error, never pass",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "error"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "zero expected/checked -> fail",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "zero expected/checked; cases verdict=fail"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "zero-criteria case cannot pass",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "zero expected/checked; cases verdict=fail; passes mismatch summary=1 cases=0"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "run directory created exclusively; existing run never overwritten",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "second_failed=True kept=True"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "combine: fail dominates, blocked reported, missing = not executed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "pass/fail/blocked/unexecuted"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "missing/unknown probe source recorded blocked, not passed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "blocked"
+        },
+        {
+          "probe": "M7-P11",
+          "case": "JSONL parser ignores non-JSON noise and keeps cases/summary",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "cases=2 summary=True"
+        }
+      ],
+      "binary_sha256": "91c5ea87940255aa5d23669b38492a6eac410055c3668bd9e92663a4f7fab3f2"
+    }
+  ],
+  "exit_criteria": {
+    "EU1 唯一解释器生命周期与属主": "通过",
+    "EU2 GIL/引用/异常/清理": "通过",
+    "EU3 值/完整 48B 句柄身份": "通过",
+    "EU4 写回不足/零写入/EFFECT_UNKNOWN/模式违规": "通过",
+    "EU5 C<->Python 调用/交接/失败零未记录效果": "通过",
+    "EU6 用户插件角色慢路径与失败关闭": "通过",
+    "EU7 detach/init 失败/fini 重试/在途卸载": "通过",
+    "EU8 strict-hot 拒绝时 Python=0 与 fork 崩溃隔离": "通过",
+    "EU9 静态面、独立性与范围诚实": "通过",
+    "EU10 运行器/诊断诚实自检": "通过"
+  },
+  "mps_slice": {
+    "MPS-13 真实跨语言实例可替换（M7 桥级切片）": "通过",
+    "MPS-17 高频机制路径上界（M7 切片：FAST/慢路径/strict-hot；无 U9 负载与分位）": "通过",
+    "MPS-29 类型/能力完整与安全（M7 切片：句柄身份/模式/角色失败关闭；不含不可信隔离）": "通过"
+  },
+  "legacy_309_counted": false,
+  "legacy_309_note": "Old v1.2 slice (27 unit + 234 negative + 48 adversarial) is excluded from v1.11/M7 evidence and counts.",
+  "m7_bridge_self_independent_reused": false,
+  "uncovered": [
+    "M7 切片只补充 MPS-13/17/29 的 M7 证据；不关闭任何 MPS 整项或 G6/G7/G3 门，不宣称生产可用。",
+    "M3 slot/service-generation/lifecycle/authorization orchestration, M4 user auth host binding, M6a disposal host/effect settlement/outbox, M6b persistence/recovery/crash cuts, M6c kernel update and M8 untrusted Python process/OS-right/resource-entry isolation and performance percentiles are outside M7.",
+    "Role probes verify the M7 adapter ops contracts and the real gate rejection path for slow hooks; they do not claim end-to-end admission through type_system/auth host/disposal host (not wired in M7).",
+    "Bridge does not hold the handle table: structural validity, per-call identity accounting and mode tag are verified; semantic handle validity (existence/generation/owner/derivation) is owned by the resource entry/gate (M0/M3).",
+    "Timeout/step budgets are cooperative trace checks; threads blocked in C extensions/syscalls/infinite native loops are not preempted. U9 load model/budgets/percentiles/target hardware are not declared, so MPS-17 is only a slice observation and is not judged passed.",
+    "In-process CPython crash/signal is not recoverable by the bridge; P09-B proves process-boundary isolation only and does not claim untrusted isolation (M8).",
+    "Borrowed-interpreter coverage is limited to a host interpreter and a host-owned lv_mps conflict (fail-closed); arbitrary third-party extension modules after finalize/rebuild are not guaranteed.",
+    "Python evidence crosses as FNV digest only (data=NULL,len=0); full evidence byte transport is not validated.",
+    "Old v1.2 slice (309 tests), old tests/negative/expected.json, implementation expected tables and m7-bridge self-built tests/v111/independent/m7/** are excluded from v1.11/M7 evidence and counts."
+  ],
+  "started_utc": "2026-12-19T05:33:39Z",
+  "finished_utc": "2026-12-19T05:34:31Z"
+}

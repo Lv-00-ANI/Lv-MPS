@@ -1,0 +1,27 @@
+# M5 run 20261219-e1f1a39dc7b5-dirty-957223e4ae8e1c79-real-abi-01
+
+- backend: real-abi
+- timestamp_utc: 2026-12-19T03:48:16Z
+- commit: e1f1a39dc7b5057e27a200eda804ed88c39ea408 dirty=True tree_hash=957223e4ae8e1c79
+- uname: Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.35
+- python: 3.10.12
+- gcc: gcc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0
+- make: GNU Make 4.3
+- git: git version 2.34.1
+- uname_a: Linux localhost 6.18.33.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun 18 21:54:43 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+- sha256 liblvmps_v111.a: 49d367532deb81eb31ab2176e2d1401e9adea98c0fbc2afcb7732182730e166d
+- sha256 libcic.a: 360eb27c2f93d434a1879c14b5e085f2c88c43057dbb0387ba2a8bb18806aa83
+- sha256 kplug/kplug_base_checkers.so: c020c2eb9a6ff441f98704deeddbd4250840af1fd2e8c8a0b5e62232f4357a7d
+- sha256 kplug/kplug_base_types.so: 5cc2495e8d4407c7953aa471d63a4800de531bf2321ae6c9321d996c8ae2edf8
+- sha256 kplug/kplug_boot_update.so: 427abb3fc3198406b32f45690e5713f83552422c6cabce4f35f834d237bbf03c
+- sha256 kplug/kplug_constraint.so: 91090dfffc21de6319cc145bd1584cc1c06d80f2bd7df8c8fa2132e373cf1030
+- sha256 kplug/kplug_control.so: 99bb44c80417972b0a3b9874c9fb9cbd80699e79c8da1813921f854e0152a144
+- sha256 kplug/kplug_decider_cic.so: 5d9850f6264582590eae0e1eb7b862a5383e347a7f8dbaac8c531781d961f69f
+- sha256 kplug/kplug_deps.so: 6ea1a30e4d2fe56516b2fe3a7707a48afc959c986d3e9b3b55eb614b06c80b53
+- sha256 kplug/kplug_kernel_auth.so: e8b51e0cecaf9175945a5fbdfd27c5721c6778180f8807b728b08308fd312334
+- sha256 kplug/kplug_lifecycle.so: 06b6dbf2b76cf2e1940d66ccbd13f2a0def43bf8e4b9fbaa617ea56efaf440ec
+- sha256 kplug/kplug_meta_loader.so: a0fb0d363692236a95a4dd861eb2f6527805a304e1bf168922238827845ce949
+- sha256 kplug/kplug_protocol_system.so: 3b51537e4d461f5aff1418b90ec83a2c5aea538dc2af3b6294554b7105bf5965
+- sha256 kplug/kplug_slots_handover.so: 57bd7458e15fe12c3ee519e88497cc2b91bfef73dffde79548371ea68a6684bf
+- sha256 kplug/kplug_type_system.so: 98abc94a32beda6e18c421086ef95a66ce397cea70a2d2f9fc9e50730d54c321
+- build_rc: 0 compile_rc: 0

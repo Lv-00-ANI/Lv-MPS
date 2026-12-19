@@ -1,0 +1,14 @@
+# command: python3 tests/v111/independent/m2/scripts/runner_selftest.py
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.56s
+--- stdout ---
+{"probe": "M2-P11", "case": "R1_zero_criteria_fails", "status": "pass", "expected": 1, "checked": 1, "detail": "empty: rc=1 verdict=fail; checked=0: rc=1 verdict=fail; normal: rc=0 verdict=pass"}
+{"probe": "M2-P11", "case": "R2_timeout_signal_exec_classified", "status": "pass", "expected": 1, "checked": 1, "detail": "timeout: timed_out=True rc=None; signal: signal=9; exec: start_error=True rc=None"}
+{"probe": "M2-P11", "case": "R3_negative_pass_conditions", "status": "pass", "expected": 1, "checked": 1, "detail": "good=pass bad={'timeout': 'fail', 'signal': 'fail', 'exec': 'fail', 'wrong_rc': 'fail', 'no_reason': 'fail', 'side_effect': 'fail'}"}
+{"probe": "M2-P11", "case": "R4_count_formula_and_coverage", "status": "pass", "expected": 1, "checked": 1, "detail": "mixed: rc=1 counts=2/1/1 formula=True; mismatch: rc=1 formula=False"}
+{"probe": "M2-P11", "case": "R5_run_dir_append_only", "status": "pass", "expected": 1, "checked": 1, "detail": "recreate_refused=True old_intact=True new_dir_ok=True"}
+{"probe": "M2-P11", "case": "R6_mutation_controls_detected", "status": "pass", "expected": 1, "checked": 1, "detail": "buggy_timeout_accept_detected=True (mutation itself accepted timeout: must be True to show check catches it); buggy_count_formula_accept=False (must be False)"}
+{"probe": "M2-P11", "case": "R7_blocked_only_is_blocked", "status": "pass", "expected": 1, "checked": 1, "detail": "rc=2 verdict=blocked"}
+{"probe": "M2-P11", "summary": true, "backend": "planning", "expected": 7, "checked": 7, "passes": 7, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

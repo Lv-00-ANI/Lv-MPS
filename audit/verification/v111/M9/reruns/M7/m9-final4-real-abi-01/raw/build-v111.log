@@ -1,0 +1,10 @@
+# command: make -s -j8 BUILD=/var/tmp/lv-mps-m9-m7/lib v111-build v111-cic
+# rc=0 signal=None timed_out=False start_error=False elapsed=19.27s
+--- stdout ---
+[lock] waiting: held by pid unknown owner=unknown started=unknown cmd=unknown
+[ok] /var/tmp/lv-mps-m9-m7/lib/v111/liblvmps_v111.a
+[ok] /var/tmp/lv-mps-m9-m7/lib/v111/libcic.a
+[ok] /var/tmp/lv-mps-m9-m7/lib/v111/libcic.a
+
+--- stderr ---
+

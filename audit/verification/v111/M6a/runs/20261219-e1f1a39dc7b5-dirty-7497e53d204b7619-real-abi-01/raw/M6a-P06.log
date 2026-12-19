@@ -1,0 +1,27 @@
+# command: /usr/bin/python3 /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m6a/scripts/static_surface_probe.py --backend real-abi
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.44s
+--- stdout ---
+{"probe": "M6a-P06", "case": "static.probe_sources_present", "status": "pass", "expected": 1, "checked": 1, "detail": "11 sources"}
+{"probe": "M6a-P06", "case": "static.includes_public_or_local_only", "status": "pass", "expected": 1, "checked": 1, "detail": ""}
+{"probe": "M6a-P06", "case": "static.no_implementation_or_old_evidence_reference", "status": "pass", "expected": 1, "checked": 1, "detail": ""}
+{"probe": "M6a-P06", "case": "static.scratch_only_under_var_tmp", "status": "pass", "expected": 1, "checked": 1, "detail": "fixture creates /var/tmp scratch"}
+{"probe": "M6a-P06", "case": "static.no_network_or_remote_calls", "status": "pass", "expected": 1, "checked": 1, "detail": "probe sources do not use network"}
+{"probe": "M6a-P06", "case": "static.no_evidence_write_from_probes", "status": "pass", "expected": 1, "checked": 1, "detail": "probes never write audit evidence directly"}
+{"probe": "M6a-P06", "case": "static.registry_has_all_probes", "status": "pass", "expected": 1, "checked": 1, "detail": "M6a-P01,M6a-P02,M6a-P03,M6a-P04,M6a-P05,M6a-P06,M6a-P07"}
+{"probe": "M6a-P06", "case": "static.registry_sources_exist", "status": "pass", "expected": 1, "checked": 1, "detail": ""}
+{"probe": "M6a-P06", "case": "static.faults_ops_no_delete_surface", "status": "pass", "expected": 1, "checked": 1, "detail": ""}
+{"probe": "M6a-P06", "case": "static.fault_actions_no_allow_value", "status": "pass", "expected": 1, "checked": 1, "detail": "no allow/exempt action in lv_fault_action"}
+{"probe": "M6a-P06", "case": "static.plugin_disposal_no_allow_delete_outcome", "status": "pass", "expected": 1, "checked": 1, "detail": "plugin action mask only TERMINATE/ISOLATE/REPORT/PENDING/HANDOVER"}
+{"probe": "M6a-P06", "case": "static.effects_ops_no_delete_surface", "status": "pass", "expected": 1, "checked": 1, "detail": ""}
+{"probe": "M6a-P06", "case": "static.oracle_documents_present", "status": "pass", "expected": 1, "checked": 1, "detail": "6 oracle docs"}
+{"probe": "M6a-P06", "case": "static.oracle_maps_all_required_mps", "status": "pass", "expected": 1, "checked": 1, "detail": ""}
+{"probe": "M6a-P06", "case": "static.audit_docs_present", "status": "pass", "expected": 1, "checked": 1, "detail": ""}
+{"probe": "M6a-P06", "case": "static.scope_honesty_no_full_mps_claim", "status": "pass", "expected": 1, "checked": 1, "detail": "docs state slice-only scope; no whole-MPS/G-gate closure"}
+{"probe": "M6a-P06", "case": "static.plan_covers_required_surfaces", "status": "pass", "expected": 1, "checked": 1, "detail": "plan covers effect/shadow/host/outbox/fault/minimal projection"}
+{"probe": "M6a-P06", "case": "static.runner_append_only_evidence", "status": "pass", "expected": 1, "checked": 1, "detail": "run dirs created exclusively via common helper"}
+{"probe": "M6a-P06", "case": "static.runner_no_destructive_evidence_ops", "status": "pass", "expected": 1, "checked": 1, "detail": "runner never deletes evidence"}
+{"probe": "M6a-P06", "case": "static.runner_never_executes_impl_tests", "status": "pass", "expected": 1, "checked": 1, "detail": "runner only executes M6a probes"}
+{"probe": "M6a-P06", "summary": true, "backend": "real-abi", "expected": 20, "checked": 20, "passes": 20, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

@@ -1,0 +1,66 @@
+# command: /var/tmp/lv-mps-m6bv-dry/probes/M6b-P01_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.62s
+--- stdout ---
+{"probe": "M6b-P01", "case": "open.posix", "status": "pass", "expected": 1, "checked": 1, "detail": "open err=0"}
+{"probe": "M6b-P01", "case": "info.ok", "status": "pass", "expected": 1, "checked": 1, "detail": "info err=0"}
+{"probe": "M6b-P01", "case": "caps.ok", "status": "pass", "expected": 1, "checked": 1, "detail": "caps err=0"}
+{"probe": "M6b-P01", "case": "caps.effective_derivation", "status": "pass", "expected": 1, "checked": 1, "detail": "effective=3 derived_cap_max=3 declared_max=3 mask=0xdf"}
+{"probe": "M6b-P01", "case": "caps.claim_not_over", "status": "pass", "expected": 1, "checked": 1, "detail": "declared max=3 <= capability-derived max=3"}
+{"probe": "M6b-P01", "case": "info.posix.level", "status": "pass", "expected": 1, "checked": 1, "detail": "posix effective durability=3 (expect >= AT3)"}
+{"probe": "M6b-P01", "case": "info.powerloss_unverified", "status": "pass", "expected": 1, "checked": 1, "detail": "WSL/9p power-loss must be reported unverified (info flags=0x4 caps flags=0x4)"}
+{"probe": "M6b-P01", "case": "info.read_only_clear", "status": "pass", "expected": 1, "checked": 1, "detail": "not read-only"}
+{"probe": "M6b-P01", "case": "open.at4_insufficient", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=20(E_OUT_OF_SCOPE) reason=2(MISSING_COVERAGE) detail=store.durability_insufficient; want err=20 reason=2 detail=store.durability_insufficient"}
+{"probe": "M6b-P01", "case": "open.at4.no_handle", "status": "pass", "expected": 1, "checked": 1, "detail": "failed open must not leave state"}
+{"probe": "M6b-P01", "case": "open.volatile_not_explicit", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=20(E_OUT_OF_SCOPE) reason=2(MISSING_COVERAGE) detail=store.volatile_not_explicit; want err=20 reason=2 detail=store.volatile_not_explicit"}
+{"probe": "M6b-P01", "case": "open.volatile_not_explicit.no_handle", "status": "pass", "expected": 1, "checked": 1, "detail": "no handle"}
+{"probe": "M6b-P01", "case": "open.volatile_explicit", "status": "pass", "expected": 1, "checked": 1, "detail": "explicit volatile open err=0"}
+{"probe": "M6b-P01", "case": "volatile.info", "status": "pass", "expected": 1, "checked": 1, "detail": "effective=0 flags=0x5"}
+{"probe": "M6b-P01", "case": "volatile.at0_complete", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 outcome=3 achieved=0 persisted=0 ()"}
+{"probe": "M6b-P01", "case": "volatile.at0_not_persisted", "status": "pass", "expected": 1, "checked": 1, "detail": "AT0 completion must report persisted=0 (outcome=3 achieved=0 persisted=0)"}
+{"probe": "M6b-P01", "case": "volatile.durable_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=20(E_OUT_OF_SCOPE) reason=2(MISSING_COVERAGE) detail=store.durability_insufficient; want err=20 reason=2 detail=store.durability_insufficient"}
+{"probe": "M6b-P01", "case": "volatile.root_untouched", "status": "pass", "expected": 1, "checked": 1, "detail": "volatile backend must not write root_path (entries=0)"}
+{"probe": "M6b-P01", "case": "volatile.close", "status": "pass", "expected": 1, "checked": 1, "detail": "close err=0"}
+{"probe": "M6b-P01", "case": "obj.publish.ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 outcome=3 achieved=3 persisted=1 ()"}
+{"probe": "M6b-P01", "case": "obj.publish.identity", "status": "pass", "expected": 1, "checked": 1, "detail": "size=5 digest_match=1 commit=66f69b152240a4d70367ec53c569123f8db56078"}
+{"probe": "M6b-P01", "case": "obj.publish.commit_nonzero", "status": "pass", "expected": 1, "checked": 1, "detail": "structure commit=66f69b152240a4d70367ec53c569123f8db56078"}
+{"probe": "M6b-P01", "case": "obj.read.ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 len=5 size=5 commit=66f69b152240a4d70367ec53c569123f8db56078"}
+{"probe": "M6b-P01", "case": "obj.read.capacity", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=51(E_ARENA_FULL) reason=27(CAPACITY) detail=store.size; want err=51 reason=27 detail=store.size"}
+{"probe": "M6b-P01", "case": "obj.read.capacity_no_write", "status": "pass", "expected": 1, "checked": 1, "detail": "out.len=5 buf[0]=0xaa buf[1]=0xaa"}
+{"probe": "M6b-P01", "case": "obj.read.digest_mismatch", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=store.corrupt; want err=11 reason=26 detail=store.corrupt"}
+{"probe": "M6b-P01", "case": "obj.read.missing", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=10(E_STALE_HANDLE) reason=17(HANDLE_STALE) detail=store.object_missing; want err=10 reason=17 detail=store.object_missing"}
+{"probe": "M6b-P01", "case": "obj.publish.conflict", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=store.object_conflict; want err=11 reason=26 detail=store.object_conflict"}
+{"probe": "M6b-P01", "case": "obj.publish.conflict_keeps_old", "status": "pass", "expected": 1, "checked": 1, "detail": "old content must remain 'hello'"}
+{"probe": "M6b-P01", "case": "obj.publish.escape", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=20(E_OUT_OF_SCOPE) reason=1(OUT_OF_SCOPE) detail=store.name; want err=20 reason=1 detail=store.name"}
+{"probe": "M6b-P01", "case": "obj.publish.absolute", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=20(E_OUT_OF_SCOPE) reason=1(OUT_OF_SCOPE) detail=store.name; want err=20 reason=1 detail=store.name"}
+{"probe": "M6b-P01", "case": "obj.publish.structure_needs_at3", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=20(E_OUT_OF_SCOPE) reason=2(MISSING_COVERAGE) detail=store.durability_insufficient; want err=20 reason=2 detail=store.durability_insufficient"}
+{"probe": "M6b-P01", "case": "obj.publish.idempotent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 commit=66f69b152240a4d70367ec53c569123f8db56078 (first=66f69b152240a4d70367ec53c569123f8db56078)"}
+{"probe": "M6b-P01", "case": "log.append1", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 seq=1 persisted=1 checksum=8042103190569938350 ()"}
+{"probe": "M6b-P01", "case": "log.append2", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 seq=2 persisted=1 checksum=469265569480277284 ()"}
+{"probe": "M6b-P01", "case": "log.append3", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 seq=3 persisted=1 checksum=15825279015147828981 ()"}
+{"probe": "M6b-P01", "case": "log.scan.writer", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 n=3 flags=0x0 seq0=1 kind0=1 len0=8"}
+{"probe": "M6b-P01", "case": "log.scan.unknown_writer_empty", "status": "pass", "expected": 1, "checked": 1, "detail": "unknown writer err=0 n=0"}
+{"probe": "M6b-P01", "case": "cache.put", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 persisted=1"}
+{"probe": "M6b-P01", "case": "cache.get", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 len=16 digest=14520566719313302150"}
+{"probe": "M6b-P01", "case": "cache.get.missing", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=30(E_NOT_READY) reason=23(NOT_READY) detail=cache.missing; want err=30 reason=23 detail=cache.missing"}
+{"probe": "M6b-P01", "case": "planes.structure_is_git", "status": "pass", "expected": 1, "checked": 1, "detail": "git repo=/var/tmp/lv-mps-m6bv-p01-38008-1-69T2bn/store/structure head=66f69b152240a4d70367ec53c569123f8db56078"}
+{"probe": "M6b-P01", "case": "planes.structure_commit_exists", "status": "pass", "expected": 1, "checked": 1, "detail": "head is commit"}
+{"probe": "M6b-P01", "case": "planes.structure_object_in_git", "status": "pass", "expected": 1, "checked": 1, "detail": "structure object path in git tree (rc=0)"}
+{"probe": "M6b-P01", "case": "planes.log_not_in_git", "status": "pass", "expected": 1, "checked": 1, "detail": "journal payload must not be in structure tree"}
+{"probe": "M6b-P01", "case": "planes.log_marker_not_in_git", "status": "pass", "expected": 1, "checked": 1, "detail": "journal marker must not appear in structure commit"}
+{"probe": "M6b-P01", "case": "planes.cache_marker_not_in_git", "status": "pass", "expected": 1, "checked": 1, "detail": "cache marker must not appear in structure commit"}
+{"probe": "M6b-P01", "case": "close.posix", "status": "pass", "expected": 1, "checked": 1, "detail": "close err=0"}
+{"probe": "M6b-P01", "case": "reopen.posix", "status": "pass", "expected": 1, "checked": 1, "detail": "reopen err=0"}
+{"probe": "M6b-P01", "case": "reopen.object_persisted", "status": "pass", "expected": 1, "checked": 1, "detail": "reopen object err=0 len=5"}
+{"probe": "M6b-P01", "case": "reopen.journal_persisted", "status": "pass", "expected": 1, "checked": 1, "detail": "reopen journal err=0 n=3"}
+{"probe": "M6b-P01", "case": "reopen.cache_persisted", "status": "pass", "expected": 1, "checked": 1, "detail": "reopen cache err=0 len=16"}
+{"probe": "M6b-P01", "case": "readonly.open", "status": "pass", "expected": 1, "checked": 1, "detail": "ro open err=0"}
+{"probe": "M6b-P01", "case": "readonly.info", "status": "pass", "expected": 1, "checked": 1, "detail": "flags=0x6"}
+{"probe": "M6b-P01", "case": "readonly.read_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "read err=0"}
+{"probe": "M6b-P01", "case": "readonly.publish_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=30(E_NOT_READY) reason=23(NOT_READY) detail=store.read_only; want err=30 reason=23 detail=store.read_only"}
+{"probe": "M6b-P01", "case": "readonly.append_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=30(E_NOT_READY) reason=23(NOT_READY) detail=store.read_only; want err=30 reason=23 detail=store.read_only"}
+{"probe": "M6b-P01", "case": "readonly.cache_put_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=30(E_NOT_READY) reason=23(NOT_READY) detail=store.read_only; want err=30 reason=23 detail=store.read_only"}
+{"probe": "M6b-P01", "case": "readonly.close", "status": "pass", "expected": 1, "checked": 1, "detail": "close err=0"}
+{"probe": "M6b-P01", "summary": true, "backend": "real-abi", "expected": 59, "checked": 59, "passes": 59, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

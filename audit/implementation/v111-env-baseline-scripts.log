@@ -1,0 +1,57 @@
+===== scripts and path assumptions audit =====
+date=2026-12-18T12:55:54+08:00
+--- check-ascii.sh ---
+OK ascii: /mnt/c/Users/xingg/Desktop/lv-MPS/Makefile
+ASCII_EXIT=0
+--- check-ownership.sh ---
+[ownership] 未发现共享文件越界（改动 14 个文件）
+OWNERSHIP_EXIT=0
+--- check-doc.sh ---
+== 1 必读文件存在性 ==
+  OK   README.md
+  OK   PROJECT.md
+  OK   docs/README.md
+  MISS docs/spec/LV-MPS-ENG-SPEC-001.md
+  OK   docs/refs/AGENT-DESIGN-RULES.md
+  OK   audit/debt.md
+== 2 文档编号唯一性 ==
+  唯一编号数: 0
+== 3 规格版本号与债登记一致 ==
+grep: /mnt/c/Users/xingg/Desktop/lv-MPS/docs/spec/LV-MPS-ENG-SPEC-001.md: No such file or directory
+DOC_EXIT=2
+--- shell syntax ---
+OK scripts/build-lock.sh
+OK scripts/check-ascii.sh
+OK scripts/check-doc.sh
+OK scripts/check-ownership.sh
+OK scripts/test-lock.sh
+--- stale paths in check-doc.sh ---
+9:for f in README.md PROJECT.md docs/README.md docs/spec/LV-MPS-ENG-SPEC-001.md docs/refs/AGENT-DESIGN-RULES.md audit/debt.md; do
+14:dups=$(grep -rhо 'LV-MPS-[A-Z-]+-[0-9]{3}' "$ROOT/docs" 2>/dev/null | sort -u | wc -l || true)
+18:spever=$(grep -m1 '| 版本 |' "$ROOT/docs/spec/LV-MPS-ENG-SPEC-001.md" | tr -d '|' | awk '{print $NF}')
+19:debver=$(grep -m1 '共享论域版本' "$ROOT/audit/debt.md" | grep -o 'v[0-9.]*')
+--- left-over Chinese/Cyrillic bytes on line 15 of check-doc.sh ---
+ 65 63 68 6f 20 22 20 20 e5 94 af e4 b8 80 e7 bc
+ 96 e5 8f b7 e6 95 b0 3a 20 24 7b 64 75 70 73 7d
+--- make targets ---
+43:.PHONY: all clean test unit negative adversarial lib-only lock-check
+47:all:
+52:lib-only: $(LIB)
+75:.PHONY: demo
+76:demo:
+105:clean:
+110:lock-check:
+--- clean guard ---
+108:	test "$(BUILD)" = build/linux && rm -rf -- build/linux
+--- hardcoded /tmp in tests ---
+tests/negative/neg_storefs_list_prefix.c:274:    if (snprintf(g_root, sizeof g_root, "/tmp/negfs_list_%ld",
+tests/negative/neg_storefs_nonatomic_write.c:241:    if (snprintf(g_root, sizeof g_root, "/tmp/negfs_nonatomic_%ld",
+tests/negative/neg_storefs_read_contract.c:223:    if (snprintf(g_root, sizeof g_root, "/tmp/negfs_read_%ld",
+tests/unit/test_cold_start.c:30:  char root[] = "/tmp/lv-cold-XXXXXX";
+tests/unit/test_store_fs.c:141:static char g_base[512]; /* /tmp/fsio_<pid> */
+tests/unit/test_store_fs.c:316:    CHECK_ERR(lv_store_io_fs_open(a, "/tmp/no-such-root-b11", &f), E_STALE_HANDLE);
+--- run-tests.py from wrong cwd (reconfirm) ---
+wrongcwd_exit=1
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: 'tests/negative/expected.json'
+date_end=2026-12-18T12:56:02+08:00

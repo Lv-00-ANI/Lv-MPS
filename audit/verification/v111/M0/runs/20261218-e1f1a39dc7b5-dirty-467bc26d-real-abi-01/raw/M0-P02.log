@@ -1,0 +1,17 @@
+# command: LVMPS_V111_FIXTURE_DIR=/var/tmp/lv-mps-m0v/real/build/v111/tests/fixtures /var/tmp/lv-mps-m0v/real/probes/probes/handle_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.02s
+--- stdout ---
+{"probe":"M0-P02","case":"H1_create_resolve","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"create=OK token=0x1000100000001 resolve=OK target=0x7ffdeeecdd3c"}
+{"probe":"M0-P02","case":"H2_capacity_failure","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"createA=OK createB=ECAPACITY live=1 cap=1 resolveA=OK"}
+{"probe":"M0-P02","case":"H3_release_invalidates_no_target_access","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"release=OK resolve_after=ESTALE out_untouched=1 live=0"}
+{"probe":"M0-P02","case":"H4_aba_slot_reuse","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"A=0x4000100000001 B=0x4000200000002 old_resolve=ESTALE out_untouched=1 new_resolve=OK target=0x7ffdeeecdd40"}
+{"probe":"M0-P02","case":"H5_generation_churn","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"churn rounds=64 first_bad=-1"}
+{"probe":"M0-P02","case":"H6_kind_mismatch","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"wrong_kind=ETYPE out_untouched=1 right=OK"}
+{"probe":"M0-P02","case":"H7_mode_tag_enforced","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"restricted-as-unrestricted=EMODE unrestricted-as-restricted=EMODE ok1=OK ok2=OK"}
+{"probe":"M0-P02","case":"H8_cross_table_isolation","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"cross_resolve=ESTALE out_untouched=1"}
+{"probe":"M0-P02","case":"H9_malformed_tokens","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"zero=ESTALE ones=ESTALE flip=ESTALE badslot=ESTALE untouched=1"}
+{"probe":"M0-P02","case":"H10_double_release","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"release1=OK release2=ESTALE live=1"}
+{"probe":"M0-P02","summary":true,"backend":"real-abi","mutation":null,"expected":10,"checked":10,"passes":10,"failures":0,"blocked":0,"harness_errors":0,"count_formula_ok":true,"verdict":"pass"}
+
+--- stderr ---
+

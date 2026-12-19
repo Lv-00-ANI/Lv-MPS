@@ -1,0 +1,2577 @@
+{
+  "run_id": "20261218-e1f1a39dc7b5-dirty-a24f7af6-real-abi-02",
+  "backend": "real-abi",
+  "target": {
+    "commit": "e1f1a39dc7b5057e27a200eda804ed88c39ea408",
+    "dirty": true,
+    "tree_hash": "a24f7af6d50eb26e",
+    "lib_sha256": "3dbe5aeb82af24dcd88bb2939e346fd1837fd20e885a471f062b28853241b5e3",
+    "build_dir": "/var/tmp/lv-mps-m2v-signoff/lib"
+  },
+  "environment": {
+    "host": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "python": "3.10.12",
+    "gcc": "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0",
+    "make": "GNU Make 4.3",
+    "git": "git version 2.34.1"
+  },
+  "probes": [
+    {
+      "id": "M2-P01",
+      "name": "type registration bound to CIC model+checker: checker chain roots/acyclic/deps/version/composition correspondence/self-cert refusal",
+      "verdict": "pass",
+      "backend": "real-abi",
+      "expected": 28,
+      "checked": 28,
+      "passes": 28,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 7,
+      "raw": "raw/M2-P01.log",
+      "cases": [
+        {
+          "probe": "M2-P01",
+          "case": "boot_initial_group_committed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "m2_fx_start err=0 (LV_OK) reason=0 detail=(null) comp=(null)"
+        },
+        {
+          "probe": "M2-P01",
+          "case": "base_memory_registered_with_ownership_ext",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 dims=0x5 dim_decls=2 default_owner=cell holding base.memory rights"
+        },
+        {
+          "probe": "M2-P01",
+          "case": "base_cpu_registered_with_root_checker",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 checker=base.checker.cpu v=1"
+        },
+        {
+          "probe": "M2-P01",
+          "case": "base_stats_11_types_4_required",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "sealed=1 base_types=11 base_checkers=11"
+        },
+        {
+          "probe": "M2-P01",
+          "case": "user_checker_rooted_at_base_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 deps=1 path=1"
+        },
+        {
+          "probe": "M2-P01",
+          "case": "user_type_bound_to_rooted_checker_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 status=1 hash=a6ed51a0faa58ed6"
+        },
+        {
+          "probe": "M2-P01",
+          "case": "resolve_root_depth1_base_memory",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 depth=1 root_type=4097 root_checker=base.checker.memory"
+        },
+        {
+          "probe": "M2-P01",
+          "case": "get_current_type_returns_registered_version",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 id=36865 v=1"
+        },
+        {
+          "probe": "M2-P01",
+          "case": "user_checker_chain_two_levels_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 deps=1"
+        },
+        {
+          "probe": "M2-P01",
+          "case": "user_type_chain_to_base_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0"
+        },
+        {
+          "probe": "M2-P01",
+          "case": "resolve_root_multilevel_reaches_base",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 depth=2 root_type=4097"
+        },
+        {
+          "probe": "M2-P01",
+          "case": "checker_with_base_cpu_dep_registers",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0"
+        },
+        {
+          "probe": "M2-P01",
+          "case": "composition_dependency_mismatch_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26"
+        },
+        {
+          "probe": "M2-P01",
+          "case": "checker_missing_dependency_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=2"
+        },
+        {
+          "probe": "M2-P01",
+          "case": "checker_dependency_version_unsatisfied_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=2"
+        },
+        {
+          "probe": "M2-P01",
+          "case": "checker_dependency_hash_mismatch_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26"
+        },
+        {
+          "probe": "M2-P01",
+          "case": "checker_self_dependency_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1"
+        },
+        {
+          "probe": "M2-P01",
+          "case": "slow_checker_registration_rejected_slow_path_disallowed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=28"
+        },
+        {
+          "probe": "M2-P01",
+          "case": "base_checker_registration_after_seal_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 (E_NOT_READY) reason=23"
+        },
+        {
+          "probe": "M2-P01",
+          "case": "user_type_base_root_claim_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1"
+        },
+        {
+          "probe": "M2-P01",
+          "case": "user_type_base_id_reuse_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1"
+        },
+        {
+          "probe": "M2-P01",
+          "case": "user_type_base_name_spoof_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1"
+        },
+        {
+          "probe": "M2-P01",
+          "case": "user_type_low_tag_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1"
+        },
+        {
+          "probe": "M2-P01",
+          "case": "composition_member_unregistered_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=2"
+        },
+        {
+          "probe": "M2-P01",
+          "case": "composition_self_member_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1"
+        },
+        {
+          "probe": "M2-P01",
+          "case": "rejected_registrations_leave_no_partial_records",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "types 13->13 rejected_types 0->7 (expected unchanged types)"
+        },
+        {
+          "probe": "M2-P01",
+          "case": "get_type_unknown_version_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=2"
+        },
+        {
+          "probe": "M2-P01",
+          "case": "get_current_type_unknown_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=2"
+        }
+      ],
+      "binary_sha256": "f13babd0489556985f391b99b00263ab9417d6bbb48fed38d82daf4329f1a312"
+    },
+    {
+      "id": "M2-P02",
+      "name": "ownership five dimensions, base type catalogue, versioning/supersede and old pin/instance fixation",
+      "verdict": "pass",
+      "backend": "real-abi",
+      "expected": 30,
+      "checked": 30,
+      "passes": 30,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 7,
+      "raw": "raw/M2-P02.log",
+      "cases": [
+        {
+          "probe": "M2-P02",
+          "case": "boot_committed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0"
+        },
+        {
+          "probe": "M2-P02",
+          "case": "base_catalogue_11_entries_4_required",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 count=11 required=4"
+        },
+        {
+          "probe": "M2-P02",
+          "case": "base_ownership_type_has_M2_extension",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 dim_decls=5 actions=3 attr=effects and contributions are attributed to the producing cell/task; resource and lifecycle ownership derive from the type declaration"
+        },
+        {
+          "probe": "M2-P02",
+          "case": "checker_v1_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0"
+        },
+        {
+          "probe": "M2-P02",
+          "case": "type_v1_with_full_ownership_extension_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 dim_decls=5 actions=2 hash=951bacd30cbfcac3"
+        },
+        {
+          "probe": "M2-P02",
+          "case": "ownership_extension_fields_readable",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "dims_ok=6 (6 expected) actions_ok=2 (2 expected)"
+        },
+        {
+          "probe": "M2-P02",
+          "case": "same_content_same_version_idempotent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 hash 951bacd30cbfcac3 vs 951bacd30cbfcac3"
+        },
+        {
+          "probe": "M2-P02",
+          "case": "same_version_different_content_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26"
+        },
+        {
+          "probe": "M2-P02",
+          "case": "ownership_dim_decl_missing_dimension_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=2"
+        },
+        {
+          "probe": "M2-P02",
+          "case": "ownership_dim_decl_duplicate_dimension_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=2"
+        },
+        {
+          "probe": "M2-P02",
+          "case": "ownership_dim_decl_unknown_dimension_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=2"
+        },
+        {
+          "probe": "M2-P02",
+          "case": "ownership_dim_flag_unknown_bit_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=255 (E_INTERNAL) reason=24"
+        },
+        {
+          "probe": "M2-P02",
+          "case": "ownership_dim_separable_coattached_mutex_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=2"
+        },
+        {
+          "probe": "M2-P02",
+          "case": "ownership_dim_empty_holder_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=2"
+        },
+        {
+          "probe": "M2-P02",
+          "case": "ownership_action_mask_undeclared_dim_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=2"
+        },
+        {
+          "probe": "M2-P02",
+          "case": "ownership_action_duplicate_name_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=2"
+        },
+        {
+          "probe": "M2-P02",
+          "case": "ownership_effect_attribution_empty_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=2"
+        },
+        {
+          "probe": "M2-P02",
+          "case": "ownership_action_empty_name_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=2"
+        },
+        {
+          "probe": "M2-P02",
+          "case": "checker_v2_same_id_coexists",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 version=2"
+        },
+        {
+          "probe": "M2-P02",
+          "case": "type_v2_registered_bound_to_checker_v2",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 checker_v=2 hash=9caf514877f1b6ca"
+        },
+        {
+          "probe": "M2-P02",
+          "case": "old_version_marked_superseded_but_retained_immutable",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 status=2 hash=951bacd30cbfcac3 old_hash=951bacd30cbfcac3 checker_v=1"
+        },
+        {
+          "probe": "M2-P02",
+          "case": "current_version_is_v2",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 version=2 status=1"
+        },
+        {
+          "probe": "M2-P02",
+          "case": "checker_v1_multi_version_record_retained",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 v=1 hash=e1e1e1e1"
+        },
+        {
+          "probe": "M2-P02",
+          "case": "type_pin_v1_verifies_exact_old_binding",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 version=1 hash=951bacd30cbfcac3"
+        },
+        {
+          "probe": "M2-P02",
+          "case": "type_pin_hash_mismatch_rejected_not_repaired",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=pin.mismatch"
+        },
+        {
+          "probe": "M2-P02",
+          "case": "type_pin_unknown_version_rejected_no_latest_resolution",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=2 detail=pin.missing"
+        },
+        {
+          "probe": "M2-P02",
+          "case": "type_pin_bad_format_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=255 (E_INTERNAL) reason=24"
+        },
+        {
+          "probe": "M2-P02",
+          "case": "user_cannot_replace_base_type_v2",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1"
+        },
+        {
+          "probe": "M2-P02",
+          "case": "base_memory_record_unchanged_after_user_attempt",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 origin=1 status=1"
+        },
+        {
+          "probe": "M2-P02",
+          "case": "rejected_ownership_types_not_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "get rejected id err=20 rejected_types=12"
+        }
+      ],
+      "binary_sha256": "f836ea85edaf0cf141bb8068c88eecbe02e53559449dedaddd2b406275539278"
+    },
+    {
+      "id": "M2-P03",
+      "name": "checker budget/dependencies/fast-slow/STRICT_HOT fail-closed with zero callback and fault facts",
+      "verdict": "pass",
+      "backend": "real-abi",
+      "expected": 23,
+      "checked": 23,
+      "passes": 23,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 6,
+      "raw": "raw/M2-P03.log",
+      "cases": [
+        {
+          "probe": "M2-P03",
+          "case": "boot_committed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0"
+        },
+        {
+          "probe": "M2-P03",
+          "case": "checker_zero_steps_budget_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=2"
+        },
+        {
+          "probe": "M2-P03",
+          "case": "checker_zero_bytes_budget_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=2"
+        },
+        {
+          "probe": "M2-P03",
+          "case": "checker_zero_depth_budget_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=2"
+        },
+        {
+          "probe": "M2-P03",
+          "case": "legal_fast_checker_pair_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0"
+        },
+        {
+          "probe": "M2-P03",
+          "case": "checker_binding_exposes_budget_fast_and_deps",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "path=1 budget=200000/65536/8 deps=1 checker_budget=200000"
+        },
+        {
+          "probe": "M2-P03",
+          "case": "problem_checker_pair_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0"
+        },
+        {
+          "probe": "M2-P03",
+          "case": "undecidable_checker_pair_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0"
+        },
+        {
+          "probe": "M2-P03",
+          "case": "error_checker_pair_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0"
+        },
+        {
+          "probe": "M2-P03",
+          "case": "invalid_verdict_checker_pair_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0"
+        },
+        {
+          "probe": "M2-P03",
+          "case": "budget_checker_pair_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0"
+        },
+        {
+          "probe": "M2-P03",
+          "case": "task_binding_ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0"
+        },
+        {
+          "probe": "M2-P03",
+          "case": "legal_checker_admits_executes_once_settles",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 calls=1 effects=1 outcome=1 admitted 0->1 in_flight=0"
+        },
+        {
+          "probe": "M2-P03",
+          "case": "checker_query_carries_declared_budget_type_mode",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "calls=1 steps=200000 bytes=65536 depth=8 type=45057 v=1 mode=0"
+        },
+        {
+          "probe": "M2-P03",
+          "case": "problem_checker_rejected_e_out_of_scope_zero_effect",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 cb=1 zero_res=1 rej=1 fault=1 calls=0"
+        },
+        {
+          "probe": "M2-P03",
+          "case": "undecidable_checker_rejected_e_unjudged_zero_effect",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=21 (E_UNJUDGED) reason=3 cb=1 zero_res=1 rej=1 fault=1"
+        },
+        {
+          "probe": "M2-P03",
+          "case": "checker_error_fails_closed_zero_effect",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=255 (E_INTERNAL) reason=8 cb=1 zero_res=1 rej=1 fault=1"
+        },
+        {
+          "probe": "M2-P03",
+          "case": "invalid_verdict_fails_closed_zero_effect",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=21 (E_UNJUDGED) reason=3 cb=1 zero_res=1 rej=1 fault=1"
+        },
+        {
+          "probe": "M2-P03",
+          "case": "budget_exhausted_checker_e_unjudged_budget_exhausted",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=21 (E_UNJUDGED) reason=4 budget_kind=0 cb=1 zero_res=1 rej=1 fault=1"
+        },
+        {
+          "probe": "M2-P03",
+          "case": "budget_checker_saw_declared_budget",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "steps=12345 bytes=4096 depth=7"
+        },
+        {
+          "probe": "M2-P03",
+          "case": "unknown_type_version_installed_for_probe",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0"
+        },
+        {
+          "probe": "M2-P03",
+          "case": "unknown_type_version_fails_closed_zero_effect",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=21 (E_UNJUDGED) reason=2 detail=(null) cb=1 zero_res=1 fault=1"
+        },
+        {
+          "probe": "M2-P03",
+          "case": "gate_type_version_mismatch_e_constraint_changed_zero_effect",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=22 (E_CONSTRAINT_CHANGED) reason=5 cb=1 zero_res=1 rej=1 fault=1"
+        }
+      ],
+      "binary_sha256": "80ae20c4b36bf1b35e45ad97d880bc9516f418c06d3a1aa9817176737c51623e"
+    },
+    {
+      "id": "M2-P04",
+      "name": "type snapshot export/import/restore same binding, no forgery/no version change/no resurrection",
+      "verdict": "pass",
+      "backend": "real-abi",
+      "expected": 54,
+      "checked": 54,
+      "passes": 54,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 41,
+      "raw": "raw/M2-P04.log",
+      "cases": [
+        {
+          "probe": "M2-P04",
+          "case": "fx1_boot_committed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "fx1_checker_C1_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "fx1_type_v1_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "fx1_checker_C2_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "fx1_type_v2_registered_supersedes_v1",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "fx1_v1_snapshot_refreshed_superseded",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 status=2"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "export_size_query_e_arena_full_required_len",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=51 len=18402 reason=27 detail=snapshot.size info_types=13/13 info_checkers=13/13"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "export_short_buffer_zero_partial_write",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=51 len=18402 untouched=1"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "fx1_export_ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 len=18402 reason=0"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "export_deterministic_byte_identical",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 len=18402/18402 hash=61904f280e35d366/61904f280e35d366"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "independent_container_header_and_hashes_valid",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "types=13/13 checkers=13/13 payload_len=18338/18338"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "fx2_boot_committed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "fx2_base_only_export_ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 len=16902"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "base_only_import_idempotent_generation_stable",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 appended=0 matched=11/11 new_cur=0 gen=22/22 reason=0"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "same_binding_reimport_reexport_byte_identical",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 len=16902/16902 eq=1"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "fx2_checker_C1_reregistered_by_plugin_path",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "fx2_checker_C2_reregistered_by_plugin_path",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "verify_only_plans_without_mutation",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "verr=0 (LV_OK) reason=0 appended=2 new_cur=1 gen=24/24 after_eq=1"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "fx2_import_ok_counts_consistent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 verified=13/13 appended=2 matched=11/13 status_upd=0 new_cur=1 unchanged=11 gen=26 (before=24 snap=26)"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "restore_same_binding_records_equal",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mismatch= why= "
+        },
+        {
+          "probe": "M2-P04",
+          "case": "restored_registry_payload_canonical_bytes_identical",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 len=18402/18402 payload_eq=1 gen=26/26"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "restored_pin_verifies_old_binding_not_latest",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 v=1 checker_v=1"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "reimport_idempotent_no_generation_change",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 appended=0 matched=13 status_upd=0 new_cur=0 gen=26/26 len=18402/18402 eq=1"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "independent_parser_locates_type_records",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "name_occurrences=2 v1=17230 v2=17838"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "crafted_conflict_snapshot_hashes_valid",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "independent FNV recomputation of payload_hash/snapshot_hash valid=1"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "reactivation_or_divergent_current_rejected_conflict",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=5 detail=snapshot.conflict state_unchanged=1 len=18402/18402 gen=26/26"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "fx2_checker_C3_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "fx2_type_v3_registered_current",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "old_snapshot_keeps_current_no_rollback_no_reactivation",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) detail=(null) current_v=3 status=1 v2_status=2 new_cur=0 status_upd=0"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "post_import_generation_unchanged_when_nothing_changed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "generation=28 current_before_import=28 snapshot_gen=26"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "tamper_bad_magic_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=snapshot.magic state_unchanged=1 len=19152/19152 gen=28/28"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "tamper_bad_format_version_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=5 detail=snapshot.version state_unchanged=1 len=19152/19152 gen=28/28"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "tamper_bad_schema_version_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=5 detail=snapshot.version state_unchanged=1 len=19152/19152 gen=28/28"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "tamper_bad_type_contract_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=5 detail=snapshot.version state_unchanged=1 len=19152/19152 gen=28/28"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "tamper_header_flags_nonzero_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=snapshot.malformed state_unchanged=1 len=19152/19152 gen=28/28"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "tamper_truncated_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=snapshot.malformed state_unchanged=1 len=19152/19152 gen=28/28"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "tamper_trailing_byte_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=snapshot.malformed state_unchanged=1 len=19152/19152 gen=28/28"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "tamper_payload_byte_without_rehash_rejected_hash",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=snapshot.hash state_unchanged=1 len=19152/19152 gen=28/28"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "tamper_payload_hash_field_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=snapshot.hash state_unchanged=1 len=19152/19152 gen=28/28"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "tamper_snapshot_hash_field_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=snapshot.hash state_unchanged=1 len=19152/19152 gen=28/28"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "tamper_payload_hash_and_snapshot_hash_stale_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=snapshot.hash state_unchanged=1 len=19152/19152 gen=28/28"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "parser_locates_v3_record_for_content_hash_tamper",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "v3_at=18588"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "tamper_type_content_hash_with_valid_outer_hashes_rejected_record",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=snapshot.record state_unchanged=1 len=19152/19152 gen=28/28"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "parser_locates_model_scope_text",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "found=2"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "tamper_model_bytes_with_valid_outer_hashes_rejected_record",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=snapshot.record state_unchanged=1 len=19152/19152 gen=28/28"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "fx3_boot_committed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "snapshot_with_registered_checkers_missing_rejected_checker",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=2 detail=snapshot.checker state_unchanged=1"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "fx3_mismatched_checker_C1_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "snapshot_checker_metadata_mismatch_rejected_checker",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=snapshot.checker"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "expected_generation_mismatch_rejected_conflict",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=5 detail=snapshot.conflict"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "expected_snapshot_hash_mismatch_rejected_conflict",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=5 detail=snapshot.conflict"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "import_bad_struct_size_e_internal",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=255 reason=24"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "fx2_final_registry_has_base_plus_versions",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "types=14 checkers=14 (expected 14/14)"
+        },
+        {
+          "probe": "M2-P04",
+          "case": "fx3_rejected_imports_left_base_only_state",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "types=11 (expected 11 base only)"
+        }
+      ],
+      "binary_sha256": "d185ce11bccb000f017e5bb157911b8134ff5be970ec0e2258e86b2a6c51ea06"
+    },
+    {
+      "id": "M2-P05",
+      "name": "compiled check view, revalidation/cache invalidation, view_epoch and gate version rejection",
+      "verdict": "pass",
+      "backend": "real-abi",
+      "expected": 25,
+      "checked": 25,
+      "passes": 25,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 28,
+      "raw": "raw/M2-P05.log",
+      "cases": [
+        {
+          "probe": "M2-P05",
+          "case": "boot_committed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0"
+        },
+        {
+          "probe": "M2-P05",
+          "case": "type_v1_registered_auto_compiles_view",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0"
+        },
+        {
+          "probe": "M2-P05",
+          "case": "registered_type_has_valid_check_view",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=0 fmt=0 repr=0 checker=(null) v=0 path=0 steps=0 closure=0 root=0/0 ev_kind=0 ev_v=0"
+        },
+        {
+          "probe": "M2-P05",
+          "case": "compile_valid_view_idempotent_hit",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 view=12/12 vs 12/12 state=1"
+        },
+        {
+          "probe": "M2-P05",
+          "case": "compile_hit_counted",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "hits 0->1 compiles 12->12"
+        },
+        {
+          "probe": "M2-P05",
+          "case": "compile_unknown_type_rejected_view_unknown",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=2 detail=view.unknown"
+        },
+        {
+          "probe": "M2-P05",
+          "case": "compile_unknown_view_format_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=5 detail=view.args"
+        },
+        {
+          "probe": "M2-P05",
+          "case": "compile_unknown_representation_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=5"
+        },
+        {
+          "probe": "M2-P05",
+          "case": "task_bound",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0"
+        },
+        {
+          "probe": "M2-P05",
+          "case": "v1_valid_view_gate_passes_once",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 calls=1 effects=1 outcome=1"
+        },
+        {
+          "probe": "M2-P05",
+          "case": "invalidate_none_reason_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=255 (E_INTERNAL) reason=24"
+        },
+        {
+          "probe": "M2-P05",
+          "case": "invalidate_valid_view_marks_stale",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 matched=1 invalidated=1 epoch=13/12"
+        },
+        {
+          "probe": "M2-P05",
+          "case": "invalidated_view_is_stale_with_reason",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=0 stale_reason=0"
+        },
+        {
+          "probe": "M2-P05",
+          "case": "stale_view_gate_rejected_e_constraint_changed_zero_effect",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=22 (E_CONSTRAINT_CHANGED) reason=5 gate_detail=(null) calls=0 in_flight=0->0 rejected=0->1 fault=0->1"
+        },
+        {
+          "probe": "M2-P05",
+          "case": "view_stats_count_invalidation_and_state_reject",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "invalidations 0->1 state_rejects 0->1"
+        },
+        {
+          "probe": "M2-P05",
+          "case": "revalidate_stale_view_recompiles_new_valid",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 matched=1 recompiled=1 failed=0 state=1 new_id=13 old_id=12 hash_eq=1"
+        },
+        {
+          "probe": "M2-P05",
+          "case": "recompiled_view_gate_passes_once",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 calls=1 effects=1"
+        },
+        {
+          "probe": "M2-P05",
+          "case": "revalidate_stats_counted",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "revalidations=1 recompiled=1 epoch=14"
+        },
+        {
+          "probe": "M2-P05",
+          "case": "type_v2_registered_bound_to_checker_C2",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0"
+        },
+        {
+          "probe": "M2-P05",
+          "case": "new_version_does_not_invalidate_old_view",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "v1_state=0 v1_id=1 expected=13"
+        },
+        {
+          "probe": "M2-P05",
+          "case": "old_pinned_version_still_gate_passes_with_old_checker",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 calls=1 effects=1"
+        },
+        {
+          "probe": "M2-P05",
+          "case": "new_version_uses_new_checker_problem_rejected_zero_effect",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 calls=0"
+        },
+        {
+          "probe": "M2-P05",
+          "case": "installed_tuple_restored_to_v1",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0"
+        },
+        {
+          "probe": "M2-P05",
+          "case": "constraint_reinstall_assigns_new_view_epoch",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 epoch 1->2"
+        },
+        {
+          "probe": "M2-P05",
+          "case": "stale_constraint_view_epoch_gate_rejected_zero_effect",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=21 (E_UNJUDGED) reason=5 calls=0 admitted=3->3"
+        }
+      ],
+      "binary_sha256": "229a1a6644fbedf7f8a9035b926c061cfc0671e59371b2817b5856ac458715cc"
+    },
+    {
+      "id": "M2-P06",
+      "name": "CIC IND/CONSTRUCT/CASE/FIX canonical model, tri-state, budgets and unsupported fail-closed",
+      "verdict": "pass",
+      "backend": "real-abi",
+      "expected": 31,
+      "checked": 31,
+      "passes": 31,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 10,
+      "raw": "raw/M2-P06.log",
+      "cases": [
+        {
+          "probe": "M2-P06",
+          "case": "host_objects_prepared_without_boot",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0"
+        },
+        {
+          "probe": "M2-P06",
+          "case": "decider_cic_loaded_directly_via_public_kernel_loader",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) state=1 reason=0"
+        },
+        {
+          "probe": "M2-P06",
+          "case": "m1_decider_symbol_resolved_nonnull",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 sym=0x7b8f60e97410"
+        },
+        {
+          "probe": "M2-P06",
+          "case": "encoder_minimal_model_built",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "len=120"
+        },
+        {
+          "probe": "M2-P06",
+          "case": "m1_minimal_model_legal_with_cic_evidence_v2",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) verdict=0 status=0 reason=0 ev_kind=cic ev_v=2 ev_len=120/120 digest_ok=1"
+        },
+        {
+          "probe": "M2-P06",
+          "case": "ill_typed_obligation_problem_type_mismatch",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) verdict=1 status=0 reason=26 ev_v=2"
+        },
+        {
+          "probe": "M2-P06",
+          "case": "steps_budget_exhausted_undecidable_steps",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 verdict=2 reason=4 budget_kind=1"
+        },
+        {
+          "probe": "M2-P06",
+          "case": "bytes_budget_exhausted_undecidable_bytes",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 verdict=2 reason=4 budget_kind=2"
+        },
+        {
+          "probe": "M2-P06",
+          "case": "deep_model_depth_budget_undecidable_depth",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 verdict=2 reason=15 budget_kind=3 len=6531"
+        },
+        {
+          "probe": "M2-P06",
+          "case": "zero_budget_undecidable_never_legal",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 verdict=2 reason=4"
+        },
+        {
+          "probe": "M2-P06",
+          "case": "empty_model_undecidable_missing_coverage_never_legal",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 verdict=2 status=0 reason=2"
+        },
+        {
+          "probe": "M2-P06",
+          "case": "bad_magic_rejected_never_legal",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) verdict=2 status=11 reason=26"
+        },
+        {
+          "probe": "M2-P06",
+          "case": "trailing_bytes_rejected_never_legal",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) verdict=2 status=11 reason=26"
+        },
+        {
+          "probe": "M2-P06",
+          "case": "truncated_model_rejected_never_legal",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) verdict=2 status=11 reason=26"
+        },
+        {
+          "probe": "M2-P06",
+          "case": "oversized_view_rejected_never_legal",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=51 (E_ARENA_FULL) verdict=2 status=51"
+        },
+        {
+          "probe": "M2-P06",
+          "case": "encoder_nat_inductive_case_model_built",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "len=558"
+        },
+        {
+          "probe": "M2-P06",
+          "case": "ind_construct_case_nat_legal",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) verdict=0 status=0 reason=0 ev_v=2 detail=all declarations and obligations are LEGAL"
+        },
+        {
+          "probe": "M2-P06",
+          "case": "encoder_nat_wrong_proof_model_built",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "len=573"
+        },
+        {
+          "probe": "M2-P06",
+          "case": "wrong_proof_problem_type_mismatch_never_legal",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) verdict=1 status=0 reason=26 detail=type/proof judgement is PROBLEM"
+        },
+        {
+          "probe": "M2-P06",
+          "case": "encoder_nat_bad_ctor_index_model_built",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "len=602"
+        },
+        {
+          "probe": "M2-P06",
+          "case": "constructor_index_out_of_range_problem_type_mismatch",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) verdict=1 status=0 reason=26 detail=type/proof judgement is PROBLEM"
+        },
+        {
+          "probe": "M2-P06",
+          "case": "encoder_nat_bad_case_branches_model_built",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "len=526"
+        },
+        {
+          "probe": "M2-P06",
+          "case": "case_wrong_branch_count_problem_type_mismatch",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) verdict=1 status=0 reason=26 detail=type/proof judgement is PROBLEM"
+        },
+        {
+          "probe": "M2-P06",
+          "case": "encoder_nat_bad_positivity_model_built",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "len=269"
+        },
+        {
+          "probe": "M2-P06",
+          "case": "negative_positivity_problem_type_mismatch_never_legal",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) verdict=1 status=0 reason=26 detail=inductive declaration is not strictly positive"
+        },
+        {
+          "probe": "M2-P06",
+          "case": "encoder_nat_indexed_boundary_model_built",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "len=221"
+        },
+        {
+          "probe": "M2-P06",
+          "case": "indexed_positivity_boundary_undecidable_missing_coverage",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) verdict=2 status=0 reason=2 detail=cic.indexed_positivity"
+        },
+        {
+          "probe": "M2-P06",
+          "case": "encoder_nat_nested_boundary_model_built",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "len=218"
+        },
+        {
+          "probe": "M2-P06",
+          "case": "nested_positivity_boundary_undecidable_missing_coverage",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) verdict=2 status=0 reason=2 detail=cic.nested_positivity"
+        },
+        {
+          "probe": "M2-P06",
+          "case": "encoder_fix_boundary_model_built",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "len=237"
+        },
+        {
+          "probe": "M2-P06",
+          "case": "fix_boundary_undecidable_missing_coverage_detail",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) verdict=2 reason=2 detail=cic.fix_wellfounded"
+        }
+      ],
+      "binary_sha256": "e7ef6c4983db61a155643d79c916a2854eee241ce4ee9042150b84ce8e24e8f5"
+    },
+    {
+      "id": "M2-P07",
+      "name": "CIC decider pool/cache: multi-instance, concurrency, self-check drift, invalidation, unavailable fail-closed",
+      "verdict": "pass",
+      "backend": "real-abi",
+      "expected": 26,
+      "checked": 26,
+      "passes": 26,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 7,
+      "raw": "raw/M2-P07.log",
+      "cases": [
+        {
+          "probe": "M2-P07",
+          "case": "host_objects_prepared_without_boot",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0"
+        },
+        {
+          "probe": "M2-P07",
+          "case": "decider_cic_loaded_directly_via_public_kernel_loader",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) state=1 path=/var/tmp/lv-mps-m2v-signoff/lib/v111/kplug/kplug_decider_cic.so reason=0"
+        },
+        {
+          "probe": "M2-P07",
+          "case": "m1_decider_symbol_resolved",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 sym=0x7ee80c5c8410"
+        },
+        {
+          "probe": "M2-P07",
+          "case": "m2_cic_ops_symbol_resolved",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) sym=0x7ee80c5c8430"
+        },
+        {
+          "probe": "M2-P07",
+          "case": "cic_ops_abi_and_ctx_present",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "ops=0x55ae13c9d500 api=1"
+        },
+        {
+          "probe": "M2-P07",
+          "case": "config_info_identity_versions_and_capabilities",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 adapter=1 decider=2 ev=2 caps=0x1f bnd=0x7 commits=59fa94e159df7eee cfg=97e74167f69dcc4c digest=bbe7fad4143faa83"
+        },
+        {
+          "probe": "M2-P07",
+          "case": "models_built",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "legal_len=120 bad_len=163"
+        },
+        {
+          "probe": "M2-P07",
+          "case": "configure_two_instances_cache_enabled_ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 detail=(null)"
+        },
+        {
+          "probe": "M2-P07",
+          "case": "second_configure_rejected_configure_order",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 (E_NOT_READY) reason=23 detail=cic.configure_order"
+        },
+        {
+          "probe": "M2-P07",
+          "case": "pool_stats_two_instances_queue8",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 instances=2 queue_max=8 quarantined=0 drift=0 self_checks=2"
+        },
+        {
+          "probe": "M2-P07",
+          "case": "first_decision_legal_evidence_v2",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 verdict=0 ev_v=2 ev_len=120"
+        },
+        {
+          "probe": "M2-P07",
+          "case": "first_decision_cache_miss_store",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "misses 0->1 stores 0->1 entries=1"
+        },
+        {
+          "probe": "M2-P07",
+          "case": "same_key_second_decision_cache_hit_same_evidence",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 verdict=0 hits 0->1 misses 1->1"
+        },
+        {
+          "probe": "M2-P07",
+          "case": "different_budget_key_misses_not_hit",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 verdict=0 misses 1->2 hits 1->1"
+        },
+        {
+          "probe": "M2-P07",
+          "case": "problem_model_stays_problem_on_hit_not_legal",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 verdict=1 reason=26 second_err=0 second_verdict=1"
+        },
+        {
+          "probe": "M2-P07",
+          "case": "cache_eviction_bounded_and_verdict_stable",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "all_legal=1 evictions=7 entries=8"
+        },
+        {
+          "probe": "M2-P07",
+          "case": "invalidate_invalid_scope_rejected_args",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=255 (E_INTERNAL) reason=24 detail=cic.args"
+        },
+        {
+          "probe": "M2-P07",
+          "case": "invalidate_by_model_hash_zero_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=255 (E_INTERNAL) reason=24"
+        },
+        {
+          "probe": "M2-P07",
+          "case": "invalidate_by_model_hash_matches_entries",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 matched=8 invalidated=8 remaining=0"
+        },
+        {
+          "probe": "M2-P07",
+          "case": "after_invalidation_recomputed_on_miss_not_stale_hit",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 verdict=0 misses 15->16 invalidations 8->8"
+        },
+        {
+          "probe": "M2-P07",
+          "case": "invalidate_by_key_digest_matches_last_entry",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 matched=1 invalidated=1 key=88bc0aa3852e25c9"
+        },
+        {
+          "probe": "M2-P07",
+          "case": "invalidate_by_config_current_digest_matches_nothing",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 matched=0 invalidated=0"
+        },
+        {
+          "probe": "M2-P07",
+          "case": "invalidate_by_config_zero_clears_all",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 matched=1 remaining=0"
+        },
+        {
+          "probe": "M2-P07",
+          "case": "concurrent_pool_decisions_consistent_no_cross_talk",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "ok=1 legal=32 decisions 19->51 completed 19->51 failed 0->0 quarantined=0"
+        },
+        {
+          "probe": "M2-P07",
+          "case": "decider_plugin_unloaded",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0"
+        },
+        {
+          "probe": "M2-P07",
+          "case": "after_unload_missing_decider_fails_closed_never_legal",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=21 (E_UNJUDGED) verdict=2 status=21 reason=7 diag_reason=7"
+        }
+      ],
+      "binary_sha256": "f4b7133e398cb6bf9634b39ba5dd9838a80cf669443ad2ee91bf2875c57bed8a"
+    },
+    {
+      "id": "M2-P08",
+      "name": "checker reference protection, multi-version coexistence, base material non-replaceability, lifecycle records",
+      "verdict": "pass",
+      "backend": "real-abi",
+      "expected": 26,
+      "checked": 26,
+      "passes": 26,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 5,
+      "raw": "raw/M2-P08.log",
+      "cases": [
+        {
+          "probe": "M2-P08",
+          "case": "boot_committed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0"
+        },
+        {
+          "probe": "M2-P08",
+          "case": "base_material_snapshot_taken",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 base_checker=base.checker.memory hash=cb8be0c803ddaac7"
+        },
+        {
+          "probe": "M2-P08",
+          "case": "shared_checker_v1_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0"
+        },
+        {
+          "probe": "M2-P08",
+          "case": "type_v1_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0"
+        },
+        {
+          "probe": "M2-P08",
+          "case": "shared_checker_v2_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0"
+        },
+        {
+          "probe": "M2-P08",
+          "case": "type_v2_registered_supersedes_v1",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0"
+        },
+        {
+          "probe": "M2-P08",
+          "case": "checker_v1_retained_after_v2_same_id",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 hash=e1e1e1e1 type_v=1"
+        },
+        {
+          "probe": "M2-P08",
+          "case": "checker_v2_coexists_same_id",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 hash=e2e2e2e2 type_v=2"
+        },
+        {
+          "probe": "M2-P08",
+          "case": "old_instance_task_bound_to_v1",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0"
+        },
+        {
+          "probe": "M2-P08",
+          "case": "new_instance_task_bound_to_v2",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0"
+        },
+        {
+          "probe": "M2-P08",
+          "case": "old_instance_v1_uses_old_legal_checker_passes",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) calls=1"
+        },
+        {
+          "probe": "M2-P08",
+          "case": "new_instance_v2_uses_new_problem_checker_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) calls=0"
+        },
+        {
+          "probe": "M2-P08",
+          "case": "old_instance_unaffected_by_new_version_and_new_instance",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) calls=1"
+        },
+        {
+          "probe": "M2-P08",
+          "case": "old_pin_verifies_old_version_and_checker",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 v=1 checker_v=1"
+        },
+        {
+          "probe": "M2-P08",
+          "case": "user_cannot_register_base_checker_identity",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1"
+        },
+        {
+          "probe": "M2-P08",
+          "case": "user_cannot_register_base_type_identity",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) reason=1"
+        },
+        {
+          "probe": "M2-P08",
+          "case": "base_type_record_unchanged_after_attempts",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "hash=cd36dd21afa07769/cd36dd21afa07769 origin=1 status=1"
+        },
+        {
+          "probe": "M2-P08",
+          "case": "base_checker_record_unchanged_after_attempts",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "hash=cb8be0c803ddaac7/cb8be0c803ddaac7 origin=1"
+        },
+        {
+          "probe": "M2-P08",
+          "case": "fixture_dir_available",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "fixdir=/var/tmp/lv-mps-m2v-signoff/user_fixtures err=0"
+        },
+        {
+          "probe": "M2-P08",
+          "case": "user_checker_plugin_loaded_through_meta_loader",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) state=1 hooks=0x8 reason=0 detail=(null)"
+        },
+        {
+          "probe": "M2-P08",
+          "case": "user_checker_ops_obtained",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 ops=0x77fa949d21a0"
+        },
+        {
+          "probe": "M2-P08",
+          "case": "user_checker_ops_registered_with_type_system",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0 deps=1"
+        },
+        {
+          "probe": "M2-P08",
+          "case": "user_type_bound_to_fixture_checker_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0"
+        },
+        {
+          "probe": "M2-P08",
+          "case": "fixture_user_checker_legal_passes_once",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) calls=1"
+        },
+        {
+          "probe": "M2-P08",
+          "case": "fixture_user_checker_problem_rejected_zero_effect",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 (E_OUT_OF_SCOPE) calls=0"
+        },
+        {
+          "probe": "M2-P08",
+          "case": "old_version_remains_retrievable_no_delete",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 v=1 status=2"
+        }
+      ],
+      "binary_sha256": "66a5ceb72ae36af181c8f2c431599331d25e47bc85d2f7d2dac66a06b0a8aea7"
+    },
+    {
+      "id": "M2-P09",
+      "name": "snapshot/view/CIC fault injection, failure atomicity, gate rejection zero-effect and fault facts",
+      "verdict": "pass",
+      "backend": "real-abi",
+      "expected": 26,
+      "checked": 26,
+      "passes": 26,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 4,
+      "raw": "raw/M2-P09.log",
+      "cases": [
+        {
+          "probe": "M2-P09",
+          "case": "boot_committed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0"
+        },
+        {
+          "probe": "M2-P09",
+          "case": "checker_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0"
+        },
+        {
+          "probe": "M2-P09",
+          "case": "type_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0"
+        },
+        {
+          "probe": "M2-P09",
+          "case": "task_bound",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0"
+        },
+        {
+          "probe": "M2-P09",
+          "case": "baseline_legal_passes_once",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 calls=1"
+        },
+        {
+          "probe": "M2-P09",
+          "case": "invalidate_view_for_fault_injection",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 invalidated=1"
+        },
+        {
+          "probe": "M2-P09",
+          "case": "stale_view_rejection_appends_blocked_fact",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=22 (E_CONSTRAINT_CHANGED) calls=0 faults 0->1 phase=1 reason=5"
+        },
+        {
+          "probe": "M2-P09",
+          "case": "revalidate_restores_valid_view",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 recompiled=1 failed=0"
+        },
+        {
+          "probe": "M2-P09",
+          "case": "fault_history_append_only_after_stale_reject",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "earlier facts unchanged/immutable"
+        },
+        {
+          "probe": "M2-P09",
+          "case": "gate_version_mismatch_appends_blocked_fact_zero_effect",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=22 (E_CONSTRAINT_CHANGED) calls=0 faults 1->2"
+        },
+        {
+          "probe": "M2-P09",
+          "case": "fault_history_append_only_after_gate_version_reject",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "earlier facts unchanged"
+        },
+        {
+          "probe": "M2-P09",
+          "case": "unknown_type_version_rejection_appends_blocked_fact",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=21 (E_UNJUDGED) reason=2 calls=0 faults 2->3"
+        },
+        {
+          "probe": "M2-P09",
+          "case": "fault_history_append_only_after_unknown_type_reject",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "earlier facts unchanged"
+        },
+        {
+          "probe": "M2-P09",
+          "case": "installed_tuple_restored_v1",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M2-P09",
+          "case": "bad_model_checker_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M2-P09",
+          "case": "type_registration_cic_problem_rejected_atomic",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 (E_TYPE_MISMATCH) reason=26 types 12->12 cic_problem 0->1 rejected 0->1"
+        },
+        {
+          "probe": "M2-P09",
+          "case": "rejected_problem_type_not_registered_no_view",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "get_type err=20"
+        },
+        {
+          "probe": "M2-P09",
+          "case": "type_registration_cic_budget_rejected_atomic",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=21 (E_UNJUDGED) reason=15 budget_kind=3 detail=model depth exceeds the request depth budget types 12->12 cic_undecidable 0->2"
+        },
+        {
+          "probe": "M2-P09",
+          "case": "type_registration_rejections_append_no_gate_faults",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "faults 3->3"
+        },
+        {
+          "probe": "M2-P09",
+          "case": "invalidate_before_cic_unavailable",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 invalidated=1"
+        },
+        {
+          "probe": "M2-P09",
+          "case": "decider_initial_record_found",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "rec_idx=3 load_id=4"
+        },
+        {
+          "probe": "M2-P09",
+          "case": "decider_cic_unloaded_fault_injection",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) reason=0"
+        },
+        {
+          "probe": "M2-P09",
+          "case": "revalidate_with_cic_unavailable_marks_view_invalid",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 failed=1 last_error=21 (E_UNJUDGED) last_reason=7"
+        },
+        {
+          "probe": "M2-P09",
+          "case": "view_state_invalid_after_failed_revalidate",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=3 stale_reason=7"
+        },
+        {
+          "probe": "M2-P09",
+          "case": "invalid_view_gate_fails_closed_zero_effect_blocked_fact",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=21 (E_UNJUDGED) reason=7 detail=(null) calls=0 faults 3->4 phase=1"
+        },
+        {
+          "probe": "M2-P09",
+          "case": "type_registration_with_cic_unavailable_fails_closed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=21 (E_UNJUDGED) reason=7 types 12->12 rejected 3->4"
+        }
+      ],
+      "binary_sha256": "9c5380d940cd109c9cae622e6717329118b2a771e97e1f08cfe41130d38ea459"
+    },
+    {
+      "id": "M2-P10",
+      "name": "static surface, scope honesty, oracle provenance and independence checks",
+      "verdict": "pass",
+      "backend": "real-abi",
+      "expected": 11,
+      "checked": 11,
+      "passes": 11,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 3346,
+      "raw": "raw/M2-P10.log",
+      "cases": [
+        {
+          "probe": "M2-P10",
+          "case": "S1_plan_oracle_and_focus",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "missing=[] missing_focus=[]"
+        },
+        {
+          "probe": "M2-P10",
+          "case": "S2_public_headers_self_contained",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "headers=26 bad=[]"
+        },
+        {
+          "probe": "M2-P10",
+          "case": "S3_probe_public_includes_only",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "probe_sources=17 bad_includes=[]"
+        },
+        {
+          "probe": "M2-P10",
+          "case": "S4_no_old_expected_or_old_tests",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "code_files=30 old_refs=[]"
+        },
+        {
+          "probe": "M2-P10",
+          "case": "S5_scope_honesty_statements",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "problems=[]"
+        },
+        {
+          "probe": "M2-P10",
+          "case": "S6_configured_probes_present",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "configured=11 missing=[]"
+        },
+        {
+          "probe": "M2-P10",
+          "case": "S7_m2_contract_on_disk",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "contract_report=audit/implementation/v111-m2-contract-report.md m2_ops_markers=11"
+        },
+        {
+          "probe": "M2-P10",
+          "case": "S8_fault_facts_no_delete_api",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "headers=26 delete_api_hits=[]"
+        },
+        {
+          "probe": "M2-P10",
+          "case": "S9_user_abi_no_kernel_surface",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "user_headers=4 violations=[]"
+        },
+        {
+          "probe": "M2-P10",
+          "case": "S10_oracle_provenance",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "oracles=10 problems=[]"
+        },
+        {
+          "probe": "M2-P10",
+          "case": "S11_m2_scope_no_unregister_and_memory_cache_only",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "unregister_hits=[] cic_persistent_hits=[]"
+        }
+      ],
+      "binary_sha256": "063b0a9a73175a2a6be2d9004c841831c01e05a8d052cf8a3a0e62489b935b09"
+    },
+    {
+      "id": "M2-P11",
+      "name": "runner/diagnostic honesty self-test",
+      "verdict": "pass",
+      "backend": "real-abi",
+      "expected": 7,
+      "checked": 7,
+      "passes": 7,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 605,
+      "raw": "raw/M2-P11.log",
+      "cases": [
+        {
+          "probe": "M2-P11",
+          "case": "R1_zero_criteria_fails",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "empty: rc=1 verdict=fail; checked=0: rc=1 verdict=fail; normal: rc=0 verdict=pass"
+        },
+        {
+          "probe": "M2-P11",
+          "case": "R2_timeout_signal_exec_classified",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "timeout: timed_out=True rc=None; signal: signal=9; exec: start_error=True rc=None"
+        },
+        {
+          "probe": "M2-P11",
+          "case": "R3_negative_pass_conditions",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "good=pass bad={'timeout': 'fail', 'signal': 'fail', 'exec': 'fail', 'wrong_rc': 'fail', 'no_reason': 'fail', 'side_effect': 'fail'}"
+        },
+        {
+          "probe": "M2-P11",
+          "case": "R4_count_formula_and_coverage",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mixed: rc=1 counts=2/1/1 formula=True; mismatch: rc=1 formula=False"
+        },
+        {
+          "probe": "M2-P11",
+          "case": "R5_run_dir_append_only",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "recreate_refused=True old_intact=True new_dir_ok=True"
+        },
+        {
+          "probe": "M2-P11",
+          "case": "R6_mutation_controls_detected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "buggy_timeout_accept_detected=True (mutation itself accepted timeout: must be True to show check catches it); buggy_count_formula_accept=False (must be False)"
+        },
+        {
+          "probe": "M2-P11",
+          "case": "R7_blocked_only_is_blocked",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "rc=2 verdict=blocked"
+        }
+      ],
+      "binary_sha256": "855b5e0604b6b1c6eae18e5a08af16792b99b984c4c8e51c0da596fca8352d82"
+    }
+  ],
+  "exit_criteria": {
+    "EU1 类型注册绑定、检查链根/无环/构成对应/自证拒绝": "通过",
+    "EU2 所有权描述与基础类型目录": "通过",
+    "EU3 版本化/supersede 与旧实例固定": "通过",
+    "EU4 检查器预算/依赖/失败关闭/fast-slow": "通过",
+    "EU5 类型快照导出/导入/恢复同绑定/不可伪造/不可复活": "通过",
+    "EU6 编译检查视图/重验/缓存失效/view_epoch/gate 版本拒绝": "通过",
+    "EU7 CIC IND/CONSTRUCT/CASE/FIX、判定池/缓存/失效/三态": "通过",
+    "EU8 生命周期/半内核角色、静态面与无假通过": "通过"
+  },
+  "mps_slice": {
+    "MPS-41 类型注册绑定 CIC 模型+检查插件": "通过",
+    "MPS-42 类型模型/检查插件/构成/依赖版本化与恢复": "通过",
+    "MPS-43 检查插件半内核拦截、最小资源与依赖对应": "通过",
+    "MPS-45 统一生命周期与内核/半内核角色": "通过",
+    "MPS-47 交接中的类型/检查/授权兼容": "通过"
+  },
+  "legacy_309_counted": false,
+  "legacy_309_note": "Old v1.2 slice (27 unit + 234 negative + 48 adversarial) is excluded from v1.11/M2 evidence and counts.",
+  "uncovered": [
+    "M2 切片只补充 MPS-41/42/43/45/47 的 M2 证据；不关闭任何 MPS 整项或 G2/G3/G4/G6 门。",
+    "Durable git type-snapshot repository/segments/anchors, crash-recovery orchestration (M6b) are not covered; M2 snapshot evidence is canonical bytes/export/import/restore within the public type-system contract.",
+    "Real handover/dual-admission (M3/M6c), user authorization plugins/multi-source/unrestricted mode (M4), protocols/dependency views/withdrawal (M3/M5), Python bridge (M7), cross-process/isolation/performance/TSan (M8) are not covered.",
+    "Kernel update/rollback/A1-A3 self-bootstrap and real CIC version rotation need owner/external inputs (CIC-001/M6c); M2 covers only what the frozen M2 contract exposes.",
+    "M2-observed checker fast-path allocation/syscall instrumention, real performance percentiles and CIC kernel feature gaps (Fix/indexed) that the CIC owner has not implemented are recorded as unsupported fail-closed or uncovered, never as pass.",
+    "Old 309 tests (legacy v1.2), old expected.json and implementation expected tables are excluded from v1.11/M2 evidence and counts.",
+    "Power-loss durability, real release/signing, GPU/Lean and untrusted isolation deployment are external/future (U1-U10) and not covered."
+  ],
+  "started_utc": "2026-12-18T15:42:40Z",
+  "finished_utc": "2026-12-18T15:43:42Z"
+}

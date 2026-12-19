@@ -1,0 +1,57 @@
+# command: /var/tmp/lv-mps-m4v-signoff3/probes/M4-P01_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.02s
+--- stdout ---
+{"probe": "M4-P01", "case": "boot_resolve_model_and_mode_ops", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P01", "case": "gate_type_checker_view_setup", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P01", "case": "root_cell_created_restricted", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P01", "case": "explicit_kernel_default_auth_binding_domain", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK gen=1 hash=98524af973a6e698 detail=(null)"}
+{"probe": "M4-P01", "case": "task_cell_created_restricted", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P01", "case": "task2_cell_created", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P01", "case": "task3_cell_created", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P01", "case": "P_install_assigns_version_and_hash", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK ver=1 hash=298de18b7d2574c2 cp=2 detail=(null)"}
+{"probe": "M4-P01", "case": "P_get_exact_version_fields", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK ver=1 hash=298de18b7d2574c2"}
+{"probe": "M4-P01", "case": "P_get_unknown_refused", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE(20) reason=MISSING_COVERAGE(2) detail=auth.cp_unknown want=E_OUT_OF_SCOPE/MISSING_COVERAGE/auth.cp_unknown"}
+{"probe": "M4-P01", "case": "P_empty_cp_installs_explicit_empty_range", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P01", "case": "P_empty_cp_rejects_grant_coverage", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE detail=auth.delegation_exceeds"}
+{"probe": "M4-P01", "case": "T_issue_resource_owner_independent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK id=1 ver=1 src=2 hash=ce337eb577ecdea8 detail=(null)"}
+{"probe": "M4-P01", "case": "T_issue_domain_owner_root_independent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK id=2 src=2 detail=(null)"}
+{"probe": "M4-P01", "case": "T_issue_kernel_root", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK id=3 src=3 detail=(null)"}
+{"probe": "M4-P01", "case": "T_reject_unknown_P", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE(20) reason=MISSING_COVERAGE(2) detail=auth.cp_unknown want=E_OUT_OF_SCOPE/MISSING_COVERAGE/auth.cp_unknown"}
+{"probe": "M4-P01", "case": "T_reject_non_root_domain_owner", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE(20) reason=OWNER_MISMATCH(25) detail=auth.issuer_unauthorized want=E_OUT_OF_SCOPE/OWNER_MISMATCH/auth.issuer_unauthorized"}
+{"probe": "M4-P01", "case": "T_reject_resource_owner_mismatch", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE(20) reason=OWNER_MISMATCH(25) detail=auth.issuer_unauthorized want=E_OUT_OF_SCOPE/OWNER_MISMATCH/auth.issuer_unauthorized"}
+{"probe": "M4-P01", "case": "T_reject_resource_limit_inflation", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE detail=auth.delegation_exceeds"}
+{"probe": "M4-P01", "case": "T_reject_ct_outside_cp", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE detail=auth.delegation_exceeds"}
+{"probe": "M4-P01", "case": "T_issue_parent_delegable_grant", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK id=4 detail=(null)"}
+{"probe": "M4-P01", "case": "T_issue_delegated_child_subset", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK src=1 parent=4 detail=(null)"}
+{"probe": "M4-P01", "case": "T_reject_delegation_ceiling_exceeds_parent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE(20) reason=OUT_OF_SCOPE(1) detail=auth.delegation_exceeds want=E_OUT_OF_SCOPE/OUT_OF_SCOPE/auth.delegation_exceeds"}
+{"probe": "M4-P01", "case": "T_reject_delegation_scope_exceeds_parent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE(20) reason=OUT_OF_SCOPE(1) detail=auth.delegation_exceeds want=E_OUT_OF_SCOPE/OUT_OF_SCOPE/auth.delegation_exceeds"}
+{"probe": "M4-P01", "case": "T_reject_parent_grant_missing", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE(20) reason=MISSING_COVERAGE(2) detail=auth.parent_grant_missing want=E_OUT_OF_SCOPE/MISSING_COVERAGE/auth.parent_grant_missing"}
+{"probe": "M4-P01", "case": "T_issue_parent_without_delegable_flag", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P01", "case": "T_reject_parent_not_delegable", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE(20) reason=OUT_OF_SCOPE(1) detail=auth.parent_not_delegable want=E_OUT_OF_SCOPE/OUT_OF_SCOPE/auth.parent_not_delegable"}
+{"probe": "M4-P01", "case": "root2_created", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M4-P01", "case": "root2_parent_grant_issued", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M4-P01", "case": "T_reject_delegation_not_parent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE(20) reason=OWNER_MISMATCH(25) detail=auth.not_parent want=E_OUT_OF_SCOPE/OWNER_MISMATCH/auth.not_parent"}
+{"probe": "M4-P01", "case": "B_task_bind_success", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK effgen=1 policy=0 plan=1 provhash=98524af973a6e698 want=98524af973a6e698 detail=(null)"}
+{"probe": "M4-P01", "case": "B_reject_subject_not_bound_to_grant", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE(20) reason=OWNER_MISMATCH(25) detail=auth.subject_mismatch want=E_OUT_OF_SCOPE/OWNER_MISMATCH/auth.subject_mismatch"}
+{"probe": "M4-P01", "case": "B_reject_target_instance_mismatch", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=MISSING_COVERAGE detail=auth.target_mismatch"}
+{"probe": "M4-P01", "case": "B_reject_p_ref_mismatch", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=MISSING_COVERAGE detail=auth.cp_unknown"}
+{"probe": "M4-P01", "case": "B_reject_mode_mismatch", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=MODE_VIOLATION detail=auth.mode_mismatch"}
+{"probe": "M4-P01", "case": "target_handle_issued", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M4-P01", "case": "decide_allow_within_ceiling", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=LEGAL action=1 status=LV_OK reason=NONE pv=0 want=0 detail=(null)"}
+{"probe": "M4-P01", "case": "decide_allow_at_ceiling_boundary", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=LEGAL reason=NONE"}
+{"probe": "M4-P01", "case": "decide_deny_over_ceiling", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=PROBLEM action=2 reason=AUTH_DENIED detail=auth.denied"}
+{"probe": "M4-P01", "case": "decide_missing_key_undecidable", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=UNDECIDABLE reason=AUTH_MISSING detail=auth.no_coverage"}
+{"probe": "M4-P01", "case": "T_issue_empty_ct_explicit_empty_set", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK id=8 detail=(null)"}
+{"probe": "M4-P01", "case": "empty_ct_deny_wins", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=PROBLEM reason=AUTH_DENIED"}
+{"probe": "M4-P01", "case": "B_rebind_bumps_effective_generation", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK old=1 new=2 detail=(null)"}
+{"probe": "M4-P01", "case": "L_ledger_get_readable", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK bgen=2 tgen=1 detail=(null)"}
+{"probe": "M4-P01", "case": "decide_missing_B_fail_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=UNDECIDABLE action=3 reason=CONSTRAINT_CHANGED detail=auth.version_changed"}
+{"probe": "M4-P01", "case": "m1_task_created", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M4-P01", "case": "m1_allow_view_installed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P01", "case": "m1_explicit_default_binding_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P01", "case": "m1_gate_versions_installed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P01", "case": "m1_explicit_default_gate_admits_once", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK reason=NONE calls=1 outcome=1 detail=(null)"}
+{"probe": "M4-P01", "summary": true, "backend": "real-abi", "expected": 50, "checked": 50, "passes": 50, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

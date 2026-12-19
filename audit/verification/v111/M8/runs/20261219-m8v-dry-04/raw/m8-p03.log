@@ -1,0 +1,16 @@
+# command: /var/tmp/lv-mps-m8v/bin/m8v_p03_hotpath
+# rc=1 signal=None timed_out=False start_error=False elapsed=0.12s
+--- stdout ---
+{"case":"P03.C00","probe":"M8-P03","ok":true,"expected":"FIPS vector matches","actual":"self_check","desc":"independent SHA-256 model self-check"}
+{"case":"P03.C01","probe":"M8-P03","ok":true,"expected":"all explicit calls counted","actual":"m8v_introspect_selftest","desc":"interposer self-test: explicit malloc/free/calloc/mutex/clock/time/gettimeofday are counted while armed"}
+{"observe":true,"probe":"M8-P03","key":"P03.fixture","value":"booted real gate + type system + kernel default auth + CIC; fixture gate max_tickets=128"}
+{"case":"P03.T01","probe":"M8-P03","ok":true,"expected":"30/30 OK; target +30; slow=0","actual":"ok=30 bad=0 target=30 slow=0 admitted=30","desc":"real type/auth fixture warmup: 30 gate.invoke calls all return LV_OK/PERFORMED, target called 30 times, slow_hook_calls=0"}
+{"case":"P03.T02","probe":"M8-P03","ok":true,"expected":"0.5 < ticks/ns < 10","actual":"ticks_per_ns=2.4960","desc":"RDTSC calibration against CLOCK_MONOTONIC_RAW over 120 ms yields a sane TSC frequency (0.5..10 ticks/ns)"}
+{"case":"P03.T03","probe":"M8-P03","ok":true,"expected":"60/60 OK; admitted +60; rejected unchanged; in_flight=0","actual":"ok=60 bad=0 admitted_delta=60 rejected_delta=0 in_flight=0","desc":"real type/auth fixture latency (n=60, capped by fixture max_tickets=128): all return LV_OK/PERFORMED, target +60, admitted delta=60, rejected unchanged, in_flight=0"}
+{"observe":true,"probe":"M8-P03","key":"P03.real_fixture_latency","value":"path=real_type_auth_hooks n=60 warmup=30 p50_ns=1135.8 p95_ns=1289.3 max_ns=15957.0 ticks_per_ns=2.4960 (small sample; p99.9 not meaningful)"}
+{"observe":true,"probe":"M8-P03","key":"P03.real_fixture_counts","value":"ops=30 malloc=0 calloc=0 realloc=0 free=0 mutex_lock=420 mutex_unlock=420 clock_gettime=60 time=0 gettimeofday=0 socket=0 connect=0"}
+{"case":"P03.T04","probe":"M8-P03","ok":false,"expected":"non-NULL gate","actual":"g_fast=(nil)","desc":"second gate on the same real CellCore/handle table/fault log with max_tickets=400000 and an explicit FAST auth hook is created"}
+{"summary":true,"probe":"M8-P03","verdict":"fail","expected":6,"checked":6,"passes":5,"failures":1,"blocked":0}
+
+--- stderr ---
+

@@ -1,0 +1,7 @@
+# command: bash /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m2/scripts/build_fixtures.sh /var/tmp/lv-mps-m2v-signoff/user_fixtures
+# rc=0 signal=None timed_out=False start_error=False elapsed=2.58s
+--- stdout ---
+fixtures built: /var/tmp/lv-mps-m2v-signoff/user_fixtures
+
+--- stderr ---
+

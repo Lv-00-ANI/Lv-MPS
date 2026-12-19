@@ -1,0 +1,12 @@
+# command: python3 tests/v111/independent/scripts/runner_selftest.py --backend model-selftest
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.51s
+--- stdout ---
+{"probe": "M0-P09", "case": "R1_zero_criteria_fails", "status": "pass", "expected": 1, "checked": 1, "detail": "empty: rc=1 verdict=fail; expected>0 checked=0: rc=1 verdict=fail; normal: rc=0 verdict=pass"}
+{"probe": "M0-P09", "case": "R2_timeout_signal_exec_classified", "status": "pass", "expected": 1, "checked": 1, "detail": "timeout: timed_out=True rc=None; signal: signal=9; exec: start_error=True rc=None"}
+{"probe": "M0-P09", "case": "R3_negative_pass_conditions", "status": "pass", "expected": 1, "checked": 1, "detail": "good=pass bad={'timeout': 'fail', 'signal': 'fail', 'exec': 'fail', 'wrong_rc': 'fail', 'no_reason': 'fail', 'side_effect': 'fail'}"}
+{"probe": "M0-P09", "case": "R4_count_formula_and_coverage", "status": "pass", "expected": 1, "checked": 1, "detail": "mixed: rc=1 counts=2/1/1 formula=True; coverage-mismatch: rc=1 formula=False"}
+{"probe": "M0-P09", "case": "R5_run_dir_append_only", "status": "pass", "expected": 1, "checked": 1, "detail": "recreate_refused=True old_intact=True new_dir_ok=True"}
+{"probe": "M0-P09", "summary": true, "backend": "model-selftest", "expected": 5, "checked": 5, "passes": 5, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

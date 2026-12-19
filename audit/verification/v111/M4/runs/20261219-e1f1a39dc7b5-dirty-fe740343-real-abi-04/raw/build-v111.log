@@ -1,0 +1,39 @@
+# command: make -s -j8 BUILD=/var/tmp/lv-mps-m4v-signoff2/lib v111-build v111-cic v111-plugins
+# rc=2 signal=None timed_out=False start_error=False elapsed=14.63s
+--- stdout ---
+[lock] waiting: held by pid unknown owner=unknown started=unknown cmd=unknown
+[lock] waiting: held by pid unknown owner=unknown started=unknown cmd=unknown
+[ok] /var/tmp/lv-mps-m4v-signoff2/lib/v111/libcic.a
+[ok] /var/tmp/lv-mps-m4v-signoff2/lib/v111/libcic.a
+[kplug] built 10 wrapper(s): kplug_base_checkers.so kplug_base_types.so kplug_constraint.so kplug_decider_cic.so kplug_kernel_auth.so kplug_lifecycle.so kplug_meta_loader.so kplug_protocol_system.so kplug_slots_handover.so kplug_type_system.so
+[examples] built 8: user_plugin_badabi.so user_plugin_checker_demo.so user_plugin_demo.so user_plugin_extra_checker.so user_plugin_hookmismatch.so user_plugin_kernel_claim.so user_plugin_nocall.so c_business.so
+
+--- stderr ---
+In file included from src/v111/kernel/auth/auth_service.c:28:
+src/v111/kernel/auth/../../internal/auth/auth_model_internal.h:115:5: error: redeclaration of enumerator ‘LV_AUTH_BINDING_CAUSE_REPLACED’
+  115 |     LV_AUTH_BINDING_CAUSE_REPLACED = 1,
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from src/v111/kernel/auth/auth_service.c:27:
+src/v111/kernel/auth/../../internal/auth/auth_internal.h:106:5: note: previous definition of ‘LV_AUTH_BINDING_CAUSE_REPLACED’ with type ‘enum <anonymous>’
+  106 |     LV_AUTH_BINDING_CAUSE_REPLACED = 1,
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from src/v111/kernel/auth/auth_service.c:28:
+src/v111/kernel/auth/../../internal/auth/auth_model_internal.h:116:5: error: redeclaration of enumerator ‘LV_AUTH_BINDING_CAUSE_REVOKED’
+  116 |     LV_AUTH_BINDING_CAUSE_REVOKED = 2,
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from src/v111/kernel/auth/auth_service.c:27:
+src/v111/kernel/auth/../../internal/auth/auth_internal.h:107:5: note: previous definition of ‘LV_AUTH_BINDING_CAUSE_REVOKED’ with type ‘enum <anonymous>’
+  107 |     LV_AUTH_BINDING_CAUSE_REVOKED = 2,
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from src/v111/kernel/auth/auth_service.c:28:
+src/v111/kernel/auth/../../internal/auth/auth_model_internal.h:117:5: error: redeclaration of enumerator ‘LV_AUTH_BINDING_CAUSE_UNAVAILABLE’
+  117 |     LV_AUTH_BINDING_CAUSE_UNAVAILABLE = 3
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from src/v111/kernel/auth/auth_service.c:27:
+src/v111/kernel/auth/../../internal/auth/auth_internal.h:108:5: note: previous definition of ‘LV_AUTH_BINDING_CAUSE_UNAVAILABLE’ with type ‘enum <anonymous>’
+  108 |     LV_AUTH_BINDING_CAUSE_UNAVAILABLE = 3
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+make[1]: *** [Makefile:283: /var/tmp/lv-mps-m4v-signoff2/lib/v111/obj/kernel/auth/auth_service.o] Error 1
+make[1]: *** Waiting for unfinished jobs....
+make: *** [Makefile:463: v111-build] Error 2
+

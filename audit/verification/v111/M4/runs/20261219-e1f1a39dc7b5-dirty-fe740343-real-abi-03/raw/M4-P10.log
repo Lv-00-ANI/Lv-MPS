@@ -1,0 +1,29 @@
+# command: /var/tmp/lv-mps-m4v-signoff/probes/M4-P10_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.03s
+--- stdout ---
+{"probe": "M4-P10", "case": "boot_resolve_ops", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P10", "case": "gate_type_checker_view_setup", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P10", "case": "setup_unrestricted_cells_and_targets", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P10", "case": "unrestricted_cell_mode_tag", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK mode=1"}
+{"probe": "M4-P10", "case": "unrestricted_binding_and_grant_setup", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P10", "case": "gate_tuple_without_allow_view", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P10", "case": "unrestricted_admitted_once_without_allow_view", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK calls=1 outcome=1 faults=0->0 detail=(null)"}
+{"probe": "M4-P10", "case": "mode_and_auth_hooks_are_fast_no_slow_calls", "status": "pass", "expected": 1, "checked": 1, "detail": "slow_hook_calls=0->0"}
+{"probe": "M4-P10", "case": "unrestricted_B_mode_restricted_target_request_fail_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=MODE_VIOLATION calls=0 detail=(null)"}
+{"probe": "M4-P10", "case": "unrestricted_without_B_fails_closed_zero_callback", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED reason=AUTH_MISSING calls=0 faults=1->2 detail=(null)"}
+{"probe": "M4-P10", "case": "unrestricted_target_mode_mismatch_zero_callback", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=MODE_VIOLATION calls=0 faults=2->3 detail=(null)"}
+{"probe": "M4-P10", "case": "resource_owner_revokes_unrestricted_grant", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P10", "case": "revocation_does_not_rewrite_cell_mode_tag", "status": "pass", "expected": 1, "checked": 1, "detail": "mode=1"}
+{"probe": "M4-P10", "case": "cell_mode_unaffected_by_auth_grant_revoke", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK state=2 detail=(null)"}
+{"probe": "M4-P10", "case": "gate_new_admission_blocked_after_revoke", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=AUTH_DENIED calls=0 faults=3->4 detail=(null)"}
+{"probe": "M4-P10", "case": "time_bound_unrestricted_grant_issued", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK exp=9132589330417 detail=(null)"}
+{"probe": "M4-P10", "case": "time_bound_unrestricted_admits_before_expiry", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK calls=1 detail=(null)"}
+{"probe": "M4-P10", "case": "time_bound_grant_get_exposes_expiry", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK exp=9132589330417 det=(null)"}
+{"probe": "M4-P10", "case": "mode_grant_revoke_kernel_path_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK reason=NONE detail=(null)"}
+{"probe": "M4-P10", "case": "mode_grant_revoke_does_not_rewrite_cell_mode_tag", "status": "pass", "expected": 1, "checked": 1, "detail": "mode=1"}
+{"probe": "M4-P10", "case": "cell_mode_fails_closed_after_mode_grant_revoke", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE state=4 reason=MODE_VIOLATION detail=mode.grant_revoked"}
+{"probe": "M4-P10", "case": "gate_unrestricted_blocked_after_mode_grant_revoke", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=AUTH_DENIED calls=0 fault=4->5 detail=(null)"}
+{"probe": "M4-P10", "summary": true, "backend": "real-abi", "expected": 22, "checked": 22, "passes": 22, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

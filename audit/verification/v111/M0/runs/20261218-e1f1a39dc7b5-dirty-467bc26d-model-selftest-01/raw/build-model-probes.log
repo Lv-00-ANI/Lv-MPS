@@ -1,0 +1,6 @@
+# command: make -C tests/v111/independent model BUILD=/var/tmp/lv-mps-m0v/probes
+# rc=0 signal=None timed_out=False start_error=False elapsed=7.48s
+--- stdout ---
+
+--- stderr ---
+

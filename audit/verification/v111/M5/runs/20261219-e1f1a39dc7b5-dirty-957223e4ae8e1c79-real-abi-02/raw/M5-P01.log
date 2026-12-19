@@ -1,0 +1,63 @@
+# command: /var/tmp/lv-mps-m5v/bin/m5_p01_deps_core
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.00s
+--- stdout ---
+{"probe": "M5-P01", "case": "model.fnv_matches_public", "status": "pass", "expected": 1, "checked": 1, "detail": "independent fnv must equal public lvmps_fnv1a64"}
+{"probe": "M5-P01", "case": "catalog.ops_exported", "status": "pass", "expected": 1, "checked": 1, "detail": "api=1 size=152"}
+{"probe": "M5-P01", "case": "catalog.ops_complete", "status": "pass", "expected": 1, "checked": 1, "detail": "one or more deps ops missing"}
+{"probe": "M5-P01", "case": "announce.realm_a", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail="}
+{"probe": "M5-P01", "case": "announce.realm_a_other_key", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail="}
+{"probe": "M5-P01", "case": "declare.edge_assigned_ids", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 id=1 gen=1 active=1"}
+{"probe": "M5-P01", "case": "resolve.direct_satisfied", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=2 detail=NULL prov_gen=1 bg=0"}
+{"probe": "M5-P01", "case": "isolation.declare_b", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail="}
+{"probe": "M5-P01", "case": "isolation.b_missing_provider_unsatisfied", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 dc=1 ds=3 ep=0"}
+{"probe": "M5-P01", "case": "isolation.b_entry_absent_detail", "status": "pass", "expected": 1, "checked": 1, "detail": "found=1 state=1 detail=deps.provider_absent prov_zero=1"}
+{"probe": "M5-P01", "case": "isolation.b_not_tainted_by_a", "status": "pass", "expected": 1, "checked": 1, "detail": "provider_gen=0"}
+{"probe": "M5-P01", "case": "isolation.control_b_provider_satisfies", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 ds=2 dc=1"}
+{"probe": "M5-P01", "case": "isolation.control_b_uses_pb", "status": "pass", "expected": 1, "checked": 1, "detail": "found=1 state=2 gen=1"}
+{"probe": "M5-P01", "case": "conflict.protocol_content_hash", "status": "pass", "expected": 1, "checked": 1, "detail": "found=1 state=4 err=11 detail=deps.protocol_conflict"}
+{"probe": "M5-P01", "case": "conflict.view_status", "status": "pass", "expected": 1, "checked": 1, "detail": "ds=4"}
+{"probe": "M5-P01", "case": "announce.interface_hash", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail="}
+{"probe": "M5-P01", "case": "conflict.interface_hash", "status": "pass", "expected": 1, "checked": 1, "detail": "found=1 state=4 detail=deps.interface_conflict"}
+{"probe": "M5-P01", "case": "announce.with_caps", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 cnt=1"}
+{"probe": "M5-P01", "case": "unresolvable.capability_missing", "status": "pass", "expected": 1, "checked": 1, "detail": "found=1 state=5 last_err=21 detail=deps.capability_missing"}
+{"probe": "M5-P01", "case": "conflict.provider_pin", "status": "pass", "expected": 1, "checked": 1, "detail": "found=1 state=4 detail=deps.pin_conflict"}
+{"probe": "M5-P01", "case": "optional.absent", "status": "pass", "expected": 1, "checked": 1, "detail": "found=1 state=3 last_err=0 detail=NULL"}
+{"probe": "M5-P01", "case": "optional.absent_not_failure", "status": "pass", "expected": 1, "checked": 1, "detail": "ds=2 (oracle: optional-only view must not be CONFLICT/UNRESOLVABLE)"}
+{"probe": "M5-P01", "case": "announce.broker_hidden", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail="}
+{"probe": "M5-P01", "case": "identity.hidden_unresolvable", "status": "pass", "expected": 1, "checked": 1, "detail": "found=1 state=5 detail=deps.identity_hidden bv=0"}
+{"probe": "M5-P01", "case": "proxy.non_sensitive_satisfied_hidden_backend", "status": "pass", "expected": 1, "checked": 1, "detail": "found=1 state=2 bv=0 bkgen=0"}
+{"probe": "M5-P01", "case": "announce.broker_no_backend", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail="}
+{"probe": "M5-P01", "case": "broker.backend_absent_unsatisfied", "status": "pass", "expected": 1, "checked": 1, "detail": "found=1 state=1 detail=deps.backend_absent"}
+{"probe": "M5-P01", "case": "readiness.pv_first_publish_unsatisfied", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 pub=1 status=3 detail="}
+{"probe": "M5-P01", "case": "readiness.provider_committed_unsatisfied", "status": "pass", "expected": 1, "checked": 1, "detail": "found=1 state=1 detail=deps.provider_not_ready"}
+{"probe": "M5-P01", "case": "readiness.pv_desired_now_satisfied", "status": "pass", "expected": 1, "checked": 1, "detail": "ds=2 cs=3 ep=1"}
+{"probe": "M5-P01", "case": "readiness.still_not_ready_before_publish", "status": "pass", "expected": 1, "checked": 1, "detail": "found=1 state=1 detail=deps.provider_not_ready"}
+{"probe": "M5-P01", "case": "readiness.pv_second_publish_satisfied", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 pub=1 ep=2 status=2"}
+{"probe": "M5-P01", "case": "readiness.provider_ready_after_publish", "status": "pass", "expected": 1, "checked": 1, "detail": "found=1 state=2"}
+{"probe": "M5-P01", "case": "announce.same_identity_idempotent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail="}
+{"probe": "M5-P01", "case": "announce.same_gen_new_content_conflict", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 reason=26 detail=deps.publication_conflict"}
+{"probe": "M5-P01", "case": "announce.conflict_keeps_old_publication", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 gen=1 hash=1111222233334444"}
+{"probe": "M5-P01", "case": "announce.replacement_non_advancing_gen", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 reason=26 detail=deps.provider_gen"}
+{"probe": "M5-P01", "case": "announce.advancing_gen_replaces", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 gen=2 detail="}
+{"probe": "M5-P01", "case": "announce.late_old_generation_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 reason=26 detail=deps.provider_gen"}
+{"probe": "M5-P01", "case": "announce.late_old_generation_no_overwrite", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 gen=2"}
+{"probe": "M5-P01", "case": "broker.switch_without_revalidation_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 reason=23 detail=deps.revalidation_missing"}
+{"probe": "M5-P01", "case": "broker.rejected_switch_keeps_old_backend", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 backend_gen=1"}
+{"probe": "M5-P01", "case": "broker.switch_with_revalidation_keeps_provider_gen", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 pgen=1 bgen=2 detail="}
+{"probe": "M5-P01", "case": "error.zero_realm_args", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 reason=24 detail=deps.args"}
+{"probe": "M5-P01", "case": "error.protocol_required", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 reason=2 detail=deps.protocol_required"}
+{"probe": "M5-P01", "case": "error.duplicate_active_edge", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 reason=26 detail=deps.edge_duplicate"}
+{"probe": "M5-P01", "case": "error.withdraw_unknown_args_or_unknown", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 detail=deps.args"}
+{"probe": "M5-P01", "case": "error.unknown_edge", "status": "pass", "expected": 1, "checked": 1, "detail": "err=10 detail=deps.edge_unknown"}
+{"probe": "M5-P01", "case": "error.get_unknown_edge", "status": "pass", "expected": 1, "checked": 1, "detail": "err=10 detail=deps.edge_unknown"}
+{"probe": "M5-P01", "case": "edge.list_contains_declared", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 count=2"}
+{"probe": "M5-P01", "case": "edge.withdraw_gen_cas", "status": "pass", "expected": 1, "checked": 1, "detail": "err=22 reason=18 detail=deps.edge_gen"}
+{"probe": "M5-P01", "case": "edge.withdraw_success", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 active=0 gen=2 detail="}
+{"probe": "M5-P01", "case": "edge.withdraw_twice_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=10 detail=deps.edge_withdrawn"}
+{"probe": "M5-P01", "case": "index.candidate_short_buffer", "status": "pass", "expected": 1, "checked": 1, "detail": "err=51 reason=27 detail=deps.list count=2"}
+{"probe": "M5-P01", "case": "index.candidate_no_cross_realm", "status": "pass", "expected": 1, "checked": 1, "detail": "candidate returned 2 first_realm=101"}
+{"probe": "M5-P01", "case": "config.configure_twice", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 reason=23 detail=deps.config"}
+{"probe": "M5-P01", "summary": true, "backend": "real-abi", "expected": 56, "checked": 56, "passes": 56, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

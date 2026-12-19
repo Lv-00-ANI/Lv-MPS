@@ -1,0 +1,33 @@
+# command: /var/tmp/lv-mps-m2v-signoff/probes/M2-P09_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.01s
+--- stdout ---
+{"probe": "M2-P09", "case": "boot_committed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0"}
+{"probe": "M2-P09", "case": "checker_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0"}
+{"probe": "M2-P09", "case": "type_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0"}
+{"probe": "M2-P09", "case": "task_bound", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0"}
+{"probe": "M2-P09", "case": "baseline_legal_passes_once", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 calls=1"}
+{"probe": "M2-P09", "case": "invalidate_view_for_fault_injection", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 invalidated=1"}
+{"probe": "M2-P09", "case": "stale_view_rejection_appends_blocked_fact", "status": "pass", "expected": 1, "checked": 1, "detail": "err=22 (E_CONSTRAINT_CHANGED) calls=0 faults 0->1 phase=1 reason=5"}
+{"probe": "M2-P09", "case": "revalidate_restores_valid_view", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 recompiled=1 failed=0"}
+{"probe": "M2-P09", "case": "fault_history_append_only_after_stale_reject", "status": "pass", "expected": 1, "checked": 1, "detail": "earlier facts unchanged/immutable"}
+{"probe": "M2-P09", "case": "gate_version_mismatch_appends_blocked_fact_zero_effect", "status": "pass", "expected": 1, "checked": 1, "detail": "err=22 (E_CONSTRAINT_CHANGED) calls=0 faults 1->2"}
+{"probe": "M2-P09", "case": "fault_history_append_only_after_gate_version_reject", "status": "pass", "expected": 1, "checked": 1, "detail": "earlier facts unchanged"}
+{"probe": "M2-P09", "case": "unknown_type_version_rejection_appends_blocked_fact", "status": "pass", "expected": 1, "checked": 1, "detail": "err=21 (E_UNJUDGED) reason=2 calls=0 faults 2->3"}
+{"probe": "M2-P09", "case": "fault_history_append_only_after_unknown_type_reject", "status": "pass", "expected": 1, "checked": 1, "detail": "earlier facts unchanged"}
+{"probe": "M2-P09", "case": "installed_tuple_restored_v1", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M2-P09", "case": "bad_model_checker_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M2-P09", "case": "type_registration_cic_problem_rejected_atomic", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26 types 12->12 cic_problem 0->1 rejected 0->1"}
+{"probe": "M2-P09", "case": "rejected_problem_type_not_registered_no_view", "status": "pass", "expected": 1, "checked": 1, "detail": "get_type err=20"}
+{"probe": "M2-P09", "case": "type_registration_cic_budget_rejected_atomic", "status": "pass", "expected": 1, "checked": 1, "detail": "err=21 (E_UNJUDGED) reason=15 budget_kind=3 detail=model depth exceeds the request depth budget types 12->12 cic_undecidable 0->2"}
+{"probe": "M2-P09", "case": "type_registration_rejections_append_no_gate_faults", "status": "pass", "expected": 1, "checked": 1, "detail": "faults 3->3"}
+{"probe": "M2-P09", "case": "invalidate_before_cic_unavailable", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 invalidated=1"}
+{"probe": "M2-P09", "case": "decider_initial_record_found", "status": "pass", "expected": 1, "checked": 1, "detail": "rec_idx=3 load_id=4"}
+{"probe": "M2-P09", "case": "decider_cic_unloaded_fault_injection", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0"}
+{"probe": "M2-P09", "case": "revalidate_with_cic_unavailable_marks_view_invalid", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 failed=1 last_error=21 (E_UNJUDGED) last_reason=7"}
+{"probe": "M2-P09", "case": "view_state_invalid_after_failed_revalidate", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=3 stale_reason=7"}
+{"probe": "M2-P09", "case": "invalid_view_gate_fails_closed_zero_effect_blocked_fact", "status": "pass", "expected": 1, "checked": 1, "detail": "err=21 (E_UNJUDGED) reason=7 detail=(null) calls=0 faults 3->4 phase=1"}
+{"probe": "M2-P09", "case": "type_registration_with_cic_unavailable_fails_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=21 (E_UNJUDGED) reason=7 types 12->12 rejected 3->4"}
+{"probe": "M2-P09", "summary": true, "backend": "real-abi", "expected": 26, "checked": 26, "passes": 26, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

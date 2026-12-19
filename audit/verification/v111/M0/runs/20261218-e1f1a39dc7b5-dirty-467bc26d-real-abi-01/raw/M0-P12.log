@@ -1,0 +1,25 @@
+# command: LVMPS_V111_FIXTURE_DIR=/var/tmp/lv-mps-m0v/real/build/v111/tests/fixtures /var/tmp/lv-mps-m0v/real/M0-P12_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.00s
+--- stdout ---
+{"probe":"M0-P12","case":"A1_create_used_capacity","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"rc=LV_OK used=0 cap=4032"}
+{"probe":"M0-P12","case":"A2_alloc_alignments","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"all alignments ok"}
+{"probe":"M0-P12","case":"A3_exact_fill_then_fail","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"cap=4032 fill=LV_OK used=4032 extra=E_ARENA_FULL out_unchanged=1"}
+{"probe":"M0-P12","case":"A4_over_capacity_no_fallback","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"cap=4032 used=16 alloc(cap+1)=E_ARENA_FULL alloc(huge)=E_ARENA_FULL intact=1"}
+{"probe":"M0-P12","case":"A5_zero_length_valid_no_consume","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"alloc0=LV_OK z=0x5f1a07fd90c0 aligned=1 used=0 followup=LV_OK"}
+{"probe":"M0-P12","case":"A6_mark_rewind_reuse","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"a1=LV_OK a2=LV_OK rw=LV_OK bad=E_INTERNAL/E_INTERNAL rw0=LV_OK fill=LV_OK full=0x5f1a07fd90c0 mark=64 before=128 after_rewind=64 used=4032"}
+{"probe":"M0-P12","case":"A7_invalid_arguments","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"bad_mem=E_INTERNAL short=E_ARENA_FULL null_mem=E_INTERNAL align0=E_INTERNAL align3=E_INTERNAL align128=E_INTERNAL used=0"}
+{"probe":"M0-P12","case":"A8_multi_instance_isolation","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"a_used=4032 b_used=64 b_cap=1984"}
+{"probe":"M0-P12","case":"A9_no_overlap_stable","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"r0=LV_OK r1=LV_OK r2=LV_OK used=192"}
+{"probe":"M0-P12","case":"H0_table_setup","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"arena=LV_OK/LV_OK table=LV_OK/LV_OK boot_gen=4267221261552815795"}
+{"probe":"M0-P12","case":"H1_issue_resolve_require","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"issue=LV_OK resolve=LV_OK require=LV_OK type=7 mode=0 resource=4294967297 gen=1"}
+{"probe":"M0-P12","case":"H2_type_mode_owner_labels","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"type_bad=E_TYPE_MISMATCH mode_bad=E_OUT_OF_SCOPE owner_bad=E_OWNER_MISMATCH any=LV_OK"}
+{"probe":"M0-P12","case":"H3_capacity_failure","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"arena=LV_OK table=LV_OK issue=LV_OK/LV_OK third=E_ARENA_FULL old_valid=LV_OK"}
+{"probe":"M0-P12","case":"H4_retire_stale_and_aba_reuse","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"retire=LV_OK stale=E_STALE_HANDLE/E_STALE_HANDLE/E_STALE_HANDLE reuse=LV_OK new_resolve=LV_OK old_again=E_STALE_HANDLE token_diff=1"}
+{"probe":"M0-P12","case":"H5_token_tamper_rejected","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"rejected=6/6 zero=E_STALE_HANDLE all rejected"}
+{"probe":"M0-P12","case":"H6_derive_link_escalation_cascade","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"issue=LV_OK derive=LV_OK parent_link=1 escalation=E_OUT_OF_SCOPE depth2=1 cascade=E_STALE_HANDLE/E_STALE_HANDLE"}
+{"probe":"M0-P12","case":"H7_cross_table_isolation","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"issue=LV_OK cross_resolve=E_STALE_HANDLE cross_require=E_STALE_HANDLE"}
+{"probe":"M0-P12","case":"H8_invalid_specs_config","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"type0=E_INTERNAL mode99=E_INTERNAL flags1=E_INTERNAL owner0=E_INTERNAL cap0=E_INTERNAL domain0=E_INTERNAL"}
+{"probe":"M0-P12","summary":true,"backend":"real-abi-contract","mutation":null,"expected":18,"checked":18,"passes":18,"failures":0,"blocked":0,"harness_errors":0,"count_formula_ok":true,"verdict":"pass"}
+
+--- stderr ---
+

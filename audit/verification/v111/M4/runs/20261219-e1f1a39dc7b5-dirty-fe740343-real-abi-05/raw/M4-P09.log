@@ -1,0 +1,28 @@
+# command: /var/tmp/lv-mps-m4v-signoff2/probes/M4-P09_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.01s
+--- stdout ---
+{"probe": "M4-P09", "case": "boot_resolve_ops", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P09", "case": "gate_type_checker_view_setup", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P09", "case": "setup_restricted_and_unrestricted_cells", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P09", "case": "unrestricted_root_mode_tag", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK mode=1"}
+{"probe": "M4-P09", "case": "unrestricted_child_mode_tag", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK mode=1"}
+{"probe": "M4-P09", "case": "targets_issued", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P09", "case": "cross_same_mode_restricted_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P09", "case": "cross_unrestricted_to_restricted_boundary_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P09", "case": "cross_requested_mode_mismatch_launder", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=MODE_VIOLATION detail=mode.launder want=mode.launder"}
+{"probe": "M4-P09", "case": "cross_handle_tag_forgery_tag_mismatch", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=MODE_VIOLATION detail=mode.tag_mismatch want=mode.tag_mismatch"}
+{"probe": "M4-P09", "case": "cross_restricted_actor_to_unrestricted_denied", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=MODE_VIOLATION detail=mode.cross_denied want=mode.cross_denied"}
+{"probe": "M4-P09", "case": "cross_capability_transfer_into_restricted_launder", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=MODE_VIOLATION detail=mode.capability_launder want=mode.capability_launder"}
+{"probe": "M4-P09", "case": "cross_capability_transfer_into_unrestricted_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P09", "case": "cross_inconsistent_direction_launder", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=MODE_VIOLATION detail=mode.launder want=mode.launder"}
+{"probe": "M4-P09", "case": "cross_mode_any_not_granted", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_INTERNAL reason=INTERNAL detail=mode.args"}
+{"probe": "M4-P09", "case": "gate_setup_for_restricted_c", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P09", "case": "gate_restricted_actor_restricted_target_admits_once", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK calls=1 detail=(null)"}
+{"probe": "M4-P09", "case": "gate_restricted_actor_unrestricted_target_denied", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=MODE_VIOLATION calls=0 admitted=1->1 faults=0->1 detail=(null)"}
+{"probe": "M4-P09", "case": "unrestricted_actor_without_authorization_fail_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED reason=AUTH_MISSING calls=0 faults=1->2 detail=(null)"}
+{"probe": "M4-P09", "case": "unrestricted_actor_model_decide_without_B_not_legal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=UNDECIDABLE action=3 reason=CONSTRAINT_CHANGED detail=auth.version_changed"}
+{"probe": "M4-P09", "case": "mode_stats_cross_and_launder_denied_counted", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK cross=0->1 launder=0->1"}
+{"probe": "M4-P09", "summary": true, "backend": "real-abi", "expected": 21, "checked": 21, "passes": 21, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

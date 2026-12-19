@@ -1,0 +1,279 @@
+{
+  "run_id": "20261219-e1f1a39dc7b5-dirty-f49bc1b5-planning-01",
+  "backend": "planning",
+  "target": {
+    "commit": "e1f1a39dc7b5057e27a200eda804ed88c39ea408",
+    "dirty": true,
+    "tree_hash": "f49bc1b544db1dd3",
+    "lib_sha256": null,
+    "libcic_sha256": null,
+    "kplug_sha256": null,
+    "build_dir": "/var/tmp/lv-mps-m6bv-plan/lib"
+  },
+  "environment": {
+    "host": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "python": "3.10.12",
+    "gcc": "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0",
+    "make": "GNU Make 4.3",
+    "git": "git version 2.34.1"
+  },
+  "probes": [
+    {
+      "id": "M6b-P09",
+      "name": "静态面/独立性/范围诚实/依赖登记",
+      "kind": "probe",
+      "backend": "planning",
+      "raw": "raw/M6b-P09.log",
+      "rc": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "elapsed": 2.413,
+      "expected": 13,
+      "checked": 13,
+      "passes": 13,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "verdict": "pass",
+      "reasons": [],
+      "binary_sha256": "8de7be2317c41da08f44a98e80b71ac0efdc965e91da1e46e774dfef73f77b0e",
+      "cases": [
+        {
+          "probe": "M6b-P09",
+          "case": "S1_plan_oracle_and_focus",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "missing=[] missing_focus=[]"
+        },
+        {
+          "probe": "M6b-P09",
+          "case": "S2_m6b_headers_self_contained",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "bad=[]"
+        },
+        {
+          "probe": "M6b-P09",
+          "case": "S3_probe_public_includes_only",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "probe_sources=18 bad=[]"
+        },
+        {
+          "probe": "M6b-P09",
+          "case": "S4_no_old_expected_or_internal_reads",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "code_files=27 bad=[]"
+        },
+        {
+          "probe": "M6b-P09",
+          "case": "S5_scope_honesty",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "why=[]"
+        },
+        {
+          "probe": "M6b-P09",
+          "case": "S6_probe_registry",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "ids=['M6b-P01', 'M6b-P02', 'M6b-P03', 'M6b-P04', 'M6b-P05', 'M6b-P06', 'M6b-P07', 'M6b-P08', 'M6b-P09', 'M6b-P10'] missing_src=[]"
+        },
+        {
+          "probe": "M6b-P09",
+          "case": "S7_contract_and_constants",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "missing=[] const_ok=True"
+        },
+        {
+          "probe": "M6b-P09",
+          "case": "S8_no_delete_api",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "delete_like_ops=[] cache_evict=True"
+        },
+        {
+          "probe": "M6b-P09",
+          "case": "S9_user_plugin_abi_isolation",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "plugin_includes=[]"
+        },
+        {
+          "probe": "M6b-P09",
+          "case": "S10_oracle_independence",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "bad=[]"
+        },
+        {
+          "probe": "M6b-P09",
+          "case": "S11_independent_model",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "model_ok=True"
+        },
+        {
+          "probe": "M6b-P09",
+          "case": "S12_dependency_registry_and_no_verify",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "reg_ok=True impl_hits=[] probe_hits=[]"
+        },
+        {
+          "probe": "M6b-P09",
+          "case": "S13_documented_entry_whitelist",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "bad=[]"
+        }
+      ]
+    },
+    {
+      "id": "M6b-P10",
+      "name": "运行器与诊断诚信自检",
+      "kind": "probe",
+      "backend": "planning",
+      "raw": "raw/M6b-P10.log",
+      "rc": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "elapsed": 0.627,
+      "expected": 9,
+      "checked": 9,
+      "passes": 9,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "verdict": "pass",
+      "reasons": [],
+      "binary_sha256": "504dd81cbe213d1d6b33e7af7610ef879e71014da1d55b743bd98f34ff2b6c1f",
+      "cases": [
+        {
+          "probe": "M6b-P10",
+          "case": "R1_zero_criteria_fails",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "empty: rc=1 verdict=fail; checked=0: rc=1 verdict=fail; normal: rc=0 verdict=pass"
+        },
+        {
+          "probe": "M6b-P10",
+          "case": "R2_timeout_signal_exec_classified",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "timeout: timed_out=True rc=None; signal: signal=9; exec: start_error=True rc=None"
+        },
+        {
+          "probe": "M6b-P10",
+          "case": "R3_negative_pass_conditions",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "good=pass bad={'timeout': 'fail', 'signal': 'fail', 'exec': 'fail', 'wrong_rc': 'fail', 'no_reason': 'fail', 'side_effect': 'fail'}"
+        },
+        {
+          "probe": "M6b-P10",
+          "case": "R4_count_formula_and_coverage",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mixed: rc=1 counts=2/1/1 formula=True; mismatch: rc=1 formula=False"
+        },
+        {
+          "probe": "M6b-P10",
+          "case": "R5_run_dir_append_only",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "recreate_refused=True old_intact=True new_dir_ok=True"
+        },
+        {
+          "probe": "M6b-P10",
+          "case": "R6_mutation_controls",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "buggy_timeout=pass buggy_reason=pass real_timeout=fail real_reason=fail (buggy must be rejected by R3)"
+        },
+        {
+          "probe": "M6b-P10",
+          "case": "R7_blocked_only_never_passed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "rc=2 verdict=blocked blocked=2"
+        },
+        {
+          "probe": "M6b-P10",
+          "case": "R8_runner_postcheck_honesty",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "pass=True timeout=fail signal=fail start=fail rc1pass=fail zero=fail formula=fail"
+        },
+        {
+          "probe": "M6b-P10",
+          "case": "R9_scope_and_planning_honesty",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "not_executed=True uncovered_keys_ok=True"
+        }
+      ]
+    }
+  ],
+  "exit_criteria": {
+    "EU1 三平面/耐久AT0-AT4/显式降级/写结果不变量": "部分未执行",
+    "EU2 对象/分段日志撕裂尾与中段损坏/缓存/归档": "部分未执行",
+    "EU3 类型快照/缓存/关键绑定持久化": "部分未执行",
+    "EU4 真实git写入/CAS/tag/回滚/段归档/Continues-From/段链": "部分未执行",
+    "EU5 ProgramImage/制品/LVMPS-RM/可复现/签名引用不验签/发布": "部分未执行",
+    "EU6 恢复先决/历史/快照首差异/绑定/实例/缓存/tombstone": "部分未执行",
+    "EU7 待定/2x2探测/回填/对账/责任移交/未持久不完成": "部分未执行",
+    "EU8 存储故障注入/只读/git前提移除/依赖登记": "部分未执行",
+    "EU9 静态面/独立性/无假通过/运行器自检": "通过"
+  },
+  "mps_slice": {
+    "MPS-12 控制进程与实例可分离（恢复分类/不重授/登记核验）": "通过",
+    "MPS-14 恢复依据独立于缓存（快照+登记权威/首差异/不复活授权）": "通过",
+    "MPS-15 未确认外发不得盲目重放（待定/2x2/回填/移交）": "通过",
+    "MPS-18 外部依赖必须有出处（git/fsync/WSL/U2-U4登记）": "通过",
+    "MPS-32 git程序版本与发布/开发规则（历史/段锚/可复现/不验签）": "通过",
+    "MPS-54 关键绑定持久化与存储降级（显式默认/同绑定/显式降级）": "通过"
+  },
+  "legacy_309_counted": false,
+  "legacy_309_note": "Old v1.2 slice (27 unit + 234 negative + 48 adversarial) is excluded from v1.11/M6b evidence and counts.",
+  "uncovered": [
+    "M6b 切片只补充 MPS-12/14/15/18/32/54 的 M6b 证据；不关闭任何 MPS 整项或 G 门，不宣称生产可用。",
+    "真实多进程/控制进程 SIGKILL/唯一控制代/存活实例上下文与见证（M6c/M8）不在 M6b；M6b 恢复通过公开 ABI 与真实 store/type_system/artifact 验证决策、分类与报告，不替代元进程重建联调。",
+    "真实 outbox/外发适配/外部收据/五故障切面与实际外部效果（M6a）不在 M6b；M6b 验证待定账本/2x2 矩阵/只读探测/回填/对账/责任移交的恢复侧契约，不验证发送与外部效果计数。",
+    "真实 GitHub Releases/独立制品区承载与发布流程（U2）、签名形式/密钥/信任锚与真实验签（U4）不在本地验证范围：M6b 只验证签名引用形状/摘要一致与“底层不验签、存在签名不等于信任”。",
+    "断电/介质耐久（U3）不在 WSL 验证范围：实现声明 POWERLOSS_UNVERIFIED；M6b 覆盖进程内写/同步/提交失败注入、外部撕裂尾/中段损坏与重开，不外推到任意 Linux 断电保证。",
+    "M6b 不重新证明 M2 类型语义/CIC 判定与 M4 授权相对权威规则；M6b 验证快照容器字节、恢复导入/重导出比对、绑定 envelope/锚点/代际/状态与恢复同绑定，其余以 M2/M4 证据为准。",
+    "D-2/D-3/D-4 内部 codec（缓存材料表示、实例登记、待定账本、retirement record）由实现版本化并登记；探针通过 documented 构造 helper 生成合法输入并独立校验公开规范（LVMPS-RM/LVMPS-BR/绑定/LVMPS-TS），内部 codec 字节布局不作独立 oracle；日志 checksum 规范字节未在公共头固定，仅验证非零/稳定/损坏检测。",
+    "D-4 retirement 正例“用户类型 retirement 后不复活”需要可退休非 base 类型；CIC 用户类型注册依赖内部前端，探针未构造；M6b 覆盖 retirement 记录发布/读取、base 类型 retire fail-closed 与冲突不 COMPLETE，其余以 M3/M2 与实现报告为限。",
+    "并发/压力/TSan/热路径性能（M8）不在 M6b；探针为单进程确定性黑盒与故障/损坏注入。",
+    "旧 309 项、旧 expected.json、实现方测试预期表与实现内部测试不计入 M6b 证据与计数。"
+  ],
+  "started_utc": "2026-12-18T21:57:11Z",
+  "finished_utc": "2026-12-18T21:57:27Z"
+}

@@ -1,0 +1,2326 @@
+{
+  "run_id": "m9-final4-real-abi-01",
+  "backend": "real-abi",
+  "timestamp_utc": "2026-12-19T05:54:49Z",
+  "tree": {
+    "commit": "e1f1a39dc7b5057e27a200eda804ed88c39ea408",
+    "dirty": true,
+    "status_lines": [
+      "M .gitignore",
+      " M Makefile",
+      " M docs/README.md",
+      " M docs/proposals/README.md",
+      " M docs/proposals/register.md",
+      " M scripts/README.md",
+      " M scripts/build-lock.sh",
+      " M scripts/check-ascii.sh",
+      " M scripts/check-doc.sh",
+      " M scripts/check-ownership.sh",
+      " M scripts/run-tests.py",
+      " M scripts/test-lock.sh",
+      "?? 9",
+      "?? audit/implementation/v111-architecture-plan.md",
+      "?? audit/implementation/v111-cic-plan.md",
+      "?? audit/implementation/v111-code-audit.md",
+      "?? audit/implementation/v111-env-baseline-build.log",
+      "?? audit/implementation/v111-env-baseline-cic-fail.log",
+      "?? audit/implementation/v111-env-baseline-cic-parallel.log",
+      "?? audit/implementation/v111-env-baseline-cic.log",
+      "?? audit/implementation/v111-env-baseline-demo.log",
+      "?? audit/implementation/v111-env-baseline-lock.log",
+      "?? audit/implementation/v111-env-baseline-meta.log",
+      "?? audit/implementation/v111-env-baseline-probes.log",
+      "?? audit/implementation/v111-env-baseline-repro.log",
+      "?? audit/implementation/v111-env-baseline-scripts.log",
+      "?? audit/implementation/v111-env-baseline-test-rerun.log",
+      "?? audit/implementation/v111-env-baseline-test.log",
+      "?? audit/implementation/v111-env-baseline.md",
+      "?? audit/implementation/v111-implementation-plan.md",
+      "?? audit/implementation/v111-m0-boot-report.md",
+      "?? audit/implementation/v111-m0-build-report.md",
+      "?? audit/implementation/v111-m0-contract-report.md",
+      "?? audit/implementation/v111-m0-contract-review.md",
+      "?? audit/implementation/v111-m0-exit-review.md",
+      "?? audit/implementation/v111-m0-fp-report.md",
+      "?? audit/implementation/v111-m0-gate-report.md",
+      "?? audit/implementation/v111-m1-auth-report.md",
+      "?? audit/implementation/v111-m1-build-report.md",
+      "?? audit/implementation/v111-m1-cic-build-report.md",
+      "?? audit/implementation/v111-m1-cic-report.md",
+      "?? audit/implementation/v111-m1-contract-report.md",
+      "?? audit/implementation/v111-m1-contract-review.md",
+      "?? audit/implementation/v111-m1-exit-review.md",
+      "?? audit/implementation/v111-m1-init-report.md",
+      "?? audit/implementation/v111-m1-loop-report.md",
+      "?? audit/implementation/v111-m1-types-report.md",
+      "?? audit/implementation/v111-m2-cic-report.md",
+      "?? audit/implementation/v111-m2-contract-report.md",
+      "?? audit/implementation/v111-m2-contract-review.md",
+      "?? audit/implementation/v111-m2-exit-review.md",
+      "?? audit/implementation/v111-m2-types-report.md",
+      "?? audit/implementation/v111-m3-contract-report.md",
+      "?? audit/implementation/v111-m3-contract-review.md",
+      "?? audit/implementation/v111-m3-exit-review.md",
+      "?? audit/implementation/v111-m3-lifecycle-report.md",
+      "?? audit/implementation/v111-m3-protocol-ext-subreport.md",
+      "?? audit/implementation/v111-m3-protocol-report.md",
+      "?? audit/implementation/v111-m3-protocol-unit-subreport.md",
+      "?? audit/implementation/v111-m3-slots-report.md",
+      "?? audit/implementation/v111-m3-unit-report.md",
+      "?? audit/implementation/v111-m3m4m6b-integration-report.md",
+      "?? audit/implementation/v111-m4-auth-report.md",
+      "?? audit/implementation/v111-m4-contract-report.md",
+      "?? audit/implementation/v111-m4-contract-review.md",
+      "?? audit/implementation/v111-m4-exit-review.md",
+      "?? audit/implementation/v111-m4-modes-report.md",
+      "?? audit/implementation/v111-m5-contract-report.md",
+      "?? audit/implementation/v111-m5-contract-review.md",
+      "?? audit/implementation/v111-m5-deps-report.md",
+      "?? audit/implementation/v111-m5-exit-review.md",
+      "?? audit/implementation/v111-m5-revocation-report.md",
+      "?? audit/implementation/v111-m5m6a-integration-report.md",
+      "?? audit/implementation/v111-m6a-contract-report.md",
+      "?? audit/implementation/v111-m6a-contract-review.md",
+      "?? audit/implementation/v111-m6a-effect-report.md",
+      "?? audit/implementation/v111-m6a-exit-review.md",
+      "?? audit/implementation/v111-m6a-outbox-report.md",
+      "?? audit/implementation/v111-m6b-contract-report.md",
+      "?? audit/implementation/v111-m6b-contract-review.md",
+      "?? audit/implementation/v111-m6b-exit-review.md",
+      "?? audit/implementation/v111-m6b-recovery-report.md",
+      "?? audit/implementation/v111-m6b-store-report.md",
+      "?? audit/implementation/v111-m6c-contract-report.md",
+      "?? audit/implementation/v111-m6c-contract-review.md",
+      "?? audit/implementation/v111-m6c-exit-review.md",
+      "?? audit/implementation/v111-m6c-host-report.md",
+      "?? audit/implementation/v111-m6c-integration-report.md",
+      "?? audit/implementation/v111-m6c-update-report.md",
+      "?? audit/implementation/v111-m7-bridge-report.md",
+      "?? audit/implementation/v111-m7-build-report.md",
+      "?? audit/implementation/v111-m7-exit-review.md",
+      "?? audit/implementation/v111-m8-exit-review.md",
+      "?? audit/implementation/v111-m8-isolation-report.md",
+      "?? audit/implementation/v111-m8-isolation-test.log",
+      "?? audit/implementation/v111-m8-perf-report.md",
+      "?? audit/implementation/v111-verification-plan.md",
+      "?? audit/verification/v111/",
+      "?? docs/proposals/CIC-001-cic-kernel-requirements.md",
+      "?? docs/proposals/P-013-v111-architecture-contract.md",
+      "?? examples/v111/",
+      "?? include/",
+      "?? scripts/cic-check.sh",
+      "?? scripts/clean-build.sh",
+      "?? scripts/py-check.sh",
+      "?? scripts/run-v111-tests.py",
+      "?? src/v111/",
+      "?? tests/v111/"
+    ],
+    "tree_hash": "1ac09a9f2c867f6a"
+  },
+  "env": {
+    "uname": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "python": "3.10.12",
+    "gcc": "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0",
+    "make": "GNU Make 4.3",
+    "git": "git version 2.34.1",
+    "uname_a": "Linux localhost 6.18.33.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun 18 21:54:43 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux"
+  },
+  "build_root": "/var/tmp/lv-mps-m9-m6a",
+  "build_rc": 0,
+  "compile_rc": 0,
+  "artefact_sha256": {
+    "liblvmps_v111.a": "280ec15c190dbce93801cbc6a3dfa391b5a8c36c434ab20afd53e806632a2b1f",
+    "libcic.a": "360eb27c2f93d434a1879c14b5e085f2c88c43057dbb0387ba2a8bb18806aa83",
+    "kplug/kplug_base_checkers.so": "c020c2eb9a6ff441f98704deeddbd4250840af1fd2e8c8a0b5e62232f4357a7d",
+    "kplug/kplug_base_types.so": "5cc2495e8d4407c7953aa471d63a4800de531bf2321ae6c9321d996c8ae2edf8",
+    "kplug/kplug_boot_update.so": "427abb3fc3198406b32f45690e5713f83552422c6cabce4f35f834d237bbf03c",
+    "kplug/kplug_constraint.so": "91090dfffc21de6319cc145bd1584cc1c06d80f2bd7df8c8fa2132e373cf1030",
+    "kplug/kplug_control.so": "99bb44c80417972b0a3b9874c9fb9cbd80699e79c8da1813921f854e0152a144",
+    "kplug/kplug_decider_cic.so": "5d9850f6264582590eae0e1eb7b862a5383e347a7f8dbaac8c531781d961f69f",
+    "kplug/kplug_deps.so": "6ea1a30e4d2fe56516b2fe3a7707a48afc959c986d3e9b3b55eb614b06c80b53",
+    "kplug/kplug_kernel_auth.so": "e8b51e0cecaf9175945a5fbdfd27c5721c6778180f8807b728b08308fd312334",
+    "kplug/kplug_lifecycle.so": "06b6dbf2b76cf2e1940d66ccbd13f2a0def43bf8e4b9fbaa617ea56efaf440ec",
+    "kplug/kplug_meta_loader.so": "a0fb0d363692236a95a4dd861eb2f6527805a304e1bf168922238827845ce949",
+    "kplug/kplug_protocol_system.so": "3b51537e4d461f5aff1418b90ec83a2c5aea538dc2af3b6294554b7105bf5965",
+    "kplug/kplug_slots_handover.so": "57bd7458e15fe12c3ee519e88497cc2b91bfef73dffde79548371ea68a6684bf",
+    "kplug/kplug_type_system.so": "98abc94a32beda6e18c421086ef95a66ce397cea70a2d2f9fc9e50730d54c321"
+  },
+  "probes": [
+    {
+      "id": "M6a-P01",
+      "name": "effect template/domain/begin/shadow/apply/dispose/independence",
+      "kind": "probe",
+      "backend": "real-abi",
+      "raw": "raw/M6a-P01.log",
+      "rc": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "elapsed": 0.162,
+      "expected": 50,
+      "checked": 50,
+      "passes": 50,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "verdict": "pass",
+      "reasons": [],
+      "binary_sha256": "7d56d865dc219c1da2b43966abaecbc2a85b31b3237cba76109ec1de31de2a2f",
+      "cases": [
+        {
+          "probe": "M6a-P01",
+          "case": "template.inbound.register",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 hash=4793272533831928848"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "template.same_identity_idempotent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 hash=4793272533831928848 want=4793272533831928848"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "template.same_version_conflict",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 detail=effect.template_conflict"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "template.inbound_needs_inverse",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 detail=effect.boundary_mismatch"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "template.missing",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 detail=effect.template_missing"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "template.outbound.register",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=NULL"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "domain.create.open_empty",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=1 id=1"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "begin.registered_persisted_ids",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=1 recstate=1 persisted=1 cid=1 rid=1 gen=1"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "contribution.fields_complete",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=1 gen=1 flags=202"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "contribution.begin_record_content",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "fields matched"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "contribution.begin_record_content",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "gen=1 flags=202 wlen=5 wdig=883614956064150044 wantdig=883614956064150044"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "disposal_record.per_operation_basis",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=1 baseline_len=8 entry=probe.entry.inverse"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "begin.duplicate_same_content_same_ids",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 cid=1 rid=1 flags=1 detail=NULL"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "begin.duplicate_op_diff_content_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 detail=effect.record_conflict cid=0"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "begin.idempotency_scope_outside_template_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=255 detail=effect.args"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "begin.inbound_missing_baseline_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=255 detail=effect.args"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "apply.before_shadow_refused",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 detail=effect.shadow_required"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "apply.before_shadow_zero_state",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=1 spread=0 gen=1"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "shadow.real_writes_nonzero_zero_effect",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 passed=0 rw=1 flags=2 detail=effect.shadow_writes"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "shadow.real_writes_failure_zero_state",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=1 spread=0 gen=1"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "shadow.trial_inverse_not_callable",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 passed=0 flags=4 detail=effect.shadow_inverse"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "shadow.inverse_restore_baseline_mismatch",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 passed=0 flags=8 detail=effect.shadow_baseline"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "shadow.undeclared_region_changed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 passed=0 flags=10 detail=effect.shadow_unbound"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "shadow.failures_zero_state",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=1 spread=0 gen=1"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "shadow.pass_zero_real_writes",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 passed=1 ref=1 rw=0 steps=7f detail=NULL"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "shadow.probe_calls_observed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "iso=1 apply=1 rel=1 cmp=4 fp=2"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "shadow.record_bound_and_generation_bumped",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=1 ref=1 gen=2 flags=602"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "shadow.disposal_record_shadow_validated",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=2 ref=1"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "apply.wrong_shadow_ref_refused",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=22 detail=effect.shadow_stale"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "apply.performed_verified_applied",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=2 rec=3 persisted=1 detail=NULL"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "apply.same_outcome_idempotent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 flags=1 detail=NULL"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "apply.different_outcome_conflict",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 state=0 detail=effect.state_conflict"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "dispose.wrong_responsible_refused",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=12 detail=effect.not_responsible calls=0"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "dispose.refusal_zero_state",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=2 outcome=4"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "dispose.inverse_verified_undone",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 outcome=1 state=5 rec=5 attempts=1 calls=1"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "dispose.callback_reentrant_read_ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "checked=1 ok=1 err=0 (callback ran outside service lock)"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "dispose.repeat_already_done_no_second_call",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 outcome=3 calls=1"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "dispose.record_final_state",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=5 resolution=0"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "outbound.begin_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=1 detail=NULL"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "outbound.apply_no_shadow_required",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=2 detail=NULL"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "outbound.compensation_verified_compensated",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 outcome=2 state=6"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "shared.begin_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=NULL"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "shared.dispose_refused_no_execution",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 detail=effect.shared_write_no_exclusive calls=2->2 state=2"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "alias.begin_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=NULL"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "alias.dispose_refused_no_execution",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 detail=effect.shared_write_no_exclusive calls=2->2 state=2"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "independence.proven_required_tests_accepted",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 id=1 hash=997934675272249990 detail=NULL"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "independence.get_returns_same_evidence",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 id=1"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "independence.proven_missing_required_test_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 detail=effect.evidence_conflict"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "independence.shared_write_without_exclusive_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 status=0 detail=effect.evidence_conflict"
+        },
+        {
+          "probe": "M6a-P01",
+          "case": "independence.unknown_id_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=10 detail=effect.evidence_missing"
+        }
+      ]
+    },
+    {
+      "id": "M6a-P02",
+      "name": "effect lifecycle resolve/transfer/close/pending export",
+      "kind": "probe",
+      "backend": "real-abi",
+      "raw": "raw/M6a-P02.log",
+      "rc": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "elapsed": 0.235,
+      "expected": 32,
+      "checked": 32,
+      "passes": 32,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "verdict": "pass",
+      "reasons": [],
+      "binary_sha256": "d263d5529dbfbfc665dd7570629e7c2f5cbc81dce7d6565583a856fe2f86ce11",
+      "cases": [
+        {
+          "probe": "M6a-P02",
+          "case": "p02.setup_template",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M6a-P02",
+          "case": "unknown.begin",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M6a-P02",
+          "case": "unknown.shadow",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=NULL"
+        },
+        {
+          "probe": "M6a-P02",
+          "case": "unknown.apply_stays_pending",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=3 rec=6 flags=4"
+        },
+        {
+          "probe": "M6a-P02",
+          "case": "unknown.record_not_completed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=3 flags=642"
+        },
+        {
+          "probe": "M6a-P02",
+          "case": "unknown.dispose_no_blind_retry",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 detail=effect.pending_no_retry attempts=0 calls=0 state=3"
+        },
+        {
+          "probe": "M6a-P02",
+          "case": "unknown.export_pending_item_shape",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 count=1 action=0 next=NULL resp=alice reason=22 flags=0"
+        },
+        {
+          "probe": "M6a-P02",
+          "case": "export_pending.cap_zero_not_success",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=51 count=1"
+        },
+        {
+          "probe": "M6a-P02",
+          "case": "resolve.whole_batch_rejected_zero_change",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=10 state=3 resolution=0 accepted=0 detail=effect.record_missing"
+        },
+        {
+          "probe": "M6a-P02",
+          "case": "resolve.committed_applies_pending",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=2 resolution=1 flags=2602 detail=NULL"
+        },
+        {
+          "probe": "M6a-P02",
+          "case": "resolve.consistent_duplicate_idempotent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 accepted=0 idempotent=1"
+        },
+        {
+          "probe": "M6a-P02",
+          "case": "resolve.unknown_value_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=255 detail=effect.args"
+        },
+        {
+          "probe": "M6a-P02",
+          "case": "resolve.committed_then_dispose_undone",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=5 outcome=1 calls=1"
+        },
+        {
+          "probe": "M6a-P02",
+          "case": "resolve.rolledback_happened_and_compensated_not_cancelled",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=5 resolution=2 flags=4602 detail=NULL"
+        },
+        {
+          "probe": "M6a-P02",
+          "case": "rolledback.dispose_already_done_no_execution",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 outcome=3 calls=1->1"
+        },
+        {
+          "probe": "M6a-P02",
+          "case": "conflict.first_committed_accepted",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M6a-P02",
+          "case": "resolve.conflict_isolated_prior_resolution_kept",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 detail=effect.resolve_conflict conflicted=1 state=8 resolution=1 source=ext.source.c1"
+        },
+        {
+          "probe": "M6a-P02",
+          "case": "conflict.isolated_dispose_refused",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 detail=effect.isolated calls=1"
+        },
+        {
+          "probe": "M6a-P02",
+          "case": "transfer.requires_confirmed_acceptance",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 detail=effect.handover_unconfirmed transferred=0"
+        },
+        {
+          "probe": "M6a-P02",
+          "case": "transfer.requires_newer_control_generation",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=22 detail=effect.handover_control"
+        },
+        {
+          "probe": "M6a-P02",
+          "case": "transfer.accepted_handover_ref_and_counts",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 transferred=2 remaining=0 ref=1 flags=3 detail=NULL"
+        },
+        {
+          "probe": "M6a-P02",
+          "case": "transfer.contribution_responsible_and_evidence",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "resp=bob handover=1 want=1 flags=662 cid=4"
+        },
+        {
+          "probe": "M6a-P02",
+          "case": "transfer.old_party_not_responsible",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 detail=effect.pending_no_retry"
+        },
+        {
+          "probe": "M6a-P02",
+          "case": "transfer.old_party_cannot_dispose_after_handover",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=12 detail=effect.not_responsible"
+        },
+        {
+          "probe": "M6a-P02",
+          "case": "transfer.new_party_dispose_ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=5 detail=NULL"
+        },
+        {
+          "probe": "M6a-P02",
+          "case": "close.second_domain_created",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 id=2"
+        },
+        {
+          "probe": "M6a-P02",
+          "case": "close.with_registered_refused_stays_open",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 detail=NULL state=1"
+        },
+        {
+          "probe": "M6a-P02",
+          "case": "close.pending_retained_closed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=3 flags=2 pending=1 closed_at=1000000000"
+        },
+        {
+          "probe": "M6a-P02",
+          "case": "close.begin_on_closed_domain_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=32 detail=effect.domain_closed"
+        },
+        {
+          "probe": "M6a-P02",
+          "case": "close.cannot_close_twice",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=32 detail=effect.domain_closed"
+        },
+        {
+          "probe": "M6a-P02",
+          "case": "close.domain_and_pending_still_readable",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=3 pending=1 total=1"
+        },
+        {
+          "probe": "M6a-P02",
+          "case": "close.pending_exported_after_close",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 count=1 action=0 next=NULL resolution=0"
+        }
+      ]
+    },
+    {
+      "id": "M6a-P03",
+      "name": "disposal host bindings/provider/retry/deadline/fallback/audit",
+      "kind": "probe",
+      "backend": "real-abi",
+      "raw": "raw/M6a-P03.log",
+      "rc": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "elapsed": 3.112,
+      "expected": 31,
+      "checked": 31,
+      "passes": 31,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "verdict": "pass",
+      "reasons": [],
+      "binary_sha256": "8b68c0d7172836effea09e14b777f5bf32d205c80771f7a4f02a99727a3446a5",
+      "cases": [
+        {
+          "probe": "M6a-P03",
+          "case": "host.unknown_fault_rejected_before_plugin",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=10 detail=disposal.fault_unknown calls=0"
+        },
+        {
+          "probe": "M6a-P03",
+          "case": "host.absent_binding_default_recorded",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 flags=100003 default=1 actual=1 calls=0 followup=0 state=1"
+        },
+        {
+          "probe": "M6a-P03",
+          "case": "host.get_binding_absent_distinct",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 state=1 detail=binding.absent"
+        },
+        {
+          "probe": "M6a-P03",
+          "case": "host.absent_default_audited",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "DEFAULT_DISPOSITION audit missing"
+        },
+        {
+          "probe": "M6a-P03",
+          "case": "host.explicit_default_binding_put",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=NULL"
+        },
+        {
+          "probe": "M6a-P03",
+          "case": "host.explicit_default_is_not_absent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 flags=100041 state=2 kind=1 calls=0"
+        },
+        {
+          "probe": "M6a-P03",
+          "case": "host.domain_binding_put",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=NULL"
+        },
+        {
+          "probe": "M6a-P03",
+          "case": "host.domain_scope_resolved_when_cell_absent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 flags=100041 state=2 kind=1 calls=0 detail=NULL"
+        },
+        {
+          "probe": "M6a-P03",
+          "case": "host.cell_plugin_binding_takes_precedence_over_domain_default",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 calls=1 outcome=1 flags=100400 detail=NULL"
+        },
+        {
+          "probe": "M6a-P03",
+          "case": "host.expired_binding_default_no_plugin",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 flags=100009 state=3 calls=0 followup=0"
+        },
+        {
+          "probe": "M6a-P03",
+          "case": "host.revoked_binding_default_no_plugin",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 flags=100011 state=4 calls=0 followup=0"
+        },
+        {
+          "probe": "M6a-P03",
+          "case": "host.plugin_binding_put",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=NULL"
+        },
+        {
+          "probe": "M6a-P03",
+          "case": "host.plugin_handled_original_still_blocked",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 outcome=1 flags=100400 blocked=1 attempts=1 calls=1 detail=NULL"
+        },
+        {
+          "probe": "M6a-P03",
+          "case": "host.fact_recorded_before_plugin_and_hold_taken_released",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "fact_seen=1 holds=1->2 releases=1->2"
+        },
+        {
+          "probe": "M6a-P03",
+          "case": "host.plugin_audit_trail_append_only",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "plugin attempt/result audit missing"
+        },
+        {
+          "probe": "M6a-P03",
+          "case": "host.plugin_failure_falls_back_default",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 detail=disposal.plugin_failed flags=115001 fallback=1 attempts=1"
+        },
+        {
+          "probe": "M6a-P03",
+          "case": "host.followup_fact_fields_and_link",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "followup=9 related=8 cat=100 fallback=1 phase=1 eff=0 default=1 actual=1"
+        },
+        {
+          "probe": "M6a-P03",
+          "case": "host.failure_original_fact_unchanged",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "original fact changed"
+        },
+        {
+          "probe": "M6a-P03",
+          "case": "host.failure_audit_default_fallback",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "PLUGIN_FAILED/FALLBACK_DEFAULT audit missing"
+        },
+        {
+          "probe": "M6a-P03",
+          "case": "host.bounded_retry_capped_at_provider_plus_one",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "calls=3 attempts=3 flags=11d001 err=30 detail=disposal.plugin_failed"
+        },
+        {
+          "probe": "M6a-P03",
+          "case": "host.request_max_attempts_one_limits_retry",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "calls=1 attempts=1 err=30"
+        },
+        {
+          "probe": "M6a-P03",
+          "case": "host.deadline_now_ge_deadline_no_plugin",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "calls=0 err=30 timedout=1 fallback=1 followup=15 flags=117001 detail=disposal.plugin_timeout"
+        },
+        {
+          "probe": "M6a-P03",
+          "case": "host.plugin_over_deadline_return_falls_back",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "calls=1 err=30 timedout=1 fallback=1 attempts=1 flags=117001 detail=disposal.plugin_timeout"
+        },
+        {
+          "probe": "M6a-P03",
+          "case": "host.ext_handled_allowed_action_isolate",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 outcome=1 default=1 actual=3 containment=1 detail=NULL"
+        },
+        {
+          "probe": "M6a-P03",
+          "case": "host.ext_forbidden_action_falls_back",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "calls=1 err=30 fallback=1 followup=18 actual=1 default=1 flags=115001 detail=disposal.plugin_failed"
+        },
+        {
+          "probe": "M6a-P03",
+          "case": "host.ext_deferred_is_not_done_not_retried",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 outcome=2 flags=100800 calls=1 detail=NULL"
+        },
+        {
+          "probe": "M6a-P03",
+          "case": "host.provider_version_mismatch_falls_back",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "calls=0 err=20 fallback=1 flags=115101 detail=disposal.provider_mismatch"
+        },
+        {
+          "probe": "M6a-P03",
+          "case": "host.provider_category_mismatch_falls_back",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "calls=0 err=20 flags=115101 detail=disposal.provider_mismatch"
+        },
+        {
+          "probe": "M6a-P03",
+          "case": "host.provider_unavailable_falls_back_with_followup",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "calls=0 err=30 flags=115081 detail=disposal.provider_unavailable"
+        },
+        {
+          "probe": "M6a-P03",
+          "case": "host.reentrant_call_rejected_outer_continues",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "reentrant_rejected=1 err=0 calls=1 detail=NULL"
+        },
+        {
+          "probe": "M6a-P03",
+          "case": "host.followup_unrecorded_explicit_fail_closed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=51 calls=1 followup=0 flags=125001 detail=disposal.followup_unrecorded"
+        }
+      ]
+    },
+    {
+      "id": "M6a-P04",
+      "name": "outbox nine states/blocked/unknown/retry/query/backfill/handover",
+      "kind": "probe",
+      "backend": "real-abi",
+      "raw": "raw/M6a-P04.log",
+      "rc": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "elapsed": 0.543,
+      "expected": 57,
+      "checked": 57,
+      "passes": 57,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "verdict": "pass",
+      "reasons": [],
+      "binary_sha256": "cf815b0736cf738a40efd2ca054c0f2d515a4b1fd0839acd5df6ff9b786d6a86",
+      "cases": [
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.register_adapter_hold",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 hash=3049336811818341751 hold=1 holds=1 detail=NULL"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.blocked_attempt_rejected_zero_record",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 detail=outbox.blocked_not_allowed records=0->0"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.submit_without_allowed_reference_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 detail=outbox.not_allowed"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.submit_without_auth_ref_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 detail=outbox.not_authorized"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.submit_durability_above_at2_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 detail=outbox.durability_insufficient"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.fault_report_requires_fault_id",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 detail=outbox.not_allowed"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.fault_report_allowed_with_fault_and_auth",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=1 fault=5 detail=NULL"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.fault_report_intent_withdrawn",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=9"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.submit_intent_persisted",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=1 persisted=1 cid=2 payload_digest=10323714028274081275 gen=1"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.submit_same_op_same_content_idempotent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 rid=2 want=2"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.submit_same_op_diff_content_conflict",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 detail=outbox.op_conflict"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.arm_claims_single_send_right",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=2 owner=9 claim=2 gen=2 detail=NULL"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.second_execution_cannot_arm_while_claimed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=12 detail=outbox.send_claimed"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.send_with_wrong_claim_rejected_no_adapter_call",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=12 detail=outbox.send_claimed calls=0->0"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.send_confirmed_with_verified_receipt",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=4 flags=2 adapter_outcome=4 receipt_len=4 ext=ext-ref-1 detail=NULL"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.sent_persisted_before_adapter_callback",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "seen=1 state=3 persisted=1"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.confirmed_record_readback",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=4 attempted=1 attempts=1 persisted=1"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.retry_terminal_already_settled_no_send",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "calls=1->1 state=4 flags=10 err=0"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.compensate_verified_resolved_rolled_back",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=7 resolution=2 flags=8856 detail=NULL"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.unknown_not_confirmed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 state=5 flags=10 persisted=1 reason=7 detail=outbox.adapter_failed"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.unknown_nonidempotent_unqueryable_no_blind_retry",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 detail=outbox.blind_retry_disallowed calls=2->2"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.query_unavailable_is_not_not_happened",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 detail=outbox.query_unavailable state=6"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.backfill_batch_invalid_zero_change",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=10 state=6 resolution=0 detail=NULL"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.backfill_committed_resolved",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=7 resolution=1 flags=2800 detail=NULL"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.backfill_rolled_back_happened_and_compensated",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=7 resolution=2"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.query_completed_evidence_confirms_no_send",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=4 flags=3 outcome=2 sends=4->4 detail=NULL"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.query_timeout_unresolved_not_not_happened",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 detail=outbox.query_unresolved state=6"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.query_not_happened_with_evidence_not_sent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=8 flags=5 recflags=4c0c"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.retry_requires_new_authorization",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 detail=outbox.not_authorized calls=5->5"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.retry_queryable_idempotent_query_then_replay_with_new_auth",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 flags=1 sends=5->6 state=4 adapter=4 detail=NULL"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.send_not_sent_known_no_effect",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=8 flags=8 detail=NULL"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.idempotent_retry_without_auth_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 detail=outbox.not_authorized"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.idempotent_replay_within_scope_new_auth",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 flags=1 sends=7->8 state=4 detail=NULL"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.send_failed_without_guarantee_is_unknown",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 state=5 flags=10 detail=outbox.adapter_failed"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.send_failed_no_effect_guaranteed_not_sent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=8 detail=NULL"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.withdraw_not_sent_terminal",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=9 detail=NULL"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.send_not_connected_known_not_sent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=8 detail=NULL"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.executed_without_verified_receipt_not_confirmed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=3 flags=840 detail=NULL"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.adapter_error_keeps_unknown_not_dropped",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 state=5 detail=outbox.adapter_failed"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.withdraw_intent_terminal",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=9"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.arm_after_withdrawn_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 detail=outbox.state"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.withdraw_armed_terminal",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=9"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.send_from_intent_rejected_no_adapter_call",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=255 detail=outbox.args calls=13->13"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.send_deadline_expired_no_adapter_call",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=23 detail=outbox.deadline_expired calls=13->13"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.withdraw_after_send_rejected_state_unchanged",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 detail=outbox.withdraw_after_send"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.single_send_right_blocks_other_generation_inside_callback",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "rejected=1 err=0 state=4 detail=NULL"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.handover_requires_confirmed_acceptance",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 detail=outbox.handover_unconfirmed transferred=0"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.handover_requires_newer_control_generation",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=22 detail=outbox.handover_control"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.handover_transfers_pending_with_takeover_evidence",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 transferred=6 ref=1 flags=3 detail=NULL"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.handover_record_responsible_and_evidence",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "resp=bob handover=1 want=1 flags=10a00 state=5"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.handover_old_party_loses_retry_right",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=12 detail=outbox.not_responsible"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.handover_new_party_bound_by_retry_policy",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 detail=outbox.blind_retry_disallowed"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.unregister_adapter_releases_hold",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 releases=0->1"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.adapter_unavailable_not_completed_record_kept",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 detail=outbox.adapter_unavailable state=6 flags=60"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.adapter_unavailable_emits_fault_fact",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "OUTBOX_UNAVAILABLE fact not found"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.export_pending_unresolved_not_done",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 count=7 bad=0 saw_rl=1 saw_confirmed=0"
+        },
+        {
+          "probe": "M6a-P04",
+          "case": "outbox.export_pending_cap_zero_not_success",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=51 count=7 total=7"
+        }
+      ]
+    },
+    {
+      "id": "M6a-P05",
+      "name": "fault v2 fields/default table/append-only/report/flush/minimal ingest",
+      "kind": "probe",
+      "backend": "real-abi",
+      "raw": "raw/M6a-P05.log",
+      "rc": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "elapsed": 0.008,
+      "expected": 39,
+      "checked": 39,
+      "passes": 39,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "verdict": "pass",
+      "reasons": [],
+      "binary_sha256": "8e34a1fc9c14c6445a2781ff8c7e4af6942350790d696879ee355bc929e46a73",
+      "cases": [
+        {
+          "probe": "M6a-P05",
+          "case": "fault.emit_full_fields_assigned",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 fid=1 boot=10975137189212225043 detail=NULL"
+        },
+        {
+          "probe": "M6a-P05",
+          "case": "fault.full_fields_preserved",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "phase=1 cat=16 default=1"
+        },
+        {
+          "probe": "M6a-P05",
+          "case": "fault.evidence_and_detail_copied",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "ev_len=4 detail=detail-001 hash=11225919466335013094"
+        },
+        {
+          "probe": "M6a-P05",
+          "case": "fault.full_durable_report_state",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "report_state=2 dur=2 req=2 op=1 flags=0"
+        },
+        {
+          "probe": "M6a-P05",
+          "case": "fault.readback_same_fact",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 fid=1"
+        },
+        {
+          "probe": "M6a-P05",
+          "case": "fault.full_vs_minimal_flag_distinct",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "full emitted fact must not carry MINIMAL_PROJECTION"
+        },
+        {
+          "probe": "M6a-P05",
+          "case": "default_table.blocked",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mismatches=0 first_cat=0 got=0 want=0"
+        },
+        {
+          "probe": "M6a-P05",
+          "case": "default_table.effective",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mismatches=0 first_cat=0 got=0 want=0"
+        },
+        {
+          "probe": "M6a-P05",
+          "case": "default_table.unknown",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mismatches=0 first_cat=0 got=0 want=0"
+        },
+        {
+          "probe": "M6a-P05",
+          "case": "default_table.bypass",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mismatches=0 first_cat=0 got=0 want=0"
+        },
+        {
+          "probe": "M6a-P05",
+          "case": "default_table.invalid_phase_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=255 detail=fault.args"
+        },
+        {
+          "probe": "M6a-P05",
+          "case": "default_table.zero_category_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=255 detail=fault.args"
+        },
+        {
+          "probe": "M6a-P05",
+          "case": "fault.blocked_phase_with_occurred_effect_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=255 detail=fault.args"
+        },
+        {
+          "probe": "M6a-P05",
+          "case": "fault.effective_phase_with_no_effect_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=255 detail=fault.args"
+        },
+        {
+          "probe": "M6a-P05",
+          "case": "fault.default_action_table_mismatch_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=255 detail=fault.args"
+        },
+        {
+          "probe": "M6a-P05",
+          "case": "fault.fallback_actual_must_equal_default",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=255 detail=fault.args"
+        },
+        {
+          "probe": "M6a-P05",
+          "case": "fault.related_fault_must_exist",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=255 detail=fault.args"
+        },
+        {
+          "probe": "M6a-P05",
+          "case": "fault.validation_failures_zero_append",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "count before=1 after=1 (only valid emits appended)"
+        },
+        {
+          "probe": "M6a-P05",
+          "case": "fault.audit_append_only_sequence",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 aid=3 seq=3"
+        },
+        {
+          "probe": "M6a-P05",
+          "case": "fault.audit_events_per_fact_sequence_and_detected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 count=3 first_kind=1"
+        },
+        {
+          "probe": "M6a-P05",
+          "case": "fault.external_queued_audit_reflected_in_status",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 queued=1 confirmed=0 state=5 outbox=4660 persisted=0"
+        },
+        {
+          "probe": "M6a-P05",
+          "case": "fault.external_confirmed_audit_reflected_in_status",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 confirmed=1 state=6"
+        },
+        {
+          "probe": "M6a-P05",
+          "case": "fault.audits_do_not_mutate_or_delete_fact",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 facts=1->1"
+        },
+        {
+          "probe": "M6a-P05",
+          "case": "fault.audit_unknown_fault_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=10 detail=fault.unknown"
+        },
+        {
+          "probe": "M6a-P05",
+          "case": "fault.report_status_unknown_fault_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=10 detail=fault.unknown"
+        },
+        {
+          "probe": "M6a-P05",
+          "case": "fault.disposition_to_action_helper",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "bad=0"
+        },
+        {
+          "probe": "M6a-P05",
+          "case": "fault.no_store_emit_memory_unrecorded_honest",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=3 flags=100 detail=NULL"
+        },
+        {
+          "probe": "M6a-P05",
+          "case": "fault.report_status_not_persisted",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 persisted=0 state=3 req=2"
+        },
+        {
+          "probe": "M6a-P05",
+          "case": "fault.flush_unpersisted_not_ready_no_lie",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 detail=fault.report_unrecorded attempted=1 persisted=0 pending=1"
+        },
+        {
+          "probe": "M6a-P05",
+          "case": "fault.second_fact_recorded",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 f1=1 f2=2"
+        },
+        {
+          "probe": "M6a-P05",
+          "case": "fault.fact_capacity_full_fail_closed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=51 detail=fault.capacity"
+        },
+        {
+          "probe": "M6a-P05",
+          "case": "fault.capacity_full_never_evicts_existing",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "count=2"
+        },
+        {
+          "probe": "M6a-P05",
+          "case": "minimal.log_created",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M6a-P05",
+          "case": "minimal.two_records_emitted",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mid1=1 mid2=2"
+        },
+        {
+          "probe": "M6a-P05",
+          "case": "minimal.ingest_imports_all",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 ingested=2 count=2 detail=NULL"
+        },
+        {
+          "probe": "M6a-P05",
+          "case": "minimal.projection_flagged_and_lossy_fields_zero",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "flags1=110 flags2=118 detail=minimal_projection"
+        },
+        {
+          "probe": "M6a-P05",
+          "case": "minimal.phase_maps_to_bypass_and_actual_maps_from_disposition",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "cat2=40 actual2=4"
+        },
+        {
+          "probe": "M6a-P05",
+          "case": "minimal.ingest_idempotent_by_fault_id",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 ingested=0 count=2"
+        },
+        {
+          "probe": "M6a-P05",
+          "case": "minimal.ingest_null_log_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=255 detail=fault.args"
+        }
+      ]
+    },
+    {
+      "id": "M6a-P06",
+      "name": "static public surface/independence/scope honesty",
+      "kind": "static",
+      "backend": "real-abi",
+      "raw": "raw/M6a-P06.log",
+      "rc": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "elapsed": 0.55,
+      "expected": 20,
+      "checked": 20,
+      "passes": 20,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "verdict": "pass",
+      "reasons": [],
+      "binary_sha256": null,
+      "cases": [
+        {
+          "probe": "M6a-P06",
+          "case": "static.probe_sources_present",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "11 sources"
+        },
+        {
+          "probe": "M6a-P06",
+          "case": "static.includes_public_or_local_only",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": ""
+        },
+        {
+          "probe": "M6a-P06",
+          "case": "static.no_implementation_or_old_evidence_reference",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": ""
+        },
+        {
+          "probe": "M6a-P06",
+          "case": "static.scratch_only_under_var_tmp",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "fixture creates /var/tmp scratch"
+        },
+        {
+          "probe": "M6a-P06",
+          "case": "static.no_network_or_remote_calls",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "probe sources do not use network"
+        },
+        {
+          "probe": "M6a-P06",
+          "case": "static.no_evidence_write_from_probes",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "probes never write audit evidence directly"
+        },
+        {
+          "probe": "M6a-P06",
+          "case": "static.registry_has_all_probes",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "M6a-P01,M6a-P02,M6a-P03,M6a-P04,M6a-P05,M6a-P06,M6a-P07"
+        },
+        {
+          "probe": "M6a-P06",
+          "case": "static.registry_sources_exist",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": ""
+        },
+        {
+          "probe": "M6a-P06",
+          "case": "static.faults_ops_no_delete_surface",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": ""
+        },
+        {
+          "probe": "M6a-P06",
+          "case": "static.fault_actions_no_allow_value",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "no allow/exempt action in lv_fault_action"
+        },
+        {
+          "probe": "M6a-P06",
+          "case": "static.plugin_disposal_no_allow_delete_outcome",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "plugin action mask only TERMINATE/ISOLATE/REPORT/PENDING/HANDOVER"
+        },
+        {
+          "probe": "M6a-P06",
+          "case": "static.effects_ops_no_delete_surface",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": ""
+        },
+        {
+          "probe": "M6a-P06",
+          "case": "static.oracle_documents_present",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "6 oracle docs"
+        },
+        {
+          "probe": "M6a-P06",
+          "case": "static.oracle_maps_all_required_mps",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": ""
+        },
+        {
+          "probe": "M6a-P06",
+          "case": "static.audit_docs_present",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": ""
+        },
+        {
+          "probe": "M6a-P06",
+          "case": "static.scope_honesty_no_full_mps_claim",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "docs state slice-only scope; no whole-MPS/G-gate closure"
+        },
+        {
+          "probe": "M6a-P06",
+          "case": "static.plan_covers_required_surfaces",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "plan covers effect/shadow/host/outbox/fault/minimal projection"
+        },
+        {
+          "probe": "M6a-P06",
+          "case": "static.runner_append_only_evidence",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "run dirs created exclusively via common helper"
+        },
+        {
+          "probe": "M6a-P06",
+          "case": "static.runner_no_destructive_evidence_ops",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "runner never deletes evidence"
+        },
+        {
+          "probe": "M6a-P06",
+          "case": "static.runner_never_executes_impl_tests",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "runner only executes M6a probes"
+        }
+      ]
+    },
+    {
+      "id": "M6a-P07",
+      "name": "runner and diagnostic honesty self-test",
+      "kind": "static",
+      "backend": "real-abi",
+      "raw": "raw/M6a-P07.log",
+      "rc": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "elapsed": 0.236,
+      "expected": 13,
+      "checked": 13,
+      "passes": 13,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "verdict": "pass",
+      "reasons": [],
+      "binary_sha256": null,
+      "cases": [
+        {
+          "probe": "M6a-P07",
+          "case": "selftest.jsonl_parser_counts",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "cases=1"
+        },
+        {
+          "probe": "M6a-P07",
+          "case": "selftest.pass_entry_is_pass",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "pass"
+        },
+        {
+          "probe": "M6a-P07",
+          "case": "selftest.zero_criteria_is_fail",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "fail"
+        },
+        {
+          "probe": "M6a-P07",
+          "case": "selftest.timeout_never_pass",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "fail"
+        },
+        {
+          "probe": "M6a-P07",
+          "case": "selftest.signal_never_pass",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "fail"
+        },
+        {
+          "probe": "M6a-P07",
+          "case": "selftest.blocked_is_not_pass",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "blocked"
+        },
+        {
+          "probe": "M6a-P07",
+          "case": "selftest.failure_count_forces_fail",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "fail"
+        },
+        {
+          "probe": "M6a-P07",
+          "case": "selftest.nonzero_rc_on_pass_is_fail",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "fail"
+        },
+        {
+          "probe": "M6a-P07",
+          "case": "selftest.count_formula_mismatch_fail",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "fail"
+        },
+        {
+          "probe": "M6a-P07",
+          "case": "selftest.synthetic_blocked_never_pass",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "blocked"
+        },
+        {
+          "probe": "M6a-P07",
+          "case": "selftest.run_dir_exclusive_no_overwrite",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "dup=True"
+        },
+        {
+          "probe": "M6a-P07",
+          "case": "selftest.run_ids_unique_append_only",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "20261219-0123456789ab-dirty-01234567-planning-01 vs 20261219-0123456789ab-dirty-01234567-planning-02"
+        },
+        {
+          "probe": "M6a-P07",
+          "case": "selftest.registry_has_seven_probes",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "7 rows"
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "expected": 242,
+    "checked": 242,
+    "passes": 242,
+    "failures": 0,
+    "blocked": 0
+  },
+  "exit_criteria": {
+    "pass": true,
+    "reasons": []
+  },
+  "eu_map": {
+    "EU1 effect template/domain/begin record/stable ids": [
+      "M6a-P01"
+    ],
+    "EU2 shadow nine-step zero real writes + apply + inverse/compensation": [
+      "M6a-P01"
+    ],
+    "EU3 shared write/exclusive recovery right + independence evidence": [
+      "M6a-P01"
+    ],
+    "EU4 resolve batch, transfer, close retains pending, export_pending": [
+      "M6a-P02"
+    ],
+    "EU5 disposal host bindings/provider/retry/deadline/fallback/audit": [
+      "M6a-P03"
+    ],
+    "EU6 outbox 9 states, blocked-not-enter, unknown, no blind retry, handover": [
+      "M6a-P04"
+    ],
+    "EU7 fault v2 fields, default table, append-only, report/flush, minimal projection": [
+      "M6a-P05"
+    ],
+    "EU8 static independence / scope honesty / runner self-check": [
+      "M6a-P06",
+      "M6a-P07"
+    ]
+  },
+  "mps_slice": {
+    "MPS-07 撤权语义与失联模式一致": [
+      "M6a-P01",
+      "M6a-P02",
+      "M6a-P04"
+    ],
+    "MPS-08 先登记处置后发生效果（模板/逐操作/影子/逆/补偿）": [
+      "M6a-P01",
+      "M6a-P02"
+    ],
+    "MPS-15 未确认外发不得盲目重放（outbox/查询/回填/待定）": [
+      "M6a-P04",
+      "M6a-P02"
+    ],
+    "MPS-38 贡献记录与选择性撤销（字段/ID/共享写/独立性/待定）": [
+      "M6a-P01",
+      "M6a-P02"
+    ],
+    "MPS-52 故障事实与处置（v2 字段/默认表/宿主/回退/报告）": [
+      "M6a-P03",
+      "M6a-P05"
+    ],
+    "MPS-53 outbox 外部动作语义（状态/未知/重试/移交/适配失效）": [
+      "M6a-P04"
+    ],
+    "MPS-54 关键绑定持久化与存储降级（显式默认/缺失/基存失败诚实）": [
+      "M6a-P02",
+      "M6a-P03",
+      "M6a-P05"
+    ]
+  },
+  "uncovered": [
+    "M6a 仅为 MPS-07/08/15/38/52/53/54 的 M6a 切片证据；不关闭任何 MPS 整项或 G 门，不宣称生产可用。",
+    "断电/介质耐久（U3）不在 WSL 证明范围：探针验证进程内契约、持久化/报告失败路径与公开状态，不外推到断电保证。",
+    "真实外发/外部服务/收据/查询/补偿由探针内脚本化适配器驱动（同一公共 ABI、真实 outbox 状态机）；不构成真实网络/外部服务证据（U2/U4）。",
+    "真实用户 .so 处置插件、M3 元数据 provider 解析、真实 retire guard 服务不在本次探针内：宿主由独立 fake provider/retire guard 经公共 ABI 驱动；M9 需真实 ABI 联调。",
+    "binding CORRUPT 与 store-unavailable 状态未通过公共 ABI 黑盒注入（M6b P04 已覆盖 store 层 corrupt 状态）；M6a 覆盖 ABSENT/EXPLICIT_DEFAULT/EXPIRED/REVOKED/ACTIVE_PLUGIN 与回退。",
+    "D-3: M0 gate 最小故障日志未加 observer；gate-origin 事实只能经 ingest_minimal 做有损投影（已标 MINIMAL_PROJECTION），不与 M6a emit 的全字段事实混同。",
+    "旧 309 项、旧 expected 表、实现方测试预期表与实现内部测试不计入 M6a 证据与计数。",
+    "并发/压力/TSan/热路径性能（M8）不在 M6a；探针为单进程确定性黑盒（含一次回调内重入/单发送权检查）。"
+  ]
+}

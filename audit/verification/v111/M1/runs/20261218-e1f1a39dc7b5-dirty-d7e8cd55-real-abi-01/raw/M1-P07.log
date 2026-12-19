@@ -1,0 +1,29 @@
+# command: /var/tmp/lv-mps-m1v/probes/M1-P07_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.23s
+--- stdout ---
+{"probe": "M1-P07", "case": "fixture_start", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M1-P07", "case": "type_and_bound_task", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M1-P07", "case": "load_business_plugin", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK state=1 hooks=0x1 init_trace=1"}
+{"probe": "M1-P07", "case": "governed_call_executes_once", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK outcome=1 status=LV_OK call_trace=1"}
+{"probe": "M1-P07", "case": "constraint_reject_zero_call", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED outcome=0 call_trace=1->1 fault_inc=1"}
+{"probe": "M1-P07", "case": "missing_auth_reject_zero_call", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED reason=AUTH_MISSING call_trace=1->1"}
+{"probe": "M1-P07", "case": "load_checker_plugin", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK state=1 hooks=0x8"}
+{"probe": "M1-P07", "case": "get_checker_ops_from_plugin", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M1-P07", "case": "register_user_checker_and_type_from_plugin", "status": "pass", "expected": 1, "checked": 1, "detail": "checker=LV_OK type=LV_OK"}
+{"probe": "M1-P07", "case": "user_checker_legal_via_gate", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK outcome=1 call_trace=1->2"}
+{"probe": "M1-P07", "case": "user_checker_problem_via_gate", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE(want E_OUT_OF_SCOPE) reason=OUT_OF_SCOPE call_trace=2->2"}
+{"probe": "M1-P07", "case": "user_checker_undecidable_via_gate", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED(want E_UNJUDGED) reason=UNDECIDABLE call_trace=2->2"}
+{"probe": "M1-P07", "case": "user_checker_budget_via_gate", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED(want E_UNJUDGED) reason=BUDGET_EXHAUSTED call_trace=2->2"}
+{"probe": "M1-P07", "case": "user_checker_error_via_gate", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_INTERNAL(want E_INTERNAL) reason=CHECKER_FAILED call_trace=2->2"}
+{"probe": "M1-P07", "case": "user_checker_invalid_via_gate", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED(want E_UNJUDGED) reason=UNDECIDABLE call_trace=2->2"}
+{"probe": "M1-P07", "case": "unload_checker_and_stale_target", "status": "pass", "expected": 1, "checked": 1, "detail": "unload=LV_OK target=E_STALE_HANDLE"}
+{"probe": "M1-P07", "case": "unload_business_fini_and_stale_target", "status": "pass", "expected": 1, "checked": 1, "detail": "unload=LV_OK target=E_STALE_HANDLE fini_trace=2"}
+{"probe": "M1-P07", "case": "bad_abi_nocall_wrongid_missingpath_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "badabi=E_TYPE_MISMATCH nocall=E_TYPE_MISMATCH wrongid=E_TYPE_MISMATCH missing=E_NOT_READY init_trace=2->2"}
+{"probe": "M1-P07", "case": "init_failure_calls_fini_and_no_active", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_INTERNAL state=5 init_trace=2->3 fini_trace=2->3 target=E_NOT_READY"}
+{"probe": "M1-P07", "case": "fini_failure_retryable_not_success", "status": "pass", "expected": 1, "checked": 1, "detail": "load=LV_OK unload1=E_INTERNAL unload2=LV_OK get=LV_OK state=4"}
+{"probe": "M1-P07", "case": "kplug_named_c_user_plugin_still_governed", "status": "pass", "expected": 1, "checked": 1, "detail": "loader rejected kernel-like user id: E_TYPE_MISMATCH"}
+{"probe": "M1-P07", "case": "unrestricted_target_in_restricted_domain_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=MODE_VIOLATION calls=0 outcome=0"}
+{"probe": "M1-P07", "summary": true, "backend": "real-abi", "expected": 22, "checked": 22, "passes": 22, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

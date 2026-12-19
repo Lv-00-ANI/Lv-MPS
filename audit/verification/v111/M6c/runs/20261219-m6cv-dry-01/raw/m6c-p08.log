@@ -1,0 +1,17 @@
+# command: python3 scripts/runner_selftest.py
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.20s
+--- stdout ---
+{"case": "P08.R01", "probe": "M6c-P08", "ok": true, "expected": "verdict=pass", "actual": "verdict=pass reasons=[]", "desc": "pass: rc 0, formula balanced, no failures/blockers -> pass"}
+{"case": "P08.R02", "probe": "M6c-P08", "ok": true, "expected": "verdict=fail", "actual": "verdict=fail", "desc": "any failed criterion forces fail even if the probe claims pass"}
+{"case": "P08.R03", "probe": "M6c-P08", "ok": true, "expected": "verdict=blocked", "actual": "verdict=blocked", "desc": "blocked criterion is never counted as pass (verdict becomes blocked)"}
+{"case": "P08.R04", "probe": "M6c-P08", "ok": true, "expected": "verdict=fail", "actual": "verdict=fail formula=False", "desc": "count formula mismatch (checked != passes + failures) forces fail"}
+{"case": "P08.R05", "probe": "M6c-P08", "ok": true, "expected": "verdict=fail", "actual": "verdict=fail", "desc": "zero criteria is never a pass"}
+{"case": "P08.R06", "probe": "M6c-P08", "ok": true, "expected": "verdict=fail", "actual": "verdict=fail", "desc": "timeout is never a successful pass/rejection"}
+{"case": "P08.R07", "probe": "M6c-P08", "ok": true, "expected": "verdict=fail", "actual": "verdict=fail", "desc": "nonzero exit with a pass summary forces fail"}
+{"case": "P08.R08", "probe": "M6c-P08", "ok": true, "expected": "verdict=fail", "actual": "verdict=fail", "desc": "death by signal forces fail"}
+{"case": "P08.R09", "probe": "M6c-P08", "ok": true, "expected": "verdict=fail", "actual": "verdict=fail", "desc": "empty output (no summary) is an error, not pass"}
+{"case": "P08.R10", "probe": "M6c-P08", "ok": true, "expected": "verdict=fail", "actual": "verdict=fail", "desc": "blocked count breaking expected == checked + blocked forces fail"}
+{"summary": true, "probe": "M6c-P08", "verdict": "pass", "expected": 10, "checked": 10, "passes": 10, "failures": 0, "blocked": 0}
+
+--- stderr ---
+

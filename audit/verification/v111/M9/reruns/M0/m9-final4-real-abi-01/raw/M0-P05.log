@@ -1,0 +1,8 @@
+# command: LVMPS_V111_FIXTURE_DIR=/var/tmp/lv-mps-m9-m0/real/build/v111/tests/fixtures /var/tmp/lv-mps-m9-m0/real/probes/probes/loader_probe
+# rc=2 signal=None timed_out=False start_error=False elapsed=0.00s
+--- stdout ---
+{"probe":"M0-P05","case":"L0_real_backend_uses_P15","status":"blocked","expected":1,"checked":0,"mutation":null,"detail":"real ABI loader (load_id records, FAILED tombstones, fixtures) is verified by direct public-ABI probe M0-P15; this abstract-port loader is model-only (replacement is M3/M6c)"}
+{"probe":"M0-P05","summary":true,"backend":"real-abi","mutation":null,"expected":1,"checked":0,"passes":0,"failures":0,"blocked":1,"harness_errors":0,"count_formula_ok":true,"verdict":"blocked"}
+
+--- stderr ---
+

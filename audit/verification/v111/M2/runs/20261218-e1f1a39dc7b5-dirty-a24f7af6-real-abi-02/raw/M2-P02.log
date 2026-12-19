@@ -1,0 +1,37 @@
+# command: /var/tmp/lv-mps-m2v-signoff/probes/M2-P02_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.01s
+--- stdout ---
+{"probe": "M2-P02", "case": "boot_committed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0"}
+{"probe": "M2-P02", "case": "base_catalogue_11_entries_4_required", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 count=11 required=4"}
+{"probe": "M2-P02", "case": "base_ownership_type_has_M2_extension", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 dim_decls=5 actions=3 attr=effects and contributions are attributed to the producing cell/task; resource and lifecycle ownership derive from the type declaration"}
+{"probe": "M2-P02", "case": "checker_v1_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0"}
+{"probe": "M2-P02", "case": "type_v1_with_full_ownership_extension_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 dim_decls=5 actions=2 hash=951bacd30cbfcac3"}
+{"probe": "M2-P02", "case": "ownership_extension_fields_readable", "status": "pass", "expected": 1, "checked": 1, "detail": "dims_ok=6 (6 expected) actions_ok=2 (2 expected)"}
+{"probe": "M2-P02", "case": "same_content_same_version_idempotent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 hash 951bacd30cbfcac3 vs 951bacd30cbfcac3"}
+{"probe": "M2-P02", "case": "same_version_different_content_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26"}
+{"probe": "M2-P02", "case": "ownership_dim_decl_missing_dimension_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=2"}
+{"probe": "M2-P02", "case": "ownership_dim_decl_duplicate_dimension_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=2"}
+{"probe": "M2-P02", "case": "ownership_dim_decl_unknown_dimension_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=2"}
+{"probe": "M2-P02", "case": "ownership_dim_flag_unknown_bit_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 (E_INTERNAL) reason=24"}
+{"probe": "M2-P02", "case": "ownership_dim_separable_coattached_mutex_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=2"}
+{"probe": "M2-P02", "case": "ownership_dim_empty_holder_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=2"}
+{"probe": "M2-P02", "case": "ownership_action_mask_undeclared_dim_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=2"}
+{"probe": "M2-P02", "case": "ownership_action_duplicate_name_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=2"}
+{"probe": "M2-P02", "case": "ownership_effect_attribution_empty_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=2"}
+{"probe": "M2-P02", "case": "ownership_action_empty_name_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=2"}
+{"probe": "M2-P02", "case": "checker_v2_same_id_coexists", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 version=2"}
+{"probe": "M2-P02", "case": "type_v2_registered_bound_to_checker_v2", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 checker_v=2 hash=9caf514877f1b6ca"}
+{"probe": "M2-P02", "case": "old_version_marked_superseded_but_retained_immutable", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 status=2 hash=951bacd30cbfcac3 old_hash=951bacd30cbfcac3 checker_v=1"}
+{"probe": "M2-P02", "case": "current_version_is_v2", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 version=2 status=1"}
+{"probe": "M2-P02", "case": "checker_v1_multi_version_record_retained", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 v=1 hash=e1e1e1e1"}
+{"probe": "M2-P02", "case": "type_pin_v1_verifies_exact_old_binding", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 version=1 hash=951bacd30cbfcac3"}
+{"probe": "M2-P02", "case": "type_pin_hash_mismatch_rejected_not_repaired", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=pin.mismatch"}
+{"probe": "M2-P02", "case": "type_pin_unknown_version_rejected_no_latest_resolution", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=2 detail=pin.missing"}
+{"probe": "M2-P02", "case": "type_pin_bad_format_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 (E_INTERNAL) reason=24"}
+{"probe": "M2-P02", "case": "user_cannot_replace_base_type_v2", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1"}
+{"probe": "M2-P02", "case": "base_memory_record_unchanged_after_user_attempt", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 origin=1 status=1"}
+{"probe": "M2-P02", "case": "rejected_ownership_types_not_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "get rejected id err=20 rejected_types=12"}
+{"probe": "M2-P02", "summary": true, "backend": "real-abi", "expected": 30, "checked": 30, "passes": 30, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

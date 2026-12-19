@@ -1,0 +1,25 @@
+# command: /var/tmp/lv-mps-m1v/probes/M1-P08_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.13s
+--- stdout ---
+{"probe": "M1-P08", "case": "fixture_start", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M1-P08", "case": "business_plugin_loaded", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M1-P08", "case": "user_pair_registers", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M1-P08", "case": "restricted_task_is_child_cell", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK mode=0 state=3 quota=2"}
+{"probe": "M1-P08", "case": "allowed_op_executes_once_and_settles", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK outcome=1 call_trace=0->1 in_flight=0 reserved=0"}
+{"probe": "M1-P08", "case": "second_allowed_op_after_settlement", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK call_trace=2"}
+{"probe": "M1-P08", "case": "quota_overrun_rejected_zero_call", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_POOL_FULL call_trace=2->2 fault_ok=1"}
+{"probe": "M1-P08", "case": "reject_empty", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE(want E_OUT_OF_SCOPE) reason=OUT_OF_SCOPE(want 1) call_trace=2->2 fault_ok=1"}
+{"probe": "M1-P08", "case": "reject_deny", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE(want E_OUT_OF_SCOPE) reason=OUT_OF_SCOPE(want 1) call_trace=2->2 fault_ok=1"}
+{"probe": "M1-P08", "case": "reject_over_max", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE(want E_OUT_OF_SCOPE) reason=OUT_OF_SCOPE(want 1) call_trace=2->2 fault_ok=1"}
+{"probe": "M1-P08", "case": "reject_expired", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_LEASE_EXPIRED(want E_LEASE_EXPIRED) reason=LEASE_EXPIRED(want 19) call_trace=2->2 fault_ok=1"}
+{"probe": "M1-P08", "case": "reject_missing_key", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED reason=MISSING_COVERAGE call_trace=2->2"}
+{"probe": "M1-P08", "case": "reject_undecidable_type", "status": "pass", "expected": 1, "checked": 1, "detail": "setup=LV_OK err=E_UNJUDGED call_trace=2->2"}
+{"probe": "M1-P08", "case": "reject_missing_authorization", "status": "pass", "expected": 1, "checked": 1, "detail": "setup=LV_OK err=E_UNJUDGED reason=AUTH_MISSING call_trace=2->2"}
+{"probe": "M1-P08", "case": "reject_cross_mode_capability", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=MODE_VIOLATION call_trace=2->2"}
+{"probe": "M1-P08", "case": "task_quota_last_unit_exactly_one_winner", "status": "pass", "expected": 1, "checked": 1, "detail": "success=1 full=1 other=0 target_calls=1 in_flight=0 reserved=0"}
+{"probe": "M1-P08", "case": "parent_stop_blocks_child_admission", "status": "pass", "expected": 1, "checked": 1, "detail": "drain=LV_OK err=E_DRAINING reason=NOT_READY call_trace=2->2"}
+{"probe": "M1-P08", "case": "stopped_task_never_admits_new_ops", "status": "pass", "expected": 1, "checked": 1, "detail": "drain=LV_OK during=E_DRAINING destroy=LV_OK after=E_DESTROYED call_trace=2->2"}
+{"probe": "M1-P08", "summary": true, "backend": "real-abi", "expected": 18, "checked": 18, "passes": 18, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

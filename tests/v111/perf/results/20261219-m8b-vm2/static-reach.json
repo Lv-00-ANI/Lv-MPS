@@ -1,0 +1,466 @@
+{
+  "archive": "/var/tmp/lv-mps-m8b/v111/liblvmps_v111.a",
+  "roots": [
+    {
+      "root": "lvmps_gate_invoke",
+      "object": "gate.o",
+      "present": true,
+      "reachable_function_count": 22,
+      "reachable_functions": [
+        "check_chain_locked",
+        "find_slot_locked",
+        "fp_fill_info",
+        "fp_resolve_locked",
+        "gate_check_effect_hooks",
+        "gate_check_target",
+        "gate_check_versions_locked.isra.0",
+        "lvmps_boot_generation",
+        "lvmps_cell_id_valid",
+        "lvmps_cell_internal_check_admit",
+        "lvmps_cell_internal_release",
+        "lvmps_cell_internal_reserve",
+        "lvmps_clock_mono",
+        "lvmps_deadline_expired",
+        "lvmps_diag_clear",
+        "lvmps_fault_emit",
+        "lvmps_fnv1a64",
+        "lvmps_gate_admit",
+        "lvmps_gate_finish",
+        "lvmps_gate_invoke",
+        "lvmps_handle_require",
+        "lvmps_op_id_valid"
+      ],
+      "external_symbols": [
+        "__stack_chk_fail",
+        "clock_gettime",
+        "getpid",
+        "memcpy",
+        "pthread_mutex_lock",
+        "pthread_mutex_unlock"
+      ],
+      "banned": {
+        "lock": [
+          "pthread_mutex_lock",
+          "pthread_mutex_unlock"
+        ],
+        "fault_or_meta": [
+          "lvmps_fault_emit"
+        ],
+        "clock": [
+          "clock_gettime"
+        ]
+      },
+      "banned_edges": {
+        "lock": [
+          "lvmps_cell_internal_check_admit -> pthread_mutex_lock",
+          "lvmps_cell_internal_check_admit -> pthread_mutex_unlock",
+          "lvmps_cell_internal_release -> pthread_mutex_lock",
+          "lvmps_cell_internal_release -> pthread_mutex_unlock",
+          "lvmps_cell_internal_reserve -> pthread_mutex_lock",
+          "lvmps_cell_internal_reserve -> pthread_mutex_unlock",
+          "lvmps_fault_emit -> pthread_mutex_lock",
+          "lvmps_fault_emit -> pthread_mutex_unlock",
+          "lvmps_gate_admit -> pthread_mutex_lock",
+          "lvmps_gate_admit -> pthread_mutex_unlock",
+          "lvmps_gate_finish -> pthread_mutex_lock",
+          "lvmps_gate_finish -> pthread_mutex_unlock",
+          "lvmps_gate_invoke -> pthread_mutex_lock",
+          "lvmps_gate_invoke -> pthread_mutex_unlock",
+          "lvmps_handle_require -> pthread_mutex_lock",
+          "lvmps_handle_require -> pthread_mutex_unlock"
+        ],
+        "fault_or_meta": [
+          "lvmps_gate_admit -> lvmps_fault_emit",
+          "lvmps_gate_finish -> lvmps_fault_emit"
+        ],
+        "clock": [
+          "lvmps_boot_generation -> clock_gettime",
+          "lvmps_clock_mono -> clock_gettime"
+        ]
+      },
+      "indirect_call_sites": 2,
+      "indirect_note": "unresolved indirect call sites exist; static judgement is UNKNOWN for those targets"
+    },
+    {
+      "root": "lvmps_gate_admit",
+      "object": "gate.o",
+      "present": true,
+      "reachable_function_count": 20,
+      "reachable_functions": [
+        "check_chain_locked",
+        "find_slot_locked",
+        "fp_fill_info",
+        "fp_resolve_locked",
+        "gate_check_effect_hooks",
+        "gate_check_target",
+        "gate_check_versions_locked.isra.0",
+        "lvmps_boot_generation",
+        "lvmps_cell_id_valid",
+        "lvmps_cell_internal_check_admit",
+        "lvmps_cell_internal_release",
+        "lvmps_cell_internal_reserve",
+        "lvmps_clock_mono",
+        "lvmps_deadline_expired",
+        "lvmps_diag_clear",
+        "lvmps_fault_emit",
+        "lvmps_fnv1a64",
+        "lvmps_gate_admit",
+        "lvmps_handle_require",
+        "lvmps_op_id_valid"
+      ],
+      "external_symbols": [
+        "__stack_chk_fail",
+        "clock_gettime",
+        "getpid",
+        "memcpy",
+        "pthread_mutex_lock",
+        "pthread_mutex_unlock"
+      ],
+      "banned": {
+        "fault_or_meta": [
+          "lvmps_fault_emit"
+        ],
+        "lock": [
+          "pthread_mutex_lock",
+          "pthread_mutex_unlock"
+        ],
+        "clock": [
+          "clock_gettime"
+        ]
+      },
+      "banned_edges": {
+        "fault_or_meta": [
+          "lvmps_gate_admit -> lvmps_fault_emit"
+        ],
+        "lock": [
+          "lvmps_cell_internal_check_admit -> pthread_mutex_lock",
+          "lvmps_cell_internal_check_admit -> pthread_mutex_unlock",
+          "lvmps_cell_internal_release -> pthread_mutex_lock",
+          "lvmps_cell_internal_release -> pthread_mutex_unlock",
+          "lvmps_cell_internal_reserve -> pthread_mutex_lock",
+          "lvmps_cell_internal_reserve -> pthread_mutex_unlock",
+          "lvmps_fault_emit -> pthread_mutex_lock",
+          "lvmps_fault_emit -> pthread_mutex_unlock",
+          "lvmps_gate_admit -> pthread_mutex_lock",
+          "lvmps_gate_admit -> pthread_mutex_unlock",
+          "lvmps_handle_require -> pthread_mutex_lock",
+          "lvmps_handle_require -> pthread_mutex_unlock"
+        ],
+        "clock": [
+          "lvmps_boot_generation -> clock_gettime",
+          "lvmps_clock_mono -> clock_gettime"
+        ]
+      },
+      "indirect_call_sites": 1,
+      "indirect_note": "unresolved indirect call sites exist; static judgement is UNKNOWN for those targets"
+    },
+    {
+      "root": "lvmps_gate_finish",
+      "object": "gate.o",
+      "present": true,
+      "reachable_function_count": 10,
+      "reachable_functions": [
+        "find_slot_locked",
+        "lvmps_boot_generation",
+        "lvmps_cell_id_valid",
+        "lvmps_cell_internal_release",
+        "lvmps_clock_mono",
+        "lvmps_diag_clear",
+        "lvmps_fault_emit",
+        "lvmps_fnv1a64",
+        "lvmps_gate_finish",
+        "lvmps_op_id_valid"
+      ],
+      "external_symbols": [
+        "__stack_chk_fail",
+        "clock_gettime",
+        "getpid",
+        "memcpy",
+        "pthread_mutex_lock",
+        "pthread_mutex_unlock"
+      ],
+      "banned": {
+        "fault_or_meta": [
+          "lvmps_fault_emit"
+        ],
+        "lock": [
+          "pthread_mutex_lock",
+          "pthread_mutex_unlock"
+        ],
+        "clock": [
+          "clock_gettime"
+        ]
+      },
+      "banned_edges": {
+        "fault_or_meta": [
+          "lvmps_gate_finish -> lvmps_fault_emit"
+        ],
+        "lock": [
+          "lvmps_cell_internal_release -> pthread_mutex_lock",
+          "lvmps_cell_internal_release -> pthread_mutex_unlock",
+          "lvmps_fault_emit -> pthread_mutex_lock",
+          "lvmps_fault_emit -> pthread_mutex_unlock",
+          "lvmps_gate_finish -> pthread_mutex_lock",
+          "lvmps_gate_finish -> pthread_mutex_unlock"
+        ],
+        "clock": [
+          "lvmps_boot_generation -> clock_gettime",
+          "lvmps_clock_mono -> clock_gettime"
+        ]
+      },
+      "indirect_call_sites": 0,
+      "indirect_note": "unresolved indirect call sites exist; static judgement is UNKNOWN for those targets"
+    },
+    {
+      "root": "ts_type_check_evaluate",
+      "object": "type_view.o",
+      "present": true,
+      "reachable_function_count": 3,
+      "reachable_functions": [
+        "ts_find_latest_view_locked",
+        "ts_pick_reason",
+        "ts_type_check_evaluate"
+      ],
+      "external_symbols": [
+        "__stack_chk_fail",
+        "strcmp"
+      ],
+      "banned": {},
+      "banned_edges": {},
+      "indirect_call_sites": 1,
+      "indirect_note": "unresolved indirect call sites exist; static judgement is UNKNOWN for those targets"
+    },
+    {
+      "root": "auth_hook_evaluate",
+      "object": "auth_service.o",
+      "present": true,
+      "reachable_function_count": 46,
+      "reachable_functions": [
+        "afw_u32",
+        "afw_u64",
+        "auth_hook_evaluate",
+        "auth_lookup",
+        "bw_bytes",
+        "bw_evidence",
+        "bw_u32",
+        "bw_u64",
+        "emit_provider_fault.constprop.0",
+        "eval_query_locked",
+        "find_current_locked",
+        "find_mark_locked",
+        "find_slot_locked",
+        "lvmps_auth_model_chain_ready_locked",
+        "lvmps_auth_model_find_b_locked",
+        "lvmps_auth_model_find_plan_locked",
+        "lvmps_auth_model_grant_exact_locked",
+        "lvmps_auth_model_grant_expired_locked",
+        "lvmps_auth_model_grant_is_current_locked",
+        "lvmps_auth_model_has_b",
+        "lvmps_auth_model_hook_eval_locked",
+        "lvmps_auth_model_kick_binding_notify",
+        "lvmps_auth_model_now",
+        "lvmps_auth_model_provider_unavailable",
+        "lvmps_auth_model_resolve_actor_binding_locked",
+        "lvmps_auth_op_facts_decode",
+        "lvmps_auth_op_facts_encode",
+        "lvmps_binding_content_hash",
+        "lvmps_binding_content_hash.part.0",
+        "lvmps_binding_key_check",
+        "lvmps_binding_key_equal",
+        "lvmps_binding_store_get",
+        "lvmps_binding_store_revoke",
+        "lvmps_binding_validate",
+        "lvmps_boot_generation",
+        "lvmps_cell_core_get",
+        "lvmps_cell_id_valid",
+        "lvmps_clock_mono",
+        "lvmps_diag_clear",
+        "lvmps_fault_emit",
+        "lvmps_fnv1a64",
+        "lvmps_op_id_valid",
+        "proof_ok.constprop.0",
+        "record_check",
+        "record_serialize.constprop.0",
+        "slot_copy_into"
+      ],
+      "external_symbols": [
+        "__stack_chk_fail",
+        "clock_gettime",
+        "getpid",
+        "memcmp",
+        "memcpy",
+        "pthread_mutex_lock",
+        "pthread_mutex_unlock",
+        "strlen"
+      ],
+      "banned": {
+        "lock": [
+          "pthread_mutex_lock",
+          "pthread_mutex_unlock"
+        ],
+        "fault_or_meta": [
+          "lvmps_fault_emit"
+        ],
+        "clock": [
+          "clock_gettime"
+        ]
+      },
+      "banned_edges": {
+        "lock": [
+          "lvmps_auth_model_has_b -> pthread_mutex_lock",
+          "lvmps_auth_model_has_b -> pthread_mutex_unlock",
+          "lvmps_auth_model_hook_eval_locked -> pthread_mutex_lock",
+          "lvmps_auth_model_hook_eval_locked -> pthread_mutex_unlock",
+          "lvmps_auth_model_kick_binding_notify -> pthread_mutex_lock",
+          "lvmps_auth_model_kick_binding_notify -> pthread_mutex_unlock",
+          "lvmps_auth_model_provider_unavailable -> pthread_mutex_lock",
+          "lvmps_auth_model_provider_unavailable -> pthread_mutex_unlock",
+          "lvmps_binding_store_get -> pthread_mutex_lock",
+          "lvmps_binding_store_get -> pthread_mutex_unlock",
+          "lvmps_binding_store_revoke -> pthread_mutex_lock",
+          "lvmps_binding_store_revoke -> pthread_mutex_unlock",
+          "lvmps_cell_core_get -> pthread_mutex_lock",
+          "lvmps_cell_core_get -> pthread_mutex_unlock",
+          "lvmps_fault_emit -> pthread_mutex_lock",
+          "lvmps_fault_emit -> pthread_mutex_unlock"
+        ],
+        "fault_or_meta": [
+          "emit_provider_fault.constprop.0 -> lvmps_fault_emit"
+        ],
+        "clock": [
+          "lvmps_boot_generation -> clock_gettime",
+          "lvmps_clock_mono -> clock_gettime"
+        ]
+      },
+      "indirect_call_sites": 3,
+      "indirect_note": "unresolved indirect call sites exist; static judgement is UNKNOWN for those targets"
+    },
+    {
+      "root": "lvmps_auth_model_hook_eval_locked",
+      "object": "auth_model_decide.o",
+      "present": true,
+      "reachable_function_count": 43,
+      "reachable_functions": [
+        "afw_u32",
+        "afw_u64",
+        "bw_bytes",
+        "bw_evidence",
+        "bw_u32",
+        "bw_u64",
+        "emit_provider_fault.constprop.0",
+        "eval_query_locked",
+        "find_current_locked",
+        "find_mark_locked",
+        "find_slot_locked",
+        "lvmps_auth_model_chain_ready_locked",
+        "lvmps_auth_model_find_b_locked",
+        "lvmps_auth_model_find_plan_locked",
+        "lvmps_auth_model_grant_exact_locked",
+        "lvmps_auth_model_grant_expired_locked",
+        "lvmps_auth_model_grant_is_current_locked",
+        "lvmps_auth_model_hook_eval_locked",
+        "lvmps_auth_model_kick_binding_notify",
+        "lvmps_auth_model_now",
+        "lvmps_auth_model_provider_unavailable",
+        "lvmps_auth_model_resolve_actor_binding_locked",
+        "lvmps_auth_op_facts_decode",
+        "lvmps_auth_op_facts_encode",
+        "lvmps_binding_content_hash",
+        "lvmps_binding_content_hash.part.0",
+        "lvmps_binding_key_check",
+        "lvmps_binding_key_equal",
+        "lvmps_binding_store_get",
+        "lvmps_binding_store_revoke",
+        "lvmps_binding_validate",
+        "lvmps_boot_generation",
+        "lvmps_cell_core_get",
+        "lvmps_cell_id_valid",
+        "lvmps_clock_mono",
+        "lvmps_diag_clear",
+        "lvmps_fault_emit",
+        "lvmps_fnv1a64",
+        "lvmps_op_id_valid",
+        "proof_ok.constprop.0",
+        "record_check",
+        "record_serialize.constprop.0",
+        "slot_copy_into"
+      ],
+      "external_symbols": [
+        "__stack_chk_fail",
+        "clock_gettime",
+        "getpid",
+        "memcmp",
+        "memcpy",
+        "pthread_mutex_lock",
+        "pthread_mutex_unlock",
+        "strlen"
+      ],
+      "banned": {
+        "lock": [
+          "pthread_mutex_lock",
+          "pthread_mutex_unlock"
+        ],
+        "fault_or_meta": [
+          "lvmps_fault_emit"
+        ],
+        "clock": [
+          "clock_gettime"
+        ]
+      },
+      "banned_edges": {
+        "lock": [
+          "lvmps_auth_model_hook_eval_locked -> pthread_mutex_lock",
+          "lvmps_auth_model_hook_eval_locked -> pthread_mutex_unlock",
+          "lvmps_auth_model_kick_binding_notify -> pthread_mutex_lock",
+          "lvmps_auth_model_kick_binding_notify -> pthread_mutex_unlock",
+          "lvmps_auth_model_provider_unavailable -> pthread_mutex_lock",
+          "lvmps_auth_model_provider_unavailable -> pthread_mutex_unlock",
+          "lvmps_binding_store_get -> pthread_mutex_lock",
+          "lvmps_binding_store_get -> pthread_mutex_unlock",
+          "lvmps_binding_store_revoke -> pthread_mutex_lock",
+          "lvmps_binding_store_revoke -> pthread_mutex_unlock",
+          "lvmps_cell_core_get -> pthread_mutex_lock",
+          "lvmps_cell_core_get -> pthread_mutex_unlock",
+          "lvmps_fault_emit -> pthread_mutex_lock",
+          "lvmps_fault_emit -> pthread_mutex_unlock"
+        ],
+        "fault_or_meta": [
+          "emit_provider_fault.constprop.0 -> lvmps_fault_emit"
+        ],
+        "clock": [
+          "lvmps_boot_generation -> clock_gettime",
+          "lvmps_clock_mono -> clock_gettime"
+        ]
+      },
+      "indirect_call_sites": 3,
+      "indirect_note": "unresolved indirect call sites exist; static judgement is UNKNOWN for those targets"
+    }
+  ],
+  "aggregate": {
+    "external_symbols": [
+      "__stack_chk_fail",
+      "clock_gettime",
+      "getpid",
+      "memcmp",
+      "memcpy",
+      "pthread_mutex_lock",
+      "pthread_mutex_unlock",
+      "strcmp",
+      "strlen"
+    ],
+    "banned": {
+      "lock": [
+        "pthread_mutex_lock",
+        "pthread_mutex_unlock"
+      ],
+      "fault_or_meta": [
+        "lvmps_fault_emit"
+      ],
+      "clock": [
+        "clock_gettime"
+      ]
+    },
+    "indirect_call_sites": 10,
+    "verdict": "NOT strict-hot by static criterion: banned direct-call symbols are reachable (see banned) and indirect call targets are statically unresolved"
+  }
+}

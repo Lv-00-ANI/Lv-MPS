@@ -1,0 +1,12 @@
+# command: /var/tmp/lv-mps-m5v/bin/m5_p08_nocomp
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.00s
+--- stdout ---
+{"probe": "M5-P08", "case": "nocomp.configure_without_compensate_hook", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail="}
+{"probe": "M5-P08", "case": "nocomp.template", "status": "pass", "expected": 1, "checked": 1, "detail": "in-bound template"}
+{"probe": "M5-P08", "case": "nocomp.items", "status": "pass", "expected": 1, "checked": 1, "detail": "foreign item 1 + in-bound item 2"}
+{"probe": "M5-P08", "case": "nocomp.foreign_refused_compensation_unavailable", "status": "pass", "expected": 1, "checked": 1, "detail": "re=0 phase=7 complete=0 refused=1 calls1=0 compHook=0 cat=3 basis=revocation.basis_compensation_unavailable"}
+{"probe": "M5-P08", "case": "nocomp.inbound_still_disposes_and_completes", "status": "pass", "expected": 1, "checked": 1, "detail": "re=0 phase=6 complete=1 undone=1 calls2=1"}
+{"probe": "M5-P08", "summary": true, "backend": "real-abi", "expected": 5, "checked": 5, "passes": 5, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

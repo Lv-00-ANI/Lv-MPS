@@ -1,0 +1,82 @@
+# command: /var/tmp/lv-mps-m3v-signoff/probes/M3-P05_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.01s
+--- stdout ---
+{"probe": "M3-P05", "case": "boot_initial_group_committed", "status": "pass", "expected": 1, "checked": 1, "detail": "start err=0 (LV_OK) "}
+{"probe": "M3-P05", "case": "m3_kernel_plugins_loaded_and_ops_resolved", "status": "pass", "expected": 1, "checked": 1, "detail": "load err=0 (LV_OK) "}
+{"probe": "M3-P05", "case": "slots_configured", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P05", "case": "handover_configured_with_hooks", "status": "pass", "expected": 1, "checked": 1, "detail": "ho_cfg=1"}
+{"probe": "M3-P05", "case": "probe_cells_created", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P05", "case": "handover_slot_bound_gen1", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P05", "case": "ordinary_handover_type_pin_change_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=handover.compat"}
+{"probe": "M3-P05", "case": "ordinary_handover_auth_version_change_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=22 (E_CONSTRAINT_CHANGED) reason=14 detail=handover.compat"}
+{"probe": "M3-P05", "case": "ordinary_handover_mode_change_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=22 (E_CONSTRAINT_CHANGED) reason=14 detail=handover.compat"}
+{"probe": "M3-P05", "case": "interface_hash_change_rejected_even_controlled", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=handover.compat"}
+{"probe": "M3-P05", "case": "unknown_handover_class_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 (E_NOT_READY) reason=23 detail=handover.class"}
+{"probe": "M3-P05", "case": "candidate_same_as_old_provider_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) detail=handover.provider"}
+{"probe": "M3-P05", "case": "prepare_stale_expected_binding_gen_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=10 (E_STALE_HANDLE) reason=18 detail=handover.slot"}
+{"probe": "M3-P05", "case": "prepare_revalidate_problem_fails_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=handover.revalidate"}
+{"probe": "M3-P05", "case": "failed_prepare_leaves_slot_bound_old_gen", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=2 gen=1 provider=11"}
+{"probe": "M3-P05", "case": "old_lease_acquired_before_prepare", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P05", "case": "prepare_enters_draining_closes_admission", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 phase=2 hid=1 reval_prepare=1 detail="}
+{"probe": "M3-P05", "case": "draining_slot_rejects_new_acquire", "status": "pass", "expected": 1, "checked": 1, "detail": "err=31 (E_DRAINING) detail=slot.state"}
+{"probe": "M3-P05", "case": "draining_slot_rejects_resolve", "status": "pass", "expected": 1, "checked": 1, "detail": "err=31"}
+{"probe": "M3-P05", "case": "drain_with_live_lease_stays_draining_with_counts", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 phase=2 old_in_flight=1"}
+{"probe": "M3-P05", "case": "lease_released_for_drain", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P05", "case": "drain_with_probe_pending_writes_stays_draining", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 phase=2 pending=2"}
+{"probe": "M3-P05", "case": "drain_with_probe_background_stays_draining", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 phase=2"}
+{"probe": "M3-P05", "case": "drain_all_old_work_zero_reaches_drained", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 phase=3"}
+{"probe": "M3-P05", "case": "fence_publishes_candidate_trial_only_new_binding_gen", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 phase=4 new_gen=2 reval_fence=1 detail="}
+{"probe": "M3-P05", "case": "fenced_slot_bound_candidate_trial_only", "status": "pass", "expected": 1, "checked": 1, "detail": "state=2 provider=12 gen=2 flags=1"}
+{"probe": "M3-P05", "case": "fenced_old_binding_gen_acquire_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=10 (E_STALE_HANDLE) reason=18 detail=slot.binding"}
+{"probe": "M3-P05", "case": "fenced_new_binding_gen_acquire_ok_trial_flag", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 gen=2 flags=1"}
+{"probe": "M3-P05", "case": "commit_clears_trial_only_calls_revalidate", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 phase=5 reval_commit=1 detail="}
+{"probe": "M3-P05", "case": "committed_slot_clears_trial_only", "status": "pass", "expected": 1, "checked": 1, "detail": "flags=0 gen=2"}
+{"probe": "M3-P05", "case": "committed_new_binding_gen_acquire_without_trial_flag", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 flags=0"}
+{"probe": "M3-P05", "case": "abort_after_commit_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 (E_NOT_READY) reason=23 detail=handover.phase"}
+{"probe": "M3-P05", "case": "retire_with_old_residual_keeps_committed_and_flags_pending", "status": "pass", "expected": 1, "checked": 1, "detail": "err=31 (E_DRAINING) reason=23 phase=5 pending=1 residual=1 cleanup=1 detail=handover.retire"}
+{"probe": "M3-P05", "case": "retire_after_residual_cleared_reaches_retired", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 phase=6 reval_retire=0 detail="}
+{"probe": "M3-P05", "case": "second_handover_prepared_from_gen2", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK)"}
+{"probe": "M3-P05", "case": "second_handover_drained", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 phase=3"}
+{"probe": "M3-P05", "case": "fence_revalidate_problem_fails_closed_stays_drained", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 phase=3 ge=0 detail=handover.revalidate"}
+{"probe": "M3-P05", "case": "failed_fence_keeps_old_binding", "status": "pass", "expected": 1, "checked": 1, "detail": "gen=2 provider=12"}
+{"probe": "M3-P05", "case": "fence_after_revalidate_legal_fenced", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 phase=4 new_gen=3"}
+{"probe": "M3-P05", "case": "commit_revalidate_undecidable_fails_closed_stays_fenced", "status": "pass", "expected": 1, "checked": 1, "detail": "err=21 (E_UNJUDGED) reason=3 phase=4 ge=0 detail=handover.revalidate"}
+{"probe": "M3-P05", "case": "commit_after_revalidate_legal_committed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 phase=5"}
+{"probe": "M3-P05", "case": "second_handover_retired", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 phase=6"}
+{"probe": "M3-P05", "case": "abort_fenced_handover_prepared", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK)"}
+{"probe": "M3-P05", "case": "abort_fenced_handover_fenced_gen4", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 phase=4 new_gen=4"}
+{"probe": "M3-P05", "case": "candidate_lease_acquired_at_fenced", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P05", "case": "abort_at_fenced_with_candidate_lease_rejected_draining", "status": "pass", "expected": 1, "checked": 1, "detail": "err=31 (E_DRAINING) reason=23 detail=handover.drain"}
+{"probe": "M3-P05", "case": "abort_at_fenced_restores_old_at_new_binding_gen", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 phase=7 restored_gen=5 new_gen=4 reval_abort=1 detail="}
+{"probe": "M3-P05", "case": "abort_at_fenced_slot_bound_old_provider_gen5", "status": "pass", "expected": 1, "checked": 1, "detail": "state=2 provider=11 gen=5"}
+{"probe": "M3-P05", "case": "aborted_candidate_gen4_acquire_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=10"}
+{"probe": "M3-P05", "case": "restored_old_gen5_acquire_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P05", "case": "pre_fence_abort_prepared", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P05", "case": "pre_fence_abort_drained", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 phase=3"}
+{"probe": "M3-P05", "case": "abort_at_drained_restores_old_at_gen6_without_fence", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) phase=7 restored=6 new_gen=0"}
+{"probe": "M3-P05", "case": "isolated_case_fenced_gen7", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 phase=4"}
+{"probe": "M3-P05", "case": "abort_revalidate_failure_reports_isolated_not_aborted", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 phase=8 lr_verdict=1 detail=handover.abort"}
+{"probe": "M3-P05", "case": "isolated_slot_stops_accepting_new_rights", "status": "pass", "expected": 1, "checked": 1, "detail": "slot_state=4"}
+{"probe": "M3-P05", "case": "second_slot_bound", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P05", "case": "controlled_update_type_pin_change_prepare_allowed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 detail="}
+{"probe": "M3-P05", "case": "controlled_update_missing_op_or_evidence_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 (E_NOT_READY) detail=handover.control"}
+{"probe": "M3-P05", "case": "definition_additive_with_evidence_prepare_allowed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 detail="}
+{"probe": "M3-P05", "case": "content_change_without_additive_evidence_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) detail=handover.compat"}
+{"probe": "M3-P05", "case": "reinit_only_without_state_loss_ack_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=handover.compat"}
+{"probe": "M3-P05", "case": "reinit_only_with_state_loss_ack_prepare_allowed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 detail="}
+{"probe": "M3-P05", "case": "serializable_slot_bound", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P05", "case": "serializable_prepare_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) detail="}
+{"probe": "M3-P05", "case": "serializable_drain_calls_export_and_freezes_baseline", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 phase=3 export_calls=2 baseline_len=8"}
+{"probe": "M3-P05", "case": "export_baseline_query_then_bytes_match_frozen_state", "status": "pass", "expected": 1, "checked": 1, "detail": "qok=1 e1=51 e2=0 len=8 got=abcdef0123456789 want=abcdef0123456789"}
+{"probe": "M3-P05", "case": "serializable_fence_calls_restore", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 phase=4 restore_calls=1 restored=abcdef0123456789"}
+{"probe": "M3-P05", "case": "serializable_commit_and_retire_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 phase=6"}
+{"probe": "M3-P05", "case": "third_slot_bound", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P05", "case": "idempotency_prepare_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P05", "case": "prepare_replay_same_op_returns_existing_handover", "status": "pass", "expected": 1, "checked": 1, "detail": "e2=0 id=10 want=10"}
+{"probe": "M3-P05", "case": "drain_replay_same_op_idempotent_no_duplicate_state", "status": "pass", "expected": 1, "checked": 1, "detail": "e2=0 e3=0 phase=3"}
+{"probe": "M3-P05", "case": "same_control_op_different_candidate_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) detail=handover.control"}
+{"probe": "M3-P05", "case": "handover_stats_nonzero_and_reject_counters", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 prepared=10 drained=7 fenced=5 committed=3 retired=3 aborted=5 isolated=1 reval_rej=4 prep_rej=12"}
+{"probe": "M3-P05", "summary": true, "backend": "real-abi", "expected": 75, "checked": 75, "passes": 75, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

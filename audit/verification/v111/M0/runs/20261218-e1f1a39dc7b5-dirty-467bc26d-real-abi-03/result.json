@@ -1,0 +1,1805 @@
+{
+  "run_id": "20261218-e1f1a39dc7b5-dirty-467bc26d-real-abi-03",
+  "backend": "real-abi",
+  "target": {
+    "commit": "e1f1a39dc7b5057e27a200eda804ed88c39ea408",
+    "dirty": true,
+    "tree_hash": "467bc26dbbf91fe7",
+    "lib_sha256": "58c18feb0670dddb23b8521d0e6df7744a54665af1be1764beafe9b067903584",
+    "build_dir": "/var/tmp/lv-mps-m0v/real-abi"
+  },
+  "environment": {
+    "host": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "python": "3.10.12",
+    "gcc": "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0",
+    "make": "GNU Make 4.3",
+    "git": "git version 2.34.1"
+  },
+  "probes": [
+    {
+      "id": "M0-P01",
+      "name": "arena fixed point (bounded/align/rewind/no heap fallback) [real-adapter port cross-check]",
+      "verdict": "pass",
+      "backend": "real-abi",
+      "expected": 9,
+      "checked": 9,
+      "passes": 9,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 2,
+      "raw": "raw/M0-P01.log",
+      "cases": [
+        {
+          "probe": "M0-P01",
+          "case": "A1_create_used_capacity",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "create rc=OK used=0 capacity=256"
+        },
+        {
+          "probe": "M0-P01",
+          "case": "A2_alloc_alignment",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "all alignments honored"
+        },
+        {
+          "probe": "M0-P01",
+          "case": "A3_exact_fill_then_fail",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "fill rc=OK used=256; extra rc=ECAPACITY q=(nil) used_after=256"
+        },
+        {
+          "probe": "M0-P01",
+          "case": "A4_over_capacity_no_fallback",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "cap=128 used=64 alloc(129)=ECAPACITY alloc(huge)=ECAPACITY intact=1"
+        },
+        {
+          "probe": "M0-P01",
+          "case": "A5_zero_length_safe",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "alloc(0)=OK p=0x587c022249c0 used=0 followup=OK"
+        },
+        {
+          "probe": "M0-P01",
+          "case": "A6_reset_reuse",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "fill=OK reset=OK used_after_reset=0 refill=OK used=256"
+        },
+        {
+          "probe": "M0-P01",
+          "case": "A7_invalid_arguments",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "null_out=EINVAL align0=EINVAL align3=EINVAL null_arena=EINVAL used=0"
+        },
+        {
+          "probe": "M0-P01",
+          "case": "A8_multi_instance_isolation",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "a used=256 b used=32 f1=OK f2=OK"
+        },
+        {
+          "probe": "M0-P01",
+          "case": "A9_no_overlap_stable",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "rc=OK/OK/OK b0=0x587c02225280 b1=0x587c022252c0 b2=0x587c02225300 used=192"
+        }
+      ],
+      "binary_sha256": "5ed58f8e9c8c68010f918120dd5ceb207913bb7f7a8e7d3684d2cca3437d452a"
+    },
+    {
+      "id": "M0-P02",
+      "name": "handle table (generation/ABA/mode/type/capacity) [real-adapter port cross-check]",
+      "verdict": "pass",
+      "backend": "real-abi",
+      "expected": 10,
+      "checked": 10,
+      "passes": 10,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 2,
+      "raw": "raw/M0-P02.log",
+      "cases": [
+        {
+          "probe": "M0-P02",
+          "case": "H1_create_resolve",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "create=OK token=0x1000100000001 resolve=OK target=0x7ffd36c95abc"
+        },
+        {
+          "probe": "M0-P02",
+          "case": "H2_capacity_failure",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "createA=OK createB=ECAPACITY live=1 cap=1 resolveA=OK"
+        },
+        {
+          "probe": "M0-P02",
+          "case": "H3_release_invalidates_no_target_access",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "release=OK resolve_after=ESTALE out_untouched=1 live=0"
+        },
+        {
+          "probe": "M0-P02",
+          "case": "H4_aba_slot_reuse",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "A=0x4000100000001 B=0x4000200000002 old_resolve=ESTALE out_untouched=1 new_resolve=OK target=0x7ffd36c95ac0"
+        },
+        {
+          "probe": "M0-P02",
+          "case": "H5_generation_churn",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "churn rounds=64 first_bad=-1"
+        },
+        {
+          "probe": "M0-P02",
+          "case": "H6_kind_mismatch",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "wrong_kind=ETYPE out_untouched=1 right=OK"
+        },
+        {
+          "probe": "M0-P02",
+          "case": "H7_mode_tag_enforced",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "restricted-as-unrestricted=EMODE unrestricted-as-restricted=EMODE ok1=OK ok2=OK"
+        },
+        {
+          "probe": "M0-P02",
+          "case": "H8_cross_table_isolation",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "cross_resolve=ESTALE out_untouched=1"
+        },
+        {
+          "probe": "M0-P02",
+          "case": "H9_malformed_tokens",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "zero=ESTALE ones=ESTALE flip=ESTALE badslot=ESTALE untouched=1"
+        },
+        {
+          "probe": "M0-P02",
+          "case": "H10_double_release",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "release1=OK release2=ESTALE live=1"
+        }
+      ],
+      "binary_sha256": "15fbffdf5b80944c137b4ff681bcb22360d90b95fcba2eb68e125bdc60b40285"
+    },
+    {
+      "id": "M0-P03",
+      "name": "gate (deny zero callback, atomic check+reserve, no-lock callback, one-shot ticket) [real-adapter port cross-check]",
+      "verdict": "pass",
+      "backend": "real-abi",
+      "expected": 12,
+      "checked": 12,
+      "passes": 12,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 3,
+      "raw": "raw/M0-P03.log",
+      "cases": [
+        {
+          "probe": "M0-P03",
+          "case": "G1_allow_once",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "begin=OK commit=OK callbacks=1 inflight_mid=1 settle=OK inflight=0 avail=2 file=1"
+        },
+        {
+          "probe": "M0-P03",
+          "case": "G2_deny_zero_callback",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "begin=EDENIED commit=ESTALE callbacks=0 inflight=0 file=0"
+        },
+        {
+          "probe": "M0-P03",
+          "case": "G3_unknown_distinct_zero",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "begin=EUNJUDGED callbacks=0 inflight=0"
+        },
+        {
+          "probe": "M0-P03",
+          "case": "G4_decider_unavailable_fail_closed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "begin=EDENIED commit=ESTALE callbacks=0 inflight=0"
+        },
+        {
+          "probe": "M0-P03",
+          "case": "G5_quota_exhaustion",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "begin1=OK begin2=ECAPACITY reserved=2 available=0 commit=OK callbacks=1 settle=OK"
+        },
+        {
+          "probe": "M0-P03",
+          "case": "G6_check_and_reserve_atomic",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "wins=1 rcs=ECAPACITY/OK reserved=1/1 barrier_arrived=2 timeouts=0"
+        },
+        {
+          "probe": "M0-P03",
+          "case": "G7_no_lock_during_callback",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "commit=OK helper_ok=1 helper_rc=OK timed_out=0 inflight=0"
+        },
+        {
+          "probe": "M0-P03",
+          "case": "G8_ticket_single_use",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "commit1=OK commit2=ESTALE abort_after_commit=ESTALE settle1=OK settle2=ESTALE abort_then_commit=ESTALE callbacks=1 inflight=0"
+        },
+        {
+          "probe": "M0-P03",
+          "case": "G9_settle_conservation",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "conservation ok"
+        },
+        {
+          "probe": "M0-P03",
+          "case": "G10_reject_before_effect",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "deny begin=EDENIED effect=1 file=1; allow begin=OK callbacks=1 file=1"
+        },
+        {
+          "probe": "M0-P03",
+          "case": "G11_fault_fact_linkage",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "deny=EDENIED unknown=EUNJUDGED counts=1:1 2:2 allow:2 kind=denied phase=pre-effect effective=0"
+        },
+        {
+          "probe": "M0-P03",
+          "case": "G12_fault_full_fail_closed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "begin=EFULL callbacks=0 unrecorded=1 fault_count=2->2 file=0"
+        }
+      ],
+      "binary_sha256": "1427674821961d0603a51a257afb8855d26fd6728de467ae6ecd9658c5c0deb8"
+    },
+    {
+      "id": "M0-P04",
+      "name": "fault facts (append-only, full fail-closed, no delete) [real-adapter port cross-check]",
+      "verdict": "pass",
+      "backend": "real-abi",
+      "expected": 7,
+      "checked": 7,
+      "passes": 7,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 2,
+      "raw": "raw/M0-P04.log",
+      "cases": [
+        {
+          "probe": "M0-P04",
+          "case": "F1_emit_read_fields",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "emit=OK id=1 get=OK count=1 kind=denied phase=pre-effect"
+        },
+        {
+          "probe": "M0-P04",
+          "case": "F2_full_reject_no_overwrite",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "emit_full=EFULL id=0 count=2 unchanged=1"
+        },
+        {
+          "probe": "M0-P04",
+          "case": "F3_cannot_delete_or_suppress",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "retry=EFULL/EFULL count=2 unchanged=1"
+        },
+        {
+          "probe": "M0-P04",
+          "case": "F6_zero_small_capacity",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "cap0 create=EINVAL emit=EFULL flush=OK cap=0; cap1 emit1=OK emit2=EFULL count=1"
+        },
+        {
+          "probe": "M0-P04",
+          "case": "F7_invalid_inputs_bounded",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "null_fs=EINVAL null_rec=EINVAL emit=OK get=OK bounded=1 oor=ENOTFOUND"
+        },
+        {
+          "probe": "M0-P04",
+          "case": "F8_multi_instance_isolation",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "count_a=2 count_b=1"
+        },
+        {
+          "probe": "M0-P04",
+          "case": "F9_append_order",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "count=5 last_id=5"
+        }
+      ],
+      "binary_sha256": "66269787bbc728891f18a9c441728affad282d3b23395508ce14e2798862fbcd"
+    },
+    {
+      "id": "M0-P05",
+      "name": "synthetic kernel plugin load/failure cleanup [real-adapter port cross-check]",
+      "verdict": "blocked",
+      "backend": "real-abi",
+      "expected": 1,
+      "checked": 0,
+      "passes": 0,
+      "failures": 0,
+      "blocked": 1,
+      "count_formula_ok": true,
+      "exit_code": 2,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 1,
+      "raw": "raw/M0-P05.log",
+      "cases": [
+        {
+          "probe": "M0-P05",
+          "case": "L0_real_backend_uses_P15",
+          "status": "blocked",
+          "expected": 1,
+          "checked": 0,
+          "mutation": null,
+          "detail": "real ABI loader (load_id records, FAILED tombstones, fixtures) is verified by direct public-ABI probe M0-P15; this abstract-port loader is model-only (replacement is M3/M6c)"
+        }
+      ],
+      "binary_sha256": "1bbb72da00868c6ad9ce912fc74133ea056776c4a6272ab91382738c715ca7ab"
+    },
+    {
+      "id": "M0-P06",
+      "name": "build lock (all entries/owner-PID/custom BUILD/stale)",
+      "verdict": "pass",
+      "backend": "external-process",
+      "expected": 33,
+      "checked": 33,
+      "passes": 33,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 260671,
+      "raw": "raw/M0-P06.log",
+      "cases": [
+        {
+          "probe": "M0-P06",
+          "case": "B1_idle_status",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mode=flock status='[lock] free' rc=0"
+        },
+        {
+          "probe": "M0-P06",
+          "case": "B1b_check_free",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "check rc=0 out='[lock] free'"
+        },
+        {
+          "probe": "M0-P06",
+          "case": "B3_owner_pid_metadata",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "holder_pid=593 status='[lock] held by pid 593 owner=m0v-probe-owner started=1797582240 cmd=bash -c echo $$ > \"$1\"; while [ ! -e \"$2\" ]; do sleep 0.05; done; exit 0 _ /var/tmp/m0v-lockprobe-i3fa2dgr/holder/ready /var/tmp/m0v-lockprobe-i3fa2dgr/holder/release' owner_match=True alive=True"
+        },
+        {
+          "probe": "M0-P06",
+          "case": "B4_non_owner_release_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "release rc=2 out='usage: /mnt/c/Users/xingg/Desktop/lv-MPS/scripts/build-lock.sh run [--] <command> [args...] | status | check' still_held=True pid_same=True"
+        },
+        {
+          "probe": "M0-P06",
+          "case": "B2_held_all",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "target=all waited while held (still running after 1.5s; no artifacts)"
+        },
+        {
+          "probe": "M0-P06",
+          "case": "B2_held_lib-only",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "target=lib-only waited while held (still running after 1.5s; no artifacts)"
+        },
+        {
+          "probe": "M0-P06",
+          "case": "B2_held_test",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "target=test waited while held (still running after 1.5s; no artifacts)"
+        },
+        {
+          "probe": "M0-P06",
+          "case": "B2_held_demo",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "target=demo waited while held (still running after 1.5s; no artifacts)"
+        },
+        {
+          "probe": "M0-P06",
+          "case": "B2_held_clean",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "target=clean waited while held (still running after 1.5s; no artifacts)"
+        },
+        {
+          "probe": "M0-P06",
+          "case": "B2_held_v111-build",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "target=v111-build waited while held (still running after 1.5s; no artifacts)"
+        },
+        {
+          "probe": "M0-P06",
+          "case": "B2_held_v111",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "target=v111 waited while held (still running after 1.5s; no artifacts)"
+        },
+        {
+          "probe": "M0-P06",
+          "case": "B2_held_v111-check",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "target=v111-check waited while held (still running after 1.5s; no artifacts)"
+        },
+        {
+          "probe": "M0-P06",
+          "case": "B2_held_v111-harness",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "target=v111-harness waited while held (still running after 1.5s; no artifacts)"
+        },
+        {
+          "probe": "M0-P06",
+          "case": "B2_held_v111-unit",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "target=v111-unit waited while held (still running after 1.5s; no artifacts)"
+        },
+        {
+          "probe": "M0-P06",
+          "case": "B2_held_v111-negative",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "target=v111-negative waited while held (still running after 1.5s; no artifacts)"
+        },
+        {
+          "probe": "M0-P06",
+          "case": "B2_held_v111-adversarial",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "target=v111-adversarial waited while held (still running after 1.5s; no artifacts)"
+        },
+        {
+          "probe": "M0-P06",
+          "case": "B2_held_v111-test",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "target=v111-test waited while held (still running after 1.5s; no artifacts)"
+        },
+        {
+          "probe": "M0-P06",
+          "case": "B2z_holder_released",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "freed_pid=593 after_release status='[lock] free' (other holders allowed)"
+        },
+        {
+          "probe": "M0-P06",
+          "case": "B2c_complete_clean",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "target=clean rc=0 dir_removed=True err=''"
+        },
+        {
+          "probe": "M0-P06",
+          "case": "B2c_complete_v111-build",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "target=v111-build rc=0 timed_out=False elapsed=4.8s"
+        },
+        {
+          "probe": "M0-P06",
+          "case": "B2c_complete_v111",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "target=v111 rc=0 timed_out=False elapsed=11.5s"
+        },
+        {
+          "probe": "M0-P06",
+          "case": "B2c_complete_v111-check",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "target=v111-check rc=0 timed_out=False elapsed=13.2s"
+        },
+        {
+          "probe": "M0-P06",
+          "case": "B2c_complete_v111-harness",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "target=v111-harness rc=0 timed_out=False elapsed=36.4s"
+        },
+        {
+          "probe": "M0-P06",
+          "case": "B2c_complete_v111-unit",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "target=v111-unit rc=0 timed_out=False elapsed=29.0s"
+        },
+        {
+          "probe": "M0-P06",
+          "case": "B2c_complete_v111-negative",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "target=v111-negative rc=0 timed_out=False elapsed=26.9s"
+        },
+        {
+          "probe": "M0-P06",
+          "case": "B2c_complete_v111-adversarial",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "target=v111-adversarial rc=0 timed_out=False elapsed=20.5s"
+        },
+        {
+          "probe": "M0-P06",
+          "case": "B2c_complete_v111-test",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "target=v111-test rc=0 timed_out=False elapsed=69.7s"
+        },
+        {
+          "probe": "M0-P06",
+          "case": "B6_custom_build_clean",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "rc=0 build_dir_removed=True peer_intact=True out=\"make: Entering directory '/mnt/c/Users/xingg/Desktop/lv-MPS'\\n[clean] removing /var/tmp/m0v-clean-8chk6ozv\\nmake: Leaving directory '/mnt/c/Users/xingg/Desktop/lv\""
+        },
+        {
+          "probe": "M0-P06",
+          "case": "B7_lock_wait_timeout",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "target=v111-build rc=2 timed_out=False elapsed=2.3s lock_still_held=True out=\"make: Entering directory '/mnt/c/Users/xingg/Desktop/lv-MPS'\\n[lock] waiting: held by pid 6683 owner=m0v-probe-owner started=1797582480 cmd=b\""
+        },
+        {
+          "probe": "M0-P06",
+          "case": "B5_stale_after_sigkill",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "killed_pid=6826 status_after_kill='[lock] free' new_holder_started=True new_status='[lock] held by pid 6841 owner=m0v-probe-owner started=1797582483 cmd=bash -c echo $$ > \"$1\"; while [ ! -e \"$2\" ]; do sleep 0.05; done; exit 0 _ /var/tmp/m0v-lockprobe-i3fa2dgr/holder4/ready /var/tmp/m0v-lockprobe-i3fa2dgr/holder4/release'"
+        },
+        {
+          "probe": "M0-P06",
+          "case": "B8_lock_test_script",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "rc=0 PASS=True illegal_option=False uses_sh_call=False rm_buildlock=False out='status: [lock] held by pid 6888 owner=m0v-probe-owner started=1797582484 cmd=bash -c date +%s%N > \"$1\"; sleep 2; date +%s%N > \"$2\" _ /tmp/lv-mps-lock-test.965LF5/a-start /tmp/lv-mp'"
+        },
+        {
+          "probe": "M0-P06",
+          "case": "B9_cwd_independent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "from /tmp status='[lock] held by pid 7454 owner=m0v-probe-owner started=1797582506 cmd=bash -c echo $$ > \"$1\"; while [ ! -e \"$2\" ]; do sleep 0.05; done; exit 0 _ /var/tmp/m0v-lockprobe-i3fa2dgr/holder9/ready /var/tmp/m0v-lockprobe-i3fa2dgr/holder9/release' holder=7454"
+        },
+        {
+          "probe": "M0-P06",
+          "case": "B10_lock_persists_sources_unmodified",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "lock_file_present=True build_sources_hash_same=True other_new_root_entries(ignored)=[]"
+        }
+      ],
+      "binary_sha256": "c5828c47916e332a7860f1208530183012aaba54e9c577ad254be33a3012c3f7"
+    },
+    {
+      "id": "M0-P07",
+      "name": "old-tree isolation / v111 not mixed with legacy",
+      "verdict": "pass",
+      "backend": "external-process",
+      "expected": 8,
+      "checked": 8,
+      "passes": 8,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 14427,
+      "raw": "raw/M0-P07.log",
+      "cases": [
+        {
+          "probe": "M0-P07",
+          "case": "T1_v111_targets_discovery",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "targets=True discovery_line=\"V111_SRC := $(sort $(shell find src/v111 -type f -name '*.c' 2>/dev/null))\" discovery_ok=True broad_discovery=False"
+        },
+        {
+          "probe": "M0-P07",
+          "case": "T2_v111_src_explicit_matches_disk",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "listed=13 disk=13 only_v111=True matches=True disjoint_from_legacy=True"
+        },
+        {
+          "probe": "M0-P07",
+          "case": "T3_build_objects_isolated",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "build_rc=0 compile_srcs=13 all_v111=True objs=13 expected=13 stray=[]"
+        },
+        {
+          "probe": "M0-P07",
+          "case": "T4_symbols_no_legacy_abi",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "defined=79 lvmps_=79 legacy_prefix_hits=[]"
+        },
+        {
+          "probe": "M0-P07",
+          "case": "T5_v111_test_entry_not_legacy",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "v111_section_forbidden_refs=[] v111_runner_chain=True"
+        },
+        {
+          "probe": "M0-P07",
+          "case": "T8_new_test_entries_locked",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "unlocked_or_missing=[] checked=v111-unit,v111-negative,v111-adversarial,v111-test"
+        },
+        {
+          "probe": "M0-P07",
+          "case": "T6_legacy_tree_readonly",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "content_hash_same=True git_status_same=True"
+        },
+        {
+          "probe": "M0-P07",
+          "case": "T7_public_abi_only_under_include",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "include_lvmps=True quoted_or_legacy=[] independent_probes_-Isrc=False header_check_rc=0"
+        }
+      ],
+      "binary_sha256": "fb448071e6a6c4fe3567f12c4627fd87361849f5d40b1a2bb7e469ec539db949"
+    },
+    {
+      "id": "M0-P08",
+      "name": "legacy 309 exclusion / evidence accounting",
+      "verdict": "pass",
+      "backend": "external-process",
+      "expected": 5,
+      "checked": 5,
+      "passes": 5,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 1073,
+      "raw": "raw/M0-P08.log",
+      "cases": [
+        {
+          "probe": "M0-P08",
+          "case": "E1_readme_excludes_legacy_309",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "readme_exists=True excludes_309=True verdict_present=True matrix_ecs=True"
+        },
+        {
+          "probe": "M0-P08",
+          "case": "E2_oracles_independent_of_legacy",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "c_probe_hits=[] script_hits=[] independent_makefile_hits=[]"
+        },
+        {
+          "probe": "M0-P08",
+          "case": "E3_v111_not_using_legacy_runner",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "v111_bad_refs=[] legacy_runner_in_v111_recipe=False"
+        },
+        {
+          "probe": "M0-P08",
+          "case": "E4_run_all_evidence_metadata",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "run_all_present=True missing_fields=[]"
+        },
+        {
+          "probe": "M0-P08",
+          "case": "E5_counts_only_v111_probes",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "non_v111_probe_ids=[]"
+        }
+      ],
+      "binary_sha256": "06542b432876f90e52480da7f25fac5075f7543f2efe70cf081785616883f782"
+    },
+    {
+      "id": "M0-P09",
+      "name": "runner/diagnostic honesty self-test",
+      "verdict": "pass",
+      "backend": "external-process",
+      "expected": 5,
+      "checked": 5,
+      "passes": 5,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 504,
+      "raw": "raw/M0-P09.log",
+      "cases": [
+        {
+          "probe": "M0-P09",
+          "case": "R1_zero_criteria_fails",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "empty: rc=1 verdict=fail; expected>0 checked=0: rc=1 verdict=fail; normal: rc=0 verdict=pass"
+        },
+        {
+          "probe": "M0-P09",
+          "case": "R2_timeout_signal_exec_classified",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "timeout: timed_out=True rc=None; signal: signal=9; exec: start_error=True rc=None"
+        },
+        {
+          "probe": "M0-P09",
+          "case": "R3_negative_pass_conditions",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "good=pass bad={'timeout': 'fail', 'signal': 'fail', 'exec': 'fail', 'wrong_rc': 'fail', 'no_reason': 'fail', 'side_effect': 'fail'}"
+        },
+        {
+          "probe": "M0-P09",
+          "case": "R4_count_formula_and_coverage",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mixed: rc=1 counts=2/1/1 formula=True; coverage-mismatch: rc=1 formula=False"
+        },
+        {
+          "probe": "M0-P09",
+          "case": "R5_run_dir_append_only",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "recreate_refused=True old_intact=True new_dir_ok=True"
+        }
+      ],
+      "binary_sha256": "b9faf77ed2bdfa7e55cedec1bcdae7514b89128c3d944759132642294aa110a1"
+    },
+    {
+      "id": "M0-P10",
+      "name": "public surface / fixed points / fault immutability (static)",
+      "verdict": "pass",
+      "backend": "external-process",
+      "expected": 6,
+      "checked": 6,
+      "passes": 6,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 1652,
+      "raw": "raw/M0-P10.log",
+      "cases": [
+        {
+          "probe": "M0-P10",
+          "case": "C1_headers_self_contained",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "headers=19 bad=[]"
+        },
+        {
+          "probe": "M0-P10",
+          "case": "C2_required_declarations",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "missing=[]"
+        },
+        {
+          "probe": "M0-P10",
+          "case": "C3_fixed_points_not_replaceable_opaque",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "replace_api_hits=[] opaque_ok=True"
+        },
+        {
+          "probe": "M0-P10",
+          "case": "C4_fault_immutable_public_surface",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "header_decl_hits=[] lib_fault_syms=['lvmps_fault_count', 'lvmps_fault_emit', 'lvmps_fault_find', 'lvmps_fault_get', 'lvmps_fault_log_create'] forbidden_syms=[]"
+        },
+        {
+          "probe": "M0-P10",
+          "case": "C5_loader_stage0_loaded_set",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "loader/boot_symbols=11/11 missing=[]; actual loaded-set/failure-cleanup observed by M0-P15 direct public-ABI probe; Stage-0 A0 boot path tracking in P15 pending m0-boot"
+        },
+        {
+          "probe": "M0-P10",
+          "case": "C6_no_legacy_header_in_public_abi",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "legacy_refs=[]"
+        }
+      ],
+      "binary_sha256": "239bacd1890f8499f3df920928fc2fd9b00ff0d5b85a88e9bc4470f3291552b0"
+    },
+    {
+      "id": "M0-P11",
+      "name": "public contract helpers (real ABI, M0.1)",
+      "verdict": "pass",
+      "backend": "real-abi-contract",
+      "expected": 9,
+      "checked": 9,
+      "passes": 9,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 996,
+      "raw": "raw/M0-P11.log",
+      "cases": [
+        {
+          "probe": "M0-P11",
+          "case": "C1_versions_runtime_info",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "abi=1.0.0 image=1 codec=1 schema=1 hash=6bd15b482e1ded9e build_flags=0x3"
+        },
+        {
+          "probe": "M0-P11",
+          "case": "C2_abi_compat",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "p10=0x10000 p11=0x10001 p20=0x20000"
+        },
+        {
+          "probe": "M0-P11",
+          "case": "C3_tri_lattice_fail_closed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "invalid+LEGAL=UNDECIDABLE PROBLEM+invalid=UNDECIDABLE"
+        },
+        {
+          "probe": "M0-P11",
+          "case": "C4_names_unknown_safe",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "err99=E_UNKNOWN tri99=TRI_UNKNOWN reason999=REASON_UNKNOWN"
+        },
+        {
+          "probe": "M0-P11",
+          "case": "C5_id_validity",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "cell all-nonzero only; op all-nonzero only"
+        },
+        {
+          "probe": "M0-P11",
+          "case": "C6_time_deadline_boot_generation",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "cmp(-1,1,0)=-1/1/0 boot_mismatch=EUNKNOWN out=0; closed=1 open=0 expired_at_equal=1"
+        },
+        {
+          "probe": "M0-P11",
+          "case": "C7_fnv1a64_vectors",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "empty=cbf29ce484222325 a=af63dc4c8601ec8c foobar=85944171f73967e8 null3=0"
+        },
+        {
+          "probe": "M0-P11",
+          "case": "C8_diag_clear",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "status=0 reason=0 flags=0 ptrs_null=1"
+        },
+        {
+          "probe": "M0-P11",
+          "case": "C9_mechanism_capabilities_fail_closed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "NULL=false; all=1 unknownbit=1 missing=1 nullfn=1 badver=1 short=1"
+        }
+      ],
+      "binary_sha256": "e4f8fc563b3a269f0ec6b81fb6a07f827e2e3a5b198c1e7279b2c79c89770845"
+    },
+    {
+      "id": "M0-P12",
+      "name": "real adaptive fixed points: arena + handle/identity table",
+      "verdict": "pass",
+      "backend": "real-abi-contract",
+      "expected": 18,
+      "checked": 18,
+      "passes": 18,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 1,
+      "raw": "raw/M0-P12.log",
+      "cases": [
+        {
+          "probe": "M0-P12",
+          "case": "A1_create_used_capacity",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "rc=LV_OK used=0 cap=4032"
+        },
+        {
+          "probe": "M0-P12",
+          "case": "A2_alloc_alignments",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "all alignments ok"
+        },
+        {
+          "probe": "M0-P12",
+          "case": "A3_exact_fill_then_fail",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "cap=4032 fill=LV_OK used=4032 extra=E_ARENA_FULL out_unchanged=1"
+        },
+        {
+          "probe": "M0-P12",
+          "case": "A4_over_capacity_no_fallback",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "cap=4032 used=16 alloc(cap+1)=E_ARENA_FULL alloc(huge)=E_ARENA_FULL intact=1"
+        },
+        {
+          "probe": "M0-P12",
+          "case": "A5_zero_length_valid_no_consume",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "alloc0=LV_OK z=0x5fe3c0a0c0c0 aligned=1 used=0 followup=LV_OK"
+        },
+        {
+          "probe": "M0-P12",
+          "case": "A6_mark_rewind_reuse",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "a1=LV_OK a2=LV_OK rw=LV_OK bad=E_INTERNAL/E_INTERNAL rw0=LV_OK fill=LV_OK full=0x5fe3c0a0c0c0 mark=64 before=128 after_rewind=64 used=4032"
+        },
+        {
+          "probe": "M0-P12",
+          "case": "A7_invalid_arguments",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "bad_mem=E_INTERNAL short=E_ARENA_FULL null_mem=E_INTERNAL align0=E_INTERNAL align3=E_INTERNAL align128=E_INTERNAL used=0"
+        },
+        {
+          "probe": "M0-P12",
+          "case": "A8_multi_instance_isolation",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "a_used=4032 b_used=64 b_cap=1984"
+        },
+        {
+          "probe": "M0-P12",
+          "case": "A9_no_overlap_stable",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "r0=LV_OK r1=LV_OK r2=LV_OK used=192"
+        },
+        {
+          "probe": "M0-P12",
+          "case": "H0_table_setup",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "arena=LV_OK/LV_OK table=LV_OK/LV_OK boot_gen=9215387138640001061"
+        },
+        {
+          "probe": "M0-P12",
+          "case": "H1_issue_resolve_require",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "issue=LV_OK resolve=LV_OK require=LV_OK type=7 mode=0 resource=4294967297 gen=1"
+        },
+        {
+          "probe": "M0-P12",
+          "case": "H2_type_mode_owner_labels",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "type_bad=E_TYPE_MISMATCH mode_bad=E_OUT_OF_SCOPE owner_bad=E_OWNER_MISMATCH any=LV_OK"
+        },
+        {
+          "probe": "M0-P12",
+          "case": "H3_capacity_failure",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "arena=LV_OK table=LV_OK issue=LV_OK/LV_OK third=E_ARENA_FULL old_valid=LV_OK"
+        },
+        {
+          "probe": "M0-P12",
+          "case": "H4_retire_stale_and_aba_reuse",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "retire=LV_OK stale=E_STALE_HANDLE/E_STALE_HANDLE/E_STALE_HANDLE reuse=LV_OK new_resolve=LV_OK old_again=E_STALE_HANDLE token_diff=1"
+        },
+        {
+          "probe": "M0-P12",
+          "case": "H5_token_tamper_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "rejected=6/6 zero=E_STALE_HANDLE all rejected"
+        },
+        {
+          "probe": "M0-P12",
+          "case": "H6_derive_link_escalation_cascade",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "issue=LV_OK derive=LV_OK parent_link=1 escalation=E_OUT_OF_SCOPE depth2=1 cascade=E_STALE_HANDLE/E_STALE_HANDLE"
+        },
+        {
+          "probe": "M0-P12",
+          "case": "H7_cross_table_isolation",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "issue=LV_OK cross_resolve=E_STALE_HANDLE cross_require=E_STALE_HANDLE"
+        },
+        {
+          "probe": "M0-P12",
+          "case": "H8_invalid_specs_config",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "type0=E_INTERNAL mode99=E_INTERNAL flags1=E_INTERNAL owner0=E_INTERNAL cap0=E_INTERNAL domain0=E_INTERNAL"
+        }
+      ],
+      "binary_sha256": "071436e97f7b8bb02bd42774d204f13e148c69a34af31f0a617ebca1de899589"
+    },
+    {
+      "id": "M0-P13",
+      "name": "real fault-fact log (append-only, reserved slots, full fail-closed)",
+      "verdict": "pass",
+      "backend": "real-abi-contract",
+      "expected": 8,
+      "checked": 8,
+      "passes": 8,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 0,
+      "raw": "raw/M0-P13.log",
+      "cases": [
+        {
+          "probe": "M0-P13",
+          "case": "F1_emit_read_find_fields",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "create=LV_OK emit=LV_OK count=LV_OK n=1 get=LV_OK find=LV_OK id=1 ev_len=4 digest_ok=1"
+        },
+        {
+          "probe": "M0-P13",
+          "case": "F2_reserved_slots_critical",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "n1=LV_OK n2=LV_OK n3=E_ARENA_FULL full_reason=LV_OK critical=LV_OK count=3 n4=E_ARENA_FULL c2=E_ARENA_FULL crit_flags=0x1"
+        },
+        {
+          "probe": "M0-P13",
+          "case": "F3_full_reject_no_overwrite_or_delete",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "full_emit=E_ARENA_FULL reason=FAULT_LOG_FULL count=2 unchanged=1/1"
+        },
+        {
+          "probe": "M0-P13",
+          "case": "F4_evidence_bounds_and_invalid",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "e256=LV_OK e257=E_INTERNAL count_after_257=1 empty=LV_OK stored_len=256"
+        },
+        {
+          "probe": "M0-P13",
+          "case": "F5_invalid_records_no_append",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "phase=E_INTERNAL mode=E_INTERNAL subject=E_INTERNAL flags=E_INTERNAL disp=E_INTERNAL ev=E_INTERNAL null=E_INTERNAL/E_INTERNAL count=0"
+        },
+        {
+          "probe": "M0-P13",
+          "case": "F6_invalid_create_config",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "cap0=E_INTERNAL reserved_eq=E_INTERNAL reserved_gt=E_INTERNAL null=E_INTERNAL/E_INTERNAL/E_INTERNAL ok=LV_OK"
+        },
+        {
+          "probe": "M0-P13",
+          "case": "F7_two_logs_independent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "counts=1/1 ev=one/two"
+        },
+        {
+          "probe": "M0-P13",
+          "case": "F8_order_and_lookup_errors",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "order_ids_ok=1 last_id=5 get_oob=E_OUT_OF_SCOPE find_missing=E_STALE_HANDLE null=E_INTERNAL/E_INTERNAL"
+        }
+      ],
+      "binary_sha256": "ed2609449151d1bbe7024ecdae7590b626e38582a05d9ee13815db04a9f80c46"
+    },
+    {
+      "id": "M0-P14",
+      "name": "real gate (admit/invoke/finish, hooks, versions, no-lock callback, fault full)",
+      "verdict": "pass",
+      "backend": "real-abi-contract",
+      "expected": 12,
+      "checked": 12,
+      "passes": 12,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 1,
+      "raw": "raw/M0-P14.log",
+      "cases": [
+        {
+          "probe": "M0-P14",
+          "case": "G0_setup",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "arena=LV_OK handles=LV_OK cells=LV_OK add=LV_OK running=LV_OK/LV_OK/LV_OK issue=LV_OK fault=LV_OK gate=LV_OK hook=LV_OK versions=LV_OK"
+        },
+        {
+          "probe": "M0-P14",
+          "case": "G1_invoke_allow_once",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "rc=LV_OK callbacks=1 outcome=1 faults=0->0 in_flight=0 reserved=0 admitted=1"
+        },
+        {
+          "probe": "M0-P14",
+          "case": "G2_deny_zero_callback_fault_fact",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "rc=E_OUT_OF_SCOPE callbacks=0 faults=0->1 phase=1 disp=1 in_flight=0"
+        },
+        {
+          "probe": "M0-P14",
+          "case": "G3_undecidable_zero_callback",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "rc=E_UNJUDGED callbacks=0 faults=1->2 in_flight=0"
+        },
+        {
+          "probe": "M0-P14",
+          "case": "G4_hook_error_fail_closed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "rc=E_LEASE_EXPIRED callbacks=0 reason=LEASE_EXPIRED"
+        },
+        {
+          "probe": "M0-P14",
+          "case": "G5_quota_exhaustion_reservation",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "admit1=LV_OK admit2=E_POOL_FULL inflight_held=1 reserved_held=2 finish=LV_OK after_inflight=0"
+        },
+        {
+          "probe": "M0-P14",
+          "case": "G6_concurrent_admit_atomic",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "wins=1 rcs=E_POOL_FULL/LV_OK barrier_arrived=2 timeouts=0 in_flight=1"
+        },
+        {
+          "probe": "M0-P14",
+          "case": "G7_no_lock_during_callback",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "main_rc=LV_OK helper_rc=LV_OK helper_ok=1 timed_out=0 in_flight=0"
+        },
+        {
+          "probe": "M0-P14",
+          "case": "G8_version_change_at_commit",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "rc=E_CONSTRAINT_CHANGED reason=VERSION_MISMATCH callbacks=0 restore=LV_OK retry=LV_OK callbacks2=1 inflight=0"
+        },
+        {
+          "probe": "M0-P14",
+          "case": "G9_finish_idempotent_conflict_unknown",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "admit=LV_OK finish1=LV_OK finish2=LV_OK diff_report=E_TYPE_MISMATCH reason=FINISH_CONFLICT unknown=LV_OK fault_phase=3 inflight=0"
+        },
+        {
+          "probe": "M0-P14",
+          "case": "G10_fault_full_fail_closed_unrecorded",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "fault_count=8 rc=E_OUT_OF_SCOPE callbacks=0 unrecorded_flag=1 emit_failures=0->1"
+        },
+        {
+          "probe": "M0-P14",
+          "case": "G11_expired_deadline_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "rc=E_LEASE_EXPIRED reason=LEASE_EXPIRED callbacks=0"
+        }
+      ],
+      "binary_sha256": "94f4a5fc341f3b367de06216bad4a53629fe741d598b9d07015ab37624fe3e49"
+    },
+    {
+      "id": "M0-P15",
+      "name": "real kernel plugin loader (fixtures, FAILED cleanup, unload, capacity)",
+      "verdict": "pass",
+      "backend": "real-abi-contract",
+      "expected": 10,
+      "checked": 10,
+      "passes": 10,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 5,
+      "raw": "raw/M0-P15.log",
+      "cases": [
+        {
+          "probe": "M0-P15",
+          "case": "L0_setup",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "arena=LV_OK handles=LV_OK cells=LV_OK loader=LV_OK fixture_dir=/var/tmp/lv-mps-m0v/real/build/v111/tests/fixtures"
+        },
+        {
+          "probe": "M0-P15",
+          "case": "L1_load_ok_record_cell",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "load=LV_OK id=1 pid=kplug.test.ok state=1 cell_state=2 count=1 trace_init_ok=1"
+        },
+        {
+          "probe": "M0-P15",
+          "case": "L2_second_plugin_list",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "load=LV_OK id2=2 pid=kplug.test.alt version=2 count=2"
+        },
+        {
+          "probe": "M0-P15",
+          "case": "L3_init_failure_cleanup",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "load=E_NOT_READY id=3 state=5 last_err=E_NOT_READY fini_called=1 init_called=1 cell_gone=1 count=3"
+        },
+        {
+          "probe": "M0-P15",
+          "case": "L4_bad_abi_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "load=E_TYPE_MISMATCH state=5 last_err=E_TYPE_MISMATCH count=4"
+        },
+        {
+          "probe": "M0-P15",
+          "case": "L5_missing_entry_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "load=E_NOT_READY state=5 last_err=E_NOT_READY count=5"
+        },
+        {
+          "probe": "M0-P15",
+          "case": "L6_duplicate_active_id_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "load=E_TYPE_MISMATCH state=5 first_still_active=1 count=6"
+        },
+        {
+          "probe": "M0-P15",
+          "case": "L7_unload_and_unknown",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "unload=LV_OK state=4 cell_gone=1 count=6 unknown=E_STALE_HANDLE again=E_NOT_READY"
+        },
+        {
+          "probe": "M0-P15",
+          "case": "L8_role_and_expected_id",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "user_role=E_OUT_OF_SCOPE expected_id_mismatch=E_TYPE_MISMATCH state=5 last_err=E_TYPE_MISMATCH count=8"
+        },
+        {
+          "probe": "M0-P15",
+          "case": "L9_record_capacity_pool_full",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "create=LV_OK load=LV_OK/LV_OK/E_POOL_FULL count=2 third_id=0"
+        }
+      ],
+      "binary_sha256": "0b6e3f0404c048ed99e2a1ee61bc3443544da126ef143bfb9096e70da454121b"
+    },
+    {
+      "id": "M0-P16",
+      "name": "real Stage-0 boot A0 (trusted commit, dev/release profile, initial load/cleanup, commit/abort)",
+      "verdict": "pass",
+      "backend": "real-abi-contract",
+      "expected": 12,
+      "checked": 12,
+      "passes": 12,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 2,
+      "raw": "raw/M0-P16.log",
+      "cases": [
+        {
+          "probe": "M0-P16",
+          "case": "B0_create_selected_and_invalid_config",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "made=1 stage=0 err=LV_OK checks=0x0 invalid=E_INTERNAL/E_INTERNAL/E_INTERNAL/E_INTERNAL"
+        },
+        {
+          "probe": "M0-P16",
+          "case": "B1_dev_select_verify_A0_only",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "select=LV_OK verify=LV_OK stage=2 checks_passed=0x1 checks_failed=0x0 A1A3_clear=1"
+        },
+        {
+          "probe": "M0-P16",
+          "case": "B2_stage_guards_and_commit_requires_initial",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "early_verify=E_NOT_READY stage_still_selected=1 commit_no_initial=E_NOT_READY stage=7 checks=0x1"
+        },
+        {
+          "probe": "M0-P16",
+          "case": "B3_dev_full_flow_commit_active_post_abort_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "select=LV_OK verify=LV_OK load=LV_OK commit=LV_OK stage=5 checks=0x1 post_abort=E_NOT_READY stage_after=5 plugin_active=1"
+        },
+        {
+          "probe": "M0-P16",
+          "case": "B4_untrusted_commit_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "select=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE stage=6 verify_after=E_NOT_READY abort=LV_OK"
+        },
+        {
+          "probe": "M0-P16",
+          "case": "B5_dev_release_signature_profile_rules",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "all profile rules ok"
+        },
+        {
+          "probe": "M0-P16",
+          "case": "B6_A0_select_verify_rejections",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "all A0/base checks ok"
+        },
+        {
+          "probe": "M0-P16",
+          "case": "B7_initial_failure_cleans_previous_failed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "load1=LV_OK active1=1 load2=E_NOT_READY r2_state=5 stage=7 cleaned=1 fini_ok=1 initfail_fini=1 abort=LV_OK"
+        },
+        {
+          "probe": "M0-P16",
+          "case": "B8_user_role_initial_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "load=E_OUT_OF_SCOPE stage=8 abort=LV_OK stage_after=8"
+        },
+        {
+          "probe": "M0-P16",
+          "case": "B9_abort_unloads_initial_commit_after_abort_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "load=LV_OK active=1 abort1=LV_OK abort2=LV_OK commit_after=E_NOT_READY plugin_active=0"
+        },
+        {
+          "probe": "M0-P16",
+          "case": "B10_release_signed_flow_A0_only",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "select=LV_OK verify=LV_OK load=LV_OK commit=LV_OK stage=5 checks=0x1 post_abort=E_NOT_READY plugin_active=1"
+        },
+        {
+          "probe": "M0-P16",
+          "case": "B11_null_args_and_abort_selected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "mutation": null,
+          "detail": "status_null_boot=E_INTERNAL status_null_out=E_INTERNAL select_null_image=E_INTERNAL abort=LV_OK"
+        }
+      ],
+      "binary_sha256": "c041ccfce31336019e9c93f5643a7ffb7c9f17df9df15f14c0a62ba0b9c91a4e"
+    }
+  ],
+  "exit_criteria": {
+    "EC1 固定点": "通过",
+    "EC2 调用门": "通过",
+    "EC3 故障事实": "通过",
+    "EC4 构建锁与树隔离": "通过",
+    "EC5 合成内核插件装载": "通过",
+    "EC6 旧 309 不计": "通过",
+    "EC7 诊断/证据自检": "通过"
+  },
+  "legacy_309_counted": false,
+  "legacy_309_note": "Old v1.2 slice (27 unit + 234 negative + 48 adversarial) is excluded from v1.11/M0 evidence and counts.",
+  "uncovered": [
+    "Stage-0 A1-A3 candidate checks, old-generation retention/rollback/roll-forward, and meta-process rebuild are M6c (not M0); P16 verifies the M0 A0 boot attempt only (select/verify/load_initial/commit/abort, trusted commit, dev/release profile consistency, no signature verification).",
+    "physical power-loss durability (fault log is M0 in-memory; durable reporting is M6a), multi-process Stage-0 supervision, git supply primitive/write path and full kernel-plugin ABI matrix are outside this M0 probe scope.",
+    "MPS-16/17/29/30/35/44/50/51/52 only receive M0-level pre-verification here; none is a full pass.",
+    "model-selftest runs are probe logic/mutation controls only and never count as implementation evidence.",
+    "Adapter-backed P05 is a model-only abstract-port probe and is reported blocked; real loader evidence is the direct public-ABI probe M0-P15.",
+    "The abstract-port gate adapter invokes the target callback directly after admit (it does not exercise lvmps_gate_invoke's callback path); M0-P14 direct probe exercises the real invoke path, hooks, version revalidation and finish semantics."
+  ],
+  "started_utc": "2026-12-18T08:23:53Z",
+  "finished_utc": "2026-12-18T08:28:54Z"
+}

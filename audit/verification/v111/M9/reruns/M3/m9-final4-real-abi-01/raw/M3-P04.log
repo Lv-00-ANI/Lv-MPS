@@ -1,0 +1,61 @@
+# command: /var/tmp/lv-mps-m9-m3/probes/M3-P04_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.00s
+--- stdout ---
+{"probe": "M3-P04", "case": "boot_initial_group_committed", "status": "pass", "expected": 1, "checked": 1, "detail": "start err=0 (LV_OK) "}
+{"probe": "M3-P04", "case": "m3_kernel_plugins_loaded_and_ops_resolved", "status": "pass", "expected": 1, "checked": 1, "detail": "load err=0 (LV_OK) "}
+{"probe": "M3-P04", "case": "slots_configured", "status": "pass", "expected": 1, "checked": 1, "detail": "cfg err=0 (LV_OK) "}
+{"probe": "M3-P04", "case": "probe_cells_created", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P04", "case": "slot_created_empty", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 detail="}
+{"probe": "M3-P04", "case": "fresh_slot_state_empty_zero_binding_gen", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=1 gen=0 epoch=1"}
+{"probe": "M3-P04", "case": "get_binding_on_empty_slot_ok_state_reported", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=1"}
+{"probe": "M3-P04", "case": "resolve_on_empty_slot_rejected_not_ready", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 (E_NOT_READY) reason=23 detail=slot.state"}
+{"probe": "M3-P04", "case": "acquire_on_empty_slot_rejected_not_ready", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 (E_NOT_READY) reason=23 detail=slot.state"}
+{"probe": "M3-P04", "case": "duplicate_slot_realm_key_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=slot.duplicate"}
+{"probe": "M3-P04", "case": "resolve_unknown_key_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=2 detail=slot.unknown"}
+{"probe": "M3-P04", "case": "direct_bind_publishes_bound_binding_gen_1", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 state=2 gen=1 provider=11 detail="}
+{"probe": "M3-P04", "case": "resolve_by_realm_key_returns_bound_provider", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=2 provider=11"}
+{"probe": "M3-P04", "case": "bind_on_bound_slot_rejected_draining", "status": "pass", "expected": 1, "checked": 1, "detail": "err=31 (E_DRAINING) reason=23 detail=slot.state"}
+{"probe": "M3-P04", "case": "acquire_returns_lease_pinned_to_binding_gen", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 gen=1 lease=1 detail="}
+{"probe": "M3-P04", "case": "binding_lease_count_reflects_live_lease", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 leases=1"}
+{"probe": "M3-P04", "case": "acquire_stale_expected_binding_gen_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=10 (E_STALE_HANDLE) reason=18 detail=slot.binding"}
+{"probe": "M3-P04", "case": "acquire_expected_content_hash_mismatch_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=slot.protocol"}
+{"probe": "M3-P04", "case": "acquire_required_provider_mismatch_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=slot.provider"}
+{"probe": "M3-P04", "case": "acquire_unknown_slot_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=10 (E_STALE_HANDLE) reason=17 detail=slot.unknown"}
+{"probe": "M3-P04", "case": "second_lease_acquired", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P04", "case": "lease_release_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P04", "case": "duplicate_lease_release_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=10 (E_STALE_HANDLE) reason=17 detail=slot.lease"}
+{"probe": "M3-P04", "case": "unbind_with_live_lease_rejected_draining", "status": "pass", "expected": 1, "checked": 1, "detail": "err=31 (E_DRAINING) reason=23 detail=slot.lease"}
+{"probe": "M3-P04", "case": "remaining_lease_released", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P04", "case": "unbind_stale_expected_gen_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=10 (E_STALE_HANDLE) reason=18 detail=slot.binding"}
+{"probe": "M3-P04", "case": "unbind_after_leases_zero_unbound", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 state=5 detail="}
+{"probe": "M3-P04", "case": "resolve_on_unbound_slot_rejected_not_ready", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 (E_NOT_READY) detail=slot.state"}
+{"probe": "M3-P04", "case": "acquire_old_binding_gen_after_unbind_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 (E_NOT_READY) detail=slot.state"}
+{"probe": "M3-P04", "case": "rebind_stale_expected_epoch_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=10 (E_STALE_HANDLE) reason=18 detail=slot.binding"}
+{"probe": "M3-P04", "case": "rebind_advances_slot_epoch_and_binding_gen", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) epoch=2 (was 1) gen=2 provider=12"}
+{"probe": "M3-P04", "case": "acquire_previous_binding_gen_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=10"}
+{"probe": "M3-P04", "case": "acquire_new_binding_gen_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 gen=2"}
+{"probe": "M3-P04", "case": "resolve_in_other_realm_does_not_match", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) detail=slot.unknown"}
+{"probe": "M3-P04", "case": "broker_slot_created", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P04", "case": "broker_slot_bound_binding_gen_1", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 kind=2 gen=1"}
+{"probe": "M3-P04", "case": "acquire_broker_without_current_backend_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 (E_NOT_READY) reason=23 detail=slot.broker"}
+{"probe": "M3-P04", "case": "broker_add_backend_registers_not_current", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) gen=1 detail="}
+{"probe": "M3-P04", "case": "broker_duplicate_backend_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=slot.broker"}
+{"probe": "M3-P04", "case": "acquire_broker_after_add_without_select_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30"}
+{"probe": "M3-P04", "case": "broker_select_sets_current_and_advances_backend_gen", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=1 backend=15 gen=2 (was 1)"}
+{"probe": "M3-P04", "case": "nonsensitive_acquire_hides_backend_keeps_binding_gen", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 binding_gen=1 backend=0 backend_gen=0"}
+{"probe": "M3-P04", "case": "identity_sensitive_acquire_pins_backend_and_backend_gen", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 backend=15 backend_gen=2 (want 2) binding_gen=1"}
+{"probe": "M3-P04", "case": "broker_backend_add_advances_backend_gen_not_binding_gen", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 backend_gen=3 (was 2) binding_gen=1"}
+{"probe": "M3-P04", "case": "identity_sensitive_acquire_observes_backend_switch", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 bg4=4 backend=16"}
+{"probe": "M3-P04", "case": "broker_remove_backend_pinned_by_lease_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=31 (E_DRAINING) reason=23 detail=slot.broker"}
+{"probe": "M3-P04", "case": "old_identity_lease_released", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P04", "case": "broker_remove_backend_after_unpin_succeeds", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 detail="}
+{"probe": "M3-P04", "case": "acquire_required_backend_gen_mismatch_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=10 (E_STALE_HANDLE) reason=18 detail=slot.broker"}
+{"probe": "M3-P04", "case": "broker_remove_unknown_backend_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=10"}
+{"probe": "M3-P04", "case": "list_slots_returns_created_slots", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 count=2"}
+{"probe": "M3-P04", "case": "list_slots_short_buffer_arena_full_with_total", "status": "pass", "expected": 1, "checked": 1, "detail": "err=51 count=2"}
+{"probe": "M3-P04", "case": "slots_stats_nonzero_and_reject_counters", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 slots=2 binds=3 acq=6 rel=5 dbl=1 stale=5 state=5 badd=2 bsw=2"}
+{"probe": "M3-P04", "case": "create_slot_empty_key_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 (E_INTERNAL) detail=slot.args"}
+{"probe": "M3-P04", "summary": true, "backend": "real-abi", "expected": 54, "checked": 54, "passes": 54, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

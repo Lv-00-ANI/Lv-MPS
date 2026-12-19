@@ -1,0 +1,33 @@
+# command: /var/tmp/lv-mps-m9-m2-compat/probes/M2-P07_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.00s
+--- stdout ---
+{"probe": "M2-P07", "case": "host_objects_prepared_without_boot", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0"}
+{"probe": "M2-P07", "case": "decider_cic_loaded_directly_via_public_kernel_loader", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) state=1 path=/var/tmp/lv-mps-m9-m2-compat/lib/v111/kplug/kplug_decider_cic.so reason=0"}
+{"probe": "M2-P07", "case": "m1_decider_symbol_resolved", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 sym=0x7c37a51ab410"}
+{"probe": "M2-P07", "case": "m2_cic_ops_symbol_resolved", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) sym=0x7c37a51ab430"}
+{"probe": "M2-P07", "case": "cic_ops_abi_and_ctx_present", "status": "pass", "expected": 1, "checked": 1, "detail": "ops=0x5c4639013510 api=1"}
+{"probe": "M2-P07", "case": "config_info_identity_versions_and_capabilities", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 adapter=1 decider=2 ev=2 caps=0x1f bnd=0x7 commits=59fa94e159df7eee cfg=97e74167f69dcc4c digest=bbe7fad4143faa83"}
+{"probe": "M2-P07", "case": "models_built", "status": "pass", "expected": 1, "checked": 1, "detail": "legal_len=120 bad_len=163"}
+{"probe": "M2-P07", "case": "configure_two_instances_cache_enabled_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 detail=(null)"}
+{"probe": "M2-P07", "case": "second_configure_rejected_configure_order", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 (E_NOT_READY) reason=23 detail=cic.configure_order"}
+{"probe": "M2-P07", "case": "pool_stats_two_instances_queue8", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 instances=2 queue_max=8 quarantined=0 drift=0 self_checks=2"}
+{"probe": "M2-P07", "case": "first_decision_legal_evidence_v2", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 verdict=0 ev_v=2 ev_len=120"}
+{"probe": "M2-P07", "case": "first_decision_cache_miss_store", "status": "pass", "expected": 1, "checked": 1, "detail": "misses 0->1 stores 0->1 entries=1"}
+{"probe": "M2-P07", "case": "same_key_second_decision_cache_hit_same_evidence", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 verdict=0 hits 0->1 misses 1->1"}
+{"probe": "M2-P07", "case": "different_budget_key_misses_not_hit", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 verdict=0 misses 1->2 hits 1->1"}
+{"probe": "M2-P07", "case": "problem_model_stays_problem_on_hit_not_legal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 verdict=1 reason=26 second_err=0 second_verdict=1"}
+{"probe": "M2-P07", "case": "cache_eviction_bounded_and_verdict_stable", "status": "pass", "expected": 1, "checked": 1, "detail": "all_legal=1 evictions=7 entries=8"}
+{"probe": "M2-P07", "case": "invalidate_invalid_scope_rejected_args", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 (E_INTERNAL) reason=24 detail=cic.args"}
+{"probe": "M2-P07", "case": "invalidate_by_model_hash_zero_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 (E_INTERNAL) reason=24"}
+{"probe": "M2-P07", "case": "invalidate_by_model_hash_matches_entries", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 matched=8 invalidated=8 remaining=0"}
+{"probe": "M2-P07", "case": "after_invalidation_recomputed_on_miss_not_stale_hit", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 verdict=0 misses 15->16 invalidations 8->8"}
+{"probe": "M2-P07", "case": "invalidate_by_key_digest_matches_last_entry", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 matched=1 invalidated=1 key=88bc0aa3852e25c9"}
+{"probe": "M2-P07", "case": "invalidate_by_config_current_digest_matches_nothing", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 matched=0 invalidated=0"}
+{"probe": "M2-P07", "case": "invalidate_by_config_zero_clears_all", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 matched=1 remaining=0"}
+{"probe": "M2-P07", "case": "concurrent_pool_decisions_consistent_no_cross_talk", "status": "pass", "expected": 1, "checked": 1, "detail": "ok=1 legal=32 decisions 19->51 completed 19->51 failed 0->0 quarantined=0"}
+{"probe": "M2-P07", "case": "decider_plugin_unloaded", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0"}
+{"probe": "M2-P07", "case": "after_unload_missing_decider_fails_closed_never_legal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=21 (E_UNJUDGED) verdict=2 status=21 reason=7 diag_reason=7"}
+{"probe": "M2-P07", "summary": true, "backend": "real-abi", "expected": 26, "checked": 26, "passes": 26, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

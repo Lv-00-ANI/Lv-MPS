@@ -1,0 +1,18 @@
+# command: /var/tmp/lv-mps-m8v/bin/m8v_p05_multiproc
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.30s
+--- stdout ---
+{"case":"P05.C00","probe":"M8-P05","ok":true,"expected":"FIPS vector matches","actual":"self_check","desc":"independent SHA-256 model self-check"}
+{"case":"P05.T01","probe":"M8-P05","ok":true,"expected":"LV_OK + gen>0","actual":"err=LV_OK gen=1 detail=(null)","desc":"host allocates a unique non-zero control generation for the initial control process"}
+{"case":"P05.T02","probe":"M8-P05","ok":true,"expected":"RUNNING control pid>1, generation==allocated","actual":"err=LV_OK detail=(null) state=2 pid=26459 gen=1","desc":"real control process RUNNING as trusted /bin/sleep with allocated control generation"}
+{"case":"P05.T03","probe":"M8-P05","ok":true,"expected":"RUNNING worker; ADMIT; ISOLATED; pid != control pid != host pid","actual":"err=LV_OK detail=(null) state=2 wpid=26460 cpid=26459 hostpid=26456 form=4","desc":"real untrusted isolated worker RUNNING with ADMIT, real isolation, and a pid distinct from control and host"}
+{"case":"P05.T04","probe":"M8-P05","ok":true,"expected":"control Uid real=0; worker Uid=65534; worker NoNewPrivs=1","actual":"control/worker principal separation","desc":"control and worker run as distinct OS principals: /proc/<cpid> Uid real=0 while /proc/<wpid> Uid all=65534 and NoNewPrivs=1"}
+{"case":"P05.T05","probe":"M8-P05","ok":true,"expected":"control_running=1, control pid match, running_children>=2","actual":"running=1 cpid=26459 ctrl_pid=26459 children=2","desc":"host status reports control_running=1, control_process.pid==control pid, running_children>=2 (control + worker)"}
+{"case":"P05.T06","probe":"M8-P05","ok":true,"expected":"control dead, worker alive RUNNING, control_running=0","actual":"term=LV_OK cpid_alive=0 wpid_alive=1 control_running=0 get=LV_OK worker_state=2","desc":"killing the control process (SIGKILL) leaves the isolated worker alive and RUNNING with the same pid; status control_running=0; the worker's identity is unchanged"}
+{"case":"P05.T07","probe":"M8-P05","ok":true,"expected":"1 m8v_child","actual":"count=1","desc":"exactly one m8v_child worker process exists after control death (no duplicate/restarted worker)"}
+{"case":"P05.T08","probe":"M8-P05","ok":true,"expected":"new control pid != old; generation > old; worker alive/RUNNING unchanged; restarts>=1; old_control_isolated=1","actual":"err=LV_OK detail=(null) cpid2=26483 gen2=2 oldgen=1 wpid_alive=1 restarts=1 isolated=1","desc":"restart_control after the kill spawns a new control pid with a strictly greater generation; worker pid is unchanged and still alive/RUNNING; control_restarts>=1; old_control_isolated=1"}
+{"case":"P05.T09","probe":"M8-P05","ok":true,"expected":"kernel_bindings_changed=0","actual":"kernel_bindings_changed=0","desc":"restarting control does not change kernel bindings (control record kernel_bindings_changed=0)"}
+{"case":"P05.T10","probe":"M8-P05","ok":true,"expected":"1 worker, same pid alive","actual":"count=1 wpid_alive=1","desc":"still exactly one m8v_child worker after control restart (no worker duplicate/restart)"}
+{"summary":true,"probe":"M8-P05","verdict":"pass","expected":11,"checked":11,"passes":11,"failures":0,"blocked":0}
+
+--- stderr ---
+

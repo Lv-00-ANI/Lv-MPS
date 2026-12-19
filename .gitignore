@@ -16,6 +16,16 @@ out/
 .gocache/
 _toolchain/
 *.log.tmp
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+core
+core.*
+vgcore.*
 
 # 本地数据（不进版本库）
 data/

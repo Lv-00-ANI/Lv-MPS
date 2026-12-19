@@ -1,0 +1,89 @@
+# command: /var/tmp/lv-mps-m3v-signoff/probes/M3-P06_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.01s
+--- stdout ---
+{"probe": "M3-P06", "case": "boot_initial_group_committed", "status": "pass", "expected": 1, "checked": 1, "detail": "start err=0 (LV_OK) "}
+{"probe": "M3-P06", "case": "m3_kernel_plugins_loaded_and_ops_resolved", "status": "pass", "expected": 1, "checked": 1, "detail": "load err=0 (LV_OK) "}
+{"probe": "M3-P06", "case": "lifecycle_configured_with_probe_and_observer", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) "}
+{"probe": "M3-P06", "case": "probe_cells_created", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P06", "case": "create_task_child_ready_independent_fields", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 state=2 plan=1 tset=17 quota=500 req=1 opt=1 disp=1 detail="}
+{"probe": "M3-P06", "case": "get_task_returns_task_info", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P06", "case": "get_task_on_non_task_cell_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=lifecycle.phase"}
+{"probe": "M3-P06", "case": "create_task_empty_subject_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 (E_INTERNAL) detail=lifecycle.args"}
+{"probe": "M3-P06", "case": "create_task_zero_plan_version_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 (E_INTERNAL)"}
+{"probe": "M3-P06", "case": "create_task_zero_quota_source_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 (E_INTERNAL)"}
+{"probe": "M3-P06", "case": "create_task_zero_max_inflight_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 (E_INTERNAL)"}
+{"probe": "M3-P06", "case": "create_task_parent_not_ready_or_running_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 (E_NOT_READY) reason=23 detail=lifecycle.phase"}
+{"probe": "M3-P06", "case": "create_task_mode_escalation_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=16 detail=lifecycle.scope"}
+{"probe": "M3-P06", "case": "observer_received_task_created_child_flag", "status": "pass", "expected": 1, "checked": 1, "detail": "events=1"}
+{"probe": "M3-P06", "case": "activate_ready_to_running_emits_activated", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 state=3 detail="}
+{"probe": "M3-P06", "case": "activate_non_ready_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 (E_NOT_READY) reason=23 detail=lifecycle.phase"}
+{"probe": "M3-P06", "case": "revise_plan_additive_increases_version_quota_effects", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 plan=2 revs=1 quota=600 eff=6 req=2 detail="}
+{"probe": "M3-P06", "case": "revise_plan_same_version_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=5 detail=lifecycle.plan"}
+{"probe": "M3-P06", "case": "revise_plan_lower_version_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=5 detail=lifecycle.plan"}
+{"probe": "M3-P06", "case": "revise_plan_invalid_effect_bits_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) detail=lifecycle.plan"}
+{"probe": "M3-P06", "case": "child_task_created_under_running_task", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P06", "case": "child_task_activated", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P06", "case": "stop_four_facts_independent_work_stopped_zero", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 state=4 closed=1 cancel=1 withdrawn=1 stopped=0 children=1 detail="}
+{"probe": "M3-P06", "case": "repeat_stop_on_draining_idempotent_work_stopped_zero", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=4 stopped=0"}
+{"probe": "M3-P06", "case": "propagated_stop_child_draining", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 child_state=4"}
+{"probe": "M3-P06", "case": "drain_pending_writes_keeps_draining_with_reason", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=4 reasons=10 pending=1"}
+{"probe": "M3-P06", "case": "drain_background_keeps_draining_with_reason", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=4 reasons=12"}
+{"probe": "M3-P06", "case": "drain_in_flight_keeps_draining_with_reason", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=4 reasons=9"}
+{"probe": "M3-P06", "case": "drain_probe_failure_fails_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 (E_INTERNAL) state=0"}
+{"probe": "M3-P06", "case": "drain_three_classes_zero_reaches_drained_with_live_child", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=5 children=1 reasons=8 rtd=0"}
+{"probe": "M3-P06", "case": "repeat_drain_on_drained_idempotent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=5"}
+{"probe": "M3-P06", "case": "destroy_with_live_child_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=31 (E_DRAINING) detail=lifecycle.drain"}
+{"probe": "M3-P06", "case": "child_drain_reaches_drained", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=5"}
+{"probe": "M3-P06", "case": "child_destroy_reaches_destroyed_destroyed_event", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=6"}
+{"probe": "M3-P06", "case": "parent_destroy_after_child_terminal_succeeds", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 state=6 detail="}
+{"probe": "M3-P06", "case": "stop_on_destroyed_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=32 (E_DESTROYED) reason=23 detail=lifecycle.phase"}
+{"probe": "M3-P06", "case": "destroy_on_destroyed_rejected_no_revival", "status": "pass", "expected": 1, "checked": 1, "detail": "err=32 (E_DESTROYED) detail=lifecycle.phase"}
+{"probe": "M3-P06", "case": "fail_task_created", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P06", "case": "fail_task_activated", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P06", "case": "fail_moves_to_failed_emits_failed_event", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=7"}
+{"probe": "M3-P06", "case": "drain_on_failed_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 (E_NOT_READY) detail=lifecycle.phase"}
+{"probe": "M3-P06", "case": "destroy_failed_without_settled_evidence_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=31 (E_DRAINING) reason=23 detail=lifecycle.drain"}
+{"probe": "M3-P06", "case": "destroy_failed_with_settled_evidence_succeeds", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) state=6 detail="}
+{"probe": "M3-P06", "case": "end_task_ready_running", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P06", "case": "end_begin_declared_closes_admission_no_effect", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 state=1 items=3 pending=3 detail="}
+{"probe": "M3-P06", "case": "end_begin_transitions_running_cell_to_draining", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=4"}
+{"probe": "M3-P06", "case": "end_finish_before_drained_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 (E_NOT_READY) reason=23 detail=lifecycle.phase"}
+{"probe": "M3-P06", "case": "drain_with_pending_end_items_reaches_drained_rtd_zero", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=5 end_items=3 reasons=16 rtd=0"}
+{"probe": "M3-P06", "case": "destroy_with_pending_end_items_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=31 (E_DRAINING) reason=23 detail=lifecycle.end"}
+{"probe": "M3-P06", "case": "end_finish_partial_became_finalizing_not_terminal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 state=2 terminal=1 pending=2 events=0 detail="}
+{"probe": "M3-P06", "case": "end_finish_conflicting_result_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=lifecycle.end"}
+{"probe": "M3-P06", "case": "end_finish_all_terminal_reaches_terminal_event", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 state=3 terminal=3 pending=0 detail="}
+{"probe": "M3-P06", "case": "end_items_record_pool_key_gen_and_transfer_receiver", "status": "pass", "expected": 1, "checked": 1, "detail": "pool=1 xfer=1"}
+{"probe": "M3-P06", "case": "end_terminal_cell_still_not_destroyed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=5"}
+{"probe": "M3-P06", "case": "end_finish_repeat_same_results_idempotent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=3"}
+{"probe": "M3-P06", "case": "destroy_after_end_terminal_succeeds_as_separate_event", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) state=6 detail="}
+{"probe": "M3-P06", "case": "end_record_retained_after_destroy", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=3"}
+{"probe": "M3-P06", "case": "bad_end_task_ready_running", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P06", "case": "end_begin_duplicate_item_id_rejected_no_effect", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=lifecycle.end"}
+{"probe": "M3-P06", "case": "failed_end_begin_leaves_cell_running", "status": "pass", "expected": 1, "checked": 1, "detail": "state=3"}
+{"probe": "M3-P06", "case": "end_begin_duplicate_op_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=lifecycle.end"}
+{"probe": "M3-P06", "case": "end_begin_transfer_without_confirmation_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) detail=lifecycle.end"}
+{"probe": "M3-P06", "case": "end_begin_pool_without_key_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) detail=lifecycle.end"}
+{"probe": "M3-P06", "case": "refused_case_end_begin_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P06", "case": "end_refused_item_failed_state_not_terminal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 state=4 refused=1 terminal=1 detail="}
+{"probe": "M3-P06", "case": "destroy_with_refused_end_item_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=31 (E_DRAINING) reason=23 detail=lifecycle.end"}
+{"probe": "M3-P06", "case": "transfer_task_ready_running", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P06", "case": "service_slot_bound_to_task_cell", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P06", "case": "owner_record_initial_parent_owner", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 owner=12"}
+{"probe": "M3-P06", "case": "transfer_wrong_from_owner_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=lifecycle.owner"}
+{"probe": "M3-P06", "case": "transfer_missing_confirmation_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=31 (E_DRAINING) reason=23 detail=lifecycle.transfer"}
+{"probe": "M3-P06", "case": "valid_same_generation_transfer_to_receiver", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 owner=13 prev=12 owner_gen=1 (was 0) detail="}
+{"probe": "M3-P06", "case": "transfer_emits_owner_transferred_and_reauth_same_generation", "status": "pass", "expected": 1, "checked": 1, "detail": "transferred=1 reauth=7"}
+{"probe": "M3-P06", "case": "service_binding_not_transferred_with_lifecycle_owner", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 provider=22 gen=1 (was 1)"}
+{"probe": "M3-P06", "case": "transfer_unknown_receiver_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=10 (E_STALE_HANDLE) reason=17 detail=lifecycle.transfer"}
+{"probe": "M3-P06", "case": "transfer_receiver_same_as_owner_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) detail=lifecycle.transfer"}
+{"probe": "M3-P06", "case": "pending_transfer_task_with_child_created", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P06", "case": "transfer_with_untransferred_children_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=31 (E_DRAINING) reason=23 detail=lifecycle.transfer"}
+{"probe": "M3-P06", "case": "transfer_children_with_flag_succeeds", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 detail="}
+{"probe": "M3-P06", "case": "transferred_child_has_single_valid_owner", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 child_owner=23 receiver=13 creator=23"}
+{"probe": "M3-P06", "case": "lifecycle_stats_nonzero_and_reject_counters", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 tasks=8 rev=1 stops=2 dcomp=4 dinc=3 destr=4 fail=1 xfer=2 xrej=5 edecl=2 efin=4 eterm=1 econf=5 prej=6"}
+{"probe": "M3-P06", "case": "observer_saw_key_events", "status": "pass", "expected": 1, "checked": 1, "detail": "events=47 created_idx=0 activated_idx=2"}
+{"probe": "M3-P06", "summary": true, "backend": "real-abi", "expected": 82, "checked": 82, "passes": 82, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

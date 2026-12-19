@@ -48,6 +48,8 @@ D01–D12、extracts 与旧规格 v1.2 已归档至 [archive/pre-d13-design](../
 | [P-002](proposals/P-002-kernel-plugins-git.md) | **已采纳** | D13 v1.3 | 底层固定点、C 内核插件化与 git 版本控制 |
 | [P-003](proposals/P-003-authority-ownership.md) | **已采纳** | D13 v1.4 | 授权、约束与所有权统一模型（含内核插件显式授权、子域授权链） |
 | [P-004](proposals/P-004-dependency-views-withdrawal.md) | **已采纳** | D13 v1.11 | 依赖视图、服务解析与选择性撤销统一模型 |
+| [P-013](proposals/P-013-v111-architecture-contract.md) | **待审** | 实施契约 | v1.11 架构与实现契约：MK/内核插件、类型→所有权、钩子/热慢路径、发布/进程/存储；不新增 MPS |
+| [CIC-001](proposals/CIC-001-cic-kernel-requirements.md) | **待审** | CIC 内核（external 只读） | 对 CIC 内核的变更/决策需求；lv-MPS 不改 external |
 | [P-012](proposals/P-012-legacy-spec-reconciliation.md) | **已采纳（归档收口）** | 旧规格归档 + 索引 | 旧规格收口：归档 v1.2、冲突裁定、旧开放问题/冻结项关闭；不改 D13/MPS/PDF |
 | [P-011](proposals/P-011-self-bootstrap-assembly-verification.md) | **已采纳** | D13 v1.11 | 自举/装配/验证收口：根信任、禁止自证、类型/检查插件根、验证场景与证据口径；不新增机制/MPS |
 | [P-010](proposals/P-010-language-trust-deployment.md) | **已采纳** | D13 v1.11 | 语言/信任/部署最小对齐：两轴独立；检查/授权/处置插件语言/放置；不新增机制/MPS |

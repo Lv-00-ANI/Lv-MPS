@@ -1,0 +1,28 @@
+# command: bash build_probe.sh ...
+# rc=1 signal=None timed_out=False start_error=False elapsed=6.56s
+--- stdout ---
+[build] OK m8v_p01_isolation
+[build] OK m8v_p02_admission
+[build] FAIL m8v_p03_hotpath
+[build] OK m8v_p04_obs
+[build] OK m8v_p05_multiproc
+[build] FAIL m8v_p03_clean
+
+--- stderr ---
+/mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m1/probes/m1_fixture.c: In function ‘m1_fx_boot_create’:
+/mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m1/probes/m1_fixture.c:313:51: error: unused parameter ‘diag’ [-Werror=unused-parameter]
+  313 | lv_err m1_fx_boot_create(m1_fixture *fx, lv_diag *diag) {
+      |                                          ~~~~~~~~~^~~~
+/mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m1/probes/m1_fixture.c: In function ‘m1_fx_copy_plugin_dir’:
+/mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m1/probes/m1_fixture.c:500:9: error: implicit declaration of function ‘mkdtemp’ [-Werror=implicit-function-declaration]
+  500 |     d = mkdtemp(tmpl);
+      |         ^~~~~~~
+/mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m1/probes/m1_fixture.c:500:7: error: assignment to ‘char *’ from ‘int’ makes pointer from integer without a cast [-Werror=int-conversion]
+  500 |     d = mkdtemp(tmpl);
+      |       ^
+cc1: all warnings being treated as errors
+/usr/bin/ld: cannot find /var/tmp/lv-mps-m8v/bin/m1_fixture.o: No such file or directory
+collect2: error: ld returned 1 exit status
+/usr/bin/ld: cannot find /var/tmp/lv-mps-m8v/bin/m1_fixture.o: No such file or directory
+collect2: error: ld returned 1 exit status
+

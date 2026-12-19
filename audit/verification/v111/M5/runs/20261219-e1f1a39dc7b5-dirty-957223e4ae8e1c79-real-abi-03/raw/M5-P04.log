@@ -1,0 +1,76 @@
+# command: /var/tmp/lv-mps-m5v-signoff-01/bin/m5_p04_revocation_core
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.00s
+--- stdout ---
+{"probe": "M5-P04", "case": "rev.ops_exported", "status": "pass", "expected": 1, "checked": 1, "detail": "ops=0x5d55050b56c0"}
+{"probe": "M5-P04", "case": "config.unconfigured_get_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 reason=23 detail=revocation.config"}
+{"probe": "M5-P04", "case": "config.missing_authorize_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 reason=23 detail=revocation.config"}
+{"probe": "M5-P04", "case": "config.missing_freeze_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 reason=23 detail=revocation.config"}
+{"probe": "M5-P04", "case": "config.missing_probe_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 reason=23 detail=revocation.config"}
+{"probe": "M5-P04", "case": "config.missing_collect_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 reason=23 detail=revocation.config"}
+{"probe": "M5-P04", "case": "config.missing_collect_independence_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 reason=23 detail=revocation.config"}
+{"probe": "M5-P04", "case": "config.missing_effects_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 reason=23 detail=revocation.config"}
+{"probe": "M5-P04", "case": "config.missing_effects_handle_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 reason=23 detail=revocation.config"}
+{"probe": "M5-P04", "case": "config.bounds_over_limit_args", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 reason=24 detail=revocation.args"}
+{"probe": "M5-P04", "case": "config.valid_configure", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail="}
+{"probe": "M5-P04", "case": "config.configure_twice_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 detail=revocation.config"}
+{"probe": "M5-P04", "case": "fx.template_in_bound", "status": "pass", "expected": 1, "checked": 1, "detail": "template add"}
+{"probe": "M5-P04", "case": "fx.items_created", "status": "pass", "expected": 1, "checked": 1, "detail": "23 items"}
+{"probe": "M5-P04", "case": "begin.authorize_problem_fails_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 reason=1 detail=revocation.unauthorized"}
+{"probe": "M5-P04", "case": "begin.authorize_undecidable_fails_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=21 reason=3 detail=revocation.unauthorized"}
+{"probe": "M5-P04", "case": "begin.authorize_nonok_propagates_unavailable", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 detail=revocation.authorize_unavailable"}
+{"probe": "M5-P04", "case": "begin.authorize_hook_error_unavailable", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 detail=revocation.authorize_unavailable"}
+{"probe": "M5-P04", "case": "begin.failed_authorization_creates_no_record", "status": "pass", "expected": 1, "checked": 1, "detail": "revocations=0 dispose=0"}
+{"probe": "M5-P04", "case": "begin.bad_struct_args_zero_authorize", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 detail=revocation.args auth_calls_delta=0"}
+{"probe": "M5-P04", "case": "begin.contributions_empty_args", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 detail=revocation.args"}
+{"probe": "M5-P04", "case": "begin.contributions_duplicate_args", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 detail=revocation.args"}
+{"probe": "M5-P04", "case": "begin.invalid_policy_args", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 detail=revocation.args"}
+{"probe": "M5-P04", "case": "begin.valid_record_requested_state", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 id=1 phase=1 complete=0"}
+{"probe": "M5-P04", "case": "begin.same_op_same_content_idempotent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 id=1 auth_delta=0"}
+{"probe": "M5-P04", "case": "begin.same_op_different_content_duplicate", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 reason=26 detail=revocation.duplicate"}
+{"probe": "M5-P04", "case": "begin.duplicate_leaves_one_record", "status": "pass", "expected": 1, "checked": 1, "detail": "revocations=1"}
+{"probe": "M5-P04", "case": "error.unknown_revocation_get", "status": "pass", "expected": 1, "checked": 1, "detail": "err=10 detail=revocation.unknown"}
+{"probe": "M5-P04", "case": "error.unknown_revocation_run", "status": "pass", "expected": 1, "checked": 1, "detail": "err=10 detail=revocation.unknown"}
+{"probe": "M5-P04", "case": "run.selective_success_complete", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 phase=6 verdict=1 complete=1 total=2 undone=2 skipped=0 refused=0 residual=0 pending=0 detail="}
+{"probe": "M5-P04", "case": "report.undone_item_evidence_and_state", "status": "pass", "expected": 1, "checked": 1, "detail": "rc=0 cat=1 state=5 evlen=20 attempts=1 basis=revocation.basis_undone"}
+{"probe": "M5-P04", "case": "run.terminal_no_reexecution", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 calls1=1 calls2=1"}
+{"probe": "M5-P04", "case": "barrier.task_begin", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 phase=1"}
+{"probe": "M5-P04", "case": "barrier.nonzero_counts_stay_freezing", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 phase=2 inflight=2 delayed=1 bg=0 collect=0 dispose=2"}
+{"probe": "M5-P04", "case": "barrier.delayed_writes_alone_block", "status": "pass", "expected": 1, "checked": 1, "detail": "phase=2 delayed=1 collect=0 dispose=2"}
+{"probe": "M5-P04", "case": "barrier.background_alone_block", "status": "pass", "expected": 1, "checked": 1, "detail": "phase=2 bg=3 collect=0 dispose=2"}
+{"probe": "M5-P04", "case": "barrier.all_zero_then_collect_and_complete", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 phase=6 complete=1 undone=2 collect=1 calls=1/1"}
+{"probe": "M5-P04", "case": "scope.incomplete_refused_zero_execution", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 phase=8 verdict=4 complete=0 incomplete=1 calls=0"}
+{"probe": "M5-P04", "case": "scope.incomplete_rows_refused_no_undo", "status": "pass", "expected": 1, "checked": 1, "detail": "rc=-1 cat=0 (no row or refused row; never undone)"}
+{"probe": "M5-P04", "case": "scope.over_capacity_refused", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 phase=8 incomplete=1"}
+{"probe": "M5-P04", "case": "scope.duplicate_ids_refused", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 phase=8 incomplete=1"}
+{"probe": "M5-P04", "case": "scope.zero_id_refused", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 phase=8 incomplete=1"}
+{"probe": "M5-P04", "case": "scope.collect_hook_error_propagates_no_exec", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 detail=revocation.scope"}
+{"probe": "M5-P04", "case": "barrier.freeze_hook_error_no_exec", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 detail=revocation.freeze"}
+{"probe": "M5-P04", "case": "barrier.probe_hook_error_no_exec", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 detail=revocation.probe"}
+{"probe": "M5-P04", "case": "indep.not_proven_denies", "status": "pass", "expected": 1, "checked": 1, "detail": "be=0 re=0 phase=8 verdict=4 cat=3 basis=revocation.basis_independence_unproven calls=0 iso=0"}
+{"probe": "M5-P04", "case": "indep.conflict_denies", "status": "pass", "expected": 1, "checked": 1, "detail": "be=0 re=0 phase=8 verdict=4 cat=3 basis=revocation.basis_independence_conflict calls=0 iso=0"}
+{"probe": "M5-P04", "case": "indep.missing_mandatory_flag_denies", "status": "pass", "expected": 1, "checked": 1, "detail": "be=0 re=0 phase=8 verdict=4 cat=3 basis=revocation.basis_independence_conflict calls=0 iso=0"}
+{"probe": "M5-P04", "case": "indep.flag_field_contradiction_denies", "status": "pass", "expected": 1, "checked": 1, "detail": "be=0 re=0 phase=8 verdict=4 cat=3 basis=revocation.basis_independence_conflict calls=0 iso=0"}
+{"probe": "M5-P04", "case": "indep.alias_detected_denies", "status": "pass", "expected": 1, "checked": 1, "detail": "be=0 re=0 phase=8 verdict=4 cat=3 basis=revocation.basis_independence_conflict calls=0 iso=0"}
+{"probe": "M5-P04", "case": "indep.shared_write_without_exclusive_denies", "status": "pass", "expected": 1, "checked": 1, "detail": "be=0 re=0 phase=8 verdict=4 cat=3 basis=revocation.basis_independence_conflict calls=0 iso=0"}
+{"probe": "M5-P04", "case": "indep.covered_pairs_short_denies", "status": "pass", "expected": 1, "checked": 1, "detail": "be=0 re=0 phase=8 verdict=4 cat=3 basis=revocation.basis_independence_unproven calls=0 iso=0"}
+{"probe": "M5-P04", "case": "indep.out_count_mismatch_denies", "status": "pass", "expected": 1, "checked": 1, "detail": "be=0 re=0 phase=8 verdict=4 cat=3 basis=revocation.basis_independence_unproven calls=0 iso=0"}
+{"probe": "M5-P04", "case": "indep.empty_evidence_denies", "status": "pass", "expected": 1, "checked": 1, "detail": "be=0 re=0 phase=8 verdict=4 cat=3 basis=revocation.basis_independence_unproven calls=0 iso=0"}
+{"probe": "M5-P04", "case": "indep.both_sides_selected_denies", "status": "pass", "expected": 1, "checked": 1, "detail": "be=0 re=0 phase=8 undone=0"}
+{"probe": "M5-P04", "case": "indep.hook_error_no_execution_never_complete", "status": "pass", "expected": 1, "checked": 1, "detail": "re=0 phase=8 complete=0"}
+{"probe": "M5-P04", "case": "indep.over_capacity_treated_unproven_no_exec", "status": "pass", "expected": 1, "checked": 1, "detail": "re=0 phase=8 complete=0 calls=0"}
+{"probe": "M5-P04", "case": "indep.isolate_policy_isolates_no_undo", "status": "pass", "expected": 1, "checked": 1, "detail": "re=0 phase=9 verdict=5 iso_mode=1 iso_calls=1 calls20=0"}
+{"probe": "M5-P04", "case": "indep.isolated_item_not_undone", "status": "pass", "expected": 1, "checked": 1, "detail": "irc=0 cat=3 basis=revocation.basis_isolated"}
+{"probe": "M5-P04", "case": "indep.isolate_hook_error_fails_not_success", "status": "pass", "expected": 1, "checked": 1, "detail": "re=30 phase=7 detail=revocation.isolate calls20=0"}
+{"probe": "M5-P04", "case": "indep.isolate_empty_evidence_failed", "status": "pass", "expected": 1, "checked": 1, "detail": "re=0 phase=7 complete=0"}
+{"probe": "M5-P04", "case": "indep.valid_evidence_allows_selective_undo", "status": "pass", "expected": 1, "checked": 1, "detail": "be=0 re=0 phase=6 verdict=1 complete=1 undone=1 calls22=1"}
+{"probe": "M5-P04", "case": "shared.refuse_item_no_dispose_independent_continues", "status": "pass", "expected": 1, "checked": 1, "detail": "re=0 phase=7 verdict=3 complete=0 refused=1 undone=1 i4cat=3 i4basis=revocation.basis_shared_write att=0 calls4=0 calls25=1"}
+{"probe": "M5-P04", "case": "shared.aliased_without_exclusive_refused", "status": "pass", "expected": 1, "checked": 1, "detail": "re=0 phase=7 cat=3 basis=revocation.basis_shared_write calls26=0"}
+{"probe": "M5-P04", "case": "shared.isolate_mode_isolates_no_dispose", "status": "pass", "expected": 1, "checked": 1, "detail": "re=0 phase=9 verdict=5 iso_mode=1 iso_calls=4 calls4=0"}
+{"probe": "M5-P04", "case": "shared.sequential_rebuild_isolates_with_mode2", "status": "pass", "expected": 1, "checked": 1, "detail": "re=0 phase=9 iso_mode=2 hook_mode=2 calls4=0"}
+{"probe": "M5-P04", "case": "shared.exclusive_recovery_right_delegates_to_dispose", "status": "pass", "expected": 1, "checked": 1, "detail": "re=0 phase=6 complete=1 undone=1 calls5=1"}
+{"probe": "M5-P04", "case": "shared.effect_refusal_propagates_to_failed", "status": "pass", "expected": 1, "checked": 1, "detail": "re=0 phase=7 complete=0 refused=1 cat=3 basis=revocation.basis_refused_effect"}
+{"probe": "M5-P04", "case": "stats.counter_consistency", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 dispose=8/8 comp=0/0 query=0/0 iso=3/5 indep=23/23"}
+{"probe": "M5-P04", "summary": true, "backend": "real-abi", "expected": 69, "checked": 69, "passes": 69, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

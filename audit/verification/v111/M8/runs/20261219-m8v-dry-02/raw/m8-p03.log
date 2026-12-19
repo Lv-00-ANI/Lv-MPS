@@ -1,0 +1,9 @@
+# command: /var/tmp/lv-mps-m8v/bin/m8v_p03_hotpath
+# rc=1 signal=None timed_out=False start_error=False elapsed=0.00s
+--- stdout ---
+{"case":"P03.C00","probe":"M8-P03","ok":true,"expected":"FIPS vector matches","actual":"self_check","desc":"independent SHA-256 model self-check"}
+{"case":"P03.C01","probe":"M8-P03","ok":false,"expected":"all explicit calls counted","actual":"m8v_introspect_selftest","desc":"interposer self-test: explicit malloc/free/calloc/mutex/clock/time/gettimeofday are counted while armed"}
+{"summary":true,"probe":"M8-P03","verdict":"fail","expected":2,"checked":2,"passes":1,"failures":1,"blocked":0}
+
+--- stderr ---
+

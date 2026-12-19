@@ -1,0 +1,59 @@
+# command: /var/tmp/lv-mps-m4v-signoff/probes/M4-P05_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.00s
+--- stdout ---
+{"probe": "M4-P05", "case": "auth_default_encode_matches_independent_oracle", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK impl_len=228 oracle_len=228 detail=(null)"}
+{"probe": "M4-P05", "case": "auth_default_decode_roundtrip", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK gen=1 hash=9e8eddb0942d670a want=9e8eddb0942d670a detail=(null)"}
+{"probe": "M4-P05", "case": "auth_default_validate_active_no_expiry", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK state=2 hash=9e8eddb0942d670a want=9e8eddb0942d670a detail=(null)"}
+{"probe": "M4-P05", "case": "auth_user_encode_matches_independent_oracle", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK impl_len=232 oracle_len=232 detail=(null)"}
+{"probe": "M4-P05", "case": "auth_user_decode_roundtrip", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK pv=7 caps=3 proof_len=4 detail=(null)"}
+{"probe": "M4-P05", "case": "disposal_default_encode_matches_independent_oracle", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK impl_len=220 oracle_len=220 detail=(null)"}
+{"probe": "M4-P05", "case": "disposal_default_validate_active", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK state=2 detail=(null)"}
+{"probe": "M4-P05", "case": "mode_grant_domain_encode_matches_independent_oracle", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK impl_len=242 oracle_len=242 detail=(null)"}
+{"probe": "M4-P05", "case": "mode_grant_validate_active", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK state=2 detail=(null)"}
+{"probe": "M4-P05", "case": "mode_grant_decode_roundtrip", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK mode=1 authority=2 detail=(null)"}
+{"probe": "M4-P05", "case": "type_binding_encode_matches_independent_oracle", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK impl_len=289 oracle_len=289 detail=(null)"}
+{"probe": "M4-P05", "case": "type_binding_decode_roundtrip_exact_pins", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK pins=2 detail=(null)"}
+{"probe": "M4-P05", "case": "type_binding_validate_active", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK state=2 detail=(null)"}
+{"probe": "M4-P05", "case": "encode_short_buffer_zero_write_and_required_len", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_ARENA_FULL len=228 want=228 untouched=1 detail=binding.capacity"}
+{"probe": "M4-P05", "case": "encode_size_query_null_buf", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_ARENA_FULL len=228"}
+{"probe": "M4-P05", "case": "encode_zero_hash_computes_trailing_hash", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK len=228 detail=(null)"}
+{"probe": "M4-P05", "case": "encode_mismatched_nonzero_hash_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH reason=TYPE_MISMATCH detail=binding.corrupt want=E_TYPE_MISMATCH/TYPE_MISMATCH/binding.corrupt untouched=1"}
+{"probe": "M4-P05", "case": "reject_unknown_kind", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH reason=TYPE_MISMATCH detail=binding.corrupt want=E_TYPE_MISMATCH/TYPE_MISMATCH/(any) untouched=1"}
+{"probe": "M4-P05", "case": "reject_unknown_record_version", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH reason=VERSION_MISMATCH detail=binding.version want=E_TYPE_MISMATCH/VERSION_MISMATCH/binding.version untouched=1"}
+{"probe": "M4-P05", "case": "reject_zero_generation", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_INTERNAL reason=INTERNAL detail=binding.args"}
+{"probe": "M4-P05", "case": "reject_unknown_flags", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_INTERNAL reason=INTERNAL detail=binding.args want=E_INTERNAL/INTERNAL/binding.args untouched=1"}
+{"probe": "M4-P05", "case": "reject_key_unused_field_nonzero", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH reason=TYPE_MISMATCH detail=binding.key want=E_TYPE_MISMATCH/TYPE_MISMATCH/(any) untouched=1"}
+{"probe": "M4-P05", "case": "reject_key_reserved_nonzero", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_INTERNAL reason=INTERNAL detail=binding.args want=E_INTERNAL/INTERNAL/binding.args untouched=1"}
+{"probe": "M4-P05", "case": "reject_user_binds_kernel_component", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE detail=binding.user_manages_kernel want=E_OUT_OF_SCOPE/OUT_OF_SCOPE/binding.user_manages_kernel untouched=1"}
+{"probe": "M4-P05", "case": "reject_user_provider_claims_kernel_auth", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE detail=binding.user_replaces_kernel want=E_OUT_OF_SCOPE/OUT_OF_SCOPE/binding.user_replaces_kernel untouched=1"}
+{"probe": "M4-P05", "case": "reject_domain_auth_plugin_self_binding", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE detail=binding.self_binding want=E_OUT_OF_SCOPE/OUT_OF_SCOPE/binding.self_binding untouched=1"}
+{"probe": "M4-P05", "case": "reject_domain_auth_plugin_without_owner_proof", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE detail=binding.authority want=E_OUT_OF_SCOPE/OUT_OF_SCOPE/binding.authority untouched=1"}
+{"probe": "M4-P05", "case": "reject_kernel_component_without_kernel_material", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE detail=binding.authority"}
+{"probe": "M4-P05", "case": "reject_mode_grant_checker_plugin_authority", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE detail=mode.plugin_declares want=E_OUT_OF_SCOPE/OUT_OF_SCOPE/mode.plugin_declares untouched=1"}
+{"probe": "M4-P05", "case": "reject_mode_grant_type_plugin_authority", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE detail=mode.plugin_declares want=E_OUT_OF_SCOPE/OUT_OF_SCOPE/mode.plugin_declares untouched=1"}
+{"probe": "M4-P05", "case": "reject_mode_grant_self_relation", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE detail=mode.self_grant want=E_OUT_OF_SCOPE/OUT_OF_SCOPE/mode.self_grant untouched=1"}
+{"probe": "M4-P05", "case": "reject_type_binding_unsorted_pins", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH reason=TYPE_MISMATCH detail=binding.corrupt want=E_TYPE_MISMATCH/TYPE_MISMATCH/(any) untouched=1"}
+{"probe": "M4-P05", "case": "reject_type_binding_duplicate_pins", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH reason=TYPE_MISMATCH detail=binding.corrupt want=E_TYPE_MISMATCH/TYPE_MISMATCH/(any) untouched=1"}
+{"probe": "M4-P05", "case": "reject_type_binding_pin_id_hash_mismatch", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH reason=TYPE_MISMATCH detail=binding.corrupt want=E_TYPE_MISMATCH/TYPE_MISMATCH/(any) untouched=1"}
+{"probe": "M4-P05", "case": "reject_type_binding_zero_pins", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH reason=TYPE_MISMATCH detail=binding.corrupt want=E_TYPE_MISMATCH/TYPE_MISMATCH/(any) untouched=1"}
+{"probe": "M4-P05", "case": "reject_type_binding_zero_content_hash", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH reason=TYPE_MISMATCH detail=binding.corrupt want=E_TYPE_MISMATCH/TYPE_MISMATCH/(any) untouched=1"}
+{"probe": "M4-P05", "case": "decode_baseline_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P05", "case": "decode_mutated_payload_fails_hash", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH detail=binding.corrupt zeroed=1"}
+{"probe": "M4-P05", "case": "decode_mutated_trailing_hash_fails", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH detail=binding.corrupt zeroed=1"}
+{"probe": "M4-P05", "case": "decode_unknown_format_reports_version", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH detail=binding.version zeroed=1"}
+{"probe": "M4-P05", "case": "decode_unknown_record_version_reports_version", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH detail=binding.version zeroed=1"}
+{"probe": "M4-P05", "case": "decode_truncated_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH detail=binding.corrupt"}
+{"probe": "M4-P05", "case": "decode_trailing_byte_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH detail=binding.corrupt"}
+{"probe": "M4-P05", "case": "decode_unknown_scope_rejected_even_with_valid_hash", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH detail=binding.scope"}
+{"probe": "M4-P05", "case": "validate_expiry_before_boundary_active", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK state=2 detail=(null)"}
+{"probe": "M4-P05", "case": "validate_expiry_at_boundary_expired", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK state=3 detail=(null)"}
+{"probe": "M4-P05", "case": "validate_expiry_boot_generation_mismatch_expired", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK state=3 detail=(null)"}
+{"probe": "M4-P05", "case": "validate_revoked_precedence", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK state=4 detail=(null)"}
+{"probe": "M4-P05", "case": "validate_expiry_requires_now", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_INTERNAL reason=INTERNAL detail=binding.args"}
+{"probe": "M4-P05", "case": "validate_hash_mismatch_corrupt", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH reason=TYPE_MISMATCH detail=binding.corrupt"}
+{"probe": "M4-P05", "case": "validate_bad_scope_corrupt", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH state=5 detail=binding.scope"}
+{"probe": "M4-P05", "case": "encode_deterministic_twice", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK/LV_OK len=289/289"}
+{"probe": "M4-P05", "summary": true, "backend": "real-abi", "expected": 52, "checked": 52, "passes": 52, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

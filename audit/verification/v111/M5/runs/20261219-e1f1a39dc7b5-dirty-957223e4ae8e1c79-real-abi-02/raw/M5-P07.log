@@ -1,0 +1,20 @@
+# command: /usr/bin/python3 /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m5/scripts/runner_selftest.py --backend real-abi
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.27s
+--- stdout ---
+{"probe": "M5-P07", "case": "selftest.jsonl_parser_counts", "status": "pass", "expected": 1, "checked": 1, "detail": "cases=1"}
+{"probe": "M5-P07", "case": "selftest.pass_entry_is_pass", "status": "pass", "expected": 1, "checked": 1, "detail": "pass"}
+{"probe": "M5-P07", "case": "selftest.zero_criteria_is_fail", "status": "pass", "expected": 1, "checked": 1, "detail": "fail"}
+{"probe": "M5-P07", "case": "selftest.timeout_never_pass", "status": "pass", "expected": 1, "checked": 1, "detail": "fail"}
+{"probe": "M5-P07", "case": "selftest.signal_never_pass", "status": "pass", "expected": 1, "checked": 1, "detail": "fail"}
+{"probe": "M5-P07", "case": "selftest.blocked_is_not_pass", "status": "pass", "expected": 1, "checked": 1, "detail": "blocked"}
+{"probe": "M5-P07", "case": "selftest.failure_count_forces_fail", "status": "pass", "expected": 1, "checked": 1, "detail": "fail"}
+{"probe": "M5-P07", "case": "selftest.nonzero_rc_on_pass_is_fail", "status": "pass", "expected": 1, "checked": 1, "detail": "fail"}
+{"probe": "M5-P07", "case": "selftest.count_formula_mismatch_fail", "status": "pass", "expected": 1, "checked": 1, "detail": "fail"}
+{"probe": "M5-P07", "case": "selftest.synthetic_blocked_never_pass", "status": "pass", "expected": 1, "checked": 1, "detail": "blocked"}
+{"probe": "M5-P07", "case": "selftest.run_dir_exclusive_no_overwrite", "status": "pass", "expected": 1, "checked": 1, "detail": "dup=True"}
+{"probe": "M5-P07", "case": "selftest.run_ids_unique_append_only", "status": "pass", "expected": 1, "checked": 1, "detail": "20261219-0123456789ab-dirty-01234567-planning-01 vs 20261219-0123456789ab-dirty-01234567-planning-02"}
+{"probe": "M5-P07", "case": "selftest.registry_has_all_probes", "status": "pass", "expected": 1, "checked": 1, "detail": "9 rows"}
+{"probe": "M5-P07", "summary": true, "backend": "real-abi", "expected": 13, "checked": 13, "passes": 13, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

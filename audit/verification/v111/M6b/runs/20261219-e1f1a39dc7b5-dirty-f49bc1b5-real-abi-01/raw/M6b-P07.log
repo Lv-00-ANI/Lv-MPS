@@ -1,0 +1,51 @@
+# command: /var/tmp/lv-mps-m6bv-dry/probes/M6b-P07_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=15.35s
+--- stdout ---
+{"probe": "M6b-P07", "case": "quad.setup", "status": "pass", "expected": 1, "checked": 1, "detail": "setup err=0"}
+{"probe": "M6b-P07", "case": "quad.open", "status": "pass", "expected": 1, "checked": 1, "detail": "recovery open"}
+{"probe": "M6b-P07", "case": "quad.unresolved_not_complete", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 detail=recovery.pending state=2 pending=4 skipped=2 confirmed=0 flags=0x52"}
+{"probe": "M6b-P07", "case": "quad.list_pending", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 n=4 actions=4,6,4,6"}
+{"probe": "M6b-P07", "case": "probes.setup", "status": "pass", "expected": 1, "checked": 1, "detail": "setup err=0"}
+{"probe": "M6b-P07", "case": "probes.incomplete_not_complete", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 detail=recovery.pending state=2 confirmed=2 pending=4 skipped=0"}
+{"probe": "M6b-P07", "case": "probes.actions", "status": "pass", "expected": 1, "checked": 1, "detail": "n=6 actions=2,1,3,3,3,3 res1=1"}
+{"probe": "M6b-P07", "case": "probes.provider_called", "status": "pass", "expected": 1, "checked": 1, "detail": "provider calls=6 last_seq=15"}
+{"probe": "M6b-P07", "case": "backfill.setup", "status": "pass", "expected": 1, "checked": 1, "detail": "setup err=0"}
+{"probe": "M6b-P07", "case": "backfill.run_pending", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 state=2 pending=3"}
+{"probe": "M6b-P07", "case": "backfill.unknown_target_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 detail=recovery.backfill_unknown accepted=0"}
+{"probe": "M6b-P07", "case": "backfill.expected_version_mismatch", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 detail=recovery.backfill_unknown accepted=0"}
+{"probe": "M6b-P07", "case": "backfill.valid_batch", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 accepted=2 idem=0 conflict=0"}
+{"probe": "M6b-P07", "case": "backfill.idempotent_repeat", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 accepted=0 idem=2 conflict=0"}
+{"probe": "M6b-P07", "case": "backfill.conflict_isolated", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 detail=recovery.backfill_conflict accepted=1 conflicted=1 first_conflict=20"}
+{"probe": "M6b-P07", "case": "backfill.ledger_resolutions", "status": "pass", "expected": 1, "checked": 1, "detail": "n=3 res=1,2,1"}
+{"probe": "M6b-P07", "case": "backfill.resolved_complete", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail=NULL state=1 pending=0 confirmed=3"}
+{"probe": "M6b-P07", "case": "backfill.reopen_state_persisted", "status": "pass", "expected": 1, "checked": 1, "detail": "reopen n=3 res1=2 action1=0"}
+{"probe": "M6b-P07", "case": "transfer.setup", "status": "pass", "expected": 1, "checked": 1, "detail": "setup err=0"}
+{"probe": "M6b-P07", "case": "transfer.run_pending", "status": "pass", "expected": 1, "checked": 1, "detail": "pending=2 skipped=2"}
+{"probe": "M6b-P07", "case": "transfer.wrong_gen", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 detail=recovery.handover transferred=0"}
+{"probe": "M6b-P07", "case": "transfer.unconfirmed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 detail=recovery.handover_unconfirmed transferred=0"}
+{"probe": "M6b-P07", "case": "transfer.unknown_op", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 detail=recovery.handover_unknown_op transferred=0"}
+{"probe": "M6b-P07", "case": "transfer.ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 transferred=2 remaining=0 handover=10834167022442801811 flags=0x3"}
+{"probe": "M6b-P07", "case": "transfer.items_updated", "status": "pass", "expected": 1, "checked": 1, "detail": "n=2 h0=10834167022442801811 h1=10834167022442801811 resp=new-party action=6"}
+{"probe": "M6b-P07", "case": "transfer.reopen_persisted", "status": "pass", "expected": 1, "checked": 1, "detail": "reopen n=2 h0=10834167022442801811 resp=new-party"}
+{"probe": "M6b-P07", "case": "transfer.empty_setup_run", "status": "pass", "expected": 1, "checked": 1, "detail": "setup run err=0 state=1"}
+{"probe": "M6b-P07", "case": "transfer.no_pending", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 detail=recovery.handover"}
+{"probe": "M6b-P07", "case": "reconcile.setup", "status": "pass", "expected": 1, "checked": 1, "detail": "setup err=0"}
+{"probe": "M6b-P07", "case": "reconcile.intent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 detail=recovery.reconcile state=2 findings=1 open=1"}
+{"probe": "M6b-P07", "case": "reconcile.intent.finding", "status": "pass", "expected": 1, "checked": 1, "detail": "n=1 case=1 disp=1 flags=0x1"}
+{"probe": "M6b-P07", "case": "reconcile.commit", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 detail=recovery.reconcile state=2 findings=1 open=1"}
+{"probe": "M6b-P07", "case": "reconcile.commit.finding", "status": "pass", "expected": 1, "checked": 1, "detail": "n=1 case=2 disp=2 flags=0x1"}
+{"probe": "M6b-P07", "case": "reconcile.ref_missing", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 detail=recovery.reconcile state=3 findings=1 open=1"}
+{"probe": "M6b-P07", "case": "reconcile.ref_missing.finding", "status": "pass", "expected": 1, "checked": 1, "detail": "n=1 case=3 disp=3 flags=0x5"}
+{"probe": "M6b-P07", "case": "reconcile.digest", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 detail=recovery.reconcile state=4 findings=1 open=1"}
+{"probe": "M6b-P07", "case": "reconcile.digest.finding", "status": "pass", "expected": 1, "checked": 1, "detail": "n=1 case=4 disp=4 flags=0x9"}
+{"probe": "M6b-P07", "case": "reconcile.combined", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 state=4 findings=4 open=4 counts=1,1,1,1"}
+{"probe": "M6b-P07", "case": "reconcile.list_order", "status": "pass", "expected": 1, "checked": 1, "detail": "fc=4 kinds=1,2,3,4"}
+{"probe": "M6b-P07", "case": "reconcile.resolved_complete", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail=NULL state=1 findings=2 open=0"}
+{"probe": "M6b-P07", "case": "reconcile.resolved_flags", "status": "pass", "expected": 1, "checked": 1, "detail": "fc=2 flags=2,2"}
+{"probe": "M6b-P07", "case": "persist.setup", "status": "pass", "expected": 1, "checked": 1, "detail": "setup err=0"}
+{"probe": "M6b-P07", "case": "persist.ro_open", "status": "pass", "expected": 1, "checked": 1, "detail": "ro open err=0"}
+{"probe": "M6b-P07", "case": "persist.readonly_not_complete", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 detail=store.read_only state=3 seq=0"}
+{"probe": "M6b-P07", "summary": true, "backend": "real-abi", "expected": 44, "checked": 44, "passes": 44, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

@@ -1,0 +1,35 @@
+# command: /var/tmp/lv-mps-m9-m2-compat/probes/M2-P01_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.01s
+--- stdout ---
+{"probe": "M2-P01", "case": "boot_initial_group_committed", "status": "pass", "expected": 1, "checked": 1, "detail": "m2_fx_start err=0 (LV_OK) reason=0 detail=(null) comp=(null)"}
+{"probe": "M2-P01", "case": "base_memory_registered_with_ownership_ext", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 dims=0x5 dim_decls=2 default_owner=cell holding base.memory rights"}
+{"probe": "M2-P01", "case": "base_cpu_registered_with_root_checker", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 checker=base.checker.cpu v=1"}
+{"probe": "M2-P01", "case": "base_stats_11_types_4_required", "status": "pass", "expected": 1, "checked": 1, "detail": "sealed=1 base_types=11 base_checkers=11"}
+{"probe": "M2-P01", "case": "user_checker_rooted_at_base_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 deps=1 path=1"}
+{"probe": "M2-P01", "case": "user_type_bound_to_rooted_checker_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 status=1 hash=a6ed51a0faa58ed6"}
+{"probe": "M2-P01", "case": "resolve_root_depth1_base_memory", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 depth=1 root_type=4097 root_checker=base.checker.memory"}
+{"probe": "M2-P01", "case": "get_current_type_returns_registered_version", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 id=36865 v=1"}
+{"probe": "M2-P01", "case": "user_checker_chain_two_levels_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 deps=1"}
+{"probe": "M2-P01", "case": "user_type_chain_to_base_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0"}
+{"probe": "M2-P01", "case": "resolve_root_multilevel_reaches_base", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 depth=2 root_type=4097"}
+{"probe": "M2-P01", "case": "checker_with_base_cpu_dep_registers", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0"}
+{"probe": "M2-P01", "case": "composition_dependency_mismatch_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26"}
+{"probe": "M2-P01", "case": "checker_missing_dependency_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=2"}
+{"probe": "M2-P01", "case": "checker_dependency_version_unsatisfied_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=2"}
+{"probe": "M2-P01", "case": "checker_dependency_hash_mismatch_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26"}
+{"probe": "M2-P01", "case": "checker_self_dependency_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1"}
+{"probe": "M2-P01", "case": "slow_checker_registration_rejected_slow_path_disallowed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=28"}
+{"probe": "M2-P01", "case": "base_checker_registration_after_seal_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 (E_NOT_READY) reason=23"}
+{"probe": "M2-P01", "case": "user_type_base_root_claim_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1"}
+{"probe": "M2-P01", "case": "user_type_base_id_reuse_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1"}
+{"probe": "M2-P01", "case": "user_type_base_name_spoof_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1"}
+{"probe": "M2-P01", "case": "user_type_low_tag_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1"}
+{"probe": "M2-P01", "case": "composition_member_unregistered_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=2"}
+{"probe": "M2-P01", "case": "composition_self_member_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1"}
+{"probe": "M2-P01", "case": "rejected_registrations_leave_no_partial_records", "status": "pass", "expected": 1, "checked": 1, "detail": "types 13->13 rejected_types 0->7 (expected unchanged types)"}
+{"probe": "M2-P01", "case": "get_type_unknown_version_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=2"}
+{"probe": "M2-P01", "case": "get_current_type_unknown_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=2"}
+{"probe": "M2-P01", "summary": true, "backend": "real-abi", "expected": 28, "checked": 28, "passes": 28, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

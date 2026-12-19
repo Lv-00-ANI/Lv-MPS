@@ -1,0 +1,63 @@
+# command: /var/tmp/lv-mps-m7v/probes/M7-P07_probe
+# rc=1 signal=None timed_out=False start_error=False elapsed=0.52s
+--- stdout ---
+{"probe": "M7-P07", "case": "session init", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P07", "case": "checker load", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK "}
+{"probe": "M7-P07", "case": "checker plugin ACTIVE role=CHECKER", "status": "pass", "expected": 1, "checked": 1, "detail": "state=1 role=2"}
+{"probe": "M7-P07", "case": "checker ops obtained", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P07", "case": "checker ops forced SLOW and metadata consistent", "status": "fail", "expected": 1, "checked": 1, "detail": "path=2 steps=20000 depth=16 deps=0"}
+{"probe": "M7-P07", "case": "checker mode legal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK status=LV_OK verdict=LEGAL digest=c0422ecc7359607d trace=1"}
+{"probe": "M7-P07", "case": "checker mode problem", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK status=LV_OK verdict=PROBLEM reason=1"}
+{"probe": "M7-P07", "case": "checker mode undecidable", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK status=LV_OK verdict=UNDECIDABLE reason=3"}
+{"probe": "M7-P07", "case": "checker mode raise", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED want=E_UNJUDGED status=E_UNJUDGED verdict=UNDECIDABLE trace=1"}
+{"probe": "M7-P07", "case": "checker mode status_nonok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED want=E_UNJUDGED status=E_UNJUDGED verdict=UNDECIDABLE trace=1"}
+{"probe": "M7-P07", "case": "checker mode bad_verdict", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH want=E_TYPE_MISMATCH status=E_TYPE_MISMATCH verdict=UNDECIDABLE trace=1"}
+{"probe": "M7-P07", "case": "checker swallowed step budget", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED status=E_UNJUDGED verdict=UNDECIDABLE reason=4 bkind=1 want=1 trace=1"}
+{"probe": "M7-P07", "case": "checker swallowed depth budget", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED status=E_UNJUDGED verdict=UNDECIDABLE reason=4 bkind=3 want=3 trace=1"}
+{"probe": "M7-P07", "case": "checker timeout", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED status=E_UNJUDGED verdict=UNDECIDABLE reason=4 bkind=4 want=4 trace=1"}
+{"probe": "M7-P07", "case": "checker usable after failures (LEGAL)", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=LEGAL"}
+{"probe": "M7-P07", "case": "checker unload", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P07", "case": "auth load", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK "}
+{"probe": "M7-P07", "case": "auth ops obtained", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P07", "case": "auth ops forced SLOW and provider identity consistent", "status": "pass", "expected": 1, "checked": 1, "detail": "path=2 provider=m7v.py.auth.v1"}
+{"probe": "M7-P07", "case": "auth mode allow", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK status=LV_OK verdict=LEGAL action=1 pv=7 trace=1"}
+{"probe": "M7-P07", "case": "auth mode deny", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK status=LV_OK verdict=PROBLEM action=2"}
+{"probe": "M7-P07", "case": "auth mode undecided", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK status=LV_OK verdict=UNDECIDABLE action=3"}
+{"probe": "M7-P07", "case": "auth mode wait", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK status=LV_OK verdict=UNDECIDABLE action=4 allowed=0 trace=1"}
+{"probe": "M7-P07", "case": "auth mode rebind", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED status=E_UNJUDGED verdict=UNDECIDABLE action=3 allowed=0 trace=1"}
+{"probe": "M7-P07", "case": "auth mode raise", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED status=E_UNJUDGED verdict=UNDECIDABLE action=3 allowed=0 trace=1"}
+{"probe": "M7-P07", "case": "auth mode nonok_allow", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED status=E_UNJUDGED verdict=UNDECIDABLE action=3 allowed=0 trace=1"}
+{"probe": "M7-P07", "case": "auth mode problem_allow", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK status=LV_OK verdict=PROBLEM action=3 allowed=0 trace=1"}
+{"probe": "M7-P07", "case": "auth mode legal_deny", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED status=E_UNJUDGED verdict=UNDECIDABLE action=3 allowed=0 trace=1"}
+{"probe": "M7-P07", "case": "auth mode undecided_allow", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED status=E_UNJUDGED verdict=UNDECIDABLE action=3 allowed=0 trace=1"}
+{"probe": "M7-P07", "case": "auth mode bad_verdict", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH status=E_TYPE_MISMATCH verdict=UNDECIDABLE action=3 allowed=0 trace=1"}
+{"probe": "M7-P07", "case": "auth mode bad_action", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH status=E_TYPE_MISMATCH verdict=UNDECIDABLE action=3 allowed=0 trace=1"}
+{"probe": "M7-P07", "case": "auth: only OK+LEGAL+ALLOW allowed (exactly 1 allow case)", "status": "pass", "expected": 1, "checked": 1, "detail": "allowed_count=1"}
+{"probe": "M7-P07", "case": "auth usable after failures (ALLOW)", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=LEGAL action=1"}
+{"probe": "M7-P07", "case": "auth unload", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P07", "case": "disposal load", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK "}
+{"probe": "M7-P07", "case": "disposal ops obtained", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P07", "case": "disposal ops forced SLOW, categories/max_retries/identity valid", "status": "pass", "expected": 1, "checked": 1, "detail": "path=2 cats=7 retries=4"}
+{"probe": "M7-P07", "case": "disposal mode handled", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK status=LV_OK outcome=1 verdict=UNDECIDABLE trace=1"}
+{"probe": "M7-P07", "case": "disposal mode deferred", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK status=LV_OK outcome=2"}
+{"probe": "M7-P07", "case": "disposal mode failed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED status=E_UNJUDGED outcome=3"}
+{"probe": "M7-P07", "case": "disposal mode raise", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED status=E_UNJUDGED outcome=3"}
+{"probe": "M7-P07", "case": "disposal mode nonok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED status=E_UNJUDGED outcome=3"}
+{"probe": "M7-P07", "case": "disposal mode allow", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH status=E_TYPE_MISMATCH outcome=3 verdict=UNDECIDABLE trace=1"}
+{"probe": "M7-P07", "case": "disposal mode exempt", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH status=E_TYPE_MISMATCH outcome=3 verdict=UNDECIDABLE trace=1"}
+{"probe": "M7-P07", "case": "disposal mode delete", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH status=E_TYPE_MISMATCH outcome=3 verdict=UNDECIDABLE trace=1"}
+{"probe": "M7-P07", "case": "disposal mode numeric4", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH status=E_TYPE_MISMATCH outcome=3 verdict=UNDECIDABLE trace=1"}
+{"probe": "M7-P07", "case": "disposal mode legal_handled", "status": "fail", "expected": 1, "checked": 1, "detail": "err=LV_OK status=LV_OK outcome=1 verdict=UNDECIDABLE trace=1"}
+{"probe": "M7-P07", "case": "disposal: outcomes only HANDLED(1) from handled + legal_handled, DEFERRED(2) once, rest FAILED(3); no allow/exempt/delete", "status": "pass", "expected": 1, "checked": 1, "detail": "handled=2 deferred=1 other=0"}
+{"probe": "M7-P07", "case": "disposal usable after failures (HANDLED)", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK outcome=1"}
+{"probe": "M7-P07", "case": "disposal unload", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P07", "case": "fast claim rejected: m7v_py_checker_fast.py", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH ptr=(nil) reason=26 detail=python checker must declare slow path (path_class='slow')"}
+{"probe": "M7-P07", "case": "fast claim rejected: m7v_py_auth_fast.py", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH ptr=(nil) reason=26 detail=python auth must declare slow path (path_class='slow')"}
+{"probe": "M7-P07", "case": "fast claim rejected: m7v_py_disposal_fast.py", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH ptr=(nil) reason=26 detail=python disposal must declare slow path (path_class='slow')"}
+{"probe": "M7-P07", "case": "no fast-claim plugin became active; session clean", "status": "pass", "expected": 1, "checked": 1, "detail": "active=0 inflight=0 outstanding=0"}
+{"probe": "M7-P07", "case": "stats: role failures/budget/timeouts/exceptions counted", "status": "fail", "expected": 1, "checked": 1, "detail": "budget=2 timeouts=1 exceptions=3 failures=0"}
+{"probe": "M7-P07", "case": "session fini", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P07", "summary": true, "backend": "real-abi", "expected": 56, "checked": 56, "passes": 53, "failures": 3, "blocked": 0, "count_formula_ok": true, "verdict": "fail"}
+
+--- stderr ---
+

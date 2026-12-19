@@ -1,0 +1,104 @@
+# command: /var/tmp/lv-mps-m6bv-signoff/probes/M6b-P04_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=1.32s
+--- stdout ---
+{"probe": "M6b-P04", "case": "create_repo.ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 ok"}
+{"probe": "M6b-P04", "case": "create_repo.worktree", "status": "pass", "expected": 1, "checked": 1, "detail": "git rev-parse --is-inside-work-tree: "}
+{"probe": "M6b-P04", "case": "create_repo.branch", "status": "pass", "expected": 1, "checked": 1, "detail": "HEAD symbolic ref must be refs/heads/main"}
+{"probe": "M6b-P04", "case": "create_repo.exists", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=30(E_NOT_READY) reason=23(NOT_READY) detail=git.exists; want (30/23 or 30/23) detail=git.exists"}
+{"probe": "M6b-P04", "case": "worktree.sentinel_write", "status": "pass", "expected": 1, "checked": 1, "detail": "write sentinel"}
+{"probe": "M6b-P04", "case": "commit.root.ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 ok"}
+{"probe": "M6b-P04", "case": "commit.root.fields", "status": "pass", "expected": 1, "checked": 1, "detail": "flags=1 files=4 parent_zero=1 old_zero=1"}
+{"probe": "M6b-P04", "case": "commit.root.ref", "status": "pass", "expected": 1, "checked": 1, "detail": "main must point at new commit"}
+{"probe": "M6b-P04", "case": "commit.root.type", "status": "pass", "expected": 1, "checked": 1, "detail": "commit object exists"}
+{"probe": "M6b-P04", "case": "commit.root.file_a", "status": "pass", "expected": 1, "checked": 1, "detail": "a.txt content"}
+{"probe": "M6b-P04", "case": "commit.root.file_exec", "status": "pass", "expected": 1, "checked": 1, "detail": "bin/run.sh content"}
+{"probe": "M6b-P04", "case": "commit.root.file_empty", "status": "pass", "expected": 1, "checked": 1, "detail": "empty.txt zero length"}
+{"probe": "M6b-P04", "case": "commit.root.file_nested", "status": "pass", "expected": 1, "checked": 1, "detail": "nested content"}
+{"probe": "M6b-P04", "case": "commit.root.exec_mode", "status": "pass", "expected": 1, "checked": 1, "detail": "executable bit 100755"}
+{"probe": "M6b-P04", "case": "commit.root.not_worktree", "status": "pass", "expected": 1, "checked": 1, "detail": "worktree sentinel must not enter commit"}
+{"probe": "M6b-P04", "case": "commit.root.untracked_kept", "status": "pass", "expected": 1, "checked": 1, "detail": "worktree status must still show untracked file"}
+{"probe": "M6b-P04", "case": "commit.root.worktree_content", "status": "pass", "expected": 1, "checked": 1, "detail": "worktree sentinel untouched"}
+{"probe": "M6b-P04", "case": "commit.ff.ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 ok"}
+{"probe": "M6b-P04", "case": "commit.ff.fields", "status": "pass", "expected": 1, "checked": 1, "detail": "parent=f7132099cd1f13c2a94363ca214dfd5ae939be98 old=f7132099cd1f13c2a94363ca214dfd5ae939be98 files=3"}
+{"probe": "M6b-P04", "case": "commit.ff.ref", "status": "pass", "expected": 1, "checked": 1, "detail": "main==c2"}
+{"probe": "M6b-P04", "case": "commit.ff.old_reachable", "status": "pass", "expected": 1, "checked": 1, "detail": "c1 still reachable"}
+{"probe": "M6b-P04", "case": "commit.ff.a_updated", "status": "pass", "expected": 1, "checked": 1, "detail": "a.txt updated"}
+{"probe": "M6b-P04", "case": "commit.ff.c_added", "status": "pass", "expected": 1, "checked": 1, "detail": "c.txt added"}
+{"probe": "M6b-P04", "case": "commit.ff.empty_deleted", "status": "pass", "expected": 1, "checked": 1, "detail": "empty.txt removed"}
+{"probe": "M6b-P04", "case": "commit.ff.worktree_dirty_still", "status": "pass", "expected": 1, "checked": 1, "detail": "worktree untouched after direct commit"}
+{"probe": "M6b-P04", "case": "commit.cas_stale", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=10(E_STALE_HANDLE) reason=17(HANDLE_STALE) detail=git.ref_stale; want err=10 reason=17 detail=git.ref_stale"}
+{"probe": "M6b-P04", "case": "commit.cas_stale.no_advance", "status": "pass", "expected": 1, "checked": 1, "detail": "ref must stay at c2"}
+{"probe": "M6b-P04", "case": "commit.cas_stale.no_tree", "status": "pass", "expected": 1, "checked": 1, "detail": "stale commit must not alter tree (c2:d.txt absent)"}
+{"probe": "M6b-P04", "case": "commit.ref_namespace", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=20(E_OUT_OF_SCOPE) reason=1(OUT_OF_SCOPE) detail=git.ref_namespace; want err=20 reason=1 detail=git.ref_namespace"}
+{"probe": "M6b-P04", "case": "commit.delete_missing", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=10(E_STALE_HANDLE) reason=17(HANDLE_STALE) detail=git.path_missing; want err=10 reason=17 detail=git.path_missing"}
+{"probe": "M6b-P04", "case": "commit.dup_path", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=255(E_INTERNAL) reason=24(INTERNAL) detail=git.path_conflict; want err=255 reason=24 detail=git.path_conflict"}
+{"probe": "M6b-P04", "case": "commit.path_escape", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=255(E_INTERNAL) reason=24(INTERNAL) detail=git.path; want (255/24 or 20/1) detail=git.path"}
+{"probe": "M6b-P04", "case": "commit.empty_message", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=255(E_INTERNAL) reason=24(INTERNAL) detail=git.args; want E_INTERNAL detail git.message or git.args"}
+{"probe": "M6b-P04", "case": "update_ref.create", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 ok"}
+{"probe": "M6b-P04", "case": "update_ref.create.old_zero", "status": "pass", "expected": 1, "checked": 1, "detail": "side ref created at c1"}
+{"probe": "M6b-P04", "case": "update_ref.ff", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 ok"}
+{"probe": "M6b-P04", "case": "update_ref.ff.old", "status": "pass", "expected": 1, "checked": 1, "detail": "side advanced c1->c2"}
+{"probe": "M6b-P04", "case": "update_ref.not_ff", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=20(E_OUT_OF_SCOPE) reason=1(OUT_OF_SCOPE) detail=git.not_fast_forward; want (20/1 or 10/17) detail=git.not_fast_forward"}
+{"probe": "M6b-P04", "case": "update_ref.not_ff.unchanged", "status": "pass", "expected": 1, "checked": 1, "detail": "non-ff must not move ref"}
+{"probe": "M6b-P04", "case": "update_ref.cas_stale", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=10(E_STALE_HANDLE) reason=17(HANDLE_STALE) detail=git.ref_stale; want err=10 reason=17 detail=git.ref_stale"}
+{"probe": "M6b-P04", "case": "is_ancestor.true", "status": "pass", "expected": 1, "checked": 1, "detail": "c1 ancestor of c2"}
+{"probe": "M6b-P04", "case": "is_ancestor.false", "status": "pass", "expected": 1, "checked": 1, "detail": "c2 not ancestor of c1"}
+{"probe": "M6b-P04", "case": "is_ancestor.git_crosscheck", "status": "pass", "expected": 1, "checked": 1, "detail": "git merge-base agrees c1<c2"}
+{"probe": "M6b-P04", "case": "is_ancestor.git_crosscheck_false", "status": "pass", "expected": 1, "checked": 1, "detail": "git merge-base disagrees c2<c1"}
+{"probe": "M6b-P04", "case": "tag.create", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 ok"}
+{"probe": "M6b-P04", "case": "tag.annotated", "status": "pass", "expected": 1, "checked": 1, "detail": "annotated tag points to c2"}
+{"probe": "M6b-P04", "case": "tag.tagger", "status": "pass", "expected": 1, "checked": 1, "detail": "tagger identity present"}
+{"probe": "M6b-P04", "case": "tag.unsigned", "status": "pass", "expected": 1, "checked": 1, "detail": "no signature block created"}
+{"probe": "M6b-P04", "case": "tag.exists", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=20(E_OUT_OF_SCOPE) reason=1(OUT_OF_SCOPE) detail=git.tag_exists; want err=20 reason=1 detail=git.tag_exists"}
+{"probe": "M6b-P04", "case": "commit.third.ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 ok"}
+{"probe": "M6b-P04", "case": "rollback.ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 ok"}
+{"probe": "M6b-P04", "case": "rollback.fields", "status": "pass", "expected": 1, "checked": 1, "detail": "parent==c3 old==c3 target==c1 new=e0780226a61c75bb0c255ec540f81dec2470ab03"}
+{"probe": "M6b-P04", "case": "rollback.ref", "status": "pass", "expected": 1, "checked": 1, "detail": "main==c4"}
+{"probe": "M6b-P04", "case": "rollback.tree_query", "status": "pass", "expected": 1, "checked": 1, "detail": "tree c1"}
+{"probe": "M6b-P04", "case": "rollback.tree_query2", "status": "pass", "expected": 1, "checked": 1, "detail": "tree c4"}
+{"probe": "M6b-P04", "case": "rollback.tree_restored", "status": "pass", "expected": 1, "checked": 1, "detail": "tree(c4)==tree(c1)"}
+{"probe": "M6b-P04", "case": "rollback.old_is_ancestor", "status": "pass", "expected": 1, "checked": 1, "detail": "c1 remains ancestor of c4 in history"}
+{"probe": "M6b-P04", "case": "rollback.history_kept", "status": "pass", "expected": 1, "checked": 1, "detail": "all c1..c4 reachable"}
+{"probe": "M6b-P04", "case": "rollback.commit_count", "status": "pass", "expected": 1, "checked": 1, "detail": "4 commits on main"}
+{"probe": "M6b-P04", "case": "rollback.content", "status": "pass", "expected": 1, "checked": 1, "detail": "a.txt restored to alpha"}
+{"probe": "M6b-P04", "case": "rollback.worktree_untouched", "status": "pass", "expected": 1, "checked": 1, "detail": "worktree untouched"}
+{"probe": "M6b-P04", "case": "rollback.no_change", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=git.no_change; want err=11 reason=26 detail=git.no_change"}
+{"probe": "M6b-P04", "case": "rollback.no_change.no_commit", "status": "pass", "expected": 1, "checked": 1, "detail": "ref unchanged, no new commit"}
+{"probe": "M6b-P04", "case": "rollback.cas_stale", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=10(E_STALE_HANDLE) reason=17(HANDLE_STALE) detail=git.ref_stale; want err=10 reason=17 detail=git.ref_stale"}
+{"probe": "M6b-P04", "case": "rollback.unknown_target", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=10(E_STALE_HANDLE) reason=17(HANDLE_STALE) detail=git.unknown_commit; want err=10 reason=17 detail=git.unknown_commit"}
+{"probe": "M6b-P04", "case": "seg.create_repo", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 ok"}
+{"probe": "M6b-P04", "case": "seg.a1", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 ok"}
+{"probe": "M6b-P04", "case": "seg.a2", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 ok"}
+{"probe": "M6b-P04", "case": "seg.a3", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 ok"}
+{"probe": "M6b-P04", "case": "archive.seg001.ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 ok"}
+{"probe": "M6b-P04", "case": "archive.seg001.created", "status": "pass", "expected": 1, "checked": 1, "detail": "flags=1 archive=/var/tmp/lv-mps-m6bv-git-192947-1-5D1jS1/archives2/seg-001.git count=3"}
+{"probe": "M6b-P04", "case": "archive.seg001.count", "status": "pass", "expected": 1, "checked": 1, "detail": "commit_count=3 (expect 3)"}
+{"probe": "M6b-P04", "case": "archive.seg001.has_a1", "status": "pass", "expected": 1, "checked": 1, "detail": "archive contains a1"}
+{"probe": "M6b-P04", "case": "archive.seg001.has_a3", "status": "pass", "expected": 1, "checked": 1, "detail": "archive contains a3"}
+{"probe": "M6b-P04", "case": "archive.seg001.fsck", "status": "pass", "expected": 1, "checked": 1, "detail": "archive fsck"}
+{"probe": "M6b-P04", "case": "archive.seg001.source_tail_kept", "status": "pass", "expected": 1, "checked": 1, "detail": "source repo unchanged"}
+{"probe": "M6b-P04", "case": "archive.seg001.idempotent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 ok"}
+{"probe": "M6b-P04", "case": "archive.seg001.already", "status": "pass", "expected": 1, "checked": 1, "detail": "flags=2"}
+{"probe": "M6b-P04", "case": "archive.seg001.conflict", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=git.archive_conflict; want err=11 reason=26 detail=git.archive_conflict"}
+{"probe": "M6b-P04", "case": "seg.b1.ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 ok"}
+{"probe": "M6b-P04", "case": "seg.b1.flags", "status": "pass", "expected": 1, "checked": 1, "detail": "flags=2 parent==a3"}
+{"probe": "M6b-P04", "case": "seg.b1.trailer", "status": "pass", "expected": 1, "checked": 1, "detail": "commit body trailer (out=b1 starts seg-002  Continues-From: seg-001#013004e5ace75adc00d3f5557d4c299eb340a43e  )"}
+{"probe": "M6b-P04", "case": "seg.b1.trailer_once", "status": "pass", "expected": 1, "checked": 1, "detail": "exactly one Continues-From line"}
+{"probe": "M6b-P04", "case": "seg.b2.ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 ok"}
+{"probe": "M6b-P04", "case": "archive.seg002.ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 ok"}
+{"probe": "M6b-P04", "case": "archive.seg002.count", "status": "pass", "expected": 1, "checked": 1, "detail": "complete reachable prefix count=5 (expect 5)"}
+{"probe": "M6b-P04", "case": "chain.valid.ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 ok"}
+{"probe": "M6b-P04", "case": "chain.valid.counts", "status": "pass", "expected": 1, "checked": 1, "detail": "segments=2 commits=5 root=681685bd861992fb4d3428eadd7ce391eee07288 tip=6b3b427bcbf5435d8056ba04012683cf8e94997d"}
+{"probe": "M6b-P04", "case": "chain.bad_anchor_commit", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=git.segment_anchor; want err=11 reason=26 detail=git.segment_anchor"}
+{"probe": "M6b-P04", "case": "chain.bad_anchor_segment", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=git.segment_anchor; want err=11 reason=26 detail=git.segment_anchor"}
+{"probe": "M6b-P04", "case": "chain.tip_mismatch", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=11(E_TYPE_MISMATCH) reason=5(VERSION_MISMATCH) detail=git.segment_tip; want (11/5 or 11/26) detail=git.segment_tip"}
+{"probe": "M6b-P04", "case": "chain.archive_missing", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=10(E_STALE_HANDLE) reason=17(HANDLE_STALE) detail=git.archive_missing; want err=10 reason=17 detail=git.archive_missing"}
+{"probe": "M6b-P04", "case": "chain.archive_mismatch", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=git.archive_mismatch; want err=11 reason=26 detail=git.archive_mismatch"}
+{"probe": "M6b-P04", "case": "chain.root_claims_continues", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=git.segment_anchor; want err=11 reason=26 detail=git.segment_anchor"}
+{"probe": "M6b-P04", "case": "negrepo.create", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 ok"}
+{"probe": "M6b-P04", "case": "chain.missing_trailer", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=git.segment_trailer; want err=11 reason=26 detail=git.segment_trailer"}
+{"probe": "M6b-P04", "case": "chain.extra_trailer", "status": "pass", "expected": 1, "checked": 1, "detail": "got err=11(E_TYPE_MISMATCH) reason=26(TYPE_MISMATCH) detail=git.segment_trailer; want err=11 reason=26 detail=git.segment_trailer"}
+{"probe": "M6b-P04", "summary": true, "backend": "real-abi", "expected": 97, "checked": 97, "passes": 97, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

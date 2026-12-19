@@ -1,0 +1,30 @@
+# command: /var/tmp/lv-mps-m7v/probes/M7-P05_probe
+# rc=1 signal=None timed_out=False start_error=False elapsed=0.21s
+--- stdout ---
+{"probe": "M7-P05", "case": "session init", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P05", "case": "load business plugin", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK "}
+{"probe": "M7-P05", "case": "short writeback: E_ARENA_FULL, required=9, zero bytes written", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_ARENA_FULL status=E_ARENA_FULL required=9 canary=1"}
+{"probe": "M7-P05", "case": "short writeback: outcome NOT_PERFORMED + EFFECT_UNKNOWN in flags/diag", "status": "pass", "expected": 1, "checked": 1, "detail": "outcome=1 flags=0x2 dflags=0x2 reason=27"}
+{"probe": "M7-P05", "case": "short writeback: Python call ran (trace biz_call=1)", "status": "pass", "expected": 1, "checked": 1, "detail": "biz_call=1"}
+{"probe": "M7-P05", "case": "short writeback did not roll back the already-performed effect (counter=5)", "status": "fail", "expected": 1, "checked": 1, "detail": "err=LV_OK got=10 outcome=2 req=9"}
+{"probe": "M7-P05", "case": "zero-cap writeback: E_ARENA_FULL required=9, NOT_PERFORMED+EFFECT_UNKNOWN", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_ARENA_FULL required=9 outcome=1 flags=0x2"}
+{"probe": "M7-P05", "case": "exact-fit writeback succeeds (counter=7)", "status": "fail", "expected": 1, "checked": 1, "detail": "err=LV_OK got=17 req=9 outcome=2"}
+{"probe": "M7-P05", "case": "larger-than-required buffer succeeds (len=9, counter=9)", "status": "fail", "expected": 1, "checked": 1, "detail": "err=LV_OK req=9 got=19"}
+{"probe": "M7-P05", "case": "raw python invoke short buffer: E_ARENA_FULL required=9, zero write, EFFECT_UNKNOWN", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_ARENA_FULL required=9 flags=0x2"}
+{"probe": "M7-P05", "case": "C identity short buffer: E_ARENA_FULL required=9, zero write, no EFFECT_UNKNOWN", "status": "fail", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH required=0 flags=0x0"}
+{"probe": "M7-P05", "case": "C identity exact buffer succeeds", "status": "fail", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH len=0"}
+{"probe": "M7-P05", "case": "target RESTRICTED with call UNRESTRICTED -> E_OUT_OF_SCOPE/MODE_VIOLATION, no Python", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=16 outcome=1 req=0 trace=0"}
+{"probe": "M7-P05", "case": "target UNRESTRICTED with call RESTRICTED -> E_OUT_OF_SCOPE/MODE_VIOLATION, no Python", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=16 req=0 trace=0"}
+{"probe": "M7-P05", "case": "mode-rejected calls left business state unchanged (counter=9)", "status": "fail", "expected": 1, "checked": 1, "detail": "err=LV_OK got=19"}
+{"probe": "M7-P05", "case": "control: matching target mode invokes Python and succeeds (counter=10)", "status": "fail", "expected": 1, "checked": 1, "detail": "err=LV_OK got=20 trace=1"}
+{"probe": "M7-P05", "case": "C identity: target/call mode mismatch -> E_OUT_OF_SCOPE/MODE_VIOLATION, zero output", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=16 len=0"}
+{"probe": "M7-P05", "case": "C identity: matching mode with valid target succeeds", "status": "fail", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH len=0"}
+{"probe": "M7-P05", "case": "mode does not bypass arg validation (malformed args -> E_TYPE_MISMATCH, no Python)", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH trace=0"}
+{"probe": "M7-P05", "case": "writeback_short stat counted, handle/inflight clean", "status": "fail", "expected": 1, "checked": 1, "detail": "short=1 outstanding=0 inflight=0"}
+{"probe": "M7-P05", "case": "unload business plugin", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P05", "case": "C identity fini", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P05", "case": "session fini", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P05", "summary": true, "backend": "real-abi", "expected": 23, "checked": 23, "passes": 14, "failures": 9, "blocked": 0, "count_formula_ok": true, "verdict": "fail"}
+
+--- stderr ---
+

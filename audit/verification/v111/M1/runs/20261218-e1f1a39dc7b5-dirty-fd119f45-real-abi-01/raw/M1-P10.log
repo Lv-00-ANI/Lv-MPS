@@ -1,0 +1,16 @@
+# command: python3 tests/v111/independent/m1/scripts/static_surface_probe.py
+# rc=0 signal=None timed_out=False start_error=False elapsed=4.24s
+--- stdout ---
+{"probe": "M1-P10", "case": "S1_plan_oracle_and_scope", "status": "pass", "expected": 1, "checked": 1, "detail": "missing=[] missing_materials=[] restricted_scope_stated=True"}
+{"probe": "M1-P10", "case": "S2_public_headers_self_contained", "status": "pass", "expected": 1, "checked": 1, "detail": "headers=25 bad=[]"}
+{"probe": "M1-P10", "case": "S3_probe_public_includes_only", "status": "pass", "expected": 1, "checked": 1, "detail": "probe_sources=18 bad_includes=[]"}
+{"probe": "M1-P10", "case": "S4_no_old_expected_or_old_tests", "status": "pass", "expected": 1, "checked": 1, "detail": "code_files=31 old_refs=[]"}
+{"probe": "M1-P10", "case": "S5_scope_honesty_statements", "status": "pass", "expected": 1, "checked": 1, "detail": "problems=[]"}
+{"probe": "M1-P10", "case": "S6_configured_probes_present", "status": "pass", "expected": 1, "checked": 1, "detail": "configured=11 missing=[]"}
+{"probe": "M1-P10", "case": "S8_fault_facts_no_delete_api", "status": "pass", "expected": 1, "checked": 1, "detail": "headers=25 delete_api_hits=[]"}
+{"probe": "M1-P10", "case": "S9_user_abi_no_kernel_surface", "status": "pass", "expected": 1, "checked": 1, "detail": "user_headers=4 violations=[]"}
+{"probe": "M1-P10", "case": "S7_m1_contract_on_disk", "status": "pass", "expected": 1, "checked": 1, "detail": "contract_report=audit/implementation/v111-m1-contract-report.md provisional_headers=0"}
+{"probe": "M1-P10", "summary": true, "backend": "real-abi", "expected": 9, "checked": 9, "passes": 9, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

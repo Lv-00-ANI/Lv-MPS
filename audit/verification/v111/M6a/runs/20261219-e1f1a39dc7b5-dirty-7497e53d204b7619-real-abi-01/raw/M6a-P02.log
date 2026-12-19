@@ -1,0 +1,40 @@
+# command: /var/tmp/lv-mps-m6av/bin/m6a_p02_effect_lifecycle
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.22s
+--- stdout ---
+{"probe": "M6a-P02", "case": "p02.setup_template", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M6a-P02", "case": "unknown.begin", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M6a-P02", "case": "unknown.shadow", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail=NULL"}
+{"probe": "M6a-P02", "case": "unknown.apply_stays_pending", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=3 rec=6 flags=4"}
+{"probe": "M6a-P02", "case": "unknown.record_not_completed", "status": "pass", "expected": 1, "checked": 1, "detail": "state=3 flags=642"}
+{"probe": "M6a-P02", "case": "unknown.dispose_no_blind_retry", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 detail=effect.pending_no_retry attempts=0 calls=0 state=3"}
+{"probe": "M6a-P02", "case": "unknown.export_pending_item_shape", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 count=1 action=0 next=NULL resp=alice reason=22 flags=0"}
+{"probe": "M6a-P02", "case": "export_pending.cap_zero_not_success", "status": "pass", "expected": 1, "checked": 1, "detail": "err=51 count=1"}
+{"probe": "M6a-P02", "case": "resolve.whole_batch_rejected_zero_change", "status": "pass", "expected": 1, "checked": 1, "detail": "err=10 state=3 resolution=0 accepted=0 detail=effect.record_missing"}
+{"probe": "M6a-P02", "case": "resolve.committed_applies_pending", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=2 resolution=1 flags=2602 detail=NULL"}
+{"probe": "M6a-P02", "case": "resolve.consistent_duplicate_idempotent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 accepted=0 idempotent=1"}
+{"probe": "M6a-P02", "case": "resolve.unknown_value_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 detail=effect.args"}
+{"probe": "M6a-P02", "case": "resolve.committed_then_dispose_undone", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=5 outcome=1 calls=1"}
+{"probe": "M6a-P02", "case": "resolve.rolledback_happened_and_compensated_not_cancelled", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=5 resolution=2 flags=4602 detail=NULL"}
+{"probe": "M6a-P02", "case": "rolledback.dispose_already_done_no_execution", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 outcome=3 calls=1->1"}
+{"probe": "M6a-P02", "case": "conflict.first_committed_accepted", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M6a-P02", "case": "resolve.conflict_isolated_prior_resolution_kept", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 detail=effect.resolve_conflict conflicted=1 state=8 resolution=1 source=ext.source.c1"}
+{"probe": "M6a-P02", "case": "conflict.isolated_dispose_refused", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 detail=effect.isolated calls=1"}
+{"probe": "M6a-P02", "case": "transfer.requires_confirmed_acceptance", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 detail=effect.handover_unconfirmed transferred=0"}
+{"probe": "M6a-P02", "case": "transfer.requires_newer_control_generation", "status": "pass", "expected": 1, "checked": 1, "detail": "err=22 detail=effect.handover_control"}
+{"probe": "M6a-P02", "case": "transfer.accepted_handover_ref_and_counts", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 transferred=2 remaining=0 ref=1 flags=3 detail=NULL"}
+{"probe": "M6a-P02", "case": "transfer.contribution_responsible_and_evidence", "status": "pass", "expected": 1, "checked": 1, "detail": "resp=bob handover=1 want=1 flags=662 cid=4"}
+{"probe": "M6a-P02", "case": "transfer.old_party_not_responsible", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 detail=effect.pending_no_retry"}
+{"probe": "M6a-P02", "case": "transfer.old_party_cannot_dispose_after_handover", "status": "pass", "expected": 1, "checked": 1, "detail": "err=12 detail=effect.not_responsible"}
+{"probe": "M6a-P02", "case": "transfer.new_party_dispose_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=5 detail=NULL"}
+{"probe": "M6a-P02", "case": "close.second_domain_created", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 id=2"}
+{"probe": "M6a-P02", "case": "close.with_registered_refused_stays_open", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 detail=NULL state=1"}
+{"probe": "M6a-P02", "case": "close.pending_retained_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=3 flags=2 pending=1 closed_at=1000000000"}
+{"probe": "M6a-P02", "case": "close.begin_on_closed_domain_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=32 detail=effect.domain_closed"}
+{"probe": "M6a-P02", "case": "close.cannot_close_twice", "status": "pass", "expected": 1, "checked": 1, "detail": "err=32 detail=effect.domain_closed"}
+{"probe": "M6a-P02", "case": "close.domain_and_pending_still_readable", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=3 pending=1 total=1"}
+{"probe": "M6a-P02", "case": "close.pending_exported_after_close", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 count=1 action=0 next=NULL resolution=0"}
+INFO p02-scratch /var/tmp/lv-mps-m6av-p02-3023-rhcQ7y
+{"probe": "M6a-P02", "summary": true, "backend": "real-abi", "expected": 32, "checked": 32, "passes": 32, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

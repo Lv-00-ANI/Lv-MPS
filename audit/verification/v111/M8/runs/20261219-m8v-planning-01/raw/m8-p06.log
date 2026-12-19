@@ -1,0 +1,17 @@
+# command: python3 scripts/static_surface_probe.py
+# rc=1 signal=None timed_out=False start_error=False elapsed=0.24s
+--- stdout ---
+{"case": "P06.S01", "probe": "M8-P06", "ok": false, "expected": "no unexpected includes; perf_internal.h exactly 2; no forbidden refs", "actual": "bad_includes=['m8v_child.c:errno.h', 'm8v_child.c:fcntl.h', 'm8v_child.c:signal.h', 'm8v_child.c:stdio.h', 'm8v_child.c:string.h'] allowed_perf=2 forbidden=[]", "desc": "probe sources include only public lvmps headers, local probe headers, m1 independent fixture headers (P03) and the explicitly-labelled internal perf diagnostic header (P03/P04 only); no unit-test/implementation internal headers"}
+{"case": "P06.S02", "probe": "M8-P06", "ok": false, "expected": "oracles present; U9 + honesty keys present", "actual": "missing_oracles=[] dep_len=2472", "desc": "acceptance plan/oracles/dependency registry exist; dependency registry records U9 budget undeclared and WSL/target-HW limits; runner declares no MPS/gate closure and MPS-17 budget undeclared"}
+{"case": "P06.S03", "probe": "M8-P06", "ok": true, "expected": "all 7 probe ids registered", "actual": "missing=[]", "desc": "probes.conf registers M8-P01..P07 with kinds/sources/timeouts and no placeholder entries"}
+{"case": "P06.S04", "probe": "M8-P06", "blocked": true, "desc": "static reachability from gate entries", "reason": "private-build liblvmps_v111.a not found"}
+{"case": "P06.S05", "probe": "M8-P06", "blocked": true, "desc": "strict-hot static precondition (no forbidden symbol reachable)", "reason": "lib missing"}
+{"case": "P06.S06", "probe": "M8-P06", "blocked": true, "desc": "m8-perf report cross-check of static reachable forbidden facts", "reason": "audit/implementation/v111-m8-perf-report.md not present yet"}
+{"case": "P06.S07", "probe": "M8-P06", "blocked": true, "desc": "strace syscall delta audit (N vs 10N)", "reason": "P03 binary not built"}
+{"case": "P06.S08", "probe": "M8-P06", "blocked": true, "desc": "per-op syscall delta == 0", "reason": "P03 binary not built"}
+{"case": "P06.S09", "probe": "M8-P06", "blocked": true, "desc": "N/10N syscall delta ~= 0", "reason": "P03 binary not built"}
+{"case": "P06.S10", "probe": "M8-P06", "ok": true, "expected": "legacy not counted", "actual": "ok", "desc": "no old 309/legacy/implementation expected tables are read or counted: runner declares legacy_309_counted=false and probe scripts never open tests/v111/unit or old expected files"}
+{"summary": true, "probe": "M8-P06", "verdict": "fail", "expected": 10, "checked": 4, "passes": 2, "failures": 2, "blocked": 6}
+
+--- stderr ---
+

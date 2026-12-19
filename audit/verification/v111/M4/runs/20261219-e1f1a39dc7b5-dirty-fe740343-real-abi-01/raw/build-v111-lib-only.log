@@ -1,0 +1,13 @@
+# command: make -s -j8 BUILD=/var/tmp/lv-mps-m4v/lib v111-build v111-cic
+# rc=2 signal=None timed_out=False start_error=False elapsed=182.14s
+--- stdout ---
+[lock] waiting: held by pid 51035 owner=root started=1797619801 cmd=make --no-print-directory LV_MPS_INTERNAL=1 _v111_test
+[lock] waiting: held by pid 51035 owner=root started=1797619801 cmd=make --no-print-directory LV_MPS_INTERNAL=1 _v111_test
+
+--- stderr ---
+[lock] timeout after 180s
+[lock] timeout after 180s
+make: *** [Makefile:463: v111-build] Error 1
+make: *** Waiting for unfinished jobs....
+make: *** [Makefile:466: v111-cic] Error 1
+

@@ -1,0 +1,21 @@
+# command: /var/tmp/lv-mps-m8v/bin/m8v_p04_obs
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.00s
+--- stdout ---
+{"case":"P04.C00","probe":"M8-P04","ok":true,"expected":"FIPS vector matches","actual":"self_check","desc":"independent SHA-256 model self-check"}
+{"case":"P04.C01","probe":"M8-P04","ok":true,"expected":"all explicit calls counted","actual":"m8v_introspect_selftest","desc":"interposer self-test: explicit malloc/free/calloc/mutex/clock/time/gettimeofday are counted while armed (instrumentation effective)"}
+{"case":"P04.T01","probe":"M8-P04","ok":true,"expected":"LV_OK; flags=0; counter/trace disabled","actual":"err=LV_OK flags=0","desc":"default configure(0) leaves flags=0, counters disabled, trace disabled"}
+{"case":"P04.T02","probe":"M8-P04","ok":true,"expected":"all snapshot counters zero","actual":"admits=0 meta=0 alloc=0 trace_events=0 trace_count=0","desc":"with flags=0, 100 rounds of every note + trace record nothing (counters and trace all zero)"}
+{"case":"P04.T03","probe":"M8-P04","ok":true,"expected":"zero observed allocations/locks/clock calls","actual":"malloc=0 calloc=0 realloc=0 free=0 lock=0 unlock=0 clock=0","desc":"disabled note/trace/snapshot/budget calls make no malloc/calloc/realloc/free, no mutex lock/unlock and no clock_gettime call (1000 rounds)"}
+{"case":"P04.T04","probe":"M8-P04","ok":true,"expected":"exact counter values as noted","actual":"admits=3 rejects=2 fast=5 slow=2 slow_ns=400 max=300 meta=7 task=2 alloc=1 bytes=128 sys=1 lock=2 clock=3","desc":"enabled COUNTERS: admits=3 rejects=2 fast_hooks=5 slow_calls=2 slow_ns=400 slow_max=300 meta=7 task_records=2 alloc_calls=1 alloc_bytes=128 syscalls=1 locks=2 clocks=3"}
+{"case":"P04.T05","probe":"M8-P04","ok":true,"expected":"trace_count=0","actual":"trace_count=0 trace_events=0","desc":"with only COUNTERS enabled (not TRACE), a trace call records no event and trace_count stays 0"}
+{"case":"P04.T06","probe":"M8-P04","ok":true,"expected":"64 retained, >=36 dropped, newest=99 oldest=36","actual":"count=64 dropped=36 first_value=36 last_value=99","desc":"trace ring is bounded to LVMPS_PERF_TRACE_CAP=64: after 100 events trace_count=64, trace_dropped>=36, newest retained value=99, oldest retained value=36"}
+{"case":"P04.T07","probe":"M8-P04","ok":true,"expected":"zero observed alloc/lock/clock calls","actual":"malloc=0 calloc=0 free=0 lock=0 unlock=0 clock=0","desc":"500 snapshot calls with counters+trace enabled perform zero heap alloc/free, zero mutex lock/unlock and zero clock_gettime calls"}
+{"case":"P04.T08","probe":"M8-P04","ok":true,"expected":"violations include ALLOC_CALLS|ALLOC_BYTES|SYSCALLS|META_EVENTS only","actual":"err=LV_OK violations=0x27","desc":"budget_check: alloc calls (1 > 0), alloc bytes (64 > 32), syscalls (2 > 1), meta events (6 > 5) set the corresponding violation bits; unbounded dimensions do not"}
+{"case":"P04.T09","probe":"M8-P04","ok":true,"expected":"counters/events unchanged by budget_check","actual":"admits=0 meta=6","desc":"budget_check does not mutate counters or trace (snapshot before/after identical counters; check is pure observation)"}
+{"case":"P04.T10","probe":"M8-P04","ok":true,"expected":"violations=0","actual":"err=LV_OK violations=0","desc":"with all-budget dimensions UNBOUNDED, lvmps_perf_check reports zero violations for the same counters"}
+{"case":"P04.T11","probe":"M8-P04","ok":true,"expected":"flags=0; counters/trace unchanged","actual":"err=LV_OK flags=0 trace 0->0","desc":"after configure(0): flags=0 and 100 more note/trace rounds leave all counters/trace identical (disable is effective)"}
+{"case":"P04.T12","probe":"M8-P04","ok":true,"expected":"zero observed alloc/lock/clock calls","actual":"malloc=0 lock=0 clock=0","desc":"while disabled, 100 more note rounds perform zero observed allocations/locks/clock_gettime calls"}
+{"summary":true,"probe":"M8-P04","verdict":"pass","expected":14,"checked":14,"passes":14,"failures":0,"blocked":0}
+
+--- stderr ---
+

@@ -1,0 +1,264 @@
+{
+  "run_id": "20261219-e1f1a39dc7b5-planning-02",
+  "backend": "planning",
+  "target": {
+    "commit": "e1f1a39dc7b5057e27a200eda804ed88c39ea408",
+    "dirty": false,
+    "tree_hash": "e3b0c44298fc1c14",
+    "lib_sha256": null,
+    "kplug_sha256": null,
+    "build_dir": "/var/tmp/lv-mps-m3v-plan/lib"
+  },
+  "environment": {
+    "host": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "python": "3.10.12",
+    "gcc": "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0",
+    "make": "GNU Make 4.3",
+    "git": "git version 2.34.1"
+  },
+  "probes": [
+    {
+      "id": "M3-P09",
+      "name": "static surface, scope honesty, oracle provenance and independence checks",
+      "verdict": "pass",
+      "backend": "planning",
+      "expected": 12,
+      "checked": 12,
+      "passes": 12,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 5987,
+      "raw": "raw/M3-P09.log",
+      "cases": [
+        {
+          "probe": "M3-P09",
+          "case": "S1_plan_oracle_and_focus",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "missing=[] missing_focus=[]"
+        },
+        {
+          "probe": "M3-P09",
+          "case": "S2_public_headers_self_contained",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "headers=41 bad=[]"
+        },
+        {
+          "probe": "M3-P09",
+          "case": "S3_probe_public_includes_only",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "probe_sources=24 bad_includes=[]"
+        },
+        {
+          "probe": "M3-P09",
+          "case": "S4_no_old_expected_or_old_tests",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "code_files=37 old_refs=[]"
+        },
+        {
+          "probe": "M3-P09",
+          "case": "S5_scope_honesty_statements",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "problems=[]"
+        },
+        {
+          "probe": "M3-P09",
+          "case": "S6_configured_probes_present",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "configured=10 missing=[]"
+        },
+        {
+          "probe": "M3-P09",
+          "case": "S7_m3_contract_headers_and_freeze_docs",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "missing_headers=[] contract=True review=True"
+        },
+        {
+          "probe": "M3-P09",
+          "case": "S8_fault_facts_no_delete_api",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "headers=41 delete_api_hits=[]"
+        },
+        {
+          "probe": "M3-P09",
+          "case": "S9_user_abi_no_kernel_surface",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "user_headers=6 violations=[]"
+        },
+        {
+          "probe": "M3-P09",
+          "case": "S10_oracle_provenance",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "oracles=9 problems=[]"
+        },
+        {
+          "probe": "M3-P09",
+          "case": "S11_m3_scope_shape_retire_extension_unit_limits_protocol_magic",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "frozen_type_hits=[] shape_ok=True"
+        },
+        {
+          "probe": "M3-P09",
+          "case": "S12_m3_services_loaded_via_public_plugin_loader_and_ops_symbols",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "load_ok=True bad_symbols=[]"
+        }
+      ],
+      "binary_sha256": "6507068d75c04bc5ca605d0e63c5bec2dee84a4317fd7dd56f0d688e0bf1b9ae"
+    },
+    {
+      "id": "M3-P10",
+      "name": "runner/diagnostic honesty self-test",
+      "verdict": "pass",
+      "backend": "planning",
+      "expected": 8,
+      "checked": 8,
+      "passes": 8,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 593,
+      "raw": "raw/M3-P10.log",
+      "cases": [
+        {
+          "probe": "M3-P10",
+          "case": "R1_zero_criteria_fails",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "empty: rc=1 verdict=fail; checked=0: rc=1 verdict=fail; normal: rc=0 verdict=pass"
+        },
+        {
+          "probe": "M3-P10",
+          "case": "R2_timeout_signal_exec_classified",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "timeout: timed_out=True rc=None; signal: signal=9; exec: start_error=True rc=None"
+        },
+        {
+          "probe": "M3-P10",
+          "case": "R3_negative_pass_conditions",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "good=pass bad={'timeout': 'fail', 'signal': 'fail', 'exec': 'fail', 'wrong_rc': 'fail', 'no_reason': 'fail', 'side_effect': 'fail'}"
+        },
+        {
+          "probe": "M3-P10",
+          "case": "R4_count_formula_and_coverage",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mixed: rc=1 counts=2/1/1 formula=True; mismatch: rc=1 formula=False"
+        },
+        {
+          "probe": "M3-P10",
+          "case": "R5_run_dir_append_only",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "recreate_refused=True old_intact=True new_dir_ok=True"
+        },
+        {
+          "probe": "M3-P10",
+          "case": "R6_mutation_controls_detected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "buggy_timeout_accept_detected=True (mutation acceptance shows check would catch); buggy_count_formula_accept=False (must be False)"
+        },
+        {
+          "probe": "M3-P10",
+          "case": "R7_blocked_only_is_blocked",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "rc=2 verdict=blocked"
+        },
+        {
+          "probe": "M3-P10",
+          "case": "R8_runner_postcheck_planning_legacy_honesty",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "good=pass zero=fail timeout=fail signal=fail missing=error plan_unexec=True legacy=True uncover=True"
+        }
+      ],
+      "binary_sha256": "b903f1d106855cb4bd6df07309c09b9179905fc2fcfecfeef11fcb73487702d7"
+    }
+  ],
+  "exit_criteria": {
+    "EU1 协议定义/内容身份/兼容性/模块组谓词": "未执行（仅探针/运行器自检，非验收）",
+    "EU2 实例/系统/域表/元协议治理": "未执行（仅探针/运行器自检，非验收）",
+    "EU3 装配九阶段/四段来源/逆序撤回": "未执行（仅探针/运行器自检，非验收）",
+    "EU4 槽位五态/lease/稳定代理/身份敏感": "未执行（仅探针/运行器自检，非验收）",
+    "EU5 交接全程/fence/commit 重验/普通 vs 受控": "未执行（仅探针/运行器自检，非验收）",
+    "EU6 生命周期 stop/drain/END/移交/服务权分离": "未执行（仅探针/运行器自检，非验收）",
+    "EU7 retire tombstone/引用拒绝/base 不退休/不复活": "未执行（仅探针/运行器自检，非验收）",
+    "EU8 MPS-21 单元/原子/层号/可达集/环/层号不作优先级": "未执行（仅探针/运行器自检，非验收）",
+    "EU9 静态面/独立性/无假通过/运行器自检": "未执行（仅探针/运行器自检，非验收）"
+  },
+  "mps_slice": {
+    "MPS-01 任务与固化插件共享契约": "通过",
+    "MPS-04 协议先于实现，配置可追溯": "通过",
+    "MPS-10 依赖视图在退出期间可追溯": "通过",
+    "MPS-11 交接只有一个有效准入代": "通过",
+    "MPS-21 原子性与引用深度分别计算": "通过",
+    "MPS-25 协议实例可独立组合和替换": "通过",
+    "MPS-26 协议系统与模块组职责分离": "通过",
+    "MPS-27 元协议作用于协议本身": "通过",
+    "MPS-30 除固定点外内核由 C 插件组成": "通过",
+    "MPS-45 统一生命周期与内核/半内核角色": "通过",
+    "MPS-47 交接中的类型/检查/授权兼容": "通过"
+  },
+  "legacy_309_counted": false,
+  "legacy_309_note": "Old v1.2 slice (27 unit + 234 negative + 48 adversarial) is excluded from v1.11/M3 evidence and counts.",
+  "uncovered": [
+    "M3 切片只补充 MPS-01/04/10/11/21/25/26/27/30/45/47 的 M3 证据；不关闭任何 MPS 整项或 G 门。",
+    "Crash/durability/recovery orchestration, persistent tombstones/retirement records and structure-layer recovery (M6b/M6c) are not covered; M3 retire evidence is in-memory tombstone semantics within the public retire extension.",
+    "Dependency-view D/R/V, incremental refresh and service-resolution strategies (M5); user authorization plugins/multi-source/unrestricted modes (M4); Python bridge (M7); cross-process/isolation/real race stress/performance/TSan (M8) are not covered.",
+    "install_meta A0-A3 actual validation/evidence is M6c; M3 records checks bits and verifies old/current control rules, candidate non-self-validation and audit.",
+    "TRIAL_ONLY is verified only as a slot binding flag exposed at fence and cleared at commit; enforcement on external effects belongs to M6a/callers and is not claimed here.",
+    "Handover revalidation is verified fail-closed against the configured public revalidate hook; the real type/checker/auth binding semantics behind that hook belong to M2/M4.",
+    "M3 service wiring was verified through the public kernel-plugin loader and public configure/instance binding as documented; cross-service assembly stage 8/9 effects are asserted only when the implementation wiring is observable (otherwise recorded BLOCKED, never passed).",
+    "Concurrency is limited to single-process deterministic ordering/interleaving checks; no stress/race/thread-sanitizer coverage.",
+    "Old 309 tests (legacy v1.2), old expected.json and implementation expected tables are excluded from v1.11/M3 evidence and counts.",
+    "Internal recursion termination is not proven by unit structure analysis (limitations flags asserted); face behavior (root not inlining domain rules, faces not replicating selection) is observed structurally/behaviorally only as far as public records expose it.",
+    "Power-loss durability, real release/signing, GPU/Lean and untrusted isolation deployment are external/future (U1-U10)."
+  ],
+  "started_utc": "2026-12-18T18:38:04Z",
+  "finished_utc": "2026-12-18T18:38:44Z"
+}

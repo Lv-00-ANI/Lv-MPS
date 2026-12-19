@@ -1,0 +1,57 @@
+# command: /var/tmp/lv-mps-m4v-signoff3/probes/M4-P11_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.01s
+--- stdout ---
+{"probe": "M4-P11", "case": "boot_resolve_ops", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P11", "case": "setup_cells_targets_domain_bindings", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P11", "case": "P_installed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P11", "case": "parent_grant_issued", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P11", "case": "delegated_grant_issued", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P11", "case": "independent_grant_issued", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P11", "case": "B_bound_for_stop_case", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P11", "case": "parent_cannot_bind_child_independent_grant", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OWNER_MISMATCH detail=auth.subject_mismatch"}
+{"probe": "M4-P11", "case": "before_stop_TT_A_allowed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=LEGAL"}
+{"probe": "M4-P11", "case": "before_stop_TT_B_independent_allowed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=LEGAL"}
+{"probe": "M4-P11", "case": "auth_notify_parent_stop_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P11", "case": "auth_notify_stop_idempotent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P11", "case": "after_parent_stop_child_independent_rights_blocked", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=PROBLEM action=2 reason=AUTH_DENIED detail=auth.cell_stopped"}
+{"probe": "M4-P11", "case": "stop_retains_independent_grant_account", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_CONSTRAINT_CHANGED id=3 detail=auth.grant_stale"}
+{"probe": "M4-P11", "case": "stop_grant_list_retains_independent_entry", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK count=2 found=1"}
+{"probe": "M4-P11", "case": "destroyed_case_setup", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P11", "case": "before_destroyed_cd_allowed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=LEGAL detail=(null)"}
+{"probe": "M4-P11", "case": "auth_notify_destroyed_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P11", "case": "destroyed_drops_local_binding", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_NOT_READY reason=NOT_READY detail=auth.binding_missing"}
+{"probe": "M4-P11", "case": "destroyed_retains_independent_grant_account", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK id=4 detail=(null)"}
+{"probe": "M4-P11", "case": "destroyed_child_cannot_decide", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=UNDECIDABLE reason=AUTH_MISSING detail=auth.binding_missing"}
+{"probe": "M4-P11", "case": "rb_parent_delegable_grant_issued", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P11", "case": "c2_delegated_grant_over_TT_A_issued", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P11", "case": "c2_independent_grant_over_TT_B_issued", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P11", "case": "c2_B_bound", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P11", "case": "before_transfer_c2_TT_A_delegated_allowed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=LEGAL"}
+{"probe": "M4-P11", "case": "before_transfer_c2_TT_B_independent_allowed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=LEGAL"}
+{"probe": "M4-P11", "case": "auth_notify_same_generation_transfer_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P11", "case": "after_same_gen_transfer_independent_TT_B_still_allowed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=LEGAL reason=NONE detail=(null)"}
+{"probe": "M4-P11", "case": "after_same_gen_transfer_delegated_TT_A_not_carried", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=UNDECIDABLE reason=AUTH_MISSING detail=auth.no_coverage"}
+{"probe": "M4-P11", "case": "c3_independent_grant_issued", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P11", "case": "c3_B_bound", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M4-P11", "case": "before_reauth_c3_TT_B_allowed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=LEGAL"}
+{"probe": "M4-P11", "case": "auth_notify_reauth_new_generation_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P11", "case": "after_new_generation_old_rights_not_carried", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=UNDECIDABLE reason=AUTH_MISSING status=LV_OK detail=auth.binding_missing"}
+{"probe": "M4-P11", "case": "reissued_grant_and_B_restore_new_generation_access", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=LEGAL reason=NONE detail=(null)"}
+{"probe": "M4-P11", "case": "r5_c5_setup", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P11", "case": "before_r5_stop_c5_allowed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=LEGAL"}
+{"probe": "M4-P11", "case": "auth_notify_r5_stop_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M4-P11", "case": "after_r5_stop_c5_rights_blocked", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=PROBLEM reason=AUTH_DENIED detail=auth.cell_stopped"}
+{"probe": "M4-P11", "case": "auth_notify_unknown_cell_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_STALE_HANDLE reason=HANDLE_STALE detail=auth.cell_unknown"}
+{"probe": "M4-P11", "case": "mode_notify_unknown_cell_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_STALE_HANDLE reason=HANDLE_STALE detail=mode.cell_unknown"}
+{"probe": "M4-P11", "case": "unrestricted_u_created_for_lifecycle", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=mode.cell_unknown"}
+{"probe": "M4-P11", "case": "mode_before_reauth_active", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK state=2 mode=1 detail=mode.cell_unknown"}
+{"probe": "M4-P11", "case": "mode_notify_reauth_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=mode.cell_unknown"}
+{"probe": "M4-P11", "case": "mode_after_reauth_fails_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE state=4 mode=0 detail=mode.grant_revoked"}
+{"probe": "M4-P11", "case": "reauthorized_unrestricted_u3_created", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=mode.grant_revoked"}
+{"probe": "M4-P11", "case": "mode_u3_active_after_reauthorization", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK state=2 detail=mode.grant_revoked"}
+{"probe": "M4-P11", "case": "mode_notify_stop_u3_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=mode.grant_revoked"}
+{"probe": "M4-P11", "case": "mode_after_stop_fails_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_DRAINING state=4 detail=mode.grant_revoked"}
+{"probe": "M4-P11", "summary": true, "backend": "real-abi", "expected": 50, "checked": 50, "passes": 50, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

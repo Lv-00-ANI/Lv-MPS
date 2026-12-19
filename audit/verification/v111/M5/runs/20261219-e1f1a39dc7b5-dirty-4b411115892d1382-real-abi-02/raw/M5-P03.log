@@ -1,0 +1,40 @@
+# command: /var/tmp/lv-mps-m5v-signoff-03/bin/m5_p03_deps_host
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.00s
+--- stdout ---
+{"probe": "M5-P03", "case": "host.create", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail="}
+{"probe": "M5-P03", "case": "host.absent_extension_registers_nothing", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 gerr=0 decl=0 exp=0 comp=0 mapped=0"}
+{"probe": "M5-P03", "case": "host.non_active_record_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 detail=deps.host.not_active"}
+{"probe": "M5-P03", "case": "host.ext_api_version_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 detail=deps.host.extension_abi"}
+{"probe": "M5-P03", "case": "host.ext_identity_mismatch_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 detail=deps.host.identity"}
+{"probe": "M5-P03", "case": "host.failed_registrations_not_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "control register err=0"}
+{"probe": "M5-P03", "case": "host.valid_register_maps_declaration", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 decl=1 exp=1 mapped=1 detail="}
+{"probe": "M5-P03", "case": "host.declaration_maps_to_deps_edge_1to1", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 n=1 flags=1 caps=1"}
+{"probe": "M5-P03", "case": "host.plugin_cell_declared_edge_visible", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 declared=1"}
+{"probe": "M5-P03", "case": "host.duplicate_registration_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 detail=deps.host.duplicate"}
+{"probe": "M5-P03", "case": "host.exposure_binding_without_provider_gen_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 detail=deps.host.args"}
+{"probe": "M5-P03", "case": "host.exposure_publication_uses_authoritative_binding", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 pgen=7 kind=1 caps=1 detail="}
+{"probe": "M5-P03", "case": "host.exposure_bridge_does_not_self_publish", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 detail=deps.provider_absent"}
+{"probe": "M5-P03", "case": "host.direct_exposure_rejects_backend_fields", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 detail=deps.host.args"}
+{"probe": "M5-P03", "case": "host.unregister_withdraws_mapped_edge", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 remaining=0"}
+{"probe": "M5-P03", "case": "host.partial_map_failure_rolls_back", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 svc3=0 svc2=1 detail=deps.edge_duplicate"}
+{"probe": "M5-P03", "case": "host.compensation_requires_outbound_hook", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 detail=deps.host.outbound_missing"}
+{"probe": "M5-P03", "case": "host.compensation_cap_verify_mismatch_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 detail=deps.host.compensation_abi"}
+{"probe": "M5-P03", "case": "host.valid_compensation_registers", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 has_comp=1 detail="}
+{"probe": "M5-P03", "case": "host.compensate_success_with_evidence", "status": "pass", "expected": 1, "checked": 1, "detail": "reg=0 err=0 outcome=1 state=3 ev=15 comp_calls=1 query_calls=1"}
+{"probe": "M5-P03", "case": "host.pending_never_compensated_and_bounded", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 outcome=3 state=5 comp_calls=3 (max 1+2)"}
+{"probe": "M5-P03", "case": "host.nonok_compensate_never_reported_compensated", "status": "pass", "expected": 1, "checked": 1, "detail": "reg=0 err=30 outcome=5 state=0"}
+{"probe": "M5-P03", "case": "host.compensated_without_evidence_never_success", "status": "pass", "expected": 1, "checked": 1, "detail": "reg=0 err=30 outcome=5 state=0"}
+{"probe": "M5-P03", "case": "host.query_first_can_complete_without_compensate", "status": "pass", "expected": 1, "checked": 1, "detail": "reg=0 err=0 outcome=2 ev=21 q=1 comp=0"}
+{"probe": "M5-P03", "case": "host.nonok_query_never_reported_compensated", "status": "pass", "expected": 1, "checked": 1, "detail": "reg=0 err=30 outcome=3 state=5 q=2"}
+{"probe": "M5-P03", "case": "host.failed_verify_never_reported_compensated", "status": "pass", "expected": 1, "checked": 1, "detail": "reg=0 err=30 outcome=5 state=0 verify_calls=3"}
+{"probe": "M5-P03", "case": "host.refused_adapter_not_compensated", "status": "pass", "expected": 1, "checked": 1, "detail": "reg=0 err=0 outcome=4 state=1"}
+{"probe": "M5-P03", "case": "host.failed_adapter_not_compensated", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 outcome=6 state=0"}
+{"probe": "M5-P03", "case": "host.reentrant_compensate_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "reg=0 reentrant_called=1 inner_err=30 comp_calls=1"}
+{"probe": "M5-P03", "case": "host.unregister_compensation_plugin", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail="}
+{"probe": "M5-P03", "case": "host.missing_adapter_fails_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "reg=0 cerr=30 outcome=5 state=0"}
+{"probe": "M5-P03", "case": "host.list_plugins_contains_live_registration", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 count=1 first=1001"}
+{"probe": "M5-P03", "case": "host.unregister_unknown_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=10 detail=deps.host.unknown"}
+{"probe": "M5-P03", "summary": true, "backend": "real-abi", "expected": 33, "checked": 33, "passes": 33, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

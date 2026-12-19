@@ -1,0 +1,40 @@
+# command: /var/tmp/lv-mps-m9-m7/probes/M7-P08_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.97s
+--- stdout ---
+{"probe": "M7-P08", "case": "session init", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P08", "case": "init failure: load fails closed (E_UNJUDGED), no handle", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED p=(nil) reason=3 detail=python plugin init failed: RuntimeError: m7v-init-fail"}
+{"probe": "M7-P08", "case": "init failure: fini still invoked exactly once after init", "status": "pass", "expected": 1, "checked": 1, "detail": "init=1 fini=1"}
+{"probe": "M7-P08", "case": "init failure leaves no active plugin/inflight/handle", "status": "pass", "expected": 1, "checked": 1, "detail": "active=0 inflight=0 outstanding=0"}
+{"probe": "M7-P08", "case": "B: load plugin after failed-load cleanup", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P08", "case": "B: fini failure -> unload fails E_UNJUDGED, failure not swallowed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED detail=python plugin fini failed: RuntimeError: m7v-fini-fail fini_trace=1"}
+{"probe": "M7-P08", "case": "B: state UNLOAD_FAILED(3), retryable", "status": "pass", "expected": 1, "checked": 1, "detail": "state=3 inflight=0"}
+{"probe": "M7-P08", "case": "B: call while UNLOAD_FAILED -> E_NOT_READY, Python not invoked", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_NOT_READY trace=0 before=0"}
+{"probe": "M7-P08", "case": "B: retry unload succeeds; fini invoked twice total", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK fini_trace=2"}
+{"probe": "M7-P08", "case": "B: state UNLOADED(4)", "status": "pass", "expected": 1, "checked": 1, "detail": "state=4"}
+{"probe": "M7-P08", "case": "B: old handle stale after unload -> E_STALE_HANDLE", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_STALE_HANDLE outcome=1"}
+{"probe": "M7-P08", "case": "B: repeat unload -> E_STALE_HANDLE", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_STALE_HANDLE"}
+{"probe": "M7-P08", "case": "C: load plugin for in-flight unload", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P08", "case": "C: in-flight call started", "status": "pass", "expected": 1, "checked": 1, "detail": "biz_call_start=1"}
+{"probe": "M7-P08", "case": "C: unload while in-flight -> E_DRAINING/NOT_READY", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_DRAINING reason=23"}
+{"probe": "M7-P08", "case": "C: plugin still ACTIVE with inflight=1 (not half-unloaded)", "status": "pass", "expected": 1, "checked": 1, "detail": "state=1 inflight=1"}
+{"probe": "M7-P08", "case": "C: in-flight call completed OK with effect (got=5)", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK got=5"}
+{"probe": "M7-P08", "case": "C: sleep actually executed", "status": "pass", "expected": 1, "checked": 1, "detail": "slept=1"}
+{"probe": "M7-P08", "case": "C: unload after in-flight completes OK", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P08", "case": "C: handle stale after unload -> E_STALE_HANDLE", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_STALE_HANDLE"}
+{"probe": "M7-P08", "case": "D: load plugin for detach test", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P08", "case": "D: close ACTIVE session -> E_NOT_READY", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_NOT_READY"}
+{"probe": "M7-P08", "case": "D: session fini while plugin call in-flight -> E_NOT_READY (active plugin; no silent discard)", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_NOT_READY started=1"}
+{"probe": "M7-P08", "case": "D: in-flight call completed OK during refused detach", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK got=1"}
+{"probe": "M7-P08", "case": "D: session still ACTIVE with plugin after refused fini", "status": "pass", "expected": 1, "checked": 1, "detail": "state=1 active=1 sessions=1"}
+{"probe": "M7-P08", "case": "D: plugin still usable after refused detach (counter 1+2=3)", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK got=3"}
+{"probe": "M7-P08", "case": "D: session fini while raw invoke in-flight -> E_DRAINING", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_DRAINING rstarted=1"}
+{"probe": "M7-P08", "case": "D: raw in-flight call completed OK during refused detach", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P08", "case": "D: fini with active plugin -> E_NOT_READY (no silent discard)", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_NOT_READY"}
+{"probe": "M7-P08", "case": "D: unload active plugin", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P08", "case": "D: stale plugin handle after unload (before session fini)", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_STALE_HANDLE"}
+{"probe": "M7-P08", "case": "D: fini after unload succeeds; sessions zero", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK sessions=0"}
+{"probe": "M7-P08", "case": "D: close FINISHED session OK", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P08", "summary": true, "backend": "real-abi", "expected": 33, "checked": 33, "passes": 33, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

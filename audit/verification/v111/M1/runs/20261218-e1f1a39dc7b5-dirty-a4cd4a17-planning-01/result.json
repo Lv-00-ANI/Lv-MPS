@@ -1,0 +1,225 @@
+{
+  "run_id": "20261218-e1f1a39dc7b5-dirty-a4cd4a17-planning-01",
+  "backend": "planning",
+  "target": {
+    "commit": "e1f1a39dc7b5057e27a200eda804ed88c39ea408",
+    "dirty": true,
+    "tree_hash": "a4cd4a17f56cbeca",
+    "lib_sha256": null,
+    "build_dir": "/var/tmp/lv-mps-m1v-plan/lib"
+  },
+  "environment": {
+    "host": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "python": "3.10.12",
+    "gcc": "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0",
+    "make": "GNU Make 4.3",
+    "git": "git version 2.34.1"
+  },
+  "probes": [
+    {
+      "id": "M1-P10",
+      "name": "static surface, scope honesty and independence checks",
+      "verdict": "pass",
+      "backend": "planning",
+      "expected": 9,
+      "checked": 9,
+      "passes": 9,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 18653,
+      "raw": "raw/M1-P10.log",
+      "cases": [
+        {
+          "probe": "M1-P10",
+          "case": "S1_plan_oracle_and_scope",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "missing=[] missing_materials=[] restricted_scope_stated=True"
+        },
+        {
+          "probe": "M1-P10",
+          "case": "S2_public_headers_self_contained",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "headers=25 bad=[]"
+        },
+        {
+          "probe": "M1-P10",
+          "case": "S3_probe_public_includes_only",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "probe_sources=18 bad_includes=[]"
+        },
+        {
+          "probe": "M1-P10",
+          "case": "S4_no_old_expected_or_old_tests",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "code_files=31 old_refs=[]"
+        },
+        {
+          "probe": "M1-P10",
+          "case": "S5_scope_honesty_statements",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "problems=[]"
+        },
+        {
+          "probe": "M1-P10",
+          "case": "S6_configured_probes_present",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "configured=11 missing=[]"
+        },
+        {
+          "probe": "M1-P10",
+          "case": "S8_fault_facts_no_delete_api",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "headers=25 delete_api_hits=[]"
+        },
+        {
+          "probe": "M1-P10",
+          "case": "S9_user_abi_no_kernel_surface",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "user_headers=4 violations=[]"
+        },
+        {
+          "probe": "M1-P10",
+          "case": "S7_m1_contract_on_disk",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "contract_report=audit/implementation/v111-m1-contract-report.md provisional_headers=0"
+        }
+      ],
+      "binary_sha256": "b0eaa869662dd97d9736b329b42ffd79497c388635f032a1b98c0df5e07fb16c"
+    },
+    {
+      "id": "M1-P11",
+      "name": "runner/diagnostic honesty self-test",
+      "verdict": "pass",
+      "backend": "planning",
+      "expected": 7,
+      "checked": 7,
+      "passes": 7,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "start_error": false,
+      "duration_ms": 1211,
+      "raw": "raw/M1-P11.log",
+      "cases": [
+        {
+          "probe": "M1-P11",
+          "case": "R1_zero_criteria_fails",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "empty: rc=1 verdict=fail; checked=0: rc=1 verdict=fail; normal: rc=0 verdict=pass"
+        },
+        {
+          "probe": "M1-P11",
+          "case": "R2_timeout_signal_exec_classified",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "timeout: timed_out=True rc=None; signal: signal=9; exec: start_error=True rc=None"
+        },
+        {
+          "probe": "M1-P11",
+          "case": "R3_negative_pass_conditions",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "good=pass bad={'timeout': 'fail', 'signal': 'fail', 'exec': 'fail', 'wrong_rc': 'fail', 'no_reason': 'fail', 'side_effect': 'fail'}"
+        },
+        {
+          "probe": "M1-P11",
+          "case": "R4_count_formula_and_coverage",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "mixed: rc=1 counts=2/1/1 formula=True; mismatch: rc=1 formula=False"
+        },
+        {
+          "probe": "M1-P11",
+          "case": "R5_run_dir_append_only",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "recreate_refused=True old_intact=True new_dir_ok=True"
+        },
+        {
+          "probe": "M1-P11",
+          "case": "R6_mutation_controls_detected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "buggy_timeout_accept_detected=True (mutation itself accepted timeout: must be True to show check catches it); buggy_count_formula_accept=False (must be False)"
+        },
+        {
+          "probe": "M1-P11",
+          "case": "R7_blocked_only_is_blocked",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "rc=2 verdict=blocked"
+        }
+      ],
+      "binary_sha256": "46a243fc1c44c23a63108eb431c36ce82f1648e44e511415346545313511f9fd"
+    }
+  ],
+  "exit_criteria": {
+    "EU1 初始材料与启动根": "未执行（仅探针/运行器自检，非验收）",
+    "EU2 基础类型/检查器根与无自证": "未执行（仅探针/运行器自检，非验收）",
+    "EU3 类型注册 + CIC 最小绑定": "未执行（仅探针/运行器自检，非验收）",
+    "EU4 内核默认授权最小 + 默认拒绝": "未执行（仅探针/运行器自检，非验收）",
+    "EU5 检查+占用同一提交": "未执行（仅探针/运行器自检，非验收）",
+    "EU6 C 直接插件受查": "未执行（仅探针/运行器自检，非验收）",
+    "EU7 受限任务准入/拒绝/结算": "未执行（仅探针/运行器自检，非验收）",
+    "EU8 故障事实/默认处置/无假通过": "仅自检；非验收"
+  },
+  "mps_slice": {
+    "MPS-05 生效前校验授权包含": "未执行",
+    "MPS-06 额度不得重复消费": "未执行",
+    "MPS-23 服务匹配不能代替运行授权": "未执行",
+    "MPS-29 类型/所有权/约束唯一普遍约束": "未执行",
+    "MPS-35 类型及派生所有权本地强制": "未执行",
+    "MPS-41 类型注册绑定 CIC 模型+检查插件": "未执行",
+    "MPS-44 约束执行独立于类型、默认阻断+报告": "未执行",
+    "MPS-50 默认禁止与无法做出基线": "未执行",
+    "MPS-51 受限/非受限两模式与显式授予": "未执行",
+    "MPS-52 故障事实与处置": "未执行"
+  },
+  "legacy_309_counted": false,
+  "legacy_309_note": "Old v1.2 slice (27 unit + 234 negative + 48 adversarial) is excluded from v1.11/M1 evidence and counts.",
+  "uncovered": [
+    "M1 is restricted-mode only: user authorization plugins, multi-source independent authorization, unrestricted grants, cross-object modification and key-binding persistence are M4 (not exercised).",
+    "Full CIC frontend/normalized model/decider pool/cache/recovery and full type snapshot/versioning/recovery are M2; M1 gets minimal type-CIC binding, tri-state, budget and fail-closed evidence only.",
+    "Protocols/assembly/slots/handover/dependency views/effects/outbox/durable fault reporting are M3/M5/M6a; M1 fault evidence is minimal (contract-declared capability), not durability/outbox.",
+    "Stage-0 A1-A3, bootstrap update, meta-process rebuild, cross-process/isolation/performance and Python bridge are M6c/M7/M8; M1 is same-process.",
+    "MPS-05/06/23/29/35/41/44/50/51/52 receive only M1 slice evidence; no MPS item or G2/G3 gate is closed by M1.",
+    "Old 309 tests (legacy v1.2) and old expected.json are excluded from v1.11/M1 evidence and counts.",
+    "Power-loss durability, real release/signing, GPU/Lean and untrusted isolation deployment are external/future (U1-U10) and not covered."
+  ],
+  "started_utc": "2026-12-18T11:47:18Z",
+  "finished_utc": "2026-12-18T11:47:56Z"
+}

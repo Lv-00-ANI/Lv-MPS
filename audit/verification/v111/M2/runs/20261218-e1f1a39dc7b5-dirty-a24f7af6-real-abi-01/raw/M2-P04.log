@@ -1,0 +1,61 @@
+# command: /var/tmp/lv-mps-m2v-signoff/probes/M2-P04_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.06s
+--- stdout ---
+{"probe": "M2-P04", "case": "fx1_boot_committed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0"}
+{"probe": "M2-P04", "case": "fx1_checker_C1_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0"}
+{"probe": "M2-P04", "case": "fx1_type_v1_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0"}
+{"probe": "M2-P04", "case": "fx1_checker_C2_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0"}
+{"probe": "M2-P04", "case": "fx1_type_v2_registered_supersedes_v1", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0"}
+{"probe": "M2-P04", "case": "fx1_v1_snapshot_refreshed_superseded", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 status=2"}
+{"probe": "M2-P04", "case": "export_size_query_e_arena_full_required_len", "status": "pass", "expected": 1, "checked": 1, "detail": "err=51 len=18402 reason=27 detail=snapshot.size info_types=13/13 info_checkers=13/13"}
+{"probe": "M2-P04", "case": "export_short_buffer_zero_partial_write", "status": "pass", "expected": 1, "checked": 1, "detail": "err=51 len=18402 untouched=1"}
+{"probe": "M2-P04", "case": "fx1_export_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 len=18402 reason=0"}
+{"probe": "M2-P04", "case": "export_deterministic_byte_identical", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 len=18402/18402 hash=61904f280e35d366/61904f280e35d366"}
+{"probe": "M2-P04", "case": "independent_container_header_and_hashes_valid", "status": "pass", "expected": 1, "checked": 1, "detail": "types=13/13 checkers=13/13 payload_len=18338/18338"}
+{"probe": "M2-P04", "case": "fx2_boot_committed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0"}
+{"probe": "M2-P04", "case": "fx2_base_only_export_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 len=16902"}
+{"probe": "M2-P04", "case": "base_only_import_idempotent_generation_stable", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 appended=0 matched=11/11 new_cur=0 gen=22/22 reason=0"}
+{"probe": "M2-P04", "case": "same_binding_reimport_reexport_byte_identical", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 len=16902/16902 eq=1"}
+{"probe": "M2-P04", "case": "fx2_checker_C1_reregistered_by_plugin_path", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0"}
+{"probe": "M2-P04", "case": "fx2_checker_C2_reregistered_by_plugin_path", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0"}
+{"probe": "M2-P04", "case": "verify_only_plans_without_mutation", "status": "pass", "expected": 1, "checked": 1, "detail": "verr=0 (LV_OK) reason=0 appended=2 new_cur=1 gen=24/24 after_eq=1"}
+{"probe": "M2-P04", "case": "fx2_import_ok_counts_consistent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 verified=13/13 appended=2 matched=11/13 status_upd=0 new_cur=1 unchanged=11 gen=26 (before=24 snap=26)"}
+{"probe": "M2-P04", "case": "restore_same_binding_records_equal", "status": "pass", "expected": 1, "checked": 1, "detail": "mismatch= why= "}
+{"probe": "M2-P04", "case": "restored_registry_payload_canonical_bytes_identical", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 len=18402/18402 payload_eq=1 gen=26/26"}
+{"probe": "M2-P04", "case": "restored_pin_verifies_old_binding_not_latest", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 v=1 checker_v=1"}
+{"probe": "M2-P04", "case": "reimport_idempotent_no_generation_change", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 appended=0 matched=13 status_upd=0 new_cur=0 gen=26/26 len=18402/18402 eq=1"}
+{"probe": "M2-P04", "case": "independent_parser_locates_type_records", "status": "pass", "expected": 1, "checked": 1, "detail": "name_occurrences=2 v1=17230 v2=17838"}
+{"probe": "M2-P04", "case": "crafted_conflict_snapshot_hashes_valid", "status": "pass", "expected": 1, "checked": 1, "detail": "independent FNV recomputation of payload_hash/snapshot_hash valid=1"}
+{"probe": "M2-P04", "case": "reactivation_or_divergent_current_rejected_conflict", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=5 detail=snapshot.conflict state_unchanged=1 len=18402/18402 gen=26/26"}
+{"probe": "M2-P04", "case": "fx2_checker_C3_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0"}
+{"probe": "M2-P04", "case": "fx2_type_v3_registered_current", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0"}
+{"probe": "M2-P04", "case": "old_snapshot_keeps_current_no_rollback_no_reactivation", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) detail=(null) current_v=3 status=1 v2_status=2 new_cur=0 status_upd=0"}
+{"probe": "M2-P04", "case": "post_import_generation_unchanged_when_nothing_changed", "status": "pass", "expected": 1, "checked": 1, "detail": "generation=28 current_before_import=28 snapshot_gen=26"}
+{"probe": "M2-P04", "case": "tamper_bad_magic_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=snapshot.magic state_unchanged=1 len=19152/19152 gen=28/28"}
+{"probe": "M2-P04", "case": "tamper_bad_format_version_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=5 detail=snapshot.version state_unchanged=1 len=19152/19152 gen=28/28"}
+{"probe": "M2-P04", "case": "tamper_bad_schema_version_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=5 detail=snapshot.version state_unchanged=1 len=19152/19152 gen=28/28"}
+{"probe": "M2-P04", "case": "tamper_bad_type_contract_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=5 detail=snapshot.version state_unchanged=1 len=19152/19152 gen=28/28"}
+{"probe": "M2-P04", "case": "tamper_header_flags_nonzero_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=snapshot.malformed state_unchanged=1 len=19152/19152 gen=28/28"}
+{"probe": "M2-P04", "case": "tamper_truncated_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=snapshot.malformed state_unchanged=1 len=19152/19152 gen=28/28"}
+{"probe": "M2-P04", "case": "tamper_trailing_byte_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=snapshot.malformed state_unchanged=1 len=19152/19152 gen=28/28"}
+{"probe": "M2-P04", "case": "tamper_payload_byte_without_rehash_rejected_hash", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=snapshot.hash state_unchanged=1 len=19152/19152 gen=28/28"}
+{"probe": "M2-P04", "case": "tamper_payload_hash_field_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=snapshot.hash state_unchanged=1 len=19152/19152 gen=28/28"}
+{"probe": "M2-P04", "case": "tamper_snapshot_hash_field_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=snapshot.hash state_unchanged=1 len=19152/19152 gen=28/28"}
+{"probe": "M2-P04", "case": "tamper_payload_hash_and_snapshot_hash_stale_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=snapshot.hash state_unchanged=1 len=19152/19152 gen=28/28"}
+{"probe": "M2-P04", "case": "parser_locates_v3_record_for_content_hash_tamper", "status": "pass", "expected": 1, "checked": 1, "detail": "v3_at=18588"}
+{"probe": "M2-P04", "case": "tamper_type_content_hash_with_valid_outer_hashes_rejected_record", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=snapshot.record state_unchanged=1 len=19152/19152 gen=28/28"}
+{"probe": "M2-P04", "case": "parser_locates_model_scope_text", "status": "pass", "expected": 1, "checked": 1, "detail": "found=2"}
+{"probe": "M2-P04", "case": "tamper_model_bytes_with_valid_outer_hashes_rejected_record", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=snapshot.record state_unchanged=1 len=19152/19152 gen=28/28"}
+{"probe": "M2-P04", "case": "fx3_boot_committed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0"}
+{"probe": "M2-P04", "case": "snapshot_with_registered_checkers_missing_rejected_checker", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=2 detail=snapshot.checker state_unchanged=1"}
+{"probe": "M2-P04", "case": "fx3_mismatched_checker_C1_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0"}
+{"probe": "M2-P04", "case": "snapshot_checker_metadata_mismatch_rejected_checker", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=snapshot.checker"}
+{"probe": "M2-P04", "case": "expected_generation_mismatch_rejected_conflict", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=5 detail=snapshot.conflict"}
+{"probe": "M2-P04", "case": "expected_snapshot_hash_mismatch_rejected_conflict", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=5 detail=snapshot.conflict"}
+{"probe": "M2-P04", "case": "import_bad_struct_size_e_internal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 reason=24"}
+{"probe": "M2-P04", "case": "fx2_final_registry_has_base_plus_versions", "status": "pass", "expected": 1, "checked": 1, "detail": "types=14 checkers=14 (expected 14/14)"}
+{"probe": "M2-P04", "case": "fx3_rejected_imports_left_base_only_state", "status": "pass", "expected": 1, "checked": 1, "detail": "types=11 (expected 11 base only)"}
+{"probe": "M2-P04", "summary": true, "backend": "real-abi", "expected": 54, "checked": 54, "passes": 54, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

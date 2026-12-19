@@ -1,0 +1,18 @@
+===== lv-MPS demo =====
+date_start=2026-12-18T12:42:10+08:00
+B=/var/tmp/lv-mps-audit-env-PYRezd
+CMD: make BUILD=/var/tmp/lv-mps-audit-env-PYRezd demo
+make[1]: '/var/tmp/lv-mps-audit-env-PYRezd/ledger.so' is up to date.
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -pthread -Isrc examples/run_ledger.c /var/tmp/lv-mps-audit-env-PYRezd/liblvmps.a -L/usr/lib/python3.10/config-3.10-x86_64-linux-gnu -L/usr/lib/x86_64-linux-gnu -lpython3.10 -lcrypt -ldl  -lm -lm  -o /var/tmp/lv-mps-audit-env-PYRezd/run_ledger
+C generation=1 result=7
+Python generation=2 result=14
+C generation=3 result=21
+DEMO_EXIT=0
+DEMO_RERUN:
+C generation=1 result=7
+Python generation=2 result=14
+C generation=3 result=21
+DEMO_RERUN_EXIT=0
+run_ledger sha256=78a818e219e6694bb6f172a56ccec72dc6b56b62550d005ea3a421e9a1d990b1
+ledger.so sha256=ceb7baf4a79269e426b8636edcc5198a3ad358f2cfb9c82b10e8da9c148e08d0
+lib sha256=6b531f6b514102371ac1bc4972aa12789e094a4245e6e39cccb2888e0014fb88

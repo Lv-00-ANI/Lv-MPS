@@ -1,0 +1,19 @@
+# command: python3 tests/v111/independent/m3/scripts/static_surface_probe.py
+# rc=0 signal=None timed_out=False start_error=False elapsed=7.05s
+--- stdout ---
+{"probe": "M3-P09", "case": "S1_plan_oracle_and_focus", "status": "pass", "expected": 1, "checked": 1, "detail": "missing=[] missing_focus=[]"}
+{"probe": "M3-P09", "case": "S2_public_headers_self_contained", "status": "pass", "expected": 1, "checked": 1, "detail": "headers=41 bad=[]"}
+{"probe": "M3-P09", "case": "S3_probe_public_includes_only", "status": "pass", "expected": 1, "checked": 1, "detail": "probe_sources=24 bad_includes=[]"}
+{"probe": "M3-P09", "case": "S4_no_old_expected_or_old_tests", "status": "pass", "expected": 1, "checked": 1, "detail": "code_files=37 old_refs=[]"}
+{"probe": "M3-P09", "case": "S5_scope_honesty_statements", "status": "pass", "expected": 1, "checked": 1, "detail": "problems=[]"}
+{"probe": "M3-P09", "case": "S6_configured_probes_present", "status": "pass", "expected": 1, "checked": 1, "detail": "configured=10 missing=[]"}
+{"probe": "M3-P09", "case": "S7_m3_contract_headers_and_freeze_docs", "status": "pass", "expected": 1, "checked": 1, "detail": "missing_headers=[] contract=True review=True"}
+{"probe": "M3-P09", "case": "S8_fault_facts_no_delete_api", "status": "pass", "expected": 1, "checked": 1, "detail": "headers=41 delete_api_hits=[]"}
+{"probe": "M3-P09", "case": "S9_user_abi_no_kernel_surface", "status": "pass", "expected": 1, "checked": 1, "detail": "user_headers=6 violations=[]"}
+{"probe": "M3-P09", "case": "S10_oracle_provenance", "status": "pass", "expected": 1, "checked": 1, "detail": "oracles=9 problems=[]"}
+{"probe": "M3-P09", "case": "S11_m3_scope_shape_retire_extension_unit_limits_protocol_magic", "status": "pass", "expected": 1, "checked": 1, "detail": "frozen_type_hits=[] no_selector=True no_priority=True shape_ok=True"}
+{"probe": "M3-P09", "case": "S12_m3_services_loaded_via_public_plugin_loader_and_ops_symbols", "status": "pass", "expected": 1, "checked": 1, "detail": "load_ok=True bad_symbols=[]"}
+{"probe": "M3-P09", "summary": true, "backend": "planning", "expected": 12, "checked": 12, "passes": 12, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

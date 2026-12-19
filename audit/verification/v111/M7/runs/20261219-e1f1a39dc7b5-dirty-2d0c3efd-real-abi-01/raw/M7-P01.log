@@ -1,0 +1,38 @@
+# command: /var/tmp/lv-mps-m7v/probes/M7-P01_probe
+# rc=1 signal=None timed_out=False start_error=False elapsed=0.51s
+--- stdout ---
+{"probe": "M7-P01", "case": "pre: process CPython not initialized", "status": "pass", "expected": 1, "checked": 1, "detail": "Py_IsInitialized=0"}
+{"probe": "M7-P01", "case": "pre: bridge reports not owned and zero sessions", "status": "pass", "expected": 1, "checked": 1, "detail": "owned=0 sessions=0"}
+{"probe": "M7-P01", "case": "open s1", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P01", "case": "open s2", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P01", "case": "new session state NEW and interpreter not yet held", "status": "pass", "expected": 1, "checked": 1, "detail": "state=0 owned=0 sessions=0"}
+{"probe": "M7-P01", "case": "s1 init owns interpreter", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK owned=1 sessions=1 PyInit=1"}
+{"probe": "M7-P01", "case": "s1 stats ACTIVE/owned/sessions=1", "status": "pass", "expected": 1, "checked": 1, "detail": "state=1 owned=1 isess=1 lang=2"}
+{"probe": "M7-P01", "case": "s1 invoke before shared session", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK got=41"}
+{"probe": "M7-P01", "case": "s1 invoke actually entered Python", "status": "pass", "expected": 1, "checked": 1, "detail": "trace=1"}
+{"probe": "M7-P01", "case": "s2 init shares interpreter (sessions=2, not re-owned)", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK owned=1 sessions=2"}
+{"probe": "M7-P01", "case": "s2 invoke on shared interpreter", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK got=42"}
+{"probe": "M7-P01", "case": "non-owner fini -> E_OWNER_MISMATCH", "status": "fail", "expected": 1, "checked": 1, "detail": "err=LV_OK (0)"}
+{"probe": "M7-P01", "case": "non-owner fini leaves s1 ACTIVE and sessions intact", "status": "fail", "expected": 1, "checked": 1, "detail": "state=3 sessions=1 owned=1"}
+{"probe": "M7-P01", "case": "both sessions still usable after refused non-owner fini", "status": "fail", "expected": 1, "checked": 1, "detail": "s1 err=E_NOT_READY got=42 s2 err=LV_OK got=44"}
+{"probe": "M7-P01", "case": "close ACTIVE session -> E_NOT_READY", "status": "fail", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P01", "case": "owner fini s1 succeeds, sessions=1, still owned", "status": "fail", "expected": 1, "checked": 1, "detail": "err=E_INTERNAL sessions=1 owned=1 PyInit=1"}
+{"probe": "M7-P01", "case": "s1 FINISHED after fini", "status": "fail", "expected": 1, "checked": 1, "detail": "state=0"}
+{"probe": "M7-P01", "case": "finished session refuses invoke E_NOT_READY", "status": "fail", "expected": 1, "checked": 1, "detail": "err=E_INTERNAL"}
+{"probe": "M7-P01", "case": "s2 unaffected by s1 fini", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK got=45"}
+{"probe": "M7-P01", "case": "repeat fini on FINISHED is idempotent OK", "status": "fail", "expected": 1, "checked": 1, "detail": "err=E_INTERNAL"}
+{"probe": "M7-P01", "case": "close FINISHED session OK", "status": "fail", "expected": 1, "checked": 1, "detail": "err=E_INTERNAL"}
+{"probe": "M7-P01", "case": "last owner fini finalizes CPython and releases", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK sessions=0 owned=0 PyInit=0"}
+{"probe": "M7-P01", "case": "s2 FINISHED refuses invoke", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_NOT_READY"}
+{"probe": "M7-P01", "case": "re-init FINISHED session rebuilds interpreter", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK owned=1 sessions=1 PyInit=1"}
+{"probe": "M7-P01", "case": "invoke after re-init", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK got=46"}
+{"probe": "M7-P01", "case": "second fini finalizes rebuilt interpreter", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK sessions=0 owned=0 PyInit=0"}
+{"probe": "M7-P01", "case": "close s2 OK", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P01", "case": "static default bridge: PYTHON/SLOW identity", "status": "pass", "expected": 1, "checked": 1, "detail": "lang=2 path=2 id=bridge.python"}
+{"probe": "M7-P01", "case": "static default init owns interpreter", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK owned=1 sessions=1"}
+{"probe": "M7-P01", "case": "static default invoke", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK got=47"}
+{"probe": "M7-P01", "case": "static default fini releases interpreter", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK sessions=0 owned=0 PyInit=0"}
+{"probe": "M7-P01", "summary": true, "backend": "real-abi", "expected": 31, "checked": 31, "passes": 22, "failures": 9, "blocked": 0, "count_formula_ok": true, "verdict": "fail"}
+
+--- stderr ---
+

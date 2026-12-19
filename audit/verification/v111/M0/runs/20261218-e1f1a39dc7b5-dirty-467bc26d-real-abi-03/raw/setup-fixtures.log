@@ -1,0 +1,27 @@
+# command: make -C /mnt/c/Users/xingg/Desktop/lv-MPS BUILD=/var/tmp/lv-mps-m0v/real/build v111-negative
+# rc=0 signal=None timed_out=False start_error=False elapsed=1.13s
+--- stdout ---
+make: Entering directory '/mnt/c/Users/xingg/Desktop/lv-MPS'
+[run-v111-tests.py] root=/mnt/c/Users/xingg/Desktop/lv-MPS build=/var/tmp/lv-mps-m0v/real/build/v111 suite=negative timeout=60s
+PASS negative/boot_untrusted_commit exit=1 reason=E_OUT_OF_SCOPE side_effect=0 (3ms)
+PASS negative/git_path_escape exit=1 reason=E_OUT_OF_SCOPE side_effect=0 (23ms)
+PASS negative/image_release_unsigned exit=1 reason=E_OUT_OF_SCOPE side_effect=0 (2ms)
+PASS negative/loader_user_role exit=1 reason=E_OUT_OF_SCOPE side_effect=0 (2ms)
+PASS negative/neg_cell_mode_escalation exit=1 reason=E_OUT_OF_SCOPE side_effect=0 (2ms)
+PASS negative/neg_fault_full exit=1 reason=E_ARENA_FULL side_effect=0 (2ms)
+PASS negative/neg_fp_arena_overflow exit=1 reason=E_ARENA_FULL side_effect=0 (1ms)
+PASS negative/neg_fp_channel_deadline exit=1 reason=E_LEASE_EXPIRED side_effect=0 (1ms)
+PASS negative/neg_fp_channel_full exit=1 reason=E_POOL_FULL side_effect=0 (2ms)
+PASS negative/neg_fp_handle_mode exit=1 reason=E_OUT_OF_SCOPE side_effect=0 (2ms)
+PASS negative/neg_fp_handle_tamper exit=1 reason=E_STALE_HANDLE side_effect=0 (2ms)
+PASS negative/neg_fp_judge_legal_on_error exit=1 reason=E_INTERNAL side_effect=0 (2ms)
+PASS negative/neg_fp_judge_missing exit=1 reason=CHECKER_UNAVAILABLE side_effect=0 (1ms)
+PASS negative/neg_gate_hook_deny exit=1 reason=E_OUT_OF_SCOPE side_effect=0 (3ms)
+PASS negative/neg_gate_mode_laundering exit=1 reason=E_OUT_OF_SCOPE side_effect=0 (2ms)
+PASS negative/neg_gate_quota_exhausted exit=1 reason=E_POOL_FULL side_effect=0 (2ms)
+PASS negative/neg_gate_strict_hot exit=1 reason=E_NOT_READY side_effect=0 (3ms)
+[run-v111-tests.py] summary suites=negative:17/17 total=17 passed=17 failed=0
+make: Leaving directory '/mnt/c/Users/xingg/Desktop/lv-MPS'
+
+--- stderr ---
+

@@ -1,0 +1,66 @@
+# command: /var/tmp/lv-mps-m9-m3/probes/M3-P08_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.01s
+--- stdout ---
+{"probe": "M3-P08", "case": "boot_initial_group_committed", "status": "pass", "expected": 1, "checked": 1, "detail": "start err=0 (LV_OK) "}
+{"probe": "M3-P08", "case": "m3_kernel_plugins_loaded_and_ops_resolved", "status": "pass", "expected": 1, "checked": 1, "detail": "load err=0 (LV_OK) "}
+{"probe": "M3-P08", "case": "unit_service_configured", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) "}
+{"probe": "M3-P08", "case": "a4_atomic_units_registered_content_hash_matches_model", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 hash=0 model=eb1b99431015c7f4 atomic=0"}
+{"probe": "M3-P08", "case": "get_unit_computes_layer_and_keeps_atomic", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 layer=0 valid=1 atomic=1"}
+{"probe": "M3-P08", "case": "flow_f_root_registered_atomic0_root_face1_orders_preserved", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 atomic=0 root=1 orch=3 ref=1 edges=4 detail="}
+{"probe": "M3-P08", "case": "analyze_a4_graph_ok_with_limitations_flags", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 result=0 n=6 max_layer=1 flags=0x7"}
+{"probe": "M3-P08", "case": "a4_atomic_units_layer0_atomic1", "status": "pass", "expected": 1, "checked": 1, "detail": "h=1 c=1 w=1 l=1 p=1"}
+{"probe": "M3-P08", "case": "a4_flow_f_layer1_nonatomic_reachable_hash_matches_independent_model", "status": "pass", "expected": 1, "checked": 1, "detail": "f=1 layer=1 atomic=0 reach=4 hash=75f6f4cb1a7ab48 want=75f6f4cb1a7ab48"}
+{"probe": "M3-P08", "case": "h2_with_readonly_ref_registered_new_content_hash", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 hash=926608b2c7303da6 h1=eb1b99431015c7f4"}
+{"probe": "M3-P08", "case": "f2_registered_with_same_work_orders", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P08", "case": "h2_layer1_still_atomic_and_f2_layer2_still_nonatomic", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 h2=1 layer=1 atomic=1 f2=1 layer=2 atomic=0"}
+{"probe": "M3-P08", "case": "f2_reachable_set_includes_p_transitively", "status": "pass", "expected": 1, "checked": 1, "detail": "reach=5 max_layer=2 max_reach=5"}
+{"probe": "M3-P08", "case": "analysis_rows_sorted_by_unit_id_version", "status": "pass", "expected": 1, "checked": 1, "detail": "n=6 sorted=1"}
+{"probe": "M3-P08", "case": "f2_work_order_unchanged_despite_layer_change", "status": "pass", "expected": 1, "checked": 1, "detail": "e2=0 orders_ok=3"}
+{"probe": "M3-P08", "case": "h3_without_ref_and_f3_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P08", "case": "removing_readonly_ref_restores_h0_f1_old_versions_retained", "status": "pass", "expected": 1, "checked": 1, "detail": "h3ok=1 f3ok=1 h2ok=1 f2ok=1 e=0/0/0/0"}
+{"probe": "M3-P08", "case": "reordered_faces_same_independent_content_hash_idempotent", "status": "pass", "expected": 1, "checked": 1, "detail": "e1=0 e2=0 hx=96d3d6b5bc14d47c hy=96d3d6b5bc14d47c"}
+{"probe": "M3-P08", "case": "row_missing_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=unit.root_missing"}
+{"probe": "M3-P08", "case": "root_duplicate_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=unit.root_duplicate"}
+{"probe": "M3-P08", "case": "root_empty_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=unit.root_empty"}
+{"probe": "M3-P08", "case": "root_on_domain_face_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=unit.root_domain"}
+{"probe": "M3-P08", "case": "atomic_unit_without_atomic_entry_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=unit.atomic_entry"}
+{"probe": "M3-P08", "case": "two_atomic_entries_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=unit.atomic_entry"}
+{"probe": "M3-P08", "case": "aux_on_non_control_face_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=unit.entry"}
+{"probe": "M3-P08", "case": "unbound_orchestration_face_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=unit.entry"}
+{"probe": "M3-P08", "case": "domain_rule_zero_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=unit.rule"}
+{"probe": "M3-P08", "case": "duplicate_domain_rule_id_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=unit.rule"}
+{"probe": "M3-P08", "case": "orchestrates_order_zero_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=unit.edge_order"}
+{"probe": "M3-P08", "case": "references_nonzero_order_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=unit.edge_order"}
+{"probe": "M3-P08", "case": "duplicate_face_id_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=unit.face"}
+{"probe": "M3-P08", "case": "edge_target_missing_face_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=unit.face"}
+{"probe": "M3-P08", "case": "edge_unknown_target_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 (E_NOT_READY) reason=23 detail=unit.unknown_target"}
+{"probe": "M3-P08", "case": "edge_content_pin_mismatch_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=unit.edge"}
+{"probe": "M3-P08", "case": "unit_with_private_face_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P08", "case": "private_face_reference_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=unit.private_face"}
+{"probe": "M3-P08", "case": "control_face_reference_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=unit.face_kind"}
+{"probe": "M3-P08", "case": "same_rule_units_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P08", "case": "root_duplicate_step_rule_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=unit.rule"}
+{"probe": "M3-P08", "case": "self_reference_cycle_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=unit.cycle"}
+{"probe": "M3-P08", "case": "cycle_units_registered_locally", "status": "pass", "expected": 1, "checked": 1, "detail": "e1=0 e2=0"}
+{"probe": "M3-P08", "case": "cross_unit_cycle_detected_before_layers", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=unit.cycle cycles=1 failed=m3v.cyc.b"}
+{"probe": "M3-P08", "case": "expected_reachable_hash_correct_passes", "status": "pass", "expected": 1, "checked": 1, "detail": "e1=0 e2=0"}
+{"probe": "M3-P08", "case": "expected_reachable_hash_mismatch_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=unit.reachable"}
+{"probe": "M3-P08", "case": "chain_66_units_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "ok=1"}
+{"probe": "M3-P08", "case": "chain_layer_64_is_legal", "status": "pass", "expected": 1, "checked": 1, "detail": "e=0 (LV_OK) layer=64 rows=65"}
+{"probe": "M3-P08", "case": "chain_layer_65_exceeds_max_depth_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "e=50 (E_DEPTH_EXCEEDED) reason=15 detail=unit.depth"}
+{"probe": "M3-P08", "case": "same_unit_key_same_content_idempotent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 hash=eb1b99431015c7f4"}
+{"probe": "M3-P08", "case": "same_unit_key_different_content_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=5 detail=unit.duplicate"}
+{"probe": "M3-P08", "case": "get_unknown_unit_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=2 detail=unit.unknown"}
+{"probe": "M3-P08", "case": "list_units_reports_total_and_leaves_layer_unset", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 cnt=90 lv0=1"}
+{"probe": "M3-P08", "case": "list_units_short_buffer_arena_full_with_total", "status": "pass", "expected": 1, "checked": 1, "detail": "err=51 cnt=90 total=90"}
+{"probe": "M3-P08", "case": "unit_without_faces_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 (E_INTERNAL) reason=24 detail=unit.args"}
+{"probe": "M3-P08", "case": "entry_referencing_missing_face_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=unit.entry"}
+{"probe": "M3-P08", "case": "private_face_as_entry_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=unit.entry"}
+{"probe": "M3-P08", "case": "empty_signature_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 (E_INTERNAL) reason=24 detail=unit.args"}
+{"probe": "M3-P08", "case": "layer_not_priority_structural_roles_and_orders_invariant", "status": "pass", "expected": 1, "checked": 1, "detail": "e1=0 e2=0 layer=1/2 atomic=0/0 root=1/1 orch=3/3"}
+{"probe": "M3-P08", "case": "layer_changed_atomic_role_unchanged_h1_vs_h2", "status": "pass", "expected": 1, "checked": 1, "detail": "e1=0 e2=0 layer=0/1 atomic=1/1"}
+{"probe": "M3-P08", "case": "unit_stats_nonzero_and_reject_counters", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 units=90 atomic=85 flow=5 analyses=4 cycle=2 depth=1 root=8 atom=2 face=4 rule=3 reach=1 target=4 dup=1"}
+{"probe": "M3-P08", "summary": true, "backend": "real-abi", "expected": 59, "checked": 59, "passes": 59, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

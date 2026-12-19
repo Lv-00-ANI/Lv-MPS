@@ -1,0 +1,24 @@
+# command: /var/tmp/lv-mps-m7v/probes/M7-P02_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.21s
+--- stdout ---
+{"probe": "M7-P02", "case": "host initialized CPython", "status": "pass", "expected": 1, "checked": 1, "detail": "Py_IsInitialized=1"}
+{"probe": "M7-P02", "case": "bridge owns nothing before attach", "status": "pass", "expected": 1, "checked": 1, "detail": "owned=0 sessions=0"}
+{"probe": "M7-P02", "case": "host installs its own lv_mps module", "status": "pass", "expected": 1, "checked": 1, "detail": "rc=0"}
+{"probe": "M7-P02", "case": "open session in borrowed mode", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P02", "case": "init fails closed when host already has lv_mps", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_NOT_READY (30)"}
+{"probe": "M7-P02", "case": "failed borrow leaves bridge unowned and host interpreter alive", "status": "pass", "expected": 1, "checked": 1, "detail": "owned=0 sessions=0 PyInit=1"}
+{"probe": "M7-P02", "case": "host lv_mps module preserved (not overwritten)", "status": "pass", "expected": 1, "checked": 1, "detail": "rc=0"}
+{"probe": "M7-P02", "case": "remove host dummy lv_mps", "status": "pass", "expected": 1, "checked": 1, "detail": "rc=0"}
+{"probe": "M7-P02", "case": "retry init borrows host interpreter (not owned)", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK owned=0 sessions=1 PyInit=1"}
+{"probe": "M7-P02", "case": "borrowed stats: ACTIVE, interpreter_owned=0, sessions=1", "status": "pass", "expected": 1, "checked": 1, "detail": "state=1 owned=0 isess=1"}
+{"probe": "M7-P02", "case": "borrowed invoke works and Python ran with GIL held", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK got=77 outlen=9"}
+{"probe": "M7-P02", "case": "borrowed invoke entered fixture", "status": "pass", "expected": 1, "checked": 1, "detail": "trace=1"}
+{"probe": "M7-P02", "case": "borrowed fini leaves host interpreter alive and unowned", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK PyInit=1 sessions=0 owned=0"}
+{"probe": "M7-P02", "case": "host still executes Python after bridge fini", "status": "pass", "expected": 1, "checked": 1, "detail": "rc=0"}
+{"probe": "M7-P02", "case": "finished borrowed session refuses invoke", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_NOT_READY"}
+{"probe": "M7-P02", "case": "close borrowed session OK", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M7-P02", "case": "host finalizes its own interpreter", "status": "pass", "expected": 1, "checked": 1, "detail": "rc=0 PyInit=0"}
+{"probe": "M7-P02", "summary": true, "backend": "real-abi", "expected": 17, "checked": 17, "passes": 17, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

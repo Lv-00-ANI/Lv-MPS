@@ -1,0 +1,1608 @@
+{
+  "checks": 320,
+  "details": [
+    {
+      "check": "gate_only#0/False ops=ok+failed",
+      "detail": "ops=16384 ok=16384 failed=0",
+      "ok": true
+    },
+    {
+      "check": "gate_only#0/False sample count",
+      "detail": "samples=16384 ops=16384",
+      "ok": true
+    },
+    {
+      "check": "gate_only#0/False quantile monotonic",
+      "detail": "[259, 300, 320, 328, 349, 610, 38763]",
+      "ok": true
+    },
+    {
+      "check": "gate_type#1/False ops=ok+failed",
+      "detail": "ops=8192 ok=8192 failed=0",
+      "ok": true
+    },
+    {
+      "check": "gate_type#1/False sample count",
+      "detail": "samples=8192 ops=8192",
+      "ok": true
+    },
+    {
+      "check": "gate_type#1/False quantile monotonic",
+      "detail": "[452, 504, 553, 594, 781, 2217, 29860]",
+      "ok": true
+    },
+    {
+      "check": "gate_auth#2/False ops=ok+failed",
+      "detail": "ops=16384 ok=16384 failed=0",
+      "ok": true
+    },
+    {
+      "check": "gate_auth#2/False sample count",
+      "detail": "samples=16384 ops=16384",
+      "ok": true
+    },
+    {
+      "check": "gate_auth#2/False quantile monotonic",
+      "detail": "[354, 403, 439, 466, 600, 1564, 58282]",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth#3/False ops=ok+failed",
+      "detail": "ops=8192 ok=8192 failed=0",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth#3/False sample count",
+      "detail": "samples=8192 ops=8192",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth#3/False quantile monotonic",
+      "detail": "[557, 623, 677, 740, 1207, 10099, 50422]",
+      "ok": true
+    },
+    {
+      "check": "auth_missing#4/False ops=ok+failed",
+      "detail": "ops=2048 ok=2048 failed=0",
+      "ok": true
+    },
+    {
+      "check": "auth_missing#4/False sample count",
+      "detail": "samples=2048 ops=2048",
+      "ok": true
+    },
+    {
+      "check": "auth_missing#4/False quantile monotonic",
+      "detail": "[332, 344, 369, 393, 936, 1920, 2125]",
+      "ok": true
+    },
+    {
+      "check": "slow#5/False ops=ok+failed",
+      "detail": "ops=512 ok=512 failed=0",
+      "ok": true
+    },
+    {
+      "check": "slow#5/False sample count",
+      "detail": "samples=512 ops=512",
+      "ok": true
+    },
+    {
+      "check": "slow#5/False quantile monotonic",
+      "detail": "[108311, 161413, 208157, 242929, 311058, 389884, 389884]",
+      "ok": true
+    },
+    {
+      "check": "strict_hot_slow#6/False ops=ok+failed",
+      "detail": "ops=4096 ok=4096 failed=0",
+      "ok": true
+    },
+    {
+      "check": "strict_hot_slow#6/False sample count",
+      "detail": "samples=4096 ops=4096",
+      "ok": true
+    },
+    {
+      "check": "strict_hot_slow#6/False quantile monotonic",
+      "detail": "[160, 166, 173, 180, 190, 223, 385]",
+      "ok": true
+    },
+    {
+      "check": "change_rebind#7/False ops=ok+failed",
+      "detail": "ops=8192 ok=8192 failed=0",
+      "ok": true
+    },
+    {
+      "check": "change_rebind#7/False sample count",
+      "detail": "samples=8192 ops=8192",
+      "ok": true
+    },
+    {
+      "check": "change_rebind#7/False quantile monotonic",
+      "detail": "[102, 124, 134, 144, 363, 567, 64910]",
+      "ok": true
+    },
+    {
+      "check": "timer_overhead#8/False ops=ok+failed",
+      "detail": "ops=16384 ok=16384 failed=0",
+      "ok": true
+    },
+    {
+      "check": "timer_overhead#8/False sample count",
+      "detail": "samples=16384 ops=16384",
+      "ok": true
+    },
+    {
+      "check": "timer_overhead#8/False quantile monotonic",
+      "detail": "[14, 16, 16, 17, 17, 17, 54]",
+      "ok": true
+    },
+    {
+      "check": "gate_only#9/True ops=ok+failed",
+      "detail": "ops=1024 ok=1024 failed=0",
+      "ok": true
+    },
+    {
+      "check": "gate_only#9/True zero_budget_violations recomputed",
+      "detail": "reported=24 recomputed=24",
+      "ok": true
+    },
+    {
+      "check": "gate_only#9/True match_budget_violations=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_only#9/True meta_events=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_only#9/True task_records=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_only#9/True admits/rejects match gate_stats",
+      "detail": "obs=(1024,0) gate=(1024,0)",
+      "ok": true
+    },
+    {
+      "check": "gate_only#9/True trace ring count",
+      "detail": "events=0 count=0 dropped=0",
+      "ok": true
+    },
+    {
+      "check": "gate_only#10/True ops=ok+failed",
+      "detail": "ops=10240 ok=10240 failed=0",
+      "ok": true
+    },
+    {
+      "check": "gate_only#10/True zero_budget_violations recomputed",
+      "detail": "reported=24 recomputed=24",
+      "ok": true
+    },
+    {
+      "check": "gate_only#10/True match_budget_violations=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_only#10/True meta_events=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_only#10/True task_records=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_only#10/True admits/rejects match gate_stats",
+      "detail": "obs=(10240,0) gate=(10240,0)",
+      "ok": true
+    },
+    {
+      "check": "gate_only#10/True trace ring count",
+      "detail": "events=0 count=0 dropped=0",
+      "ok": true
+    },
+    {
+      "check": "gate_type#11/True ops=ok+failed",
+      "detail": "ops=1024 ok=1024 failed=0",
+      "ok": true
+    },
+    {
+      "check": "gate_type#11/True zero_budget_violations recomputed",
+      "detail": "reported=24 recomputed=24",
+      "ok": true
+    },
+    {
+      "check": "gate_type#11/True match_budget_violations=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_type#11/True meta_events=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_type#11/True task_records=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_type#11/True admits/rejects match gate_stats",
+      "detail": "obs=(1024,0) gate=(1024,0)",
+      "ok": true
+    },
+    {
+      "check": "gate_type#11/True trace ring count",
+      "detail": "events=0 count=0 dropped=0",
+      "ok": true
+    },
+    {
+      "check": "gate_type#12/True ops=ok+failed",
+      "detail": "ops=10240 ok=10240 failed=0",
+      "ok": true
+    },
+    {
+      "check": "gate_type#12/True zero_budget_violations recomputed",
+      "detail": "reported=24 recomputed=24",
+      "ok": true
+    },
+    {
+      "check": "gate_type#12/True match_budget_violations=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_type#12/True meta_events=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_type#12/True task_records=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_type#12/True admits/rejects match gate_stats",
+      "detail": "obs=(10240,0) gate=(10240,0)",
+      "ok": true
+    },
+    {
+      "check": "gate_type#12/True trace ring count",
+      "detail": "events=0 count=0 dropped=0",
+      "ok": true
+    },
+    {
+      "check": "gate_auth#13/True ops=ok+failed",
+      "detail": "ops=1024 ok=1024 failed=0",
+      "ok": true
+    },
+    {
+      "check": "gate_auth#13/True zero_budget_violations recomputed",
+      "detail": "reported=24 recomputed=24",
+      "ok": true
+    },
+    {
+      "check": "gate_auth#13/True match_budget_violations=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_auth#13/True meta_events=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_auth#13/True task_records=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_auth#13/True admits/rejects match gate_stats",
+      "detail": "obs=(1024,0) gate=(1024,0)",
+      "ok": true
+    },
+    {
+      "check": "gate_auth#13/True trace ring count",
+      "detail": "events=0 count=0 dropped=0",
+      "ok": true
+    },
+    {
+      "check": "gate_auth#14/True ops=ok+failed",
+      "detail": "ops=10240 ok=10240 failed=0",
+      "ok": true
+    },
+    {
+      "check": "gate_auth#14/True zero_budget_violations recomputed",
+      "detail": "reported=24 recomputed=24",
+      "ok": true
+    },
+    {
+      "check": "gate_auth#14/True match_budget_violations=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_auth#14/True meta_events=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_auth#14/True task_records=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_auth#14/True admits/rejects match gate_stats",
+      "detail": "obs=(10240,0) gate=(10240,0)",
+      "ok": true
+    },
+    {
+      "check": "gate_auth#14/True trace ring count",
+      "detail": "events=0 count=0 dropped=0",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth#15/True ops=ok+failed",
+      "detail": "ops=1024 ok=1024 failed=0",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth#15/True zero_budget_violations recomputed",
+      "detail": "reported=24 recomputed=24",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth#15/True match_budget_violations=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth#15/True meta_events=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth#15/True task_records=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth#15/True admits/rejects match gate_stats",
+      "detail": "obs=(1024,0) gate=(1024,0)",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth#15/True trace ring count",
+      "detail": "events=0 count=0 dropped=0",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth#16/True ops=ok+failed",
+      "detail": "ops=10240 ok=10240 failed=0",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth#16/True zero_budget_violations recomputed",
+      "detail": "reported=24 recomputed=24",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth#16/True match_budget_violations=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth#16/True meta_events=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth#16/True task_records=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth#16/True admits/rejects match gate_stats",
+      "detail": "obs=(10240,0) gate=(10240,0)",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth#16/True trace ring count",
+      "detail": "events=0 count=0 dropped=0",
+      "ok": true
+    },
+    {
+      "check": "auth_missing#17/True ops=ok+failed",
+      "detail": "ops=1024 ok=1024 failed=0",
+      "ok": true
+    },
+    {
+      "check": "auth_missing#17/True zero_budget_violations recomputed",
+      "detail": "reported=24 recomputed=24",
+      "ok": true
+    },
+    {
+      "check": "auth_missing#17/True match_budget_violations=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "auth_missing#17/True meta_events=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "auth_missing#17/True task_records=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "auth_missing#17/True admits/rejects match gate_stats",
+      "detail": "obs=(0,1024) gate=(0,1024)",
+      "ok": true
+    },
+    {
+      "check": "auth_missing#17/True trace ring count",
+      "detail": "events=0 count=0 dropped=0",
+      "ok": true
+    },
+    {
+      "check": "auth_missing#18/True ops=ok+failed",
+      "detail": "ops=10240 ok=10240 failed=0",
+      "ok": true
+    },
+    {
+      "check": "auth_missing#18/True zero_budget_violations recomputed",
+      "detail": "reported=24 recomputed=24",
+      "ok": true
+    },
+    {
+      "check": "auth_missing#18/True match_budget_violations=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "auth_missing#18/True meta_events=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "auth_missing#18/True task_records=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "auth_missing#18/True admits/rejects match gate_stats",
+      "detail": "obs=(0,10240) gate=(0,10240)",
+      "ok": true
+    },
+    {
+      "check": "auth_missing#18/True trace ring count",
+      "detail": "events=0 count=0 dropped=0",
+      "ok": true
+    },
+    {
+      "check": "slow#19/True ops=ok+failed",
+      "detail": "ops=1024 ok=1024 failed=0",
+      "ok": true
+    },
+    {
+      "check": "slow#19/True zero_budget_violations recomputed",
+      "detail": "reported=155 recomputed=155",
+      "ok": true
+    },
+    {
+      "check": "slow#19/True match_budget_violations=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "slow#19/True meta_events=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "slow#19/True task_records=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "slow#19/True admits/rejects match gate_stats",
+      "detail": "obs=(1024,0) gate=(1024,0)",
+      "ok": true
+    },
+    {
+      "check": "slow#19/True trace ring count",
+      "detail": "events=0 count=0 dropped=0",
+      "ok": true
+    },
+    {
+      "check": "slow#20/True ops=ok+failed",
+      "detail": "ops=10240 ok=10240 failed=0",
+      "ok": true
+    },
+    {
+      "check": "slow#20/True zero_budget_violations recomputed",
+      "detail": "reported=155 recomputed=155",
+      "ok": true
+    },
+    {
+      "check": "slow#20/True match_budget_violations=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "slow#20/True meta_events=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "slow#20/True task_records=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "slow#20/True admits/rejects match gate_stats",
+      "detail": "obs=(10240,0) gate=(10240,0)",
+      "ok": true
+    },
+    {
+      "check": "slow#20/True trace ring count",
+      "detail": "events=0 count=0 dropped=0",
+      "ok": true
+    },
+    {
+      "check": "strict_hot_slow#21/True ops=ok+failed",
+      "detail": "ops=1024 ok=1024 failed=0",
+      "ok": true
+    },
+    {
+      "check": "strict_hot_slow#21/True zero_budget_violations recomputed",
+      "detail": "reported=24 recomputed=24",
+      "ok": true
+    },
+    {
+      "check": "strict_hot_slow#21/True match_budget_violations=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "strict_hot_slow#21/True meta_events=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "strict_hot_slow#21/True task_records=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "strict_hot_slow#21/True admits/rejects match gate_stats",
+      "detail": "obs=(0,1024) gate=(0,1024)",
+      "ok": true
+    },
+    {
+      "check": "strict_hot_slow#21/True trace ring count",
+      "detail": "events=0 count=0 dropped=0",
+      "ok": true
+    },
+    {
+      "check": "strict_hot_slow#22/True ops=ok+failed",
+      "detail": "ops=10240 ok=10240 failed=0",
+      "ok": true
+    },
+    {
+      "check": "strict_hot_slow#22/True zero_budget_violations recomputed",
+      "detail": "reported=24 recomputed=24",
+      "ok": true
+    },
+    {
+      "check": "strict_hot_slow#22/True match_budget_violations=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "strict_hot_slow#22/True meta_events=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "strict_hot_slow#22/True task_records=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "strict_hot_slow#22/True admits/rejects match gate_stats",
+      "detail": "obs=(0,10240) gate=(0,10240)",
+      "ok": true
+    },
+    {
+      "check": "strict_hot_slow#22/True trace ring count",
+      "detail": "events=0 count=0 dropped=0",
+      "ok": true
+    },
+    {
+      "check": "change_rebind#23/True ops=ok+failed",
+      "detail": "ops=1024 ok=1024 failed=0",
+      "ok": true
+    },
+    {
+      "check": "change_rebind#23/True zero_budget_violations recomputed",
+      "detail": "reported=8 recomputed=8",
+      "ok": true
+    },
+    {
+      "check": "change_rebind#23/True match_budget_violations=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "change_rebind#23/True meta_events=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "change_rebind#23/True task_records=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "change_rebind#23/True admits/rejects match gate_stats",
+      "detail": "obs=(0,0) gate=(0,0)",
+      "ok": true
+    },
+    {
+      "check": "change_rebind#23/True trace ring count",
+      "detail": "events=0 count=0 dropped=0",
+      "ok": true
+    },
+    {
+      "check": "change_rebind#24/True ops=ok+failed",
+      "detail": "ops=10240 ok=10240 failed=0",
+      "ok": true
+    },
+    {
+      "check": "change_rebind#24/True zero_budget_violations recomputed",
+      "detail": "reported=8 recomputed=8",
+      "ok": true
+    },
+    {
+      "check": "change_rebind#24/True match_budget_violations=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "change_rebind#24/True meta_events=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "change_rebind#24/True task_records=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "change_rebind#24/True admits/rejects match gate_stats",
+      "detail": "obs=(0,0) gate=(0,0)",
+      "ok": true
+    },
+    {
+      "check": "change_rebind#24/True trace ring count",
+      "detail": "events=0 count=0 dropped=0",
+      "ok": true
+    },
+    {
+      "check": "gate_only#25/True ops=ok+failed",
+      "detail": "ops=1024 ok=1024 failed=0",
+      "ok": true
+    },
+    {
+      "check": "gate_only#25/True zero_budget_violations recomputed",
+      "detail": "reported=24 recomputed=24",
+      "ok": true
+    },
+    {
+      "check": "gate_only#25/True match_budget_violations=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_only#25/True meta_events=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_only#25/True task_records=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_only#25/True admits/rejects match gate_stats",
+      "detail": "obs=(1024,0) gate=(1024,0)",
+      "ok": true
+    },
+    {
+      "check": "gate_only#25/True trace ring count",
+      "detail": "events=0 count=0 dropped=0",
+      "ok": true
+    },
+    {
+      "check": "gate_only#26/True ops=ok+failed",
+      "detail": "ops=10240 ok=10240 failed=0",
+      "ok": true
+    },
+    {
+      "check": "gate_only#26/True zero_budget_violations recomputed",
+      "detail": "reported=24 recomputed=24",
+      "ok": true
+    },
+    {
+      "check": "gate_only#26/True match_budget_violations=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_only#26/True meta_events=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_only#26/True task_records=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_only#26/True admits/rejects match gate_stats",
+      "detail": "obs=(10240,0) gate=(10240,0)",
+      "ok": true
+    },
+    {
+      "check": "gate_only#26/True trace ring count",
+      "detail": "events=0 count=0 dropped=0",
+      "ok": true
+    },
+    {
+      "check": "gate_auth#27/True ops=ok+failed",
+      "detail": "ops=1024 ok=1024 failed=0",
+      "ok": true
+    },
+    {
+      "check": "gate_auth#27/True zero_budget_violations recomputed",
+      "detail": "reported=24 recomputed=24",
+      "ok": true
+    },
+    {
+      "check": "gate_auth#27/True match_budget_violations=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_auth#27/True meta_events=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_auth#27/True task_records=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_auth#27/True admits/rejects match gate_stats",
+      "detail": "obs=(1024,0) gate=(1024,0)",
+      "ok": true
+    },
+    {
+      "check": "gate_auth#27/True trace ring count",
+      "detail": "events=0 count=0 dropped=0",
+      "ok": true
+    },
+    {
+      "check": "gate_auth#28/True ops=ok+failed",
+      "detail": "ops=10240 ok=10240 failed=0",
+      "ok": true
+    },
+    {
+      "check": "gate_auth#28/True zero_budget_violations recomputed",
+      "detail": "reported=24 recomputed=24",
+      "ok": true
+    },
+    {
+      "check": "gate_auth#28/True match_budget_violations=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_auth#28/True meta_events=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_auth#28/True task_records=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_auth#28/True admits/rejects match gate_stats",
+      "detail": "obs=(10240,0) gate=(10240,0)",
+      "ok": true
+    },
+    {
+      "check": "gate_auth#28/True trace ring count",
+      "detail": "events=0 count=0 dropped=0",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth#29/True ops=ok+failed",
+      "detail": "ops=100 ok=100 failed=0",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth#29/True zero_budget_violations recomputed",
+      "detail": "reported=56 recomputed=56",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth#29/True match_budget_violations=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth#29/True task_records=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth#29/True admits/rejects match gate_stats",
+      "detail": "obs=(100,0) gate=(100,0)",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth#29/True trace ring bounded",
+      "detail": "events=100 count=64 dropped=36",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth#30/True ops=ok+failed",
+      "detail": "ops=64 ok=64 failed=0",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth#30/True zero_budget_violations recomputed",
+      "detail": "reported=56 recomputed=56",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth#30/True match_budget_violations=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth#30/True task_records=0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth#30/True admits/rejects match gate_stats",
+      "detail": "obs=(64,0) gate=(64,0)",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth#30/True trace ring count",
+      "detail": "events=0 count=0 dropped=0",
+      "ok": true
+    },
+    {
+      "check": "auth_missing N/10N ops",
+      "detail": "1024/10240",
+      "ok": true
+    },
+    {
+      "check": "auth_missing alloc_calls scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "auth_missing alloc_bytes scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "auth_missing meta_events scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "auth_missing task_records scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "auth_missing slow_calls scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "auth_missing fast_hooks scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "auth_missing admits scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "auth_missing rejects scales 10x",
+      "detail": "N=1024 10N=10240",
+      "ok": true
+    },
+    {
+      "check": "auth_missing lock_calls scales 10x",
+      "detail": "N=16384 10N=163840",
+      "ok": true
+    },
+    {
+      "check": "auth_missing clock_calls scales 10x",
+      "detail": "N=2048 10N=20480",
+      "ok": true
+    },
+    {
+      "check": "auth_missing meta/op == 0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "change_rebind N/10N ops",
+      "detail": "1024/10240",
+      "ok": true
+    },
+    {
+      "check": "change_rebind alloc_calls scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "change_rebind alloc_bytes scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "change_rebind meta_events scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "change_rebind task_records scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "change_rebind slow_calls scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "change_rebind fast_hooks scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "change_rebind admits scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "change_rebind rejects scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "change_rebind lock_calls scales 10x",
+      "detail": "N=8192 10N=81920",
+      "ok": true
+    },
+    {
+      "check": "change_rebind clock_calls scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "change_rebind meta/op == 0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_auth N/10N ops",
+      "detail": "1024/10240",
+      "ok": true
+    },
+    {
+      "check": "gate_auth alloc_calls scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "gate_auth alloc_bytes scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "gate_auth meta_events scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "gate_auth task_records scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "gate_auth slow_calls scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "gate_auth fast_hooks scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "gate_auth admits scales 10x",
+      "detail": "N=1024 10N=10240",
+      "ok": true
+    },
+    {
+      "check": "gate_auth rejects scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "gate_auth lock_calls scales 10x",
+      "detail": "N=24576 10N=245760",
+      "ok": true
+    },
+    {
+      "check": "gate_auth clock_calls scales 10x",
+      "detail": "N=2048 10N=20480",
+      "ok": true
+    },
+    {
+      "check": "gate_auth meta/op == 0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_auth__single N/10N ops",
+      "detail": "1024/10240",
+      "ok": true
+    },
+    {
+      "check": "gate_auth__single alloc_calls scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "gate_auth__single alloc_bytes scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "gate_auth__single meta_events scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "gate_auth__single task_records scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "gate_auth__single slow_calls scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "gate_auth__single fast_hooks scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "gate_auth__single admits scales 10x",
+      "detail": "N=1024 10N=10240",
+      "ok": true
+    },
+    {
+      "check": "gate_auth__single rejects scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "gate_auth__single lock_calls scales 10x",
+      "detail": "N=24576 10N=245760",
+      "ok": true
+    },
+    {
+      "check": "gate_auth__single clock_calls scales 10x",
+      "detail": "N=2048 10N=20480",
+      "ok": true
+    },
+    {
+      "check": "gate_auth__single meta/op == 0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_only N/10N ops",
+      "detail": "1024/10240",
+      "ok": true
+    },
+    {
+      "check": "gate_only alloc_calls scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "gate_only alloc_bytes scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "gate_only meta_events scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "gate_only task_records scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "gate_only slow_calls scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "gate_only fast_hooks scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "gate_only admits scales 10x",
+      "detail": "N=1024 10N=10240",
+      "ok": true
+    },
+    {
+      "check": "gate_only rejects scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "gate_only lock_calls scales 10x",
+      "detail": "N=22528 10N=225280",
+      "ok": true
+    },
+    {
+      "check": "gate_only clock_calls scales 10x",
+      "detail": "N=2048 10N=20480",
+      "ok": true
+    },
+    {
+      "check": "gate_only meta/op == 0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_only__single N/10N ops",
+      "detail": "1024/10240",
+      "ok": true
+    },
+    {
+      "check": "gate_only__single alloc_calls scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "gate_only__single alloc_bytes scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "gate_only__single meta_events scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "gate_only__single task_records scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "gate_only__single slow_calls scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "gate_only__single fast_hooks scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "gate_only__single admits scales 10x",
+      "detail": "N=1024 10N=10240",
+      "ok": true
+    },
+    {
+      "check": "gate_only__single rejects scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "gate_only__single lock_calls scales 10x",
+      "detail": "N=22528 10N=225280",
+      "ok": true
+    },
+    {
+      "check": "gate_only__single clock_calls scales 10x",
+      "detail": "N=2048 10N=20480",
+      "ok": true
+    },
+    {
+      "check": "gate_only__single meta/op == 0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_type N/10N ops",
+      "detail": "1024/10240",
+      "ok": true
+    },
+    {
+      "check": "gate_type alloc_calls scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "gate_type alloc_bytes scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "gate_type meta_events scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "gate_type task_records scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "gate_type slow_calls scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "gate_type fast_hooks scales 10x",
+      "detail": "N=1024 10N=10240",
+      "ok": true
+    },
+    {
+      "check": "gate_type admits scales 10x",
+      "detail": "N=1024 10N=10240",
+      "ok": true
+    },
+    {
+      "check": "gate_type rejects scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "gate_type lock_calls scales 10x",
+      "detail": "N=22528 10N=225280",
+      "ok": true
+    },
+    {
+      "check": "gate_type clock_calls scales 10x",
+      "detail": "N=2048 10N=20480",
+      "ok": true
+    },
+    {
+      "check": "gate_type meta/op == 0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth N/10N ops",
+      "detail": "1024/10240",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth alloc_calls scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth alloc_bytes scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth meta_events scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth task_records scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth slow_calls scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth fast_hooks scales 10x",
+      "detail": "N=1024 10N=10240",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth admits scales 10x",
+      "detail": "N=1024 10N=10240",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth rejects scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth lock_calls scales 10x",
+      "detail": "N=24576 10N=245760",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth clock_calls scales 10x",
+      "detail": "N=2048 10N=20480",
+      "ok": true
+    },
+    {
+      "check": "gate_type_auth meta/op == 0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "slow N/10N ops",
+      "detail": "1024/10240",
+      "ok": true
+    },
+    {
+      "check": "slow alloc_calls scales 10x",
+      "detail": "N=1024 10N=10240",
+      "ok": true
+    },
+    {
+      "check": "slow alloc_bytes scales 10x",
+      "detail": "N=65536 10N=655360",
+      "ok": true
+    },
+    {
+      "check": "slow meta_events scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "slow task_records scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "slow slow_calls scales 10x",
+      "detail": "N=1024 10N=10240",
+      "ok": true
+    },
+    {
+      "check": "slow fast_hooks scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "slow admits scales 10x",
+      "detail": "N=1024 10N=10240",
+      "ok": true
+    },
+    {
+      "check": "slow rejects scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "slow lock_calls scales 10x",
+      "detail": "N=24576 10N=245760",
+      "ok": true
+    },
+    {
+      "check": "slow clock_calls scales 10x",
+      "detail": "N=4096 10N=40960",
+      "ok": true
+    },
+    {
+      "check": "slow meta/op == 0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "strict_hot_slow N/10N ops",
+      "detail": "1024/10240",
+      "ok": true
+    },
+    {
+      "check": "strict_hot_slow alloc_calls scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "strict_hot_slow alloc_bytes scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "strict_hot_slow meta_events scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "strict_hot_slow task_records scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "strict_hot_slow slow_calls scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "strict_hot_slow fast_hooks scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "strict_hot_slow admits scales 10x",
+      "detail": "N=0 10N=0",
+      "ok": true
+    },
+    {
+      "check": "strict_hot_slow rejects scales 10x",
+      "detail": "N=1024 10N=10240",
+      "ok": true
+    },
+    {
+      "check": "strict_hot_slow lock_calls scales 10x",
+      "detail": "N=14336 10N=143360",
+      "ok": true
+    },
+    {
+      "check": "strict_hot_slow clock_calls scales 10x",
+      "detail": "N=2048 10N=20480",
+      "ok": true
+    },
+    {
+      "check": "strict_hot_slow meta/op == 0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "gate_auth strace totals N==10N",
+      "detail": "96 vs 96",
+      "ok": true
+    },
+    {
+      "check": "gate_auth syscall slope == 0",
+      "detail": "delta=0",
+      "ok": true
+    },
+    {
+      "check": "gate_only strace totals N==10N",
+      "detail": "88 vs 88",
+      "ok": true
+    },
+    {
+      "check": "gate_only syscall slope == 0",
+      "detail": "delta=0",
+      "ok": true
+    },
+    {
+      "check": "control meta_only meta_events==7",
+      "detail": "7",
+      "ok": true
+    },
+    {
+      "check": "control meta_only violation bit META set",
+      "detail": "56",
+      "ok": true
+    },
+    {
+      "check": "control trace events==100",
+      "detail": "100",
+      "ok": true
+    },
+    {
+      "check": "control trace_count==64",
+      "detail": "64",
+      "ok": true
+    },
+    {
+      "check": "control trace_dropped==36",
+      "detail": "36",
+      "ok": true
+    },
+    {
+      "check": "control meta events==3",
+      "detail": "3",
+      "ok": true
+    },
+    {
+      "check": "control alloc_calls==0",
+      "detail": "0",
+      "ok": true
+    },
+    {
+      "check": "static lock symbols reachable",
+      "detail": "['pthread_mutex_lock', 'pthread_mutex_unlock']",
+      "ok": true
+    },
+    {
+      "check": "static clock_gettime reachable",
+      "detail": "['clock_gettime']",
+      "ok": true
+    },
+    {
+      "check": "static indirect call sites present",
+      "detail": "10",
+      "ok": true
+    },
+    {
+      "check": "static root present lvmps_gate_invoke",
+      "detail": "True",
+      "ok": true
+    },
+    {
+      "check": "static root present lvmps_gate_admit",
+      "detail": "True",
+      "ok": true
+    },
+    {
+      "check": "static root present lvmps_gate_finish",
+      "detail": "True",
+      "ok": true
+    },
+    {
+      "check": "static root present ts_type_check_evaluate",
+      "detail": "True",
+      "ok": true
+    },
+    {
+      "check": "static root present auth_hook_evaluate",
+      "detail": "True",
+      "ok": true
+    },
+    {
+      "check": "static type hook has no banned direct symbol (other than indirect checker call)",
+      "detail": "{}",
+      "ok": true
+    },
+    {
+      "check": "static verdict not strict-hot",
+      "detail": "NOT strict-hot by static criterion: banned direct-call symbols are reachable (see banned) and indirect call targets are statically unresolved",
+      "ok": true
+    }
+  ],
+  "failures": [],
+  "ok": true,
+  "result_dir": "tests/v111/perf/results/20261219-m8b-vm2"
+}

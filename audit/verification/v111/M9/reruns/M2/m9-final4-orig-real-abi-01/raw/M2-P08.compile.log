@@ -1,0 +1,894 @@
+# command: cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -I/mnt/c/Users/xingg/Desktop/lv-MPS/include -I/mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m2/probes /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m2/probes/m2_p08_lifecycle.c /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m2/probes/m2_fixture.c /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m2/probes/m2_helpers.c /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m2/probes/m2_model.c /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m2/probes/m2_probe_common.c -Wl,--whole-archive /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a /var/tmp/lv-mps-m9-m2/lib/v111/libcic.a -Wl,--no-whole-archive -rdynamic -pthread -ldl -lm -o /var/tmp/lv-mps-m9-m2/probes/M2-P08_probe
+# rc=1 signal=None timed_out=False start_error=False elapsed=2.40s
+--- stdout ---
+
+--- stderr ---
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): warning: relocation against `_Py_NotImplementedStruct' in read-only section `.text'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_handle_repr':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:134: undefined reference to `PyUnicode_FromFormat'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_handle_new':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:211: undefined reference to `PyExc_TypeError'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:211: undefined reference to `PyErr_SetString'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_helper_gil_held':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:251: undefined reference to `PyGILState_Check'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_trace_func':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:439: undefined reference to `PyErr_SetString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:434: undefined reference to `PyErr_SetString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:419: undefined reference to `PyErr_SetString'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `_PyObject_TypeCheck':
+/usr/include/python3.10/object.h:247: undefined reference to `PyType_IsSubtype'
+/usr/bin/ld: /usr/include/python3.10/object.h:247: undefined reference to `PyType_IsSubtype'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `_Py_INCREF':
+/usr/include/python3.10/object.h:472: undefined reference to `_Py_NotImplementedStruct'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_handle_richcompare':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:166: undefined reference to `_Py_NotImplementedStruct'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_trace_begin':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:470: undefined reference to `PyThreadState_Get'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:475: undefined reference to `PyEval_SetTrace'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_cleanup_under_gil':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:376: undefined reference to `PyImport_GetModuleDict'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:379: undefined reference to `PyDict_GetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:383: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_cleanup_under_gil':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:381: undefined reference to `PyDict_DelItemString'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_exc_summary':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:509: undefined reference to `PyErr_Fetch'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:511: undefined reference to `PyErr_NormalizeException'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:514: undefined reference to `PyObject_GetAttrString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:523: undefined reference to `PyObject_Str'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:549: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:516: undefined reference to `PyUnicode_AsUTF8'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:523: undefined reference to `PyObject_Str'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_exc_summary':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:525: undefined reference to `PyUnicode_AsUTF8'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_setup_under_gil':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:315: undefined reference to `PyImport_GetModuleDict'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:320: undefined reference to `PyDict_GetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:325: undefined reference to `PyModule_Create2'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:330: undefined reference to `PyType_FromSpec'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:336: undefined reference to `PyExc_RuntimeError'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:336: undefined reference to `PyErr_NewException'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:345: undefined reference to `PyModule_AddObject'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:353: undefined reference to `PyModule_AddObject'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:360: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:322: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:317: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:361: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:332: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_setup_under_gil':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:346: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_setup_under_gil':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:339: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_reader_to_obj':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:596: undefined reference to `PyDict_New'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:611: undefined reference to `PyUnicode_DecodeUTF8'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:623: undefined reference to `PyDict_SetItem'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:575: undefined reference to `PyUnicode_DecodeUTF8'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:570: undefined reference to `PyLong_FromLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:568: undefined reference to `PyBool_FromLong'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_make_handle':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:237: undefined reference to `_PyObject_New'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_reader_to_obj':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:580: undefined reference to `PyList_New'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `_Py_INCREF':
+/usr/include/python3.10/object.h:472: undefined reference to `_Py_NoneStruct'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_reader_to_obj':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:566: undefined reference to `_Py_NoneStruct'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:572: undefined reference to `PyBytes_FromStringAndSize'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:635: undefined reference to `PyExc_TypeError'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:635: undefined reference to `PyErr_SetString'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_reader_to_obj':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:561: undefined reference to `PyExc_TypeError'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:561: undefined reference to `PyErr_SetString'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_reader_to_obj':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:608: undefined reference to `PyExc_TypeError'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:608: undefined reference to `PyErr_SetString'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_make_handle':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:234: undefined reference to `PyExc_RuntimeError'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:234: undefined reference to `PyErr_SetString'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_helper_stats':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:274: undefined reference to `PyDict_New'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:279: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:279: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:280: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:280: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:281: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:281: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:282: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:282: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:283: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:283: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:284: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:284: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o):/usr/include/python3.10/object.h:500: more undefined references to `_Py_Dealloc' follow
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_obj_to_enc':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:787: undefined reference to `_Py_NoneStruct'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:791: undefined reference to `PyBool_Type'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `_PyObject_TypeCheck':
+/usr/include/python3.10/object.h:247: undefined reference to `PyType_IsSubtype'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_obj_to_enc':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:798: undefined reference to `PyLong_AsLongLongAndOverflow'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:799: undefined reference to `PyErr_Occurred'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:800: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:824: undefined reference to `PyUnicode_AsUTF8AndSize'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:793: undefined reference to `_Py_TrueStruct'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:826: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:880: undefined reference to `PyDict_Size'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:910: undefined reference to `PyUnicode_AsUTF8AndSize'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:899: undefined reference to `PyDict_Next'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:912: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:903: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_runtime_acquire':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:1147: undefined reference to `Py_IsInitialized'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:1173: undefined reference to `PyGILState_Ensure'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:1175: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:1148: undefined reference to `Py_InitializeEx'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:1149: undefined reference to `Py_IsInitialized'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:1171: undefined reference to `PyEval_SaveThread'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:1159: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_finalize_owned':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:1112: undefined reference to `Py_FinalizeEx'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_runtime_release':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:1229: undefined reference to `PyEval_RestoreThread'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_finalize_owned':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:1112: undefined reference to `Py_FinalizeEx'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_runtime_release':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:1212: undefined reference to `PyGILState_Ensure'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:1214: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_execute':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:1300: undefined reference to `PyGILState_Ensure'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:1324: undefined reference to `PyTuple_New'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_resolve_entry':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:1014: undefined reference to `PyModule_New'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:1021: undefined reference to `PyModule_GetDict'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:1022: undefined reference to `PyEval_GetBuiltins'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:1022: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:1023: undefined reference to `PyUnicode_FromString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:1023: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:1025: undefined reference to `PyRun_FileExFlags'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:1061: undefined reference to `PyObject_GetAttrString'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_execute':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:1306: undefined reference to `PyTuple_New'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_trace_end':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:484: undefined reference to `PyEval_SetTrace'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_execute':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:1457: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:1458: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_resolve_entry':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:1073: undefined reference to `PyCallable_Check'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_execute':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:1340: undefined reference to `PyObject_Call'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_trace_end':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:484: undefined reference to `PyEval_SetTrace'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_execute':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:1318: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_resolve_entry':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:1037: undefined reference to `PyImport_ImportModule'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_resolve_entry':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:1065: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_execute':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:1347: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_resolve_entry':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:1017: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_call_with_budget':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:1566: undefined reference to `PyObject_Call'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:1571: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:1555: undefined reference to `PyTuple_New'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:1557: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_trace_end':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:484: undefined reference to `PyEval_SetTrace'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_trace_end':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:484: undefined reference to `PyEval_SetTrace'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_value_to_obj':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:1599: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_make_handle':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:237: undefined reference to `_PyObject_New'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:234: undefined reference to `PyExc_RuntimeError'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:234: undefined reference to `PyErr_SetString'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_helper_owned':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:258: undefined reference to `PyBool_FromLong'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_helper_sessions':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:265: undefined reference to `PyLong_FromUnsignedLong'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_helper_gil_held':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:251: undefined reference to `PyBool_FromLong'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `bridge_py_handle_richcompare':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python.c:164: undefined reference to `PyBool_FromLong'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `py_dict_get_i64':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:107: undefined reference to `PyDict_GetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:111: undefined reference to `PyBool_Type'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:114: undefined reference to `PyLong_AsLongLongAndOverflow'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:115: undefined reference to `PyErr_Occurred'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:116: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `py_dict_get_u64':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:82: undefined reference to `PyDict_GetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:86: undefined reference to `PyBool_Type'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:89: undefined reference to `PyLong_AsUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:90: undefined reference to `PyErr_Occurred'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:91: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `py_dict_get_utf8':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:134: undefined reference to `PyDict_GetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:141: undefined reference to `PyUnicode_AsUTF8AndSize'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:143: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `plugin_meta_path_class':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:585: undefined reference to `PyDict_GetItemString'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `py_dict_set_u64':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:189: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:195: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `plugin_callable':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:66: undefined reference to `PyObject_GetAttrString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:67: undefined reference to `PyCallable_Check'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:70: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `plugin_callable':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:70: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `plugin_optional_lifecycle':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:2105: undefined reference to `PyGILState_Ensure'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:2106: undefined reference to `PyObject_GetAttrString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:2107: undefined reference to `PyCallable_Check'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `plugin_optional_lifecycle':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:2109: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:2110: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:2128: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:2129: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:2128: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:2129: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `lvmps_bridge_python_plugin_load':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:954: undefined reference to `PyGILState_Ensure'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `plugin_load_module':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:500: undefined reference to `PyModule_New'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:507: undefined reference to `PyModule_GetDict'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:508: undefined reference to `PyEval_GetBuiltins'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:508: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:510: undefined reference to `PyUnicode_FromString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:512: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:516: undefined reference to `PyRun_FileExFlags'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `lvmps_bridge_python_plugin_load':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:961: undefined reference to `PyModule_GetDict'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1125: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1126: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `plugin_load_module':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:530: undefined reference to `PyImport_ImportModule'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `plugin_load_module':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:503: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `plugin_parse_disposal_meta':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:765: undefined reference to `PyDict_GetItemString'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `lvmps_bridge_python_plugin_load':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1017: undefined reference to `PyObject_GetAttrString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1026: undefined reference to `PyCallable_Check'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1033: undefined reference to `PyObject_CallNoArgs'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `plugin_init_env':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:803: undefined reference to `PyDict_New'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:815: undefined reference to `PyDict_New'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `py_dict_set_u64':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:189: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:195: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:189: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:195: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:189: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:195: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:189: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:195: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `py_dict_set_str':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:202: undefined reference to `PyUnicode_FromString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:208: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `py_dict_set_u64':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:189: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:195: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `py_dict_set_str':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:202: undefined reference to `PyUnicode_FromString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:208: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `plugin_init_env':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:824: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:832: undefined reference to `PyObject_GetAttrString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:833: undefined reference to `PyCallable_Check'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:840: undefined reference to `PyTuple_New'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `lvmps_bridge_python_plugin_load':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1099: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1104: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `plugin_init_env':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:844: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `plugin_call_fini_best_effort':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:872: undefined reference to `PyObject_GetAttrString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:873: undefined reference to `PyCallable_Check'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:875: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `plugin_init_env':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:836: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o):/usr/include/python3.10/object.h:500: more undefined references to `_Py_Dealloc' follow
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `plugin_init_env':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:827: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:812: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `plugin_parse_auth_meta':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:731: undefined reference to `PyDict_GetItemString'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `plugin_parse_checker_meta':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:608: undefined reference to `PyDict_GetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:652: undefined reference to `PyDict_GetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:674: undefined reference to `PyDict_GetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:675: undefined reference to `_Py_NoneStruct'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `lvmps_bridge_python_plugin_unload':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1210: undefined reference to `PyGILState_Ensure'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1211: undefined reference to `PyObject_GetAttrString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1212: undefined reference to `PyCallable_Check'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `lvmps_bridge_python_plugin_unload':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1214: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1240: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1238: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1240: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1240: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `lvmps_bridge_python_plugin_call':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1534: undefined reference to `PyGILState_Ensure'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1535: undefined reference to `PyDict_New'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `py_op_tuple':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:182: undefined reference to `_Py_BuildValue_SizeT'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `py_cell_tuple':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:175: undefined reference to `_Py_BuildValue_SizeT'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `lvmps_bridge_python_plugin_call':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1547: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1548: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `_Py_INCREF':
+/usr/include/python3.10/object.h:472: undefined reference to `_Py_NoneStruct'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `py_target_obj':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:216: undefined reference to `_Py_NoneStruct'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `lvmps_bridge_python_plugin_call':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1566: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1778: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1779: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1608: undefined reference to `PyTuple_New'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `py_outcome_parse':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1323: undefined reference to `PyDict_GetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1329: undefined reference to `PyBool_Type'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `_Py_INCREF':
+/usr/include/python3.10/object.h:472: undefined reference to `_Py_NoneStruct'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `lvmps_bridge_python_plugin_call':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1578: undefined reference to `_Py_NoneStruct'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1583: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1596: undefined reference to `PyObject_GetAttrString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1597: undefined reference to `PyCallable_Check'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1600: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `py_outcome_parse':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1331: undefined reference to `PyLong_AsLongLongAndOverflow'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `py_dict_get_bytes':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:161: undefined reference to `PyDict_GetItemString'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `lvmps_bridge_python_plugin_call':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1744: undefined reference to `PyDict_GetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1745: undefined reference to `PyDict_GetItemString'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `py_outcome_parse':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1344: undefined reference to `PyUnicode_AsUTF8'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1346: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1332: undefined reference to `PyErr_Occurred'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1333: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `lvmps_bridge_python_plugin_export_state':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1898: undefined reference to `PyGILState_Ensure'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1899: undefined reference to `PyObject_GetAttrString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1900: undefined reference to `PyCallable_Check'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1902: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1906: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1926: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1927: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `lvmps_bridge_python_plugin_export_state':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1917: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `lvmps_bridge_python_plugin_import_state':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1998: undefined reference to `PyGILState_Ensure'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:1999: undefined reference to `PyObject_GetAttrString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:2000: undefined reference to `PyCallable_Check'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:2002: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:2006: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:2021: undefined reference to `PyTuple_New'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:2047: undefined reference to `_Py_FalseStruct'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:2057: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:2058: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `lvmps_bridge_python_plugin_import_state':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:2024: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:2025: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:2016: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `lvmps_bridge_python_plugin_import_state':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:2049: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:2050: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_plugin.c:2040: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_plugin.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `role_get_i64':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:114: undefined reference to `PyDict_GetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:118: undefined reference to `PyBool_Type'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:121: undefined reference to `PyLong_AsLongLongAndOverflow'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:122: undefined reference to `PyErr_Occurred'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:123: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `role_parse_verdict':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:155: undefined reference to `PyDict_GetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:161: undefined reference to `PyBool_Type'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:163: undefined reference to `PyLong_AsLongLongAndOverflow'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:175: undefined reference to `PyUnicode_AsUTF8'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:164: undefined reference to `PyErr_Occurred'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:177: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `role_get_evidence_digest':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:132: undefined reference to `PyDict_GetItemString'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `auth_observe':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1058: undefined reference to `PyGILState_Ensure'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1059: undefined reference to `PyDict_New'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1060: undefined reference to `_Py_BuildValue_SizeT'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `role_bytes':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:51: undefined reference to `PyBytes_FromStringAndSize'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `auth_observe':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1064: undefined reference to `PyObject_GetAttrString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1066: undefined reference to `PyCallable_Check'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1070: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1071: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1075: undefined reference to `PyLong_FromUnsignedLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1076: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1081: undefined reference to `PyLong_FromUnsignedLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1082: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1087: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1088: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1093: undefined reference to `PyTuple_New'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1123: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1124: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1064: undefined reference to `PyObject_GetAttrString'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `role_bytes':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:46: undefined reference to `PyBytes_FromStringAndSize'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o):/usr/include/python3.10/object.h:500: more undefined references to `_Py_Dealloc' follow
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `checker_check':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:439: undefined reference to `PyGILState_Ensure'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `checker_make_query':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:328: undefined reference to `PyDict_New'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:338: undefined reference to `_Py_BuildValue_SizeT'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:341: undefined reference to `_Py_BuildValue_SizeT'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:345: undefined reference to `_Py_NoneStruct'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `_Py_INCREF':
+/usr/include/python3.10/object.h:472: undefined reference to `_Py_NoneStruct'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `role_bytes':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:51: undefined reference to `PyBytes_FromStringAndSize'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `checker_make_query':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:348: undefined reference to `PyDict_New'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:353: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:354: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:355: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:356: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `role_set_u64':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:56: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:62: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:56: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:62: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:56: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:62: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `checker_make_query':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:360: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `role_set_u64':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:56: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:62: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:56: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:62: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:56: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:62: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:56: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:62: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:56: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:62: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:56: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:62: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:56: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:62: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `checker_check':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:441: undefined reference to `PyObject_GetAttrString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:442: undefined reference to `PyCallable_Check'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:445: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:446: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `checker_make_query':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:348: undefined reference to `PyDict_New'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:383: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `checker_check':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:441: undefined reference to `PyObject_GetAttrString'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `checker_check':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:451: undefined reference to `PyTuple_New'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:585: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:586: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `role_bytes':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:46: undefined reference to `PyBytes_FromStringAndSize'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o):/usr/include/python3.10/object.h:500: more undefined references to `_Py_Dealloc' follow
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `checker_check':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:477: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:478: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `checker_check':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:495: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:496: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `checker_check':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:455: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:456: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `checker_check':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:487: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:488: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o):/usr/include/python3.10/object.h:500: more undefined references to `_Py_Dealloc' follow
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `disposal_dispose':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1324: undefined reference to `PyGILState_Ensure'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `disposal_make_request':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1216: undefined reference to `PyDict_New'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1225: undefined reference to `_Py_BuildValue_SizeT'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1228: undefined reference to `_Py_BuildValue_SizeT'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `role_bytes':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:51: undefined reference to `PyBytes_FromStringAndSize'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `disposal_make_request':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1232: undefined reference to `PyDict_New'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1236: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1237: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1238: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1239: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `role_set_u64':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:56: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:62: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:56: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:62: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:56: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:62: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:56: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:62: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:56: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:62: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:56: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:62: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:56: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:62: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:56: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:62: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:56: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:62: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:56: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:62: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:56: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:62: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:56: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:62: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `role_bytes':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:51: undefined reference to `PyBytes_FromStringAndSize'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `role_set_bytes':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:76: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `disposal_dispose':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1326: undefined reference to `PyObject_GetAttrString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1327: undefined reference to `PyCallable_Check'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1330: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1331: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `disposal_make_request':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1232: undefined reference to `PyDict_New'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1266: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `disposal_dispose':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1326: undefined reference to `PyObject_GetAttrString'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `disposal_dispose':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1337: undefined reference to `PyTuple_New'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `role_parse_disposal_outcome':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:252: undefined reference to `PyDict_GetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:257: undefined reference to `PyBool_Type'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `disposal_dispose':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1491: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1492: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `role_bytes':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:46: undefined reference to `PyBytes_FromStringAndSize'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `disposal_dispose':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1360: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1361: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `disposal_dispose':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1381: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1382: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `disposal_dispose':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1341: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1342: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `role_parse_disposal_outcome':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:259: undefined reference to `PyLong_AsLongLongAndOverflow'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `role_parse_disposal_outcome':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:272: undefined reference to `PyUnicode_AsUTF8'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `disposal_dispose':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1373: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1374: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `role_parse_disposal_outcome':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:260: undefined reference to `PyErr_Occurred'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:274: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o):/usr/include/python3.10/object.h:500: more undefined references to `_Py_Dealloc' follow
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `role_bytes':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:46: undefined reference to `PyBytes_FromStringAndSize'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `auth_decide':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:820: undefined reference to `PyGILState_Ensure'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `auth_make_query':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:687: undefined reference to `PyDict_New'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:700: undefined reference to `_Py_BuildValue_SizeT'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:703: undefined reference to `_Py_BuildValue_SizeT'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:706: undefined reference to `_Py_BuildValue_SizeT'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:710: undefined reference to `_Py_NoneStruct'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `_Py_INCREF':
+/usr/include/python3.10/object.h:472: undefined reference to `_Py_NoneStruct'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `auth_make_query':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:712: undefined reference to `_Py_BuildValue_SizeT'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:714: undefined reference to `_Py_BuildValue_SizeT'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `role_bytes':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:51: undefined reference to `PyBytes_FromStringAndSize'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `auth_make_query':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:717: undefined reference to `PyDict_New'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:722: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:723: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:724: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:725: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:726: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o):/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:727: more undefined references to `PyDict_SetItemString' follow
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `role_set_u64':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:56: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:62: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:56: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:62: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:56: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:62: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:56: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:62: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:56: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:62: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:56: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:62: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:56: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:62: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:56: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:62: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:56: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:62: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:56: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:62: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:56: undefined reference to `PyLong_FromUnsignedLongLong'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:62: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `auth_make_query':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:740: undefined reference to `PyDict_SetItemString'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `auth_decide':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:822: undefined reference to `PyObject_GetAttrString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:823: undefined reference to `PyCallable_Check'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:826: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:827: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `auth_make_query':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:762: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `auth_decide':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:822: undefined reference to `PyObject_GetAttrString'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `auth_decide':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:832: undefined reference to `PyTuple_New'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1015: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1016: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `role_bytes':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:46: undefined reference to `PyBytes_FromStringAndSize'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o):/usr/include/python3.10/object.h:500: more undefined references to `_Py_Dealloc' follow
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `auth_decide':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:858: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:859: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `role_parse_action':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:200: undefined reference to `PyDict_GetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:205: undefined reference to `PyBool_Type'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `auth_decide':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:876: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:877: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:836: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:837: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `auth_decide':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:868: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:869: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `role_parse_action':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:207: undefined reference to `PyLong_AsLongLongAndOverflow'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:219: undefined reference to `PyUnicode_AsUTF8'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `role_get_u64':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:89: undefined reference to `PyDict_GetItemString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:93: undefined reference to `PyBool_Type'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:96: undefined reference to `PyLong_AsUnsignedLongLong'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `role_parse_action':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:208: undefined reference to `PyErr_Occurred'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:221: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `role_get_u64':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:97: undefined reference to `PyErr_Occurred'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:98: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `lvmps_bridge_python_plugin_auth_ops':
+/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1177: undefined reference to `PyGILState_Ensure'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1178: undefined reference to `PyObject_GetAttrString'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1179: undefined reference to `PyCallable_Check'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1183: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1184: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1183: undefined reference to `PyErr_Clear'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/src/v111/kernel/bridge/bridge_python_roles.c:1184: undefined reference to `PyGILState_Release'
+/usr/bin/ld: /var/tmp/lv-mps-m9-m2/lib/v111/liblvmps_v111.a(bridge_python_roles.o): in function `_Py_DECREF':
+/usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: /usr/include/python3.10/object.h:500: undefined reference to `_Py_Dealloc'
+/usr/bin/ld: warning: creating DT_TEXTREL in a PIE
+collect2: error: ld returned 1 exit status
+
