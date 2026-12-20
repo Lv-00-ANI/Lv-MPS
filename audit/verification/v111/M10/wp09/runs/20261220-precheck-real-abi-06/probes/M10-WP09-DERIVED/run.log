@@ -1,0 +1,66 @@
+# cmd: /var/tmp/lv-mps-m10-wp09-pre2/probes/M10-WP09-DERIVED
+# rc=0 timed_out=False start_error=False elapsed=0.10
+--- stdout ---
+{"probe": "M10-WP09-DERIVED", "case": "fixture_boot_committed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0 detail=(null)"}
+{"probe": "M10-WP09-DERIVED", "case": "api_version_and_new_ops", "status": "pass", "expected": 1, "checked": 1, "detail": "api=3 size=168 new=0x6078f5dafea0/0x6078f5da46a0"}
+{"probe": "M10-WP09-DERIVED", "case": "base_roots_ready", "status": "pass", "expected": 1, "checked": 1, "detail": "get=0 sealed=1 types=11 checkers=11 model=150 other_base=0x1002"}
+{"probe": "M10-WP09-DERIVED", "case": "checker_C1_registered_bound_to_D1", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0 detail=(null); want err=0 reason=0 detail=(any)"}
+{"probe": "M10-WP09-DERIVED", "case": "derived_D1_explicit_checker_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0 detail=(null); want err=0 reason=0 detail=(any)"}
+{"probe": "M10-WP09-DERIVED", "case": "derived_D1_record_and_stats", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 type=23056 origin=2 status=1 tag=0x5a10 types=11/12 checkers=12/12 model=150/150 hash=9373f61d04db32a0/cd36dd21afa07769"}
+{"probe": "M10-WP09-DERIVED", "case": "derived_D1_view_valid_rooted", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=1 root=0x1001/1 ev_kind=3 ev_ver=2 model_hash=811f84e486d0a648/811f84e486d0a648"}
+{"probe": "M10-WP09-DERIVED", "case": "derived_CIC_evidence_matches_direct_judge", "status": "pass", "expected": 1, "checked": 1, "detail": "judge_err=0 verdict=0 ev_ver=2/2 digest=811f84e486d0a648/811f84e486d0a648/811f84e486d0a648"}
+{"probe": "M10-WP09-DERIVED", "case": "base_parent_unchanged_by_derivation", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 hash=cd36dd21afa07769/cd36dd21afa07769 status=1/1"}
+{"probe": "M10-WP09-DERIVED", "case": "idempotent_repeat_ok_zero_change", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 hash=9373f61d04db32a0/9373f61d04db32a0 "}
+{"probe": "M10-WP09-DERIVED", "case": "conflict_same_id_version_different_content", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 reason=5 detail=type version already registered with different content; want err=11 reason=5 detail=(any)"}
+{"probe": "M10-WP09-DERIVED", "case": "conflict_zero_change", "status": "pass", "expected": 1, "checked": 1, "detail": ""}
+{"probe": "M10-WP09-DERIVED", "case": "derived_D2_inherit_checker_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0 detail=(null); want err=0 reason=0 detail=(any)"}
+{"probe": "M10-WP09-DERIVED", "case": "derived_D2_inherits_checker_closure", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 checker=user.wp09.derived.checker.C1/user.wp09.derived.checker.C1 root=0x1001 closure=f4ac79233c339cca/f4ac79233c339cca count=2/2 depth=1/1"}
+{"probe": "M10-WP09-DERIVED", "case": "parent_D1_unchanged_after_D2", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 hash=9373f61d04db32a0/9373f61d04db32a0 status=1"}
+{"probe": "M10-WP09-DERIVED", "case": "inherit_base_parent_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 reason=1 detail=user type cannot claim a base-root checker; want err=20 reason=1 detail=(any)"}
+{"probe": "M10-WP09-DERIVED", "case": "inherit_base_parent_zero_change", "status": "pass", "expected": 1, "checked": 1, "detail": ""}
+{"probe": "M10-WP09-DERIVED", "case": "explicit_parent_checker_reuse_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 reason=26 detail=checker is not bound to this type version; want err=11 reason=26 detail=(any)"}
+{"probe": "M10-WP09-DERIVED", "case": "parent_checker_reuse_zero_change", "status": "pass", "expected": 1, "checked": 1, "detail": ""}
+{"probe": "M10-WP09-DERIVED", "case": "unknown_checker_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 reason=2 detail=bound checker is not registered; want err=11 reason=2 detail=(any)"}
+{"probe": "M10-WP09-DERIVED", "case": "unknown_checker_zero_change", "status": "pass", "expected": 1, "checked": 1, "detail": ""}
+{"probe": "M10-WP09-DERIVED", "case": "unknown_parent_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 reason=2 detail=derived parent type is not registered; want err=20 reason=2 detail=(any)"}
+{"probe": "M10-WP09-DERIVED", "case": "unknown_parent_zero_change", "status": "pass", "expected": 1, "checked": 1, "detail": ""}
+{"probe": "M10-WP09-DERIVED", "case": "unknown_parent_version_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 reason=2 detail=derived parent type is not registered; want err=20 reason=2 detail=(any)"}
+{"probe": "M10-WP09-DERIVED", "case": "self_member_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 reason=1 detail=type cannot reference itself as a member; want err=20 reason=1 detail=(any)"}
+{"probe": "M10-WP09-DERIVED", "case": "self_member_zero_change", "status": "pass", "expected": 1, "checked": 1, "detail": ""}
+{"probe": "M10-WP09-DERIVED", "case": "unregistered_member_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 reason=2 detail=composition member type is not registered; want err=20 reason=2 detail=(any)"}
+{"probe": "M10-WP09-DERIVED", "case": "checker_root_not_in_composition_chain_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 reason=26 detail=checker root base type is not in the type composition chain; want err=11 reason=26 detail=(any)"}
+{"probe": "M10-WP09-DERIVED", "case": "bad_chain_zero_change", "status": "pass", "expected": 1, "checked": 1, "detail": ""}
+{"probe": "M10-WP09-DERIVED", "case": "base_id_spoof_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 reason=1 detail=user type cannot reuse a base type id; want err=20 reason=1 detail=(any)"}
+{"probe": "M10-WP09-DERIVED", "case": "low_tag_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 reason=1 detail=user type tag must be outside the base range and >= 0x2000; want err=20 reason=1 detail=(any)"}
+{"probe": "M10-WP09-DERIVED", "case": "base_name_spoof_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 reason=1 detail=user type cannot use the reserved base name namespace; want err=20 reason=1 detail=(any)"}
+{"probe": "M10-WP09-DERIVED", "case": "tag_collision_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 reason=26 detail=handle_type_tag already belongs to another type id; want err=11 reason=26 detail=(any)"}
+{"probe": "M10-WP09-DERIVED", "case": "spoof_and_tag_collision_zero_change", "status": "pass", "expected": 1, "checked": 1, "detail": ""}
+{"probe": "M10-WP09-DERIVED", "case": "argument_validation_E_INTERNAL", "status": "pass", "expected": 1, "checked": 1, "detail": "failed stages: (none)"}
+{"probe": "M10-WP09-DERIVED", "case": "argument_validation_zero_change", "status": "pass", "expected": 1, "checked": 1, "detail": ""}
+{"probe": "M10-WP09-DERIVED", "case": "original_cic_decider_resolved", "status": "pass", "expected": 1, "checked": 1, "detail": "orig=0x60792a133aa8"}
+{"probe": "M10-WP09-DERIVED", "case": "judge_unbind_original", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail=(null)"}
+{"probe": "M10-WP09-DERIVED", "case": "cic_missing_decider_fail_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=21 reason=7 detail=no decider bound for requested judge kind; want err=21 reason=7 detail=(any)"}
+{"probe": "M10-WP09-DERIVED", "case": "cic_missing_decider_zero_change", "status": "pass", "expected": 1, "checked": 1, "detail": "types=13/13 "}
+{"probe": "M10-WP09-DERIVED", "case": "judge_bind_undecidable_wrapper", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail=(null)"}
+{"probe": "M10-WP09-DERIVED", "case": "cic_undecidable_fail_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=21 reason=3 detail=CIC model judgement is UNDECIDABLE; want err=21 reason=3 detail=(any)"}
+{"probe": "M10-WP09-DERIVED", "case": "cic_undecidable_zero_change_and_counter", "status": "pass", "expected": 1, "checked": 1, "detail": "types=13/13 und=1/2 "}
+{"probe": "M10-WP09-DERIVED", "case": "judge_unbind_undecidable_wrapper", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M10-WP09-DERIVED", "case": "judge_bind_problem_wrapper", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail=(null)"}
+{"probe": "M10-WP09-DERIVED", "case": "cic_problem_fail_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 reason=26 detail=CIC model judgement is PROBLEM; want err=11 reason=26 detail=(any)"}
+{"probe": "M10-WP09-DERIVED", "case": "cic_problem_zero_change_and_counter", "status": "pass", "expected": 1, "checked": 1, "detail": "types=13/13 prob=0/1 "}
+{"probe": "M10-WP09-DERIVED", "case": "judge_unbind_problem_wrapper", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M10-WP09-DERIVED", "case": "judge_restore_original_decider", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail=(null)"}
+{"probe": "M10-WP09-DERIVED", "case": "derived_D5_succeeds_after_cic_restore", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0 detail=(null); want err=0 reason=0 detail=(any)"}
+{"probe": "M10-WP09-DERIVED", "case": "derived_D5_after_restore_stats", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 types=13/14"}
+{"probe": "M10-WP09-DERIVED", "case": "derived_D1_v2_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0 detail=(null); want err=0 reason=0 detail=(any)"}
+{"probe": "M10-WP09-DERIVED", "case": "new_version_marks_old_superseded_immutable", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 v2.status=1 v1.status=2 hashes=fbbf0d52c0ab3704/9373f61d04db32a0/9373f61d04db32a0"}
+{"probe": "M10-WP09-DERIVED", "case": "old_instance_pin_still_verifies", "status": "pass", "expected": 1, "checked": 1, "detail": "pin err=0 hash=9373f61d04db32a0 status=2"}
+{"probe": "M10-WP09-DERIVED", "case": "old_version_view_not_invalidated_by_new_version", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=1 ver=1 hash=9373f61d04db32a0/9373f61d04db32a0"}
+{"probe": "M10-WP09-DERIVED", "case": "capacity_reached_via_derived_registration", "status": "pass", "expected": 1, "checked": 1, "detail": "any_ok=1 err=42 reason=27 detail=type registry or model storage is full attempts=113"}
+{"probe": "M10-WP09-DERIVED", "case": "capacity_overflow_failure_zero_change", "status": "pass", "expected": 1, "checked": 1, "detail": "bytes equal"}
+{"probe": "M10-WP09-DERIVED", "case": "capacity_stats_consistent", "status": "pass", "expected": 1, "checked": 1, "detail": "type_count=128"}
+{"probe": "M10-WP09-DERIVED", "case": "idempotent_repeat_ok_when_registry_full", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 "}
+{"probe": "M10-WP09-DERIVED", "summary": true, "backend": "real-abi", "expected": 59, "checked": 59, "passes": 59, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

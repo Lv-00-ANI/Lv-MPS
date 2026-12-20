@@ -133,8 +133,10 @@ struct lv_store {
     bool backend_volatile_only;
     bool structure_ready;
     uint64_t staging_counter;
-    /* borrowed record storage for get_binding/list_bindings (freed on the next
-     * binding call or close) */
+    /* append-only record storage for get_binding/list_bindings. Payload buffers
+     * are retained until close (never freed by a later binding call), so record
+     * pointers returned to one caller stay valid while other threads call
+     * get/list/put on the same handle. All binding operations hold lock. */
     uint8_t **binding_bufs;
     uint32_t binding_buf_count;
 };

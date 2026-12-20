@@ -350,7 +350,7 @@ lv_err upd_check_a0_impl(lv_update *u, const lv_update_a0_request *req,
          (req->required_mechanisms_mask & ~LVMPS_UPDATE_SUPPORTED_MECHANISMS) != 0u) ||
         (req->staging_isolation != NULL &&
          (req->staging_isolation->struct_size != (uint32_t)sizeof(*req->staging_isolation) ||
-          (req->staging_isolation->flags & ~LV_ISOLATION_APPLIED_FLAG_RESERVED_MASK) != 0u))) {
+          (req->staging_isolation->flags & LV_ISOLATION_APPLIED_FLAG_RESERVED_MASK) != 0u))) {
         return upd_diag_fail(diag, LV_E_INTERNAL, LV_REASON_INTERNAL, LVMPS_UPDATE_DETAIL_ARGS);
     }
     (void)pthread_mutex_lock(&u->lock);
@@ -452,93 +452,4 @@ lv_err upd_check_a0_impl(lv_update *u, const lv_update_a0_request *req,
     }
 }
 
-/* ---------------------------------------------------------------------- A1 */
-
-#define UPD_A1_MAX_STEPS (1024u * 1024u)
-#define UPD_A1_MAX_BYTES (1024u * 1024u * 1024u)
-#define UPD_A1_MAX_DEPTH 64u
-
-lv_err upd_check_a1_impl(lv_update *u, const lv_update_a1_request *req,
-                         lv_update_check_result *out, lv_diag *diag)
-{
-    upd_attempt *a = NULL; lv_err err; lv_err cerr = LV_OK; lv_reason creason = LV_REASON_NONE;
-    const char *cdetail = NULL; lv_diag ld;
-    uint64_t steps = 0u, bytes = 0u; uint32_t depth = 1u, i;
-    if (diag != NULL) lvmps_diag_clear(diag);
-    if (u == NULL || req == NULL || out == NULL ||
-        req->struct_size != (uint32_t)sizeof(*req) || req->flags != 0u ||
-        !upd_str_nonempty(req->staging_path)) {
-        return upd_diag_fail(diag, LV_E_INTERNAL, LV_REASON_INTERNAL, LVMPS_UPDATE_DETAIL_ARGS);
-    }
-    (void)pthread_mutex_lock(&u->lock);
-    err = upd_check_enter(u, req->attempt_id, LV_BOOT_CHECK_A1, &a, diag);
-    if (err != LV_OK) { (void)pthread_mutex_unlock(&u->lock); return err; }
-    memset(out, 0, sizeof(*out)); out->struct_size = (uint32_t)sizeof(*out);
-    if (!a->has_candidate) { (void)pthread_mutex_unlock(&u->lock); return upd_diag_fail(diag, LV_E_NOT_READY, LV_REASON_MISSING_COVERAGE, LVMPS_UPDATE_DETAIL_RECORD_MISSING); }
-    if (a->s_staging_path == NULL || strcmp(a->s_staging_path, req->staging_path) != 0 ||
-        strcmp(req->staging_path, u->kernel_repo_path) == 0 ||
-        (u->structure_repo_path != NULL && strcmp(req->staging_path, u->structure_repo_path) == 0)) {
-        cerr = LV_E_OUT_OF_SCOPE; creason = LV_REASON_OUT_OF_SCOPE; cdetail = LVMPS_UPDATE_DETAIL_A1;
-    }
-    if (cerr == LV_OK && (req->budget_steps == 0u || req->budget_bytes == 0u || req->budget_depth == 0u ||
-                          req->budget_steps > UPD_A1_MAX_STEPS || req->budget_bytes > UPD_A1_MAX_BYTES ||
-                          req->budget_depth > UPD_A1_MAX_DEPTH)) {
-        cerr = LV_E_NOT_READY; creason = LV_REASON_BUDGET_EXHAUSTED; cdetail = LVMPS_UPDATE_DETAIL_A1_BUDGET;
-    }
-    if (cerr == LV_OK) {
-        lvmps_diag_clear(&ld);
-        err = lvmps_boot_image_check_base(&a->cand_image, a->cand_image.commit, &ld);
-        if (err != LV_OK) { cerr = err; creason = ld.reason != LV_REASON_NONE ? ld.reason : upd_reason_for_err(err); cdetail = LVMPS_UPDATE_DETAIL_A1; }
-    }
-    if (cerr == LV_OK) {
-        lvmps_diag_clear(&ld);
-        err = upd_plan_validate(&a->cand_image, &a->cand_plan, 1, &ld);
-        if (err != LV_OK) { cerr = err; creason = ld.reason != LV_REASON_NONE ? ld.reason : upd_reason_for_err(err); cdetail = LVMPS_UPDATE_DETAIL_A1; }
-    }
-    if (cerr == LV_OK) {
-        lvmps_diag_clear(&ld);
-        err = lvmps_boot_image_check_artifacts(&a->cand_image, &ld);
-        if (err != LV_OK) { cerr = err; creason = ld.reason != LV_REASON_NONE ? ld.reason : upd_reason_for_err(err); cdetail = LVMPS_UPDATE_DETAIL_A1; }
-    }
-    if (cerr == LV_OK) {
-        steps = 4u + (uint64_t)a->cand_plan.entry_count + (uint64_t)a->cand_image.artifact_count;
-        bytes = strlen(a->s_staging_path) + strlen(a->s_new_image_commit);
-        if (a->cand_image.manifest_root != NULL) bytes += strlen(a->cand_image.manifest_root);
-        if (a->cand_image.compat_manifest != NULL) bytes += strlen(a->cand_image.compat_manifest);
-        if (a->cand_image.signature_ref != NULL) bytes += strlen(a->cand_image.signature_ref);
-        for (i = 0u; i < a->cand_image.artifact_count; ++i) {
-            if (a->cand_image.artifacts[i].name != NULL) bytes += strlen(a->cand_image.artifacts[i].name);
-        }
-        for (i = 0u; i < a->cand_plan.entry_count; ++i) {
-            if (a->cand_plan.entries[i].artifact != NULL) bytes += strlen(a->cand_plan.entries[i].artifact);
-            if (a->cand_plan.entries[i].path != NULL) bytes += strlen(a->cand_plan.entries[i].path);
-        }
-        if (steps > req->budget_steps || bytes > req->budget_bytes ||
-            (uint64_t)depth > req->budget_depth) {
-            cerr = LV_E_NOT_READY; creason = LV_REASON_BUDGET_EXHAUSTED; cdetail = LVMPS_UPDATE_DETAIL_A1_BUDGET;
-        }
-    }
-    if (cerr != LV_OK) {
-        lv_err rerr; lv_diag fd; lvmps_diag_clear(&fd);
-        fd.status = cerr; fd.reason = creason;
-        rerr = upd_check_record_failure(u, a, LV_BOOT_CHECK_A1, cerr, creason,
-                                        cdetail != NULL ? cdetail : LVMPS_UPDATE_DETAIL_A1,
-                                        &fd, out, (uint32_t)a->cand_plan.entry_count, 0u,
-                                        steps, bytes);
-        if (diag != NULL) *diag = fd;
-        (void)pthread_mutex_unlock(&u->lock);
-        return rerr;
-    }
-    {
-        lv_err rerr;
-        (void)upd_attempt_add_item(a, LV_BOOT_CHECK_A1, 1u, "A1 bounded self-check",
-                                   a->s_staging_path, NULL);
-        rerr = upd_check_record_pass(u, a, LV_BOOT_CHECK_A1, out, diag,
-                                     (uint32_t)a->cand_plan.entry_count, 0u, steps, bytes,
-                                     "A1 bounded self-check", a->s_staging_path);
-        (void)pthread_mutex_unlock(&u->lock);
-        if (rerr != LV_OK) return rerr;
-        upd_diag_ok(diag, NULL);
-        return LV_OK;
-    }
-}
+/* A1 lives in update_a1.c: real candidate execution under the old/current rules. */

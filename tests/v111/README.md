@@ -25,7 +25,7 @@ make BUILD=/var/tmp/lv-mps-m0 v111-negative
 make BUILD=/var/tmp/lv-mps-m0 v111-adversarial
 make BUILD=/var/tmp/lv-mps-m0 v111-test        # v111-check + 三个套件 + 初材/示例 .so
 make BUILD=/var/tmp/lv-mps-m0 v111-build       # 仅 v111 库（含 CPython 桥源）
-make BUILD=/var/tmp/lv-mps-m0 v111-check       # contract_check（whole-archive+PY_LIB）+ 52 头自包含/隔离
+make BUILD=/var/tmp/lv-mps-m0 v111-check       # contract_check（whole-archive+PY_LIB）+ 53 头自包含/隔离
 make BUILD=/var/tmp/lv-mps-m0 v111-plugins     # 初材 kplug_*.c -> kplug/*.so + examples/**/*.so
 make BUILD=/var/tmp/lv-mps-m0 v111-examples    # examples/v111/**/*.c -> examples/*.so（含 c_business.so）
 make BUILD=/var/tmp/lv-mps-m0 v111-cic         # external CIC -> libcic.a（只读）
@@ -37,6 +37,7 @@ make BUILD=/var/tmp/lv-mps-m0 v111-harness     # 构建系统 + CIC + kplug + CP
 - 测试宏：`LVMPS_V111_FIXTURE_DIR`、`LVMPS_V111_BUILD_DIR`、`LVMPS_V111_KPLUG_DIR`（默认 `$(abspath $(V111_BUILD)/kplug)`；绝对路径字符串）、`LVMPS_M7_EXAMPLE_DIR`（`examples/v111/python` 绝对路径）。运行环境另设 `LVMPS_V111_ROOT`、`LVMPS_V111_BUILD_DIR`、`LVMPS_V111_FIXTURE_DIR`、`LVMPS_V111_KPLUG_DIR`（**环境变量优先**，可指向 `/var/tmp` 副本做失败注入）；测试内用 `getenv(...)` 或宏。
 - M5/M6a 契约（48 头）：M5 依赖视图/撤销/补偿适配与 M6a 效果/outbox/处置/完整故障事实头均由 `v111-check` 的 48 头自包含/user-surface 检查覆盖；相应实现与测试 `tests/v111/{unit,negative,adversarial}/*` 仍自动发现（详见 `include/lvmps/README.md` 与 `audit/implementation/v111-m5m6a-integration-report.md`）。
 - M6c 契约（52 头）：`kernel/{update,process,host,trust}.h` 为 kernel-only（不加入 user-surface）；非初材 kplug `kplug_boot_update.c`/`kplug_control.c`/`kplug_deps.c` 由既有 `v111-plugins` 自动发现（`src/v111/plugins/initial/kplug_*.c`，当前 13 个 wrapper）编译为 `$(BUILD)/v111/kplug/kplug_<name>.so`，无新增公开 BUILD 目标；详见 `include/lvmps/README.md` 与 `audit/implementation/v111-m6c-integration-report.md`。
+- M10 契约（53 头）：`kernel/ownership.h` 为 kernel-only（不加入 user-surface），`fault/gate/assembly/update/type/initial/auth/unit.h` 追加（C1–C6 + WP-13）；`LVMPS_UPDATE_API_VERSION=2`、`LVMPS_TYPE_SYSTEM_API_VERSION=3`；C6 WP-07 `kplug_resource.c` 已落盘（当前 14 个 wrapper），仍由既有 `v111-plugins` 自动发现 `src/v111/plugins/initial/kplug_*.c`，无新增公开 BUILD 目标；详见 `include/lvmps/README.md` 与 `audit/implementation/v111-m10-integration-report.md`。
 - M7 CPython：`scripts/py-check.sh` 只读校验 CPython 3.10 配置；`src/v111/kernel/bridge/*.c` 存在时 `_py-check` 先于对象编译并在缺/坏 `PY_CONFIG` 时以 `[py] ERROR` 失败（不产归档）；`examples/v111/python/c_business.c` 编为 `$(BUILD)/v111/examples/c_business.so`，测试经 `LVMPS_V111_BUILD_DIR`/`LVMPS_M7_EXAMPLE_DIR` 定位。
 - 运行器：`scripts/run-v111-tests.py --suite unit|negative|adversarial|all --build <V111_BUILD> [--timeout N]`；默认单测超时 60s（`make ... V111_TEST_TIMEOUT=N` 可覆盖）。
 - 运行器退出码：**0** 全部通过；**1** 至少一个测试失败；**2** 配置错误（空套件、用法错误、目录缺失）。**空套件不是通过**：`v111-test` 要求三个套件都非空；某套件为空时打印 `no test sources ...` 并返回 2。实现 lane 还没落测试时，对应目标会显式失败而不是假绿。
@@ -127,4 +128,4 @@ make BUILD=/var/tmp/lv-mps-m0 v111-harness
 make BUILD=/var/tmp/lv-mps-m0 v111-check
 ```
 
-M0.2 构建/tests 入口的证据见 `audit/implementation/v111-m0-build-report.md`；CIC 构建见 `audit/implementation/v111-m1-cic-build-report.md`；初材 `.so`/whole-archive 链接/示例见 `audit/implementation/v111-m1-build-report.md`；M7 CPython 构建见 `audit/implementation/v111-m7-build-report.md`；M3/M4/M6b 头/README/harness/contract_check 整合见 `audit/implementation/v111-m3m4m6b-integration-report.md`；M5/M6a（48 头）整合见 `audit/implementation/v111-m5m6a-integration-report.md`；M6c（52 头）整合见 `audit/implementation/v111-m6c-integration-report.md`。旧 `make test` 仍是 legacy v1.2 回归，不计入 v1.11。
+M0.2 构建/tests 入口的证据见 `audit/implementation/v111-m0-build-report.md`；CIC 构建见 `audit/implementation/v111-m1-cic-build-report.md`；初材 `.so`/whole-archive 链接/示例见 `audit/implementation/v111-m1-build-report.md`；M7 CPython 构建见 `audit/implementation/v111-m7-build-report.md`；M3/M4/M6b 头/README/harness/contract_check 整合见 `audit/implementation/v111-m3m4m6b-integration-report.md`；M5/M6a（48 头）整合见 `audit/implementation/v111-m5m6a-integration-report.md`；M6c（52 头）整合见 `audit/implementation/v111-m6c-integration-report.md`；M10（53 头）整合见 `audit/implementation/v111-m10-integration-report.md`。旧 `make test` 仍是 legacy v1.2 回归，不计入 v1.11。

@@ -1,0 +1,1756 @@
+{
+  "run_id": "20261220-wp08-signoff-final6-02",
+  "backend": "real-abi",
+  "started_utc": "2026-12-20T01:56:29.637200+00:00",
+  "info": {
+    "run_id": "20261220-wp08-signoff-final6-02",
+    "backend": "real-abi",
+    "started_utc": "2026-12-20T01:56:29.637200+00:00",
+    "host_platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "repo_root": "/mnt/c/Users/xingg/Desktop/lv-MPS",
+    "source_root": "/var/tmp/lv-mps-m10-wp08-final6-src2",
+    "build_root": "/var/tmp/lv-mps-m10-wp08-final6-run2",
+    "git": {
+      "commit": "4963737ba9fff1c252fcb73857815bbb903683f6",
+      "status_rc": 0,
+      "status_timed_out": false,
+      "dirty": true,
+      "status_sha256": "c8fd5a41c186fab3cd4ae0d46f68a9f126e171f6d4274192b7b4b4958e92530b",
+      "status_lines": 204
+    },
+    "source_git": null,
+    "source_tree": {
+      "sha256": "be18fae1863f346fd8a68b1a27cf53fcfc22b430fd69436d6ca92887675acd33",
+      "file_count": 979
+    },
+    "python": "3.10.12",
+    "uname": "Linux localhost 6.18.33.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun 18 21:54:43 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux",
+    "gcc": "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0",
+    "static_surface": {
+      "ok": true,
+      "files": [
+        "tests/v111/independent/m10/wp08/probes/wp08_common.c",
+        "tests/v111/independent/m10/wp08/probes/wp08_common.h",
+        "tests/v111/independent/m10/wp08/probes/wp08_env.c",
+        "tests/v111/independent/m10/wp08/probes/wp08_env.h",
+        "tests/v111/independent/m10/wp08/probes/wp08_p01_default_verify.c",
+        "tests/v111/independent/m10/wp08/probes/wp08_p02_default_negative.c",
+        "tests/v111/independent/m10/wp08/probes/wp08_p03_stage9_atomic.c",
+        "tests/v111/independent/m10/wp08/probes/wp08_p04_explicit_verifier.c",
+        "tests/v111/independent/m10/wp08/probes/wp08_p05_verifier_config.c",
+        "tests/v111/independent/m10/wp08/probes/wp08_p06_m3_compat.c",
+        "tests/v111/independent/m4/probes/m4_fixture.c",
+        "tests/v111/independent/m4/probes/m4_helpers.c",
+        "tests/v111/independent/m4/probes/m4_model.c",
+        "tests/v111/independent/m4/probes/m4_user_providers.c",
+        "tests/v111/independent/m4/probes/m4_probe_common.c",
+        "tests/v111/independent/m4/probes/m4_fixture.h",
+        "tests/v111/independent/m4/probes/m4_helpers.h",
+        "tests/v111/independent/m4/probes/m4_user_providers.h",
+        "tests/v111/independent/m4/probes/m4_probe_common.h"
+      ],
+      "forbidden_hits": [],
+      "non_public_local_includes": []
+    },
+    "build_skipped": false,
+    "build_rc": 0,
+    "lib_sha256": "9c7c927d157dda6b727719d082d1c378c623b24f76f028e9601263acaf00a41b",
+    "kplug_sha256": {
+      "kplug_artifact.so": "cba4c42894e71257fe52a7ce05a475669acba66fdb5e645a7354f2deb382536f",
+      "kplug_base_checkers.so": "33617b8100753ffb97cab7e0d411f97f0fbdb6ec4b1b6300431cfa45d000d218",
+      "kplug_base_types.so": "5d0bcb2c6fe5bd64aaea31631f77378c04bf4398c4c812e36556b750442bd3b5",
+      "kplug_boot_update.so": "023b81d1be79dea0664f307e56e963fb93359fdb6956c7cdf0664168ecdc2d65",
+      "kplug_bridge.so": "3a6ff2366a5ee21563cf7024f716fc21461079b7a8a17a871983f029630c7c5f",
+      "kplug_bridge_python.so": "a0b84735ff0e158ab53a29fdfe529b83d15b7bf327a5f8efb86cc6756f0d8bdb",
+      "kplug_constraint.so": "8f12b6c82436fdef7ba217f4cf9ad435c387417be9b2c4be02bcabe490e7603a",
+      "kplug_control.so": "8b9dbb91f9a302452c069a93f395e2655ebbfbf6c29c98ddca7b7583f3e5f40d",
+      "kplug_decider_cic.so": "4c12f6667ebe673948b65d019069146250fca5a6fcf1e7700d2956fa160b314f",
+      "kplug_deps.so": "74dd28b1a092caf4335eef9f262f12c7c386cdf657fed249c33708b239881f1d",
+      "kplug_diag.so": "3e0a6549da44da3f87129082eb5484783190c0661a0e3713450e5a95e2f9c101",
+      "kplug_effects.so": "ecd7f6d97ec36bf010d3361f6059588aa3fb958a126da64a8249ad867aef062b",
+      "kplug_faults.so": "d07718f2e139cb85251ea3c0d5c9059dca071813eb2053df3d6e85c726d84696",
+      "kplug_kernel_auth.so": "37f0d51025a8164bb80ff11d153e821c98dddb7534333a38d4dfdb5cf1f22eb0",
+      "kplug_lifecycle.so": "81c0e38f80da6be7b6b618471e1101c44099acf42b8af7583cce7e8e19818f59",
+      "kplug_meta_loader.so": "9d9f544d697b811b9db94984e852cca539819325d6bdc0568b4c761b6232b1aa",
+      "kplug_outbox.so": "7eb99e428f999fc6e5fd3c83ae52cec057dd4eabe075276f1e19411f5974b27a",
+      "kplug_protocol_system.so": "f7dba0e4225925d16a46f36f9cea25962510491d0312f82c9740bf1d20b5beba",
+      "kplug_recovery.so": "eb032fb1a8f0213a5085a1d8aae478f55e66096592a41342c3c2d6d627fdd7fa",
+      "kplug_resource.so": "41642de2e601de6e719ebfaba575cd62cc9557f12ce995cc38319d0f7249b65b",
+      "kplug_slots_handover.so": "29f52e70bdc94bfab4eefe995e056bf24ca6a2a76964af0b3768675de1d36180",
+      "kplug_store.so": "9952dbf9fd816b3647d889da2b53a196edc040ef792bafdf1de4dbf57a72e214",
+      "kplug_type_system.so": "1b294f82efa6e0f63ab751a9c6cbe6f16fa4a01f6a01d21a32c4f42b599be21c"
+    },
+    "kplug_dir": "/var/tmp/lv-mps-m10-wp08-final6-run2/lib/v111/kplug",
+    "freeze_verification": {
+      "ok": false,
+      "entry_count": 25,
+      "list_path": "/mnt/c/Users/xingg/Desktop/lv-MPS/audit/verification/v111/M10/freeze-sha-final6.txt",
+      "list_sha256": "35462cf4d7d9d20ccd632fe1bda8d92316a3f1e076cf0e1e17080acecc533a2e",
+      "fresh_build": {
+        "root": "/var/tmp/lv-mps-m10-wp08-final6-run2/lib/v111",
+        "matched": 0,
+        "all_match": false,
+        "mismatched": [
+          {
+            "basename": "liblvmps_v111.a",
+            "expected": "85f461b0438dd5c9bbacce79623bd4a07c4486368a0ec62d3bd9d6f15ced18a3",
+            "got": "9c7c927d157dda6b727719d082d1c378c623b24f76f028e9601263acaf00a41b"
+          },
+          {
+            "basename": "libcic.a",
+            "expected": "360eb27c2f93d434a1879c14b5e085f2c88c43057dbb0387ba2a8bb18806aa83",
+            "got": "183cc7d6e92052f0d499ce97b11eea57c5f7480030bc4a75f616e864657d2e7c"
+          },
+          {
+            "basename": "kplug_artifact.so",
+            "expected": "448ea3afa6bb511a26b769c68d47e203585878785e11219222d9b4fea1b3302f",
+            "got": "cba4c42894e71257fe52a7ce05a475669acba66fdb5e645a7354f2deb382536f"
+          },
+          {
+            "basename": "kplug_base_checkers.so",
+            "expected": "560c24b6679e3f094c2c0e6ae095e9b54c3525c85ff47c8832c0a7ada669ba08",
+            "got": "33617b8100753ffb97cab7e0d411f97f0fbdb6ec4b1b6300431cfa45d000d218"
+          },
+          {
+            "basename": "kplug_base_types.so",
+            "expected": "7ca48f46713e4f5037c0f412751b6396c378672f8175f3037941ffee338df32b",
+            "got": "5d0bcb2c6fe5bd64aaea31631f77378c04bf4398c4c812e36556b750442bd3b5"
+          },
+          {
+            "basename": "kplug_boot_update.so",
+            "expected": "de0ef508f40f67289b126a1d6891076a4c1ee8c8d91d8d02257320205fc378eb",
+            "got": "023b81d1be79dea0664f307e56e963fb93359fdb6956c7cdf0664168ecdc2d65"
+          },
+          {
+            "basename": "kplug_bridge.so",
+            "expected": "d2bd4fb912460de9850dff1cc226687ef86f1b776ba362fe6327c4b7d28e5ad8",
+            "got": "3a6ff2366a5ee21563cf7024f716fc21461079b7a8a17a871983f029630c7c5f"
+          },
+          {
+            "basename": "kplug_bridge_python.so",
+            "expected": "62c14889330cb40c3c576781cd5cafaf6ca01f67c7b227cac53b49e442d92230",
+            "got": "a0b84735ff0e158ab53a29fdfe529b83d15b7bf327a5f8efb86cc6756f0d8bdb"
+          },
+          {
+            "basename": "kplug_constraint.so",
+            "expected": "aa981cc1d95a4e19b5208c0bafb602344d25ab19930cc7bb0b0535d5776d1720",
+            "got": "8f12b6c82436fdef7ba217f4cf9ad435c387417be9b2c4be02bcabe490e7603a"
+          },
+          {
+            "basename": "kplug_control.so",
+            "expected": "8940828cb9c9d619a10a25dc140c5b9d6645913c5a1c64ac9c542d9c535df7b9",
+            "got": "8b9dbb91f9a302452c069a93f395e2655ebbfbf6c29c98ddca7b7583f3e5f40d"
+          },
+          {
+            "basename": "kplug_decider_cic.so",
+            "expected": "07893aad95f67d7b32809a2a63ddfbbf125116b705131418846150947e15a4ad",
+            "got": "4c12f6667ebe673948b65d019069146250fca5a6fcf1e7700d2956fa160b314f"
+          },
+          {
+            "basename": "kplug_deps.so",
+            "expected": "3feac04e4d2e905dda41c194ae04caa78ae06603636fda59326a271c233100b1",
+            "got": "74dd28b1a092caf4335eef9f262f12c7c386cdf657fed249c33708b239881f1d"
+          },
+          {
+            "basename": "kplug_diag.so",
+            "expected": "26acfd2baa3d05f8d22535c8fab3ee3c91097942533528871020f0d49dd88fc9",
+            "got": "3e0a6549da44da3f87129082eb5484783190c0661a0e3713450e5a95e2f9c101"
+          },
+          {
+            "basename": "kplug_effects.so",
+            "expected": "fb186b2293a49a80bc2558c52cae8729ea467ba1acff144b2087732b9ab1e335",
+            "got": "ecd7f6d97ec36bf010d3361f6059588aa3fb958a126da64a8249ad867aef062b"
+          },
+          {
+            "basename": "kplug_faults.so",
+            "expected": "43d6c8dceeee34954e7fd4195b4ed41c52faef9dc7fcb879abcc3fa40b9be1e8",
+            "got": "d07718f2e139cb85251ea3c0d5c9059dca071813eb2053df3d6e85c726d84696"
+          },
+          {
+            "basename": "kplug_kernel_auth.so",
+            "expected": "549d1927c31db1247ec65e06826a3a488aa7b48a35f0ceeb8e76418c51506dcc",
+            "got": "37f0d51025a8164bb80ff11d153e821c98dddb7534333a38d4dfdb5cf1f22eb0"
+          },
+          {
+            "basename": "kplug_lifecycle.so",
+            "expected": "f9ee69a361151339e0d807729f05be2788f6da519ce9c2592888a0040246499a",
+            "got": "81c0e38f80da6be7b6b618471e1101c44099acf42b8af7583cce7e8e19818f59"
+          },
+          {
+            "basename": "kplug_meta_loader.so",
+            "expected": "47d72213e5fd1c14318a3f6dec19800032728fdaec5d56038d71c993e14cbc99",
+            "got": "9d9f544d697b811b9db94984e852cca539819325d6bdc0568b4c761b6232b1aa"
+          },
+          {
+            "basename": "kplug_outbox.so",
+            "expected": "bfa5ce1e0e292cc5165de5397e3b1a23e8c4548459f7c7e9d8559a0cb9274ab0",
+            "got": "7eb99e428f999fc6e5fd3c83ae52cec057dd4eabe075276f1e19411f5974b27a"
+          },
+          {
+            "basename": "kplug_protocol_system.so",
+            "expected": "61b854ed743207e00c41cb6fe7063fbff02fa548e0428b83ac4af03db9db624a",
+            "got": "f7dba0e4225925d16a46f36f9cea25962510491d0312f82c9740bf1d20b5beba"
+          },
+          {
+            "basename": "kplug_recovery.so",
+            "expected": "0d732eb29b77628eb76db474f83bc5f27a87ebd4f89d0e89026245b0de28a4b4",
+            "got": "eb032fb1a8f0213a5085a1d8aae478f55e66096592a41342c3c2d6d627fdd7fa"
+          },
+          {
+            "basename": "kplug_resource.so",
+            "expected": "4df7a075b43f7163ff3ad4978f7aea897ec78b59dcdc41f72257489bf46d532c",
+            "got": "41642de2e601de6e719ebfaba575cd62cc9557f12ce995cc38319d0f7249b65b"
+          },
+          {
+            "basename": "kplug_slots_handover.so",
+            "expected": "7483afa9b46cd6758fa69af135b68971652f64efac023eca076e1172b3277fbd",
+            "got": "29f52e70bdc94bfab4eefe995e056bf24ca6a2a76964af0b3768675de1d36180"
+          },
+          {
+            "basename": "kplug_store.so",
+            "expected": "cbb9ac074fcac9bf28c128158232d8b2299abc465001925c07643eddf53b127d",
+            "got": "9952dbf9fd816b3647d889da2b53a196edc040ef792bafdf1de4dbf57a72e214"
+          },
+          {
+            "basename": "kplug_type_system.so",
+            "expected": "f447207b1d75426a8604d6c97453c8aa0c9734fc6d09cc42958a8c99b90015fe",
+            "got": "1b294f82efa6e0f63ab751a9c6cbe6f16fa4a01f6a01d21a32c4f42b599be21c"
+          }
+        ],
+        "missing": []
+      },
+      "frozen_build": {
+        "root": "/var/tmp/lv-mps-lead-final6/v111",
+        "matched": 25,
+        "all_match": true,
+        "mismatched": [],
+        "missing": []
+      }
+    }
+  },
+  "probes": [
+    {
+      "id": "M10-WP08-P01",
+      "name": "default verifier real services + reports + stage8/9 positive",
+      "backend": "real-abi",
+      "verdict": "pass",
+      "expected": 28,
+      "checked": 28,
+      "passes": 28,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "start_error": false,
+      "signal": false,
+      "duration_ms": 9,
+      "raw": "raw/M10-WP08-P01.log",
+      "binary_sha256": "55307f7a14d5b73de8fcd4f42dd320bff9983213ea15ac512bed9adcc0abfcbe",
+      "cases": [
+        {
+          "probe": "M10-WP08-P01",
+          "case": "setup_boot_initial_and_real_services",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) detail=(null)"
+        },
+        {
+          "probe": "M10-WP08-P01",
+          "case": "setup_cells_and_m1_auth_snapshots",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 root_auth=1 dummy_auth=3 prov_auth=2"
+        },
+        {
+          "probe": "M10-WP08-P01",
+          "case": "setup_domain_and_definition_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 hash=3dd5da4196b5ca24 detail=(null)"
+        },
+        {
+          "probe": "M10-WP08-P01",
+          "case": "setup_base_memory_pin_from_real_type_registry",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 type_id=4097 ver=1 hash=cd36dd21afa07769 checker=base.checker.memory"
+        },
+        {
+          "probe": "M10-WP08-P01",
+          "case": "verify_admission_positive_all_ready",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 all_ready=1 first_dim=0 first_status=LV_OK detail=(null)"
+        },
+        {
+          "probe": "M10-WP08-P01",
+          "case": "verify_admission_no_gate_tuple_or_view_installed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "get_binding before=E_NOT_READY after=E_NOT_READY"
+        },
+        {
+          "probe": "M10-WP08-P01",
+          "case": "report_type_ready_real_observed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=1 obs_ver=1 exp_ver=1 obs_hash=cd36dd21afa07769"
+        },
+        {
+          "probe": "M10-WP08-P01",
+          "case": "report_auth_ready_real_observed_not_synthesized",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "obs=2 rep.auth=2 prov_auth=2 flags=3"
+        },
+        {
+          "probe": "M10-WP08-P01",
+          "case": "report_disposal_not_applicable_when_undeclared",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=7 status=LV_OK rep.disposal=0"
+        },
+        {
+          "probe": "M10-WP08-P01",
+          "case": "report_mode_ready_restricted_actual",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=1 mode=0 obs=0"
+        },
+        {
+          "probe": "M10-WP08-P01",
+          "case": "report_constraint_ready_observed_nonzero",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=1 obs=1 rep.constraint=1 ref=cd526425975c1058"
+        },
+        {
+          "probe": "M10-WP08-P01",
+          "case": "admission_auth_version_equal_observed_accepted",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 all_ready=1 rep.auth=2 exp=2"
+        },
+        {
+          "probe": "M10-WP08-P01",
+          "case": "admission_auth_version_mismatch_named_fail_closed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 all_ready=0 first=2 status=E_CONSTRAINT_CHANGED reason=VERSION_MISMATCH obs=2 exp=102 detail=assembly.binding"
+        },
+        {
+          "probe": "M10-WP08-P01",
+          "case": "assembly_begin_ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 aid=1 detail=(null)"
+        },
+        {
+          "probe": "M10-WP08-P01",
+          "case": "assembly_stages_1_to_7_execute",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 fail_stage=0 detail=(null)"
+        },
+        {
+          "probe": "M10-WP08-P01",
+          "case": "before_stage8_no_gate_tuple_for_provider",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "gate_get_versions=E_NOT_READY detail=(null)"
+        },
+        {
+          "probe": "M10-WP08-P01",
+          "case": "stage8_installs_admission_with_default_verifier",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 fail_stage=0 stage=8 outcome=1 detail=(null)"
+        },
+        {
+          "probe": "M10-WP08-P01",
+          "case": "stage8_constraint_binding_observable",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "get_binding=LV_OK view=1 cver=1 epoch=1"
+        },
+        {
+          "probe": "M10-WP08-P01",
+          "case": "stage8_gate_tuple_uses_real_observed_auth_version",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "get_versions=LV_OK auth=2 prov_auth=2 type=1 disp=0"
+        },
+        {
+          "probe": "M10-WP08-P01",
+          "case": "stage8_gate_tuple_constraint_fields_match_installed_binding",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "epoch=1/1 cver=1/1 bg=1 tg=1 sg=1"
+        },
+        {
+          "probe": "M10-WP08-P01",
+          "case": "get_verification_returns_stored_ready_report",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK all_ready=1 auth=2/2 cver=1/1 epoch=1/1 detail=(null)"
+        },
+        {
+          "probe": "M10-WP08-P01",
+          "case": "stage8_instance_constructed_not_yet_published",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "found=1 state=1"
+        },
+        {
+          "probe": "M10-WP08-P01",
+          "case": "stage9_enables_all_ready_entry",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 fail_stage=0 stage=9 outcome=1 detail=(null)"
+        },
+        {
+          "probe": "M10-WP08-P01",
+          "case": "stage9_publishes_instance",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "found=1 state=2"
+        },
+        {
+          "probe": "M10-WP08-P01",
+          "case": "get_verification_unknown_assembly_stale_handle",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_STALE_HANDLE reason=HANDLE_STALE detail=assembly.unknown"
+        },
+        {
+          "probe": "M10-WP08-P01",
+          "case": "get_verification_unverified_cell_not_ready",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_NOT_READY reason=NOT_READY detail=assembly.relation"
+        },
+        {
+          "probe": "M10-WP08-P01",
+          "case": "verify_admission_bad_args_internal_args",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_INTERNAL reason=INTERNAL detail=assembly.args"
+        },
+        {
+          "probe": "M10-WP08-P01",
+          "case": "get_verification_null_out_internal_args",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_INTERNAL detail=assembly.args"
+        }
+      ],
+      "source": "tests/v111/independent/m10/wp08/probes/wp08_p01_default_verify.c",
+      "source_sha256": "86ff892ed5e4656d78041f5737bf7c48154a65fe70a9ec9438db352551b80a47"
+    },
+    {
+      "id": "M10-WP08-P02",
+      "name": "default verifier state/negative matrix (TYPE/AUTH/DISPOSAL/MODE/CONSTRAINT)",
+      "backend": "real-abi",
+      "verdict": "blocked",
+      "expected": 47,
+      "checked": 45,
+      "passes": 45,
+      "failures": 0,
+      "blocked": 2,
+      "count_formula_ok": true,
+      "exit_code": 2,
+      "timed_out": false,
+      "start_error": false,
+      "signal": false,
+      "duration_ms": 317,
+      "raw": "raw/M10-WP08-P02.log",
+      "binary_sha256": "fa32ed2a572bf08aad6505edf46947cc09799d886c380e784b5787c362551468",
+      "cases": [
+        {
+          "probe": "M10-WP08-P02",
+          "case": "setup_boot",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=(null)"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "setup_cells_root_prov_dummy_unbound",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 root=1 prov=2"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "setup_pin_and_definition",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=(null)"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "type_valid_pin_ready",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=1 all=1 obs=1"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "type_pin_nonexistent_version_named_absent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "all=0 first=1 status=E_OUT_OF_SCOPE reason=MISSING_COVERAGE item_state=2 obs=0 exp=2"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "type_pin_content_hash_mismatch_fail_closed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "all=0 status=E_TYPE_MISMATCH reason=TYPE_MISMATCH state=3"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "type_pin_unregistered_target_fail_closed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "all=0 status=E_OUT_OF_SCOPE reason=MISSING_COVERAGE state=2"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "type_no_pin_not_applicable_zero",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "all=1 state=7 type_version=0"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "auth_missing_binding_fail_closed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "all=0 state=2 status=E_NOT_READY reason=AUTH_MISSING detail=assembly.binding"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "setup_domain_explicit_auth_binding",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK detail=(null)"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "auth_domain_binding_without_local_B_fail_closed_missing",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "all=0 state=2 status=E_NOT_READY reason=AUTH_MISSING"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "setup_user_binding_cells",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=(null)"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "setup_user_AuthBinding_active_and_B",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK gen=1 detail=(null)"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "auth_user_plugin_binding_ready_observed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 all=1 obs=5 rep.auth=5 flags=5"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "auth_user_binding_admission_version_mismatch",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "all=0 state=3 status=E_CONSTRAINT_CHANGED reason=VERSION_MISMATCH obs=5 exp=14"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "auth_binding_generation_mismatch_stale",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "all=0 state=3 status=E_CONSTRAINT_CHANGED reason=BINDING_STALE"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "auth_expiring_binding_ready_before_expiry",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 all=1 auth=6 detail=(null)"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "auth_expired_binding_fail_closed_named",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "all=0 state=3 status=E_LEASE_EXPIRED reason=LEASE_EXPIRED"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "auth_revocable_binding_ready_before_revoke",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "all=1 auth=7 detail=(null)"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "auth_unbind_provider_revokes",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK detail=(null)"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "auth_revoked_binding_fail_closed_named",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "all=0 state=3 status=E_OUT_OF_SCOPE reason=AUTH_DENIED"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "auth_corrupt_binding_fail_closed_named",
+          "status": "blocked",
+          "expected": 1,
+          "checked": 0,
+          "detail": "no public blackbox ABI can persist a corrupt AuthBinding record (gap-plan C9); not claimed as covered"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "auth_provider_unavailable_fail_closed_named",
+          "status": "blocked",
+          "expected": 1,
+          "checked": 0,
+          "detail": "provider-unavailable injection is not exposed by the public auth model ABI; not claimed as covered"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "disposal_absent_fail_closed_named",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "all=0 state=2 status=E_NOT_READY reason=DISPOSAL_UNAVAILABLE"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "disposal_explicit_kernel_default_ready_flags",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "all=1 state=1 obs=5 rep=5 flags=b"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "disposal_generation_mismatch_version_mismatch",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "all=0 state=3 status=E_CONSTRAINT_CHANGED reason=VERSION_MISMATCH obs=5 exp=6"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "disposal_domain_scope_fallback_ready",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "all=1 state=1 obs=7"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "disposal_corrupt_fail_closed_named",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "all=0 state=4 status=E_TYPE_MISMATCH reason=TYPE_MISMATCH"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "disposal_expired_fail_closed_named",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "all=0 state=3 status=E_LEASE_EXPIRED reason=LEASE_EXPIRED"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "disposal_revoked_fail_closed_named",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "all=0 state=3 status=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "disposal_plugin_binding_ready_user_binding_flag",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "all=1 state=1 obs=5 flags=5"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "disposal_plugin_provider_unavailable_fail_closed_named",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "all=0 state=5 status=E_UNJUDGED reason=DISPOSAL_UNAVAILABLE"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "disposal_store_unavailable_fail_closed_named",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "all=0 state=5 status=E_UNJUDGED reason=DISPOSAL_UNAVAILABLE"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "disposal_undeclared_not_applicable_ignores_store",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "all=1 state=7 rep.disp=0"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "mode_admission_unrestricted_on_restricted_cell_fail",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "all=0 state=3 status=E_OUT_OF_SCOPE reason=MODE_VIOLATION mode=0"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "mode_domain_grant_issue_succeeds",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK reason=NONE detail=(null)"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "mode_unrestricted_cell_add_with_independent_grant",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK reason=NONE detail=(null)"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "mode_unrestricted_with_active_grant_ready_observed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "all=1 state=1 obs=1 grantgen=1 mode=1"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "mode_grant_revoke_succeeds",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK detail=(null)"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "mode_unrestricted_revoked_grant_fail_closed_named",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "all=0 state=2 status=E_OUT_OF_SCOPE reason=MODE_VIOLATION cell_mode_after=E_OUT_OF_SCOPE"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "constraint_invalid_allow_view_fail_closed_named",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "all=0 state=5 status=E_INTERNAL reason=INTERNAL detail=assembly.binding"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "stage8_with_active_default_disposal_binding_ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 fail_stage=0 stage=8 detail=(null)"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "stage8_gate_tuple_disposal_real_observed_and_report_flags",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "ge=LV_OK disp=5 auth=2 type=1 re=LV_OK stored_disp=5 flags=b"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "userbeta_definition_registered_before_assembly",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK hash=5887812b12f23791 reason=NONE detail=(null)"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "stage8_user_plugin_AuthBinding_installs_observed_tuple",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 fail_stage=0 detail=(null)"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "stage8_user_auth_gate_tuple_uses_provider_auth_version",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "ge=LV_OK tuple_auth=5 user_ver=5 stored_all=1 stored_auth=5 flags=5"
+        },
+        {
+          "probe": "M10-WP08-P02",
+          "case": "verify_admission_repeated_300_stays_ready_no_capacity_leak",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "first_fail_at=-1 last_all_ready=1 item_status=LV_OK detail=(null)"
+        }
+      ],
+      "source": "tests/v111/independent/m10/wp08/probes/wp08_p02_default_negative.c",
+      "source_sha256": "c92145e969b0671abe1dff22759dfbbecd20275d182bc42ffabd709fc41a3869"
+    },
+    {
+      "id": "M10-WP08-P03",
+      "name": "stage9 all-ready zero partial publish, old version retained, rollback",
+      "backend": "real-abi",
+      "verdict": "pass",
+      "expected": 27,
+      "checked": 27,
+      "passes": 27,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "start_error": false,
+      "signal": false,
+      "duration_ms": 10,
+      "raw": "raw/M10-WP08-P03.log",
+      "binary_sha256": "a8414334bc91b5a597f62e8611785da8ff29478a296ac7707959a2f281e05b3f",
+      "cases": [
+        {
+          "probe": "M10-WP08-P03",
+          "case": "setup_boot",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=(null)"
+        },
+        {
+          "probe": "M10-WP08-P03",
+          "case": "setup_cells_pin_domain",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 p1_auth=3 pin=4097 detail=(null)"
+        },
+        {
+          "probe": "M10-WP08-P03",
+          "case": "attempt1_all_nine_stages_complete",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 fail_stage=0 detail=(null)"
+        },
+        {
+          "probe": "M10-WP08-P03",
+          "case": "attempt1_state_completed_stages9",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=3 stages=9"
+        },
+        {
+          "probe": "M10-WP08-P03",
+          "case": "attempt1_instance_A_published",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "found=1 state=2"
+        },
+        {
+          "probe": "M10-WP08-P03",
+          "case": "attempt1_old_tuple_and_view_captured",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "ge=LV_OK ce=LV_OK auth=3/3 type=1 view=1 cver=1/1"
+        },
+        {
+          "probe": "M10-WP08-P03",
+          "case": "attempt2_stage8_auth_mismatch_fails_named",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_CONSTRAINT_CHANGED fail_stage=8 outcome=2 last=E_CONSTRAINT_CHANGED reason=VERSION_MISMATCH detail=assembly.binding/assembly.binding"
+        },
+        {
+          "probe": "M10-WP08-P03",
+          "case": "attempt2_state_aborted_not_retryable",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=4 stages=7"
+        },
+        {
+          "probe": "M10-WP08-P03",
+          "case": "attempt2_continue_after_failure_rejected_phase",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_NOT_READY reason=NOT_READY detail=assembly.phase"
+        },
+        {
+          "probe": "M10-WP08-P03",
+          "case": "attempt2_old_tuple_and_view_retained",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "ge=LV_OK ce=LV_OK epoch=1/1 cver=1/1 view=1/1"
+        },
+        {
+          "probe": "M10-WP08-P03",
+          "case": "attempt2_old_instance_A_still_published",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "found=1 state=2"
+        },
+        {
+          "probe": "M10-WP08-P03",
+          "case": "attempt2_new_instance_B_not_published",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "found=1 state=1"
+        },
+        {
+          "probe": "M10-WP08-P03",
+          "case": "attempt2_stored_failed_report_observable",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "re=LV_OK all=0 first=2 status=E_CONSTRAINT_CHANGED reason=VERSION_MISMATCH"
+        },
+        {
+          "probe": "M10-WP08-P03",
+          "case": "attempt3_stage8_both_entries_ready",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 fail_stage=0 stage=8 detail=(null)"
+        },
+        {
+          "probe": "M10-WP08-P03",
+          "case": "attempt3_R_transitioned_out_of_running",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK"
+        },
+        {
+          "probe": "M10-WP08-P03",
+          "case": "attempt3_stage9_fails_named_zero_partial_publish",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_NOT_READY stage=9 outcome=2 reason=NOT_READY detail=assembly.relation/assembly.relation"
+        },
+        {
+          "probe": "M10-WP08-P03",
+          "case": "attempt3_both_new_instances_not_published",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "gamma_found=1 delta_found=1 state=1"
+        },
+        {
+          "probe": "M10-WP08-P03",
+          "case": "attempt3_stage8_installs_undone_no_admission_left",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "gate Q=E_NOT_READY R=E_NOT_READY constraint Q=E_NOT_READY R=E_NOT_READY"
+        },
+        {
+          "probe": "M10-WP08-P03",
+          "case": "attempt3_state_aborted",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=4 residual=0"
+        },
+        {
+          "probe": "M10-WP08-P03",
+          "case": "attempt3_old_version_A_tuple_view_and_publish_retained",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "ge=LV_OK tuple_same=1 found=1 state=2"
+        },
+        {
+          "probe": "M10-WP08-P03",
+          "case": "attempt3_stored_ready_reports_retained_after_stage9_failure",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "Q=LV_OK R=LV_OK all=1"
+        },
+        {
+          "probe": "M10-WP08-P03",
+          "case": "attempt4_stage8_second_admission_auth_missing_fails_named",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_NOT_READY fail_stage=8 outcome=2 reason=AUTH_MISSING detail=assembly.binding"
+        },
+        {
+          "probe": "M10-WP08-P03",
+          "case": "attempt4_rollback_restores_old_view_version_and_tuple_values",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "ge=LV_OK ce=LV_OK auth=3/3 cver=1/1 view=1/1 epoch=5/1 b2epoch=5"
+        },
+        {
+          "probe": "M10-WP08-P03",
+          "case": "attempt4_old_instance_A_still_published_new_E_not_published",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "A_state=2 E_state=2"
+        },
+        {
+          "probe": "M10-WP08-P03",
+          "case": "attempt4_state_aborted_no_residual_published",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=4 residual=0"
+        },
+        {
+          "probe": "M10-WP08-P03",
+          "case": "attempt4_stored_reports_one_ready_one_failed_retained",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "P1=LV_OK noauth=LV_OK all=0 first=2"
+        },
+        {
+          "probe": "M10-WP08-P03",
+          "case": "attempt4_P1_stored_ready_report_retained_after_rollback",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "P1=LV_OK all=1 first=0"
+        }
+      ],
+      "source": "tests/v111/independent/m10/wp08/probes/wp08_p03_stage9_atomic.c",
+      "source_sha256": "06f2433b98b9aae6803d2f185ac1bcb5ddb7f2b3f961b2906ee7176352d8800b"
+    },
+    {
+      "id": "M10-WP08-P04",
+      "name": "explicit verifier + lying report normalization + error propagation",
+      "backend": "real-abi",
+      "verdict": "pass",
+      "expected": 32,
+      "checked": 32,
+      "passes": 32,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "start_error": false,
+      "signal": false,
+      "duration_ms": 12,
+      "raw": "raw/M10-WP08-P04.log",
+      "binary_sha256": "569572d3d104529cf62196fc08345103651faf927a799e43d5b416f06d26c6f6",
+      "cases": [
+        {
+          "probe": "M10-WP08-P04",
+          "case": "setup_explicit_verifier_configured",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=(null)"
+        },
+        {
+          "probe": "M10-WP08-P04",
+          "case": "setup_cells_pin_domain_definition",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=(null)"
+        },
+        {
+          "probe": "M10-WP08-P04",
+          "case": "verify_admission_valid_explicit_report_all_ready",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK all=1 auth=42 type=1 disp=4 con=7"
+        },
+        {
+          "probe": "M10-WP08-P04",
+          "case": "normalize_all_ready_recomputed_from_items_underreport",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK all=1 first=0"
+        },
+        {
+          "probe": "M10-WP08-P04",
+          "case": "normalize_overreported_all_ready_with_failed_item",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "all=0 first=2 status=E_NOT_READY reason=AUTH_MISSING detail=(null)"
+        },
+        {
+          "probe": "M10-WP08-P04",
+          "case": "normalize_auth_ready_observed_zero_fail_closed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "all=0 first=2 status=E_NOT_READY reason=AUTH_MISSING auth=0"
+        },
+        {
+          "probe": "M10-WP08-P04",
+          "case": "normalize_auth_observed_version_vs_admission_mismatch",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "all=0 first=2 status=E_CONSTRAINT_CHANGED reason=VERSION_MISMATCH"
+        },
+        {
+          "probe": "M10-WP08-P04",
+          "case": "normalize_type_observed_version_vs_pin_mismatch",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "all=0 first=1 status=E_CONSTRAINT_CHANGED reason=VERSION_MISMATCH"
+        },
+        {
+          "probe": "M10-WP08-P04",
+          "case": "normalize_type_ready_observed_zero_fail_closed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "all=0 first=1 status=E_CONSTRAINT_CHANGED reason=VERSION_MISMATCH"
+        },
+        {
+          "probe": "M10-WP08-P04",
+          "case": "normalize_disposal_observed_version_vs_declared_mismatch",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "all=0 first=3 status=E_CONSTRAINT_CHANGED reason=VERSION_MISMATCH"
+        },
+        {
+          "probe": "M10-WP08-P04",
+          "case": "normalize_constraint_ready_observed_zero_fail_closed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "all=0 first=5 status=E_NOT_READY reason=NOT_READY con=0"
+        },
+        {
+          "probe": "M10-WP08-P04",
+          "case": "normalize_legal_not_applicable_undeclared_dims_ok_with_location",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "all=1 type_state=7 type_loc=not_applicable.type_pin_absent disp_state=7 disp_loc=not_applicable.disposal_undeclared"
+        },
+        {
+          "probe": "M10-WP08-P04",
+          "case": "lie_ready_for_undeclared_type_disposal_fail_closed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "all=0 type_state=3 disp_state=3"
+        },
+        {
+          "probe": "M10-WP08-P04",
+          "case": "normalize_mode_admission_vs_actual_cell_mismatch_engine",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "all=0 first=4 status=E_OUT_OF_SCOPE reason=MODE_VIOLATION"
+        },
+        {
+          "probe": "M10-WP08-P04",
+          "case": "normalize_bad_report_struct_size_internal_fail_closed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_INTERNAL reason=INTERNAL detail=assembly.binding"
+        },
+        {
+          "probe": "M10-WP08-P04",
+          "case": "normalize_bad_report_flags_internal_fail_closed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_INTERNAL detail=assembly.binding"
+        },
+        {
+          "probe": "M10-WP08-P04",
+          "case": "normalize_wrong_dimension_order_internal_fail_closed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_INTERNAL detail=assembly.binding"
+        },
+        {
+          "probe": "M10-WP08-P04",
+          "case": "normalize_state_none_internal_fail_closed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_INTERNAL detail=assembly.binding"
+        },
+        {
+          "probe": "M10-WP08-P04",
+          "case": "verify_admission_verifier_error_propagated_with_diag",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_NOT_READY detail=wp08.verifier.error"
+        },
+        {
+          "probe": "M10-WP08-P04",
+          "case": "lie_auth_not_applicable_required_dimension_all_ready_zero",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK all_ready=0 first=2 dim_state=6 obs=0 flags=1"
+        },
+        {
+          "probe": "M10-WP08-P04",
+          "case": "lie_type_not_applicable_with_declared_pin_all_ready_zero",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK all_ready=0 first=1 dim_state=6 obs=0 flags=1"
+        },
+        {
+          "probe": "M10-WP08-P04",
+          "case": "lie_disposal_not_applicable_with_declared_version_all_ready_zero",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK all_ready=0 first=3 dim_state=6 obs=0 flags=1"
+        },
+        {
+          "probe": "M10-WP08-P04",
+          "case": "lie_mode_not_applicable_required_dimension_all_ready_zero",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK all_ready=0 first=4 dim_state=6 obs=0 flags=1"
+        },
+        {
+          "probe": "M10-WP08-P04",
+          "case": "lie_constraint_not_applicable_required_dimension_all_ready_zero",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK all_ready=0 first=5 dim_state=6 obs=0 flags=1"
+        },
+        {
+          "probe": "M10-WP08-P04",
+          "case": "lie_auth_not_applicable_with_error_status_not_coerced_ready",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK all_ready=0 item_status=E_NOT_READY item_state=6"
+        },
+        {
+          "probe": "M10-WP08-P04",
+          "case": "stage8_9_explicit_verifier_ready_publishes",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK fail_stage=0 detail=(null)"
+        },
+        {
+          "probe": "M10-WP08-P04",
+          "case": "stage8_gate_tuple_uses_explicit_report_observed_values",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "ge=LV_OK ce=LV_OK auth=42 type=1 disp=4 cver=1/1 epoch=1/1"
+        },
+        {
+          "probe": "M10-WP08-P04",
+          "case": "stored_report_after_install_reflects_real_installed_constraint",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "re=LV_OK all=1 auth=42 disp=4 cver=1/1"
+        },
+        {
+          "probe": "M10-WP08-P04",
+          "case": "stage8_lie_type_not_applicable_declared_pin_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "rejected at stage=8 err=E_UNJUDGED detail=assembly.binding"
+        },
+        {
+          "probe": "M10-WP08-P04",
+          "case": "stage8_verifier_error_fails_closed_named",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_NOT_READY fail_stage=8 outcome=2 last=E_NOT_READY detail=assembly.binding"
+        },
+        {
+          "probe": "M10-WP08-P04",
+          "case": "stage8_verifier_error_stored_report_observable",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "re=LV_OK all=0 first_status=E_NOT_READY first_reason=NOT_READY"
+        },
+        {
+          "probe": "M10-WP08-P04",
+          "case": "failed_verifier_attempt_old_version_tuple_retained",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "ge=LV_OK auth=42 type=1 disp=4"
+        }
+      ],
+      "source": "tests/v111/independent/m10/wp08/probes/wp08_p04_explicit_verifier.c",
+      "source_sha256": "3e3ae8baaeb4e2ca2a5acaefe6b4366abe4711d790fc0231896e0dd4ab4c80a7"
+    },
+    {
+      "id": "M10-WP08-P05",
+      "name": "explicit verifier configure validation",
+      "backend": "real-abi",
+      "verdict": "pass",
+      "expected": 9,
+      "checked": 9,
+      "passes": 9,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "start_error": false,
+      "signal": false,
+      "duration_ms": 7,
+      "raw": "raw/M10-WP08-P05.log",
+      "binary_sha256": "c2ff6926f8013b7b10a307a382d898782ddafa633a7eeaba45c9108e62cc4805",
+      "cases": [
+        {
+          "probe": "M10-WP08-P05",
+          "case": "configure_bad_api_version_internal_args",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_INTERNAL reason=INTERNAL detail=assembly.args"
+        },
+        {
+          "probe": "M10-WP08-P05",
+          "case": "booted_services_usable_for_config_retry",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "proto=0x6129bf3a0570 slots=0x6129bf3a0da0"
+        },
+        {
+          "probe": "M10-WP08-P05",
+          "case": "failed_configure_did_not_partially_configure",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "ops usable"
+        },
+        {
+          "probe": "M10-WP08-P05",
+          "case": "configure_bad_struct_size_internal_args",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_INTERNAL reason=INTERNAL detail=assembly.args"
+        },
+        {
+          "probe": "M10-WP08-P05",
+          "case": "configure_null_verify_internal_args",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_INTERNAL reason=INTERNAL detail=assembly.args"
+        },
+        {
+          "probe": "M10-WP08-P05",
+          "case": "verify_admission_before_configure_fails_closed_not_ready",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_NOT_READY reason=NOT_READY detail=assembly.phase"
+        },
+        {
+          "probe": "M10-WP08-P05",
+          "case": "configure_valid_verifier_after_rejections_ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK detail=(null)"
+        },
+        {
+          "probe": "M10-WP08-P05",
+          "case": "verify_admission_after_valid_configure_uses_verifier",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK all=1 type_state=7 auth_state=1 type_loc=not_applicable.type_pin_absent"
+        },
+        {
+          "probe": "M10-WP08-P05",
+          "case": "second_configure_rejected_phase",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=E_NOT_READY reason=NOT_READY detail=assembly.phase"
+        }
+      ],
+      "source": "tests/v111/independent/m10/wp08/probes/wp08_p05_verifier_config.c",
+      "source_sha256": "c0fcee573841147caefedd72bbb9aada928cabdd2002ecffc5e27651ed25024b"
+    },
+    {
+      "id": "M10-WP08-P06",
+      "name": "old M3-style legacy request compatibility + slot publish",
+      "backend": "real-abi",
+      "verdict": "pass",
+      "expected": 8,
+      "checked": 8,
+      "passes": 8,
+      "failures": 0,
+      "blocked": 0,
+      "count_formula_ok": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "start_error": false,
+      "signal": false,
+      "duration_ms": 9,
+      "raw": "raw/M10-WP08-P06.log",
+      "binary_sha256": "b39e7b8304e6cb68d0051df59024ca7e042627268d846dd1a21526e6adb5146b",
+      "cases": [
+        {
+          "probe": "M10-WP08-P06",
+          "case": "setup_boot",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=(null)"
+        },
+        {
+          "probe": "M10-WP08-P06",
+          "case": "setup_cells_auth_definition",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 prov_auth=3 detail=(null)"
+        },
+        {
+          "probe": "M10-WP08-P06",
+          "case": "legacy_slot_created",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 slot=1 detail=(null)"
+        },
+        {
+          "probe": "M10-WP08-P06",
+          "case": "legacy_request_nine_stages_complete",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=LV_OK fail_stage=0 stage=9 detail=(null)"
+        },
+        {
+          "probe": "M10-WP08-P06",
+          "case": "legacy_attempt_completed_state",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "state=3 stages=9"
+        },
+        {
+          "probe": "M10-WP08-P06",
+          "case": "legacy_gate_tuple_real_observed_auth_and_zero_optional_versions",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "ge=LV_OK ce=LV_OK auth=3/3 type=0 disp=0 cver=1/1"
+        },
+        {
+          "probe": "M10-WP08-P06",
+          "case": "legacy_stored_report_type_disposal_not_applicable_auth_ready",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "re=LV_OK all=1 type_state=7 disp_state=7 auth_state=1 obs=3 exp=3"
+        },
+        {
+          "probe": "M10-WP08-P06",
+          "case": "legacy_entry_slot_bound_and_published",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "get_slot=LV_OK state=2 provider_instance=12/12"
+        }
+      ],
+      "source": "tests/v111/independent/m10/wp08/probes/wp08_p06_m3_compat.c",
+      "source_sha256": "3f1f33dc1e1381e7dc5bdeb546203210e414fb4b735a758b6b1f17e13bee5a7a"
+    }
+  ],
+  "compat_notes": {
+    "m3_independent_p03_unmodified": {
+      "source": "../../../../../../var/tmp/lv-mps-m10-wp08-final6-src2/tests/v111/independent/m3/probes/m3_p03_assembly.c",
+      "summary": {
+        "probe": "M3-P03",
+        "summary": true,
+        "backend": "real-abi",
+        "expected": 23,
+        "checked": 23,
+        "passes": 22,
+        "failures": 1,
+        "blocked": 0,
+        "count_formula_ok": true,
+        "verdict": "fail"
+      },
+      "failed_cases": [
+        {
+          "probe": "M3-P03",
+          "case": "stage_executed_in_order",
+          "status": "fail",
+          "expected": 1,
+          "checked": 1,
+          "detail": "stage=3 err=30 (E_NOT_READY) rec_stage=3 outcome=2 detail=assembly.binding"
+        }
+      ],
+      "raw": "raw/M3-INDEPENDENT-P03.log",
+      "note": "Informational: unmodified old M3 independent probe setup does not install the new D-5 explicit authorization snapshot for its assembly parent Cell, so stage 3 governance observation fails closed (E_NOT_READY/assembly.binding, AUTH missing). Old M3-style requests with the parent auth snapshot installed pass in M10-WP08-P06."
+    }
+  },
+  "freeze_verification": {
+    "ok": false,
+    "entry_count": 25,
+    "list_path": "/mnt/c/Users/xingg/Desktop/lv-MPS/audit/verification/v111/M10/freeze-sha-final6.txt",
+    "list_sha256": "35462cf4d7d9d20ccd632fe1bda8d92316a3f1e076cf0e1e17080acecc533a2e",
+    "fresh_build": {
+      "root": "/var/tmp/lv-mps-m10-wp08-final6-run2/lib/v111",
+      "matched": 0,
+      "all_match": false,
+      "mismatched": [
+        {
+          "basename": "liblvmps_v111.a",
+          "expected": "85f461b0438dd5c9bbacce79623bd4a07c4486368a0ec62d3bd9d6f15ced18a3",
+          "got": "9c7c927d157dda6b727719d082d1c378c623b24f76f028e9601263acaf00a41b"
+        },
+        {
+          "basename": "libcic.a",
+          "expected": "360eb27c2f93d434a1879c14b5e085f2c88c43057dbb0387ba2a8bb18806aa83",
+          "got": "183cc7d6e92052f0d499ce97b11eea57c5f7480030bc4a75f616e864657d2e7c"
+        },
+        {
+          "basename": "kplug_artifact.so",
+          "expected": "448ea3afa6bb511a26b769c68d47e203585878785e11219222d9b4fea1b3302f",
+          "got": "cba4c42894e71257fe52a7ce05a475669acba66fdb5e645a7354f2deb382536f"
+        },
+        {
+          "basename": "kplug_base_checkers.so",
+          "expected": "560c24b6679e3f094c2c0e6ae095e9b54c3525c85ff47c8832c0a7ada669ba08",
+          "got": "33617b8100753ffb97cab7e0d411f97f0fbdb6ec4b1b6300431cfa45d000d218"
+        },
+        {
+          "basename": "kplug_base_types.so",
+          "expected": "7ca48f46713e4f5037c0f412751b6396c378672f8175f3037941ffee338df32b",
+          "got": "5d0bcb2c6fe5bd64aaea31631f77378c04bf4398c4c812e36556b750442bd3b5"
+        },
+        {
+          "basename": "kplug_boot_update.so",
+          "expected": "de0ef508f40f67289b126a1d6891076a4c1ee8c8d91d8d02257320205fc378eb",
+          "got": "023b81d1be79dea0664f307e56e963fb93359fdb6956c7cdf0664168ecdc2d65"
+        },
+        {
+          "basename": "kplug_bridge.so",
+          "expected": "d2bd4fb912460de9850dff1cc226687ef86f1b776ba362fe6327c4b7d28e5ad8",
+          "got": "3a6ff2366a5ee21563cf7024f716fc21461079b7a8a17a871983f029630c7c5f"
+        },
+        {
+          "basename": "kplug_bridge_python.so",
+          "expected": "62c14889330cb40c3c576781cd5cafaf6ca01f67c7b227cac53b49e442d92230",
+          "got": "a0b84735ff0e158ab53a29fdfe529b83d15b7bf327a5f8efb86cc6756f0d8bdb"
+        },
+        {
+          "basename": "kplug_constraint.so",
+          "expected": "aa981cc1d95a4e19b5208c0bafb602344d25ab19930cc7bb0b0535d5776d1720",
+          "got": "8f12b6c82436fdef7ba217f4cf9ad435c387417be9b2c4be02bcabe490e7603a"
+        },
+        {
+          "basename": "kplug_control.so",
+          "expected": "8940828cb9c9d619a10a25dc140c5b9d6645913c5a1c64ac9c542d9c535df7b9",
+          "got": "8b9dbb91f9a302452c069a93f395e2655ebbfbf6c29c98ddca7b7583f3e5f40d"
+        },
+        {
+          "basename": "kplug_decider_cic.so",
+          "expected": "07893aad95f67d7b32809a2a63ddfbbf125116b705131418846150947e15a4ad",
+          "got": "4c12f6667ebe673948b65d019069146250fca5a6fcf1e7700d2956fa160b314f"
+        },
+        {
+          "basename": "kplug_deps.so",
+          "expected": "3feac04e4d2e905dda41c194ae04caa78ae06603636fda59326a271c233100b1",
+          "got": "74dd28b1a092caf4335eef9f262f12c7c386cdf657fed249c33708b239881f1d"
+        },
+        {
+          "basename": "kplug_diag.so",
+          "expected": "26acfd2baa3d05f8d22535c8fab3ee3c91097942533528871020f0d49dd88fc9",
+          "got": "3e0a6549da44da3f87129082eb5484783190c0661a0e3713450e5a95e2f9c101"
+        },
+        {
+          "basename": "kplug_effects.so",
+          "expected": "fb186b2293a49a80bc2558c52cae8729ea467ba1acff144b2087732b9ab1e335",
+          "got": "ecd7f6d97ec36bf010d3361f6059588aa3fb958a126da64a8249ad867aef062b"
+        },
+        {
+          "basename": "kplug_faults.so",
+          "expected": "43d6c8dceeee34954e7fd4195b4ed41c52faef9dc7fcb879abcc3fa40b9be1e8",
+          "got": "d07718f2e139cb85251ea3c0d5c9059dca071813eb2053df3d6e85c726d84696"
+        },
+        {
+          "basename": "kplug_kernel_auth.so",
+          "expected": "549d1927c31db1247ec65e06826a3a488aa7b48a35f0ceeb8e76418c51506dcc",
+          "got": "37f0d51025a8164bb80ff11d153e821c98dddb7534333a38d4dfdb5cf1f22eb0"
+        },
+        {
+          "basename": "kplug_lifecycle.so",
+          "expected": "f9ee69a361151339e0d807729f05be2788f6da519ce9c2592888a0040246499a",
+          "got": "81c0e38f80da6be7b6b618471e1101c44099acf42b8af7583cce7e8e19818f59"
+        },
+        {
+          "basename": "kplug_meta_loader.so",
+          "expected": "47d72213e5fd1c14318a3f6dec19800032728fdaec5d56038d71c993e14cbc99",
+          "got": "9d9f544d697b811b9db94984e852cca539819325d6bdc0568b4c761b6232b1aa"
+        },
+        {
+          "basename": "kplug_outbox.so",
+          "expected": "bfa5ce1e0e292cc5165de5397e3b1a23e8c4548459f7c7e9d8559a0cb9274ab0",
+          "got": "7eb99e428f999fc6e5fd3c83ae52cec057dd4eabe075276f1e19411f5974b27a"
+        },
+        {
+          "basename": "kplug_protocol_system.so",
+          "expected": "61b854ed743207e00c41cb6fe7063fbff02fa548e0428b83ac4af03db9db624a",
+          "got": "f7dba0e4225925d16a46f36f9cea25962510491d0312f82c9740bf1d20b5beba"
+        },
+        {
+          "basename": "kplug_recovery.so",
+          "expected": "0d732eb29b77628eb76db474f83bc5f27a87ebd4f89d0e89026245b0de28a4b4",
+          "got": "eb032fb1a8f0213a5085a1d8aae478f55e66096592a41342c3c2d6d627fdd7fa"
+        },
+        {
+          "basename": "kplug_resource.so",
+          "expected": "4df7a075b43f7163ff3ad4978f7aea897ec78b59dcdc41f72257489bf46d532c",
+          "got": "41642de2e601de6e719ebfaba575cd62cc9557f12ce995cc38319d0f7249b65b"
+        },
+        {
+          "basename": "kplug_slots_handover.so",
+          "expected": "7483afa9b46cd6758fa69af135b68971652f64efac023eca076e1172b3277fbd",
+          "got": "29f52e70bdc94bfab4eefe995e056bf24ca6a2a76964af0b3768675de1d36180"
+        },
+        {
+          "basename": "kplug_store.so",
+          "expected": "cbb9ac074fcac9bf28c128158232d8b2299abc465001925c07643eddf53b127d",
+          "got": "9952dbf9fd816b3647d889da2b53a196edc040ef792bafdf1de4dbf57a72e214"
+        },
+        {
+          "basename": "kplug_type_system.so",
+          "expected": "f447207b1d75426a8604d6c97453c8aa0c9734fc6d09cc42958a8c99b90015fe",
+          "got": "1b294f82efa6e0f63ab751a9c6cbe6f16fa4a01f6a01d21a32c4f42b599be21c"
+        }
+      ],
+      "missing": []
+    },
+    "frozen_build": {
+      "root": "/var/tmp/lv-mps-lead-final6/v111",
+      "matched": 25,
+      "all_match": true,
+      "mismatched": [],
+      "missing": []
+    }
+  },
+  "verdict": "blocked",
+  "finished_utc": "2026-12-20T01:58:13.322185+00:00"
+}

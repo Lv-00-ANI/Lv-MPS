@@ -1,5 +1,7 @@
 # O2 热路径预算观测（独立 oracle）
 
+> 2026-12-20 M10.3 复验注：final4 签收的“零 clock_gettime”与静态 clock 禁入判据已被 lead 批准的新口径取代，见 O4-m10-hotpath-reverification.md；O2 其余方法/预算未声明原则仍有效。
+
 - 依据：D13 §14；P-013 D3；T5 MPS-17；T5 U9（无预算声明→只报观测，不判通过）。
 
 ## O2.1 观测原则

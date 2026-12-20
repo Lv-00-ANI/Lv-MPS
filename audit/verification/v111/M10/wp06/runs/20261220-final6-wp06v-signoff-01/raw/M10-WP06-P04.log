@@ -1,0 +1,19 @@
+$ /usr/bin/python3 /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp06/scripts/static_surface_probe.py --repo-root /mnt/c/Users/xingg/Desktop/lv-MPS --lib /var/tmp/lv-mps-m10-wp06v-signoff-final6/v111/liblvmps_v111.a --backend real-abi
+{"probe": "M10-WP06-P04", "case": "S.observer.api_version", "status": "pass", "expected": 1, "checked": 1, "detail": "LVMPS_FAULT_OBSERVER_API_VERSION == 1u"}
+{"probe": "M10-WP06-P04", "case": "S.flag.minimal_projection_bit3", "status": "pass", "expected": 1, "checked": 1, "detail": "LV_FAULT_FLAG_MINIMAL_PROJECTION == 1<<3"}
+{"probe": "M10-WP06-P04", "case": "S.flag.fallback_used_bit2", "status": "pass", "expected": 1, "checked": 1, "detail": "LV_FAULT_FLAG_FALLBACK_USED == 1<<2"}
+{"probe": "M10-WP06-P04", "case": "S.flag.reserved_mask", "status": "pass", "expected": 1, "checked": 1, "detail": "M0 flags reserved mask covers bits 0..3"}
+{"probe": "M10-WP06-P04", "case": "S.observer.struct", "status": "pass", "expected": 1, "checked": 1, "detail": "lv_fault_observer has api_version/struct_size/ctx/observe(ctx,const lv_fault_fact*,lv_diag*)"}
+{"probe": "M10-WP06-P04", "case": "S.gate_config.fault_observer_tail", "status": "pass", "expected": 1, "checked": 1, "detail": "lv_gate_config carries const lv_fault_observer *fault_observer appended after flags"}
+{"probe": "M10-WP06-P04", "case": "S.gate_stats.four_fields", "status": "pass", "expected": 1, "checked": 1, "detail": "lv_gate_stats has all 4 appended C1 counters"}
+{"probe": "M10-WP06-P04", "case": "S.public.no_observer_or_fault_mutation_api", "status": "pass", "expected": 1, "checked": 1, "detail": "no set/remove/delete/clear/suppress/allow fault/observer API in public headers"}
+{"probe": "M10-WP06-P04", "case": "S.public.no_set_fault_observer_symbol", "status": "pass", "expected": 1, "checked": 1, "detail": "no lvmps_*set*observer* function declaration in public headers"}
+{"probe": "M10-WP06-P04", "case": "S.hook.kinds_unchanged_no_observer", "status": "pass", "expected": 1, "checked": 1, "detail": "lv_gate_hook_kind has only CHECK/AUTH/DISPOSAL; observer is not a user hook kind"}
+{"probe": "M10-WP06-P04", "case": "S.public.bridge_not_in_public_headers", "status": "pass", "expected": 1, "checked": 1, "detail": "gate_fault_bridge is internal, not in include/lvmps"}
+{"probe": "M10-WP06-P04", "case": "S.lib.no_forbidden_symbols", "status": "pass", "expected": 1, "checked": 1, "detail": "no exported forbidden observer/fault mutation symbols"}
+{"probe": "M10-WP06-P04", "case": "S.lib.obs_symbols_present", "status": "pass", "expected": 1, "checked": 1, "detail": "bridge/observer symbols are compiled into the archive"}
+{"probe": "M10-WP06-P04", "case": "S.probes.ascii", "status": "pass", "expected": 1, "checked": 1, "detail": "probe sources/scripts ASCII"}
+{"probe": "M10-WP06-P04", "case": "S.fault.no_allow_outcome_op", "status": "pass", "expected": 1, "checked": 1, "detail": "no fault allow action/op in frozen fault.h"}
+{"probe": "M10-WP06-P04", "summary": true, "backend": "real-abi", "expected": 15, "checked": 15, "passes": 15, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+[runner] exit_code=0

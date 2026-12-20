@@ -5,7 +5,7 @@
 | 验证代理 | m8-verifier（独立于 m8-isolation / m8-perf 实现 lane） |
 | 日期 | 2026-12-19 |
 | 论域 | M8 切片：真实 OS 隔离与信任/部署准入（不可信缺隔离 REFUSE、不可绕过、实际强制可观察）；热路径预算观测（分配/系统调用/阻塞/时钟、gate/type/auth 延迟、strict-hot、慢路径成本）；N/10N 元域增量与边界变更对照；可观测性零分配/可关闭/有界；技术适用性诚实边界。MPS-02/07/12/17/48/51 的 M8 切片，不关闭整项或 G 门。 |
-| 状态 | **正式 real-abi signoff 已执行（M8 切片；含未通过项）**：run `20261219-m8v-vm1-signoff-02`；15/15 冻结产物 SHA 一致；P01/P02/P04/P05/P07 pass，P03 17/19（V-M8-01 lock/clock 逐 op → strict-hot 不成立），P06 9/10（静态禁入符号）；MPS-17 不通过（U9 预算未声明 + strict-hot 不成立），MPS-12/48 不关闭。详见 report.md。 |
+| 状态 | **最新：M10.3 复验正式 signoff 通过（lead final6 冻结，2026-12-20）**：run `20261220-m8v-final6-signoff-01`；25/25 冻结 SHA 一致；7 探针 113/113 checks pass；V-M8-01 按 lead 批准的新口径关闭（动态 mutex 0、alloc 0、syscall 增量 0、clock_gettime ≤1/admission vDSO；静态 gate 三根 forbidden=[]；auth 两根仅登记）。MPS-17 仍不通过（U9 预算未声明，仅观测）；MPS-12/48 不关闭。历史 final4 run `20261219-m8v-vm1-signoff-02` 保留（V-M8-01 真实发现）。详见 report.md §9 与 O4。 |
 | 权威 | D13 v1.11 §11.2–11.3/§13/§14/§18/附录 C；P-010；P-013 D3/D4/D6；T5（MPS-02/07/12/17/48/51、U9）；M6c 出口评审；lead 2026-12-19 裁定（无 lead/用户性能预算；M8 不关闭 MPS-12/48；冻结与 SHA 口径）。 |
 | 写区 | `audit/verification/v111/M8/**`、`tests/v111/independent/m8/**`（避开 m8-perf 自用 `tests/v111/independent/m8/perf/**`）。不改实现/公共头/Makefile/scripts/旧树/external/D13；不提交。 |
 | 独立性 | C 探针只 include `include/lvmps/**` 公共头、探针本地头与 m1 独立夹具头（P03）；例外是 M8-P03/P04 包含 m8-perf 的内部诊断头 `internal/diag/perf_internal.h`（明确标注“内部诊断面、非公共 ABI”，仅用于计数器/可观测性属性，不用于公共契约结论）。断言来自 D13/T5/oracle；不复用实现方 expected 表/旧 309；不使用 m8-perf harness 的断言与计数作为独立证据。 |

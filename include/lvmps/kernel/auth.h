@@ -324,6 +324,10 @@ typedef struct lv_kernel_auth_ops {
  *         MISSING_COVERAGE (auth.facts / auth.target_mismatch);
  *     B.mode != query.mode -> PROBLEM/MODE_VIOLATION (auth.mode_mismatch);
  *     issuer unavailable -> UNDECIDABLE/AUTH_UNAVAILABLE;
+ *     delegated parent chain deeper than LVMPS_AUTH_MAX_PARENT_DEPTH ->
+ *         out.status LV_E_DEPTH_EXCEEDED, verdict UNDECIDABLE, reason
+ *         DEPTH_EXCEEDED, detail auth.parent_depth (unless another source
+ *         allows or explicitly denies);
  *     args error -> return LV_E_INTERNAL, out non-LEGAL.
  *   notify_lifecycle: unknown cell -> LV_E_STALE_HANDLE/HANDLE_STALE; events are
  *         idempotent; invalid args -> LV_E_INTERNAL.
@@ -339,6 +343,11 @@ typedef struct lv_kernel_auth_ops {
 #define LVMPS_AUTH_MAX_SOURCES 16u
 #define LVMPS_AUTH_MAX_CT_ENTRIES LVMPS_ALLOW_VIEW_MAX_ENTRIES
 #define LVMPS_AUTH_MAX_CP_ENTRIES LVMPS_ALLOW_VIEW_MAX_ENTRIES
+/* M10 WP-13: bound on the number of PARENT_DELEGATE hops followed from an
+ * evaluated grant. A chain with at most this many delegated grants is
+ * verified in full; a longer chain fails closed with the named depth bound
+ * below (never an unbounded walk). */
+#define LVMPS_AUTH_MAX_PARENT_DEPTH 16u
 
 /* Detail tokens. */
 #define LVMPS_AUTH_DETAIL_ARGS "auth.args"
@@ -378,6 +387,7 @@ typedef struct lv_kernel_auth_ops {
 #define LVMPS_AUTH_DETAIL_USER_MANAGES_KERNEL "auth.user_manages_kernel"
 #define LVMPS_AUTH_DETAIL_SELF_BINDING "auth.self_binding"
 #define LVMPS_AUTH_DETAIL_WRONG_PROVIDER "auth.wrong_provider"
+#define LVMPS_AUTH_DETAIL_PARENT_DEPTH "auth.parent_depth"
 
 /* Normative model rules for the M4 kernel default provider (kplug.kernel_auth).
  * The service validates authority/times/lifecycle against live state (CellCore,
@@ -520,6 +530,14 @@ typedef struct lv_kernel_auth_ops {
  *      ceiling -> source ALLOW (over-limit is explicit DENY); else if
  *      ct_count == 0 -> source DENY (explicit empty set); else source
  *      UNDECIDED (missing key).
+ *      A delegated source whose parent chain needs more than
+ *      LVMPS_AUTH_MAX_PARENT_DEPTH PARENT_DELEGATE hops is not walked further:
+ *      that source evaluates as UNDECIDABLE with status LV_E_DEPTH_EXCEEDED,
+ *      reason DEPTH_EXCEEDED and detail LVMPS_AUTH_DETAIL_PARENT_DEPTH
+ *      (auth.parent_depth); exactly LVMPS_AUTH_MAX_PARENT_DEPTH hops are
+ *      allowed. The bound only invalidates that delegated source: another
+ *      independent source may still ALLOW; if no source allows/denies, the
+ *      aggregate is LV_E_DEPTH_EXCEEDED / DEPTH_EXCEEDED (auth.parent_depth).
  *   5. Aggregate: any source DENY -> PROBLEM/AUTH_DENIED (explicit deny wins);
  *      else any source ALLOW -> LEGAL/ALLOW; else (no source, or all
  *      undecided) -> UNDECIDABLE/AUTH_MISSING. result.policy_version =

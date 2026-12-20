@@ -18,8 +18,14 @@
 const char *const m6cv_art_names[M6CV_ART_COUNT] = {
     "kplug_meta_loader.so", "kplug_kernel_auth.so", "kplug_type_system.so",
     "kplug_decider_cic.so", "kplug_base_checkers.so", "kplug_base_types.so",
-    "kplug_constraint.so", "kplug_boot_update.so"
+    "kplug_constraint.so", "kplug_boot_update.so", "m6cv_candidate_entry.so"
 };
+
+const char *m6cv_candidate_plugin_path(void)
+{
+    const char *p = getenv("LVMPS_M6CV_CANDIDATE_PLUGIN");
+    return (p != NULL && p[0] != '\0') ? p : "/var/tmp/lv-mps-m6cv/bin/m6cv_candidate_entry.so";
+}
 
 const char *m6cv_kplug_dir(void)
 {
@@ -400,11 +406,45 @@ void m6cv_ensure_arts(m6cv_ud *e, uint32_t ver)
         lv_artifact_put put;
         lv_artifact_record rec;
         lv_diag d;
-        int n = snprintf(data, sizeof(data), "m6cv-artifact-v%u-%s", ver + 1u, m6cv_art_names[i]);
+        int n;
+        static uint8_t *cbuf = NULL;
+        static size_t cbuf_len = 0;
+        const uint8_t *payload = NULL;
+        size_t payload_len = 0;
         memset(&e->arts[ver][i], 0, sizeof(e->arts[ver][i]));
         e->arts[ver][i].name = m6cv_art_names[i];
         e->arts[ver][i].digest.algorithm = (uint32_t)LVMPS_DIGEST_SHA256;
-        m6cv_sha256(data, (size_t)n, e->arts[ver][i].digest.bytes);
+        if (i == (M6CV_ART_COUNT - 1u)) {
+            /* probe-built candidate entry plugin (real .so bytes, staged copy) */
+            const char *src = m6cv_candidate_plugin_path();
+            FILE *ff = fopen(src, "rb");
+            if (ff == NULL) { fprintf(stderr, "m6cv fixture: candidate plugin missing: %s\n", src); return; }
+            (void)fseek(ff, 0, SEEK_END);
+            cbuf_len = (size_t)ftell(ff);
+            rewind(ff);
+            free(cbuf);
+            cbuf = (uint8_t *)malloc(cbuf_len + 1u);
+            if (cbuf == NULL) { fclose(ff); return; }
+            if (fread(cbuf, 1u, cbuf_len, ff) != cbuf_len) { fclose(ff); return; }
+            fclose(ff);
+            m6cv_sha256(cbuf, cbuf_len, e->arts[ver][i].digest.bytes);
+            payload = cbuf;
+            payload_len = cbuf_len;
+            {
+                char dst[420];
+                FILE *of;
+                (void)snprintf(dst, sizeof(dst), "%s/%s", e->staging_dir, m6cv_art_names[i]);
+                of = fopen(dst, "wb");
+                if (of == NULL) { fprintf(stderr, "m6cv fixture: staging candidate write failed\n"); return; }
+                if (fwrite(cbuf, 1u, cbuf_len, of) != cbuf_len) { fclose(of); return; }
+                fclose(of);
+            }
+        } else {
+            n = snprintf(data, sizeof(data), "m6cv-artifact-v%u-%s", ver + 1u, m6cv_art_names[i]);
+            m6cv_sha256(data, (size_t)n, e->arts[ver][i].digest.bytes);
+            payload = (const uint8_t *)data;
+            payload_len = (size_t)n;
+        }
         e->digs[ver][i] = e->arts[ver][i].digest;
         memset(&put, 0, sizeof(put));
         memset(&rec, 0, sizeof(rec));
@@ -412,8 +452,8 @@ void m6cv_ensure_arts(m6cv_ud *e, uint32_t ver)
         put.zone = (uint32_t)LV_ARTIFACT_ZONE_DEV_LOCAL;
         put.kind = (uint32_t)LV_ARTIFACT_KIND_BINARY;
         put.name = m6cv_art_names[i];
-        put.data.ptr = (const uint8_t *)data;
-        put.data.len = (size_t)n;
+        put.data.ptr = payload;
+        put.data.len = payload_len;
         put.required_durability = (uint32_t)LV_AT0_CONTEXT;
         memset(&d, 0, sizeof(d));
         if (e->aops->put(e->aops->ctx, &put, &rec, &d) != LV_OK) {

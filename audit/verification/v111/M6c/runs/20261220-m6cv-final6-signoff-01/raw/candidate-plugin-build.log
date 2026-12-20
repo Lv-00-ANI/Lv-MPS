@@ -1,0 +1,6 @@
+# command: cc -std=c17 -O2 -g -Wall -Wextra -Werror -fPIC -shared -I/mnt/c/Users/xingg/Desktop/lv-MPS/include /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m6c/probes/m6cv_candidate_plugin.c -o /var/tmp/lv-mps-m6cv-p06-signoff/bin/m6cv_candidate_entry.so
+# rc=0 signal=None timed_out=False start_error=False elapsed=1.32s
+--- stdout ---
+
+--- stderr ---
+

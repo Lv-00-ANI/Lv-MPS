@@ -1,0 +1,50 @@
+# cmd: /var/tmp/lv-mps-m10-wp09-pre2/probes/M10-WP09-SNAPSHOT
+# rc=1 timed_out=False start_error=False elapsed=0.06
+--- stdout ---
+{"probe": "M10-WP09-SNAPSHOT", "case": "fixture_boot_committed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail=(null)"}
+{"probe": "M10-WP09-SNAPSHOT", "case": "real_derived_D1_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail=(null)"}
+{"probe": "M10-WP09-SNAPSHOT", "case": "real_derived_D2_registered_second_state", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail=(null)"}
+{"probe": "M10-WP09-SNAPSHOT", "case": "anchor_and_second_state_headers_legal", "status": "fail", "expected": 1, "checked": 1, "detail": "A:len=17684 gen=0 types=0 checkers=0 hash=0; B:len=18320 gen=0 types=0 checkers=0 hash=0"}
+{"probe": "M10-WP09-SNAPSHOT", "case": "compare_equal_full_fields", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 eq=1 kind=0 off=0 common=18320 hashes=794ce60fca0469cd/794ce60fca0469cd"}
+{"probe": "M10-WP09-SNAPSHOT", "case": "compare_is_read_only", "status": "pass", "expected": 1, "checked": 1, "detail": " types=13/13 checkers=12/12 view_epoch=13/13"}
+{"probe": "M10-WP09-SNAPSHOT", "case": "second_state_first_diff_is_header_generation_at_24", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 base=1 kind=1 off=24 common=24 eq=0 hdr_snap=8a73a5533c6d2b77/794ce60fca0469cd"}
+{"probe": "M10-WP09-SNAPSHOT", "case": "compare_preserves_caller_struct_size", "status": "fail", "expected": 1, "checked": 1, "detail": "err=255 size=165 off=0"}
+{"probe": "M10-WP09-SNAPSHOT", "case": "crafted_anchor_markers_unique", "status": "pass", "expected": 1, "checked": 1, "detail": "c1=1 off1=17092 c2=1 off2=17728"}
+{"probe": "M10-WP09-SNAPSHOT", "case": "crafted_payload_single_diff_exact_offset", "status": "fail", "expected": 1, "checked": 1, "detail": "err=0 base=1 off=48 want=17095 diffs=17"}
+{"probe": "M10-WP09-SNAPSHOT", "case": "multi_difference_reports_earliest_offset", "status": "fail", "expected": 1, "checked": 1, "detail": "err=0 off=0 exp=48 diffs=19 p1=17097 p2=17730 p3=18319"}
+{"probe": "M10-WP09-SNAPSHOT", "case": "multi_difference_header_wins_earliest_offset", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 off=24 common=24 kind=1"}
+{"probe": "M10-WP09-SNAPSHOT", "case": "header_generation_change_first_diff_24", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 off=24 hash=f40e2b1d3ca9cb1c/0"}
+{"probe": "M10-WP09-SNAPSHOT", "case": "third_fixture_boot_committed", "status": "pass", "expected": 1, "checked": 1, "detail": "detail=(null)"}
+{"probe": "M10-WP09-SNAPSHOT", "case": "third_real_state_built_same_shape", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail=(null)"}
+{"probe": "M10-WP09-SNAPSHOT", "case": "third_state_header_same_generation_lengths_checkers", "status": "pass", "expected": 1, "checked": 1, "detail": "gen=25/25 types=13/13 checkers=12/12 len=18320/18320 ts=1301/1301 id_count=1 rec=15735 exp=15775"}
+{"probe": "M10-WP09-SNAPSHOT", "case": "third_state_checker_section_identical", "status": "pass", "expected": 1, "checked": 1, "detail": "checker section length=1237"}
+{"probe": "M10-WP09-SNAPSHOT", "case": "real_second_state_user_type_first_diff", "status": "fail", "expected": 1, "checked": 1, "detail": "err=0 base=1 off=48 exp=15775 kind=1 diffs=26 anchor_snap=fa78b98fe3091f12/794ce60fca0469cd"}
+{"probe": "M10-WP09-SNAPSHOT", "case": "real_second_state_symmetric_first_diff", "status": "fail", "expected": 1, "checked": 1, "detail": "err=0 off=48 exp=15775"}
+{"probe": "M10-WP09-SNAPSHOT", "case": "import_fixture_boot_committed", "status": "pass", "expected": 1, "checked": 1, "detail": "detail=(null)"}
+{"probe": "M10-WP09-SNAPSHOT", "case": "import_fixture_checker_reregistered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail=(null)"}
+{"probe": "M10-WP09-SNAPSHOT", "case": "import_second_legal_state_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0 detail=(null); want err=0 reason=0 detail=(any)"}
+{"probe": "M10-WP09-SNAPSHOT", "case": "import_result_counts_and_generation", "status": "pass", "expected": 1, "checked": 1, "detail": "verified=12/12 appended=2 want=2 matched=11/11 status=0 new=2 gen=25/25 snap=25/25"}
+{"probe": "M10-WP09-SNAPSHOT", "case": "import_reexport_byte_identical_to_B", "status": "pass", "expected": 1, "checked": 1, "detail": "len=0/18320"}
+{"probe": "M10-WP09-SNAPSHOT", "case": "imported_registry_compares_equal_to_anchor_B", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 eq=1 kind=0 off=0"}
+{"probe": "M10-WP09-SNAPSHOT", "case": "reimport_is_idempotent_zero_change", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 appended=0 matched=13/13 gen=25/25 "}
+{"probe": "M10-WP09-SNAPSHOT", "case": "anchor_malformed_cases_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "failed: (none)"}
+{"probe": "M10-WP09-SNAPSHOT", "case": "anchor_version_fields_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "failed: (none)"}
+{"probe": "M10-WP09-SNAPSHOT", "case": "anchor_hash_fields_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "failed: (none)"}
+{"probe": "M10-WP09-SNAPSHOT", "case": "compare_bad_args_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "failed: (none)"}
+{"probe": "M10-WP09-SNAPSHOT", "case": "all_bad_anchors_left_state_unchanged", "status": "pass", "expected": 1, "checked": 1, "detail": ""}
+{"probe": "M10-WP09-SNAPSHOT", "case": "capacity_max_size_anchor_accepted_first_diff_exact", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 off=24 kinds=1/1 hash=caa5d7cf0a12db4c/caa5d7cf0a12db4c"}
+{"probe": "M10-WP09-SNAPSHOT", "case": "capacity_over_max_anchor_rejected_malformed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 reason=26 detail=snapshot.malformed"}
+{"probe": "M10-WP09-SNAPSHOT", "case": "capacity_probe_state_unchanged", "status": "pass", "expected": 1, "checked": 1, "detail": ""}
+{"probe": "M10-WP09-SNAPSHOT", "case": "export_size_query_arena_full_capacity", "status": "pass", "expected": 1, "checked": 1, "detail": "err=51 len=18320/18320 reason=27 detail=snapshot.size"}
+{"probe": "M10-WP09-SNAPSHOT", "case": "export_short_buffer_zero_partial_write", "status": "pass", "expected": 1, "checked": 1, "detail": "err=51 len=18320 untouched=1"}
+{"probe": "M10-WP09-SNAPSHOT", "case": "size_query_left_registry_unchanged", "status": "pass", "expected": 1, "checked": 1, "detail": ""}
+{"probe": "M10-WP09-SNAPSHOT", "case": "pure_helper_vector_cases_match_oracle", "status": "pass", "expected": 1, "checked": 1, "detail": "failed: (none)"}
+{"probe": "M10-WP09-SNAPSHOT", "case": "pure_helper_null_args_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "ok=1"}
+{"probe": "M10-WP09-SNAPSHOT", "case": "pure_helper_large_and_prefix_vectors", "status": "pass", "expected": 1, "checked": 1, "detail": "failed: (none)"}
+{"probe": "M10-WP09-SNAPSHOT", "case": "pure_helper_differential_sweep_200_pairs", "status": "pass", "expected": 1, "checked": 1, "detail": "all matched"}
+{"probe": "M10-WP09-SNAPSHOT", "case": "pure_helper_matches_compare_on_real_pair", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 pd off=24 cd off=24 kind=1/1 pd.anchor_snap=0 cd.anchor_snap=8a73a5533c6d2b77"}
+{"probe": "M10-WP09-SNAPSHOT", "case": "pure_helper_truncated_container_kind_length", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 kind=0 off=18313 want=18313"}
+{"probe": "M10-WP09-SNAPSHOT", "summary": true, "backend": "real-abi", "expected": 43, "checked": 43, "passes": 37, "failures": 6, "blocked": 0, "count_formula_ok": true, "verdict": "fail"}
+
+--- stderr ---
+

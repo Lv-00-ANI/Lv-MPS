@@ -49,6 +49,16 @@ const lv_constraint_ops *lvmps_constraint_ops_for(const lv_arena *arena,
                                                   lv_cell_core *cells,
                                                   lv_gate *gate);
 
+/* M10 WP-08: read-only allow-view validation for assembly verify_admission.
+ * Applies the exact compile validation/canonical hash/capacity checks but
+ * allocates no view, increments no counters and leaves all service state
+ * untouched. Returns the view_id/view_version/content_hash that the next
+ * compile would produce (used only for the pure pre-check report). */
+lv_err lvmps_constraint_peek_compile(const lv_constraint_ops *ops,
+                                     const lv_allow_view_spec *spec,
+                                     lv_allow_view_info *out,
+                                     lv_diag *diag);
+
 #ifdef __cplusplus
 }
 #endif

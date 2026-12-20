@@ -88,11 +88,11 @@ case("P07.S05", "implementation-versioned host-supply entries used by the fixtur
 with open(os.path.join(INDEP, "config", "probes.conf"), encoding="utf-8") as fh:
     reg = [l.split("|")[0].strip() for l in fh if l.strip() and not l.startswith("#")]
 want_ids = ["M6c-P01", "M6c-P02", "M6c-P03", "M6c-P04", "M6c-P05", "M6c-P06", "M6c-P07", "M6c-P08"]
-srcs_ok = all(os.path.isfile(os.path.join(INDEP, "probes", n + ".c")) for n in ["m6cv_p01_trust", "m6cv_p02_xproc", "m6cv_p03_update", "m6cv_p04_host", "m6cv_p05_control"])
-p06_missing = not os.path.isfile(os.path.join(INDEP, "probes", "m6cv_p06_rebuild.c"))
-case("P07.S06", "registry lists P01-P08; P01-P05 C probes exist; P06 recovery-integrated probe is absent and therefore expected to be recorded blocked (never pass)",
-     reg == want_ids and srcs_ok and p06_missing, "registry P01..P08; P01-P05 exist; P06 missing",
-     "reg=%s srcs_ok=%s p06_missing=%s" % (reg, srcs_ok, p06_missing))
+csrcs = ["m6cv_p01_trust", "m6cv_p02_xproc", "m6cv_p03_update", "m6cv_p04_host", "m6cv_p05_control", "m6cv_p06_rebuild"]
+srcs_ok = all(os.path.isfile(os.path.join(INDEP, "probes", n + ".c")) for n in csrcs)
+case("P07.S06", "registry lists P01-P08 and all six C probe sources (P01-P06) exist; P06 uses real recovery (public ABI) with a labelled injected-report case only for the ISOLATED publish gate",
+     reg == want_ids and srcs_ok, "registry P01..P08; P01-P06 sources exist",
+     "reg=%s srcs_ok=%s" % (reg, srcs_ok))
 
 # S07 report honesty (pre-signoff)
 with open(os.path.join(AUDIT, "report.md"), encoding="utf-8") as fh:
@@ -123,10 +123,16 @@ case("P07.S09", "dependency registry covers git, SCM_RIGHTS, SO_PEERCRED//proc, 
      not missd, "all key deps listed", "missing=%s" % missd)
 
 # S10 no repo build outputs written by probes / runner
-fs_ok = all(("/var/tmp/" in t) or ("fopen" not in t and "mkdir" not in t and "mkdtemp" not in t) for t in texts.values())
+allc = {}
+for f in sorted(os.listdir(probe_dir)):
+    if f.endswith(".c") and f.startswith("m6cv_"):
+        with open(os.path.join(probe_dir, f), encoding="utf-8", errors="replace") as fh:
+            allc[f] = fh.read()
+fs_ok = all(("/var/tmp/" in t) or ("m6cv_scratch_create" in t) or ("m6cv_ctl_init" in t) or
+            ("mkdtemp" not in t and "mkdir" not in t and "unlink" not in t) for t in allc.values())
 case("P07.S10", "probe sources contain no build rule / do not write into the repository (filesystem probes use /var/tmp scratch only); evidence is append-only by runner",
      fs_ok and all("Makefile" not in t for t in texts.values()),
-     "all filesystem probes use /var/tmp scratch; no Makefile edits", "probes=%d fs_ok=%s" % (len(texts), fs_ok))
+     "all filesystem probes use /var/tmp scratch; no Makefile edits", "c_sources=%d fs_ok=%s" % (len(allc), fs_ok))
 
 summary = {"summary": True, "probe": "M6c-P07", "verdict": "pass" if (fl == 0 and bl == 0 and chk > 0) else ("fail" if fl else "blocked"),
            "expected": exp, "checked": chk, "passes": ps, "failures": fl, "blocked": bl}

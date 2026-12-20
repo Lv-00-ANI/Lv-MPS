@@ -25,6 +25,7 @@
 #include <lvmps/kernel/plugin.h>
 
 #include <pthread.h>
+#include <stdatomic.h>
 
 #include "../binding/binding_internal.h"
 
@@ -148,6 +149,7 @@ typedef struct auth_source_eval {
     bool allow_source;
     bool deny_source;
     bool unavailable;
+    bool depth_exceeded; /* delegated parent chain exceeded the named bound */
 } auth_source_eval;
 
 /* One effective grant candidate collected for a query. */
@@ -180,6 +182,11 @@ struct auth_model_state {
 
     /* B / ledger */
     uint64_t next_effective_gen;
+    /* M10.3: set (once) when any M4 B binding has been installed. The AUTH
+     * hook's M1 compatibility fast path reads this atomically: while zero no
+     * B exists, so lvmps_auth_model_has_b() can answer false without taking
+     * the model mutex. Once set it always falls back to the locked scan. */
+    _Atomic uint32_t b_ever_used;
     auth_b_entry b[LVMPS_AUTH_MAX_B];
     auth_ledger_entry ledgers[LVMPS_AUTH_MAX_LEDGERS];
 

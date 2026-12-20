@@ -1,0 +1,60 @@
+# command: /var/tmp/lv-mps-m10-wp1112-signoff/probes/M10-WP11-P01_probe
+# rc=0 timed_out=False start_error=False elapsed=0.01s
+--- stdout ---
+{"probe":"M10-WP11-P01","case":"setup.boot_initial_group_committed","status":"pass","expected":1,"checked":1,"detail":"err=0 (LV_OK) detail="}
+{"probe":"M10-WP11-P01","case":"setup.protocol_lifecycle_services","status":"pass","expected":1,"checked":1,"detail":"err=0 (LV_OK) detail="}
+{"probe":"M10-WP11-P01","case":"setup.effect_service_context_local","status":"pass","expected":1,"checked":1,"detail":"err=0 (LV_OK) detail="}
+{"probe":"M10-WP11-P01","case":"setup.role_cells_created","status":"pass","expected":1,"checked":1,"detail":"err=0"}
+{"probe":"M10-WP11-P01","case":"setup.domain_initial_root","status":"pass","expected":1,"checked":1,"detail":"err=0 detail="}
+{"probe":"M10-WP11-P01","case":"setup.definition_registered","status":"pass","expected":1,"checked":1,"detail":"err=0 detail="}
+{"probe":"M10-WP11-P01","case":"pos_roles_same_cell.distinct_identity_additive_roles","status":"pass","expected":1,"checked":1,"detail":"biz=13 shared=14 roles_shared=17"}
+{"probe":"M10-WP11-P01","case":"pos_roles_same_cell.same_impl_declared_for_business_and_composite_cell","status":"pass","expected":1,"checked":1,"detail":"biz_err=0 shared_err=0"}
+{"probe":"M10-WP11-P01","case":"pos_roles_same_cell.protocol_instance_role_on_composite_cell","status":"pass","expected":1,"checked":1,"detail":"create=0 publish=0 state=2"}
+{"probe":"M10-WP11-P01","case":"neg_protocol_as_cell.missing_instance_role_rejected","status":"pass","expected":1,"checked":1,"detail":"err=20 detail=protocol.scope"}
+{"probe":"M10-WP11-P01","case":"pos_roles_same_cell.task_created_as_child_cell","status":"pass","expected":1,"checked":1,"detail":"err=0 task_roles=0x2 ti.parent=1295069266/17 parent=1295069266/17 task=18 detail="}
+{"probe":"M10-WP11-P01","case":"pos_task_inline_boundaries.task_activated_child_of_parent","status":"pass","expected":1,"checked":1,"detail":"err=0 state=3 parent_children=1 detail="}
+{"probe":"M10-WP11-P01","case":"pos_roles_same_cell.default_task_lacks_protocol_role","status":"pass","expected":1,"checked":1,"detail":"default_roles=0x2 create_instance_err=20 detail=protocol.scope"}
+{"probe":"M10-WP11-P01","case":"pos_roles_same_cell.task_takes_protocol_instance_role","status":"pass","expected":1,"checked":1,"detail":"task_err=0 roles=0x6 activate=0 create=0 publish=0 inst_state=2 detail="}
+{"probe":"M10-WP11-P01","case":"pos_roles_same_cell.legacy_task_spec_defaults_to_task_only","status":"pass","expected":1,"checked":1,"detail":"err=0 roles=0x2 inst_err=20 detail=protocol.scope"}
+{"probe":"M10-WP11-P01","case":"pos_roles_same_cell.child_task_does_not_inherit_parent_roles","status":"pass","expected":1,"checked":1,"detail":"err=0 parent_roles=0x17 child_roles=0x2"}
+{"probe":"M10-WP11-P01","case":"pos_roles_same_cell.invalid_task_roles_and_size_rejected_no_side_effect","status":"pass","expected":1,"checked":1,"detail":"unknown_err=255 reason=24 det=lifecycle.args cell_valid=0 size_err=255 size_det=lifecycle.args children 3->3"}
+{"probe":"M10-WP11-P01","case":"ctrl_role_change.role_bits_stable_across_transition","status":"pass","expected":1,"checked":1,"detail":"roles_before=17 after=17 state=4"}
+{"probe":"M10-WP11-P01","case":"ctrl_role_change.new_identity_not_mutated_role","status":"pass","expected":1,"checked":1,"detail":"err=0 new_instance=22"}
+{"probe":"M10-WP11-P01","case":"neg_role_grants.all_roles_without_auth_denied","status":"pass","expected":1,"checked":1,"detail":"err=30 (E_NOT_READY) called=0 detail="}
+{"probe":"M10-WP11-P01","case":"ctrl_role_change.zero_role_bits_with_auth_allowed","status":"pass","expected":1,"checked":1,"detail":"err=0 called=1 reason=0 detail= loc=lvmps_gate_finish dbg_bind=0 bepoch=1 bcv=1 gvep=1 gvcv=1 reqep=1 reqcv=1"}
+{"probe":"M10-WP11-P01","case":"neg_role_grants.governance_actor_field_grants_no_authority","status":"pass","expected":1,"checked":1,"detail":"governance evidence accepted err=0 (authority still requires gate admission)"}
+{"probe":"M10-WP11-P01","case":"neg_role_grants.meta_role_holder_gate_denied","status":"pass","expected":1,"checked":1,"detail":"err=30 called=0"}
+{"probe":"M10-WP11-P01","case":"neg_role_grants.stale_control_gen_rejected","status":"pass","expected":1,"checked":1,"detail":"err=20 detail=protocol.control_stale"}
+{"probe":"M10-WP11-P01","case":"neg_role_grants.stale_control_left_no_definition","status":"pass","expected":1,"checked":1,"detail":"err=20"}
+{"probe":"M10-WP11-P01","case":"neg_role_grants.task_all_roles_without_auth_denied","status":"pass","expected":1,"checked":1,"detail":"task_err=0 roles=0x3ff gate_err=30 called=0"}
+{"probe":"M10-WP11-P01","case":"ctrl_role_change.task_all_roles_with_auth_behaves_as_ordinary_cell","status":"pass","expected":1,"checked":1,"detail":"bind=0 gate_err=0 called=1"}
+{"probe":"M10-WP11-P01","case":"neg_protocol_as_cell.definition_creates_no_cell","status":"pass","expected":1,"checked":1,"detail":"err=0 roots_before=18 after=18"}
+{"probe":"M10-WP11-P01","case":"neg_protocol_as_cell.definition_identity_is_not_a_cell","status":"pass","expected":1,"checked":1,"detail":"cell_get_err=10"}
+{"probe":"M10-WP11-P01","case":"neg_protocol_as_cell.instance_with_definition_cell_rejected","status":"pass","expected":1,"checked":1,"detail":"err=10 detail=protocol.candidate"}
+{"probe":"M10-WP11-P01","case":"pos_task_inline_boundaries.parent_bound","status":"pass","expected":1,"checked":1,"detail":"bind parent err=0 detail="}
+{"probe":"M10-WP11-P01","case":"pos_task_inline_boundaries.task_does_not_inherit_parent_auth","status":"pass","expected":1,"checked":1,"detail":"err=30 (E_NOT_READY) called=0 detail="}
+{"probe":"M10-WP11-P01","case":"pos_task_inline_boundaries.task_independent_view_exceeds_parent","status":"pass","expected":1,"checked":1,"detail":"task_err=0 called=1 parent_over_limit_rejected=1 detail="}
+{"probe":"M10-WP11-P01","case":"pos_task_inline_boundaries.parent_own_view_allows","status":"pass","expected":1,"checked":1,"detail":"err=0 called=1"}
+{"probe":"M10-WP11-P01","case":"pos_task_inline_boundaries.effect_domains_distinct_with_task_parent_link","status":"pass","expected":1,"checked":1,"detail":"err=0 parent_dom=1 task_dom=2 detail="}
+{"probe":"M10-WP11-P01","case":"pos_task_inline_boundaries.effect_ledger_independent","status":"pass","expected":1,"checked":1,"detail":"tmpl=0 begin=0 task_count=1 parent_count=0 detail="}
+{"probe":"M10-WP11-P01","case":"pos_task_inline_boundaries.close_refused_with_unsettled_contribution","status":"pass","expected":1,"checked":1,"detail":"close=30 detail=effect.domain_state state=1"}
+{"probe":"M10-WP11-P01","case":"pos_task_inline_boundaries.closing_task_domain_leaves_parent_open","status":"pass","expected":1,"checked":1,"detail":"de=0 close=0 task_state=3 parent_state=1"}
+{"probe":"M10-WP11-P01","case":"pos_task_inline_boundaries.sibling_created","status":"pass","expected":1,"checked":1,"detail":"err=0"}
+{"probe":"M10-WP11-P01","case":"pos_task_inline_boundaries.task_running_before_stop","status":"pass","expected":1,"checked":1,"detail":"err=0 called=1"}
+{"probe":"M10-WP11-P01","case":"pos_task_inline_boundaries.stop_closes_task_admission_only","status":"pass","expected":1,"checked":1,"detail":"err=0 task_state=4 admission_closed=1 sibling_state=3 detail="}
+{"probe":"M10-WP11-P01","case":"pos_task_inline_boundaries.stopped_task_new_admission_rejected","status":"pass","expected":1,"checked":1,"detail":"err=31 called=0"}
+{"probe":"M10-WP11-P01","case":"pos_task_inline_boundaries.parent_admission_survives_task_stop","status":"pass","expected":1,"checked":1,"detail":"parent_err=0 called=1 sibling_state=3"}
+{"probe":"M10-WP11-P01","case":"ctrl_last_user_exit.task_destroy_is_scoped","status":"pass","expected":1,"checked":1,"detail":"drain_err=0 drain_state=5 destroy_err=0 task_state=6 parent_state=3"}
+{"probe":"M10-WP11-P01","case":"fault_task_stop.inflight_admission_held","status":"pass","expected":1,"checked":1,"detail":"req=0 admit=0 in_flight=1"}
+{"probe":"M10-WP11-P01","case":"fault_task_stop.stop_with_inflight_rejects_new_admission","status":"pass","expected":1,"checked":1,"detail":"stop=0 state=4 closed=1 new=31 called=0"}
+{"probe":"M10-WP11-P01","case":"fault_task_stop.inflight_ticket_settles_and_clears","status":"pass","expected":1,"checked":1,"detail":"finish=0 in_flight=0 detail="}
+{"probe":"M10-WP11-P01","case":"fault_task_stop.drains_after_inflight_settles","status":"pass","expected":1,"checked":1,"detail":"drain=0 state=5 reasons=0"}
+{"probe":"M10-WP11-P01","case":"fault_task_stop.failed_child_isolated_from_parent","status":"pass","expected":1,"checked":1,"detail":"fail=0 child_err=30 child_called=0 parent_err=0 parent_called=1"}
+{"probe":"M10-WP11-P01","case":"fault_task_stop.ancestor_stop_blocks_child_admission","status":"pass","expected":1,"checked":1,"detail":"stop=0 child_err=31 child_called=0 child_state=3"}
+{"probe":"M10-WP11-P01","case":"fault_task_stop.propagated_stop_reaches_child","status":"pass","expected":1,"checked":1,"detail":"stop=0 children_stopping=1 child_state=4"}
+{"probe":"M10-WP11-P01","case":"fault_task_stop.other_root_unaffected_by_parent_stop","status":"pass","expected":1,"checked":1,"detail":"other_state=3"}
+{"probe":"M10-WP11-P01","case":"fault_task_stop.handover_preserves_identity_owner_changes","status":"pass","expected":1,"checked":1,"detail":"err=0 detail="}
+{"summary":true,"probe":"M10-WP11-P01","backend":"real-abi","expected":53,"checked":53,"passes":53,"failures":0,"blocked":0,"total_cases":53}
+
+--- stderr ---
+

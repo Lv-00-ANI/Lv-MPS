@@ -1,0 +1,7 @@
+$ bash /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp06/scripts/build_probes.sh /mnt/c/Users/xingg/Desktop/lv-MPS /var/tmp/lv-mps-m10-wp06v-signoff-final6/v111 /var/tmp/lv-mps-m10-wp06v-signoff-final6/wp06-probes wp06_p01_gate_observer wp06_p02_bridge_capacity wp06_p03_hotpath
+==== wp06_p01_gate_observer
+==== wp06_p02_bridge_capacity
+==== wp06_p03_hotpath
+built
+
+[runner] exit_code=0

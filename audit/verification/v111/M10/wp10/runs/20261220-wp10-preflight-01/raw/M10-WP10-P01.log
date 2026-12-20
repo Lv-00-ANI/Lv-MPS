@@ -1,0 +1,74 @@
+{"probe":"M10-WP10-P01","case":"plugin.ops_surface","status":"pass","expected":1,"checked":1,"detail":"16 ops non-NULL"}
+{"probe":"M10-WP10-P01","case":"abi.api_version","status":"pass","expected":1,"checked":1,"detail":"v=1"}
+{"probe":"M10-WP10-P01","case":"abi.symbol","status":"pass","expected":1,"checked":1,"detail":"sym=lvmps_ownership_ops_v1"}
+{"probe":"M10-WP10-P01","case":"abi.detail_tokens","status":"pass","expected":1,"checked":1,"detail":"tokens"}
+{"probe":"M10-WP10-P01","case":"abi.dimension_bits","status":"pass","expected":1,"checked":1,"detail":"mask=0x1f"}
+{"probe":"M10-WP10-P01","case":"abi.end_actions_three","status":"pass","expected":1,"checked":1,"detail":"3 actions"}
+{"probe":"M10-WP10-P01","case":"five.five_distinct_dim_owners","status":"pass","expected":1,"checked":1,"detail":"five owners"}
+{"probe":"M10-WP10-P01","case":"five.record_shape_halo","status":"pass","expected":1,"checked":1,"detail":"id0=1 id4=5"}
+{"probe":"M10-WP10-P01","case":"five.record_ids_unique_nonzero","status":"pass","expected":1,"checked":1,"detail":"ids"}
+{"probe":"M10-WP10-P01","case":"five.list_returns_exactly_five_dims","status":"pass","expected":1,"checked":1,"detail":"rc=0 cnt=5 seen=0x1f"}
+{"probe":"M10-WP10-P01","case":"five.list_sorted_ascending_id","status":"pass","expected":1,"checked":1,"detail":"sorted"}
+{"probe":"M10-WP10-P01","case":"five.list_short_cap_fail_named","status":"pass","expected":1,"checked":1,"detail":"rc=51 cnt=5 detail=ownership.capacity"}
+{"probe":"M10-WP10-P01","case":"five.list_cap0_total_only","status":"pass","expected":1,"checked":1,"detail":"rc=51 cnt=5"}
+{"probe":"M10-WP10-P01","case":"five.stats_reflect_five_held_records","status":"pass","expected":1,"checked":1,"detail":"objects=5 held=5 rejects=2"}
+{"probe":"M10-WP10-P01","case":"single.dual_owner_other_actor","status":"pass","expected":1,"checked":1,"detail":"rc=12 detail=ownership.dual_owner"}
+{"probe":"M10-WP10-P01","case":"single.dual_owner_same_actor","status":"pass","expected":1,"checked":1,"detail":"rc=12 detail=ownership.dual_owner"}
+{"probe":"M10-WP10-P01","case":"single.rejected_acquire_no_mutation","status":"pass","expected":1,"checked":1,"detail":"ownerhash=6297525470883660061 recgen=1"}
+{"probe":"M10-WP10-P01","case":"five.new_object_generation_is_new_key","status":"pass","expected":1,"checked":1,"detail":"rc=0 gen=8"}
+{"probe":"M10-WP10-P01","case":"unknown.get","status":"pass","expected":1,"checked":1,"detail":"rc=10 detail=ownership.unknown"}
+{"probe":"M10-WP10-P01","case":"unknown.list_obligations","status":"pass","expected":1,"checked":1,"detail":"rc=10 detail=ownership.unknown"}
+{"probe":"M10-WP10-P01","case":"unknown.get_transfer","status":"pass","expected":1,"checked":1,"detail":"rc=10 detail=ownership.unknown"}
+{"probe":"M10-WP10-P01","case":"args.multi_bit_dim","status":"pass","expected":1,"checked":1,"detail":"rc=255 detail=ownership.args"}
+{"probe":"M10-WP10-P01","case":"args.zero_object","status":"pass","expected":1,"checked":1,"detail":"rc=255"}
+{"probe":"M10-WP10-P01","case":"args.struct_size","status":"pass","expected":1,"checked":1,"detail":"rc=255"}
+{"probe":"M10-WP10-P01","case":"args.nonzero_flags","status":"pass","expected":1,"checked":1,"detail":"rc=255"}
+{"probe":"M10-WP10-P01","case":"args.unknown_actor_cell_fail_closed","status":"pass","expected":1,"checked":1,"detail":"rc=10"}
+{"probe":"M10-WP10-P01","case":"five.resource_owner_has_no_effect_right","status":"pass","expected":1,"checked":1,"detail":"rc=12 detail=ownership.not_owner"}
+{"probe":"M10-WP10-P01","case":"write.owner_current_gen_ok","status":"pass","expected":1,"checked":1,"detail":"rc=0"}
+{"probe":"M10-WP10-P01","case":"write.stale_generation_named","status":"pass","expected":1,"checked":1,"detail":"rc=22 detail=ownership.stale"}
+{"probe":"M10-WP10-P01","case":"write.non_owner_named","status":"pass","expected":1,"checked":1,"detail":"rc=12 detail=ownership.not_owner"}
+{"probe":"M10-WP10-P01","case":"write.zero_generation_args","status":"pass","expected":1,"checked":1,"detail":"rc=255"}
+{"probe":"M10-WP10-P01","case":"out.null_acquire_ok","status":"pass","expected":1,"checked":1,"detail":"rc=0"}
+{"probe":"M10-WP10-P01","case":"out.null_transfer_begin_ok","status":"pass","expected":1,"checked":1,"detail":"rc=0 detail=NULL"}
+{"probe":"M10-WP10-P01","case":"out.null_confirm_ok","status":"pass","expected":1,"checked":1,"detail":"rc=0 tid=1 detail=NULL"}
+{"probe":"M10-WP10-P01","case":"out.null_confirm_changed_owner_gen2","status":"pass","expected":1,"checked":1,"detail":"gen=2"}
+{"probe":"M10-WP10-P01","case":"fault.rejection_emits_blocked_fact","status":"pass","expected":1,"checked":1,"detail":"before=11 after=12 phase=1 reason=25"}
+{"probe":"M10-WP10-P01","case":"derive.parent_acquire","status":"pass","expected":1,"checked":1,"detail":"rc=0"}
+{"probe":"M10-WP10-P01","case":"derive.child_owned_gen1","status":"pass","expected":1,"checked":1,"detail":"rc=0 ownerhash=462183367540962718 gen=1"}
+{"probe":"M10-WP10-P01","case":"derive.stale_parent_generation","status":"pass","expected":1,"checked":1,"detail":"rc=22 detail=ownership.stale"}
+{"probe":"M10-WP10-P01","case":"derive.non_parent_owner_rejected","status":"pass","expected":1,"checked":1,"detail":"rc=12 detail=ownership.not_owner"}
+{"probe":"M10-WP10-P01","case":"derive.existing_child_dual_owner","status":"pass","expected":1,"checked":1,"detail":"rc=12 detail=ownership.dual_owner"}
+{"probe":"M10-WP10-P01","case":"derive.unknown_parent","status":"pass","expected":1,"checked":1,"detail":"rc=10 detail=ownership.unknown"}
+{"probe":"M10-WP10-P01","case":"type.base_memory_pin_resolved","status":"pass","expected":1,"checked":1,"detail":"rc=0 dims=0x5"}
+{"probe":"M10-WP10-P01","case":"type.memory_resource_acquire_with_pin","status":"pass","expected":1,"checked":1,"detail":"rc=0 flags=0x0"}
+{"probe":"M10-WP10-P01","case":"type.coattached_lifecycle_other_owner_rejected","status":"pass","expected":1,"checked":1,"detail":"rc=20 detail=ownership.non_transferable"}
+{"probe":"M10-WP10-P01","case":"type.coattached_reject_no_record","status":"pass","expected":1,"checked":1,"detail":"get rc=10"}
+{"probe":"M10-WP10-P01","case":"type.coattached_lifecycle_same_owner_ok_flag","status":"pass","expected":1,"checked":1,"detail":"rc=0 flags=0x1"}
+{"probe":"M10-WP10-P01","case":"type.undeclared_dimension_rejected","status":"pass","expected":1,"checked":1,"detail":"rc=20 detail=ownership.type"}
+{"probe":"M10-WP10-P01","case":"type.tampered_pin_fail_closed","status":"pass","expected":1,"checked":1,"detail":"rc=20 detail=ownership.type"}
+{"probe":"M10-WP10-P01","case":"type.separable_derive_other_owner_inherits_pin","status":"pass","expected":1,"checked":1,"detail":"rc=0 ownerhash=462183367540962718 pin=4097 flags=0x0"}
+{"probe":"M10-WP10-P01","case":"type.coattached_derive_forces_parent_owner","status":"pass","expected":1,"checked":1,"detail":"rc=0 owner_is_c1=1 flags=0x1"}
+{"probe":"M10-WP10-P01","case":"type.base_path_pin_resolved","status":"pass","expected":1,"checked":1,"detail":"rc=0"}
+{"probe":"M10-WP10-P01","case":"type.non_transferable_acquire_flag","status":"pass","expected":1,"checked":1,"detail":"rc=0 flags=0x2"}
+{"probe":"M10-WP10-P01","case":"type.non_transferable_begin_rejected","status":"pass","expected":1,"checked":1,"detail":"rc=20 detail=ownership.non_transferable"}
+{"probe":"M10-WP10-P01","case":"type.non_transferable_end_transfer_rejected","status":"pass","expected":1,"checked":1,"detail":"rc=20 detail=ownership.non_transferable"}
+{"probe":"M10-WP10-P01","case":"type.non_transferable_reject_unchanged","status":"pass","expected":1,"checked":1,"detail":"state=1 gen=1"}
+{"probe":"M10-WP10-P01","case":"type.non_transferable_release_still_allowed","status":"pass","expected":1,"checked":1,"detail":"rc=0 state=4 gen=2"}
+{"probe":"M10-WP10-P01","case":"type.open_with_unavailable_verifier_ok","status":"pass","expected":1,"checked":1,"detail":"rc=0"}
+{"probe":"M10-WP10-P01","case":"type.verify_unavailable_fails_closed","status":"pass","expected":1,"checked":1,"detail":"rc=30 detail=ownership.type"}
+{"probe":"M10-WP10-P01","case":"type.zero_pin_does_not_consult_type","status":"pass","expected":1,"checked":1,"detail":"rc=0 (opseq=14)"}
+{"probe":"M10-WP10-P01","case":"type.unknown_pin_maps_out_of_scope_missing_coverage","status":"pass","expected":1,"checked":1,"detail":"rc=20 detail=ownership.type"}
+{"probe":"M10-WP10-P01","case":"type.old_api_version_open_fails_closed","status":"pass","expected":1,"checked":1,"detail":"rc=30 detail=ownership.type"}
+{"probe":"M10-WP10-P01","case":"cap.small_service_open","status":"pass","expected":1,"checked":1,"detail":"rc=0 detail=NULL"}
+{"probe":"M10-WP10-P01","case":"cap.objects_exhausted_named","status":"pass","expected":1,"checked":1,"detail":"rc=42 detail=ownership.capacity"}
+{"probe":"M10-WP10-P01","case":"cap.obligations_exhausted_named","status":"pass","expected":1,"checked":1,"detail":"rc=42 detail=ownership.capacity"}
+{"probe":"M10-WP10-P01","case":"cap.transfer_within","status":"pass","expected":1,"checked":1,"detail":"rc=0"}
+{"probe":"M10-WP10-P01","case":"cap.transfers_exhausted_named","status":"pass","expected":1,"checked":1,"detail":"rc=42 detail=ownership.capacity"}
+{"probe":"M10-WP10-P01","case":"cap.stats_counts_and_capacity_rejects","status":"pass","expected":1,"checked":1,"detail":"objects=2 started=1 caprej=3 rej=3"}
+{"probe":"M10-WP10-P01","case":"open.missing_gate_rejected","status":"pass","expected":1,"checked":1,"detail":"rc=255"}
+{"probe":"M10-WP10-P01","case":"open.missing_types_rejected","status":"pass","expected":1,"checked":1,"detail":"rc=255"}
+{"probe":"M10-WP10-P01","case":"open.missing_verifier_fail_closed","status":"pass","expected":1,"checked":1,"detail":"rc=30 detail=ownership.type"}
+{"probe":"M10-WP10-P01","case":"open.zero_capacity_rejected","status":"pass","expected":1,"checked":1,"detail":"rc=255"}
+{"probe":"M10-WP10-P01","case":"open.bad_struct_size_rejected","status":"pass","expected":1,"checked":1,"detail":"rc=255"}
+{"summary":true,"probe":"M10-WP10-P01","backend":"real-abi","expected":73,"checked":73,"passes":73,"failures":0,"blocked":0,"total_cases":73}

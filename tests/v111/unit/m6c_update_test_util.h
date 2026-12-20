@@ -25,6 +25,11 @@
 #include "internal/store/store_internal.h"
 #include "internal/store/store_hash.h"
 #include "internal/lifecycle/lifecycle_internal.h"
+#include "internal/update/update_a1_exec.h"
+#include "internal/store/store_hash.h"
+#include <lvmps/kernel/fault.h>
+#include <lvmps/kernel/gate.h>
+#include <lvmps/kernel/mechanism.h>
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -69,6 +74,19 @@ typedef struct m6cu_env {
     int have_arts[2];
     lv_update *upd;
     lv_update_config cfg;
+    /* M10 WP-15: real A1 execution context (real gate/faults/handles/loader and
+     * the in-process staging executor adapter). */
+    lv_fault_log *a1_faults;
+    lv_handle_table *a1_handles;
+    lv_gate *a1_gate;
+    lv_mechanism_table a1_mech;
+    lv_plugin_loader *a1_loader;
+    lv_update_a1_inproc_exec *a1_iex;
+    lv_update_a1_exec_ops a1_iops;
+    lv_isolation_applied a1_si;
+    lv_update_a1_exec_context a1_ex;
+    char a1_entry_path[640];
+    int a1_ready;
 } m6cu_env;
 
 static inline int m6cu_fail(const char *what, lv_diag *d)
@@ -258,10 +276,125 @@ static inline int m6cu_env_init(m6cu_env *e, const char *tag)
     return 1;
 }
 
+static inline const char *m6cu_fixture_dir(void)
+{
+    const char *d = getenv("LVMPS_V111_FIXTURE_DIR");
+    if (d != NULL && d[0] != 0) return d;
+    return LVMPS_V111_FIXTURE_DIR;
+}
+
+static inline int m6cu_read_file(const char *path, unsigned char **out, size_t *out_len)
+{
+    FILE *f; long n; unsigned char *buf;
+    *out = NULL; *out_len = 0u;
+    f = fopen(path, "rb"); if (f == NULL) return 0;
+    if (fseek(f, 0, SEEK_END) != 0) { (void)fclose(f); return 0; }
+    n = ftell(f);
+    if (n <= 0 || fseek(f, 0, SEEK_SET) != 0) { (void)fclose(f); return 0; }
+    buf = (unsigned char *)malloc((size_t)n);
+    if (buf == NULL) { (void)fclose(f); return 0; }
+    if (fread(buf, 1u, (size_t)n, f) != (size_t)n) { free(buf); (void)fclose(f); return 0; }
+    (void)fclose(f); *out = buf; *out_len = (size_t)n; return 1;
+}
+
+/* M10 WP-15: build the real A1 execution context for legacy M6c tests: real
+ * fault log, handle table, gate, kernel plugin loader, in-process staging
+ * executor, and real candidate artifact bytes copied from loader fixtures into
+ * the staging dir with matching artifact-provider digests. */
+static inline int m6cu_a1_prepare(m6cu_env *e)
+{
+    lv_fault_log_config fc; lv_handle_config hc; lv_gate_config gc;
+    lv_plugin_loader_config lc; lv_diag d; uint32_t i;
+    if (e->a1_ready) return 1;
+    memset(&fc, 0, sizeof(fc)); fc.capacity = 64u; fc.reserved = 8u;
+    if (lvmps_fault_log_create(e->arena, &fc, &e->a1_faults) != LV_OK) return 0;
+    memset(&hc, 0, sizeof(hc)); hc.issuance_domain = 1u;
+    hc.boot_generation = lvmps_boot_generation(); hc.pool_epoch = 1u; hc.capacity = 32u;
+    if (lvmps_handle_table_create(e->arena, &hc, &e->a1_handles) != LV_OK) return 0;
+    memset(&gc, 0, sizeof(gc)); gc.arena = e->arena; gc.handles = e->a1_handles;
+    gc.cells = e->cells; gc.faults = e->a1_faults; gc.issuance_domain = 1u;
+    gc.max_hooks = 8u; gc.max_tickets = 16u; gc.required_hook_kinds = 0u;
+    if (lvmps_gate_create(&gc, &e->a1_gate) != LV_OK) return 0;
+    memset(&e->a1_mech, 0, sizeof(e->a1_mech));
+    e->a1_mech.api_version = LVMPS_MECHANISM_API_VERSION;
+    e->a1_mech.struct_size = (uint32_t)sizeof(e->a1_mech);
+    e->a1_mech.capability_mask = LV_MECH_CLOCK_MONO; e->a1_mech.clock_mono = lvmps_clock_mono;
+    memset(&lc, 0, sizeof(lc)); lc.arena = e->arena; lc.cells = e->cells;
+    lc.handles = e->a1_handles; lc.gate = e->a1_gate; lc.faults = e->a1_faults;
+    lc.judge = NULL; lc.mechanisms = &e->a1_mech; lc.issuance_domain = 1u;
+    lc.max_plugins = 16u; lc.flags = 0u;
+    if (lvmps_plugin_loader_create(&lc, &e->a1_loader) != LV_OK) return 0;
+    lvmps_diag_clear(&d);
+    if (lvmps_update_a1_inproc_exec_create(&e->a1_iex, &d) != LV_OK) return 0;
+    lvmps_update_a1_inproc_exec_ops(e->a1_iex, &e->a1_iops);
+    for (i = 0u; i < M6CU_ART_COUNT; ++i) {
+        char src[900], dst[640]; lv_artifact_put put; lv_artifact_record rec;
+        unsigned char *buf = NULL; size_t len = 0u; uint8_t dg[32];
+        snprintf(src, sizeof(src), "%s/loader_ok.so", m6cu_fixture_dir());
+        snprintf(dst, sizeof(dst), "%s/%s", e->staging_dir, m6cu_art_names[i]);
+        if (!m6cu_read_file(src, &buf, &len)) return 0;
+        lvmps_sha256(buf, len, dg);
+        memset(&e->arts[0][i], 0, sizeof(e->arts[0][i]));
+        e->arts[0][i].name = m6cu_art_names[i];
+        e->arts[0][i].digest.algorithm = LVMPS_DIGEST_SHA256;
+        memcpy(e->arts[0][i].digest.bytes, dg, 32u);
+        memset(&e->digs[0][i], 0, sizeof(e->digs[0][i]));
+        e->digs[0][i].algorithm = LVMPS_DIGEST_SHA256;
+        memcpy(e->digs[0][i].bytes, dg, 32u);
+        { FILE *f = fopen(dst, "wb"); if (f == NULL) { free(buf); return 0; }
+          if (fwrite(buf, 1u, len, f) != len) { (void)fclose(f); free(buf); return 0; }
+          (void)fclose(f); }
+        memset(&put, 0, sizeof(put)); memset(&rec, 0, sizeof(rec));
+        put.struct_size = (uint32_t)sizeof(put);
+        put.zone = (uint32_t)LV_ARTIFACT_ZONE_DEV_LOCAL;
+        put.kind = (uint32_t)LV_ARTIFACT_KIND_BINARY;
+        put.name = m6cu_art_names[i]; put.data.ptr = buf; put.data.len = len;
+        put.required_durability = (uint32_t)LV_AT0_CONTEXT;
+        lvmps_diag_clear(&d);
+        if (e->aops->put(e->aops->ctx, &put, &rec, &d) != LV_OK) { free(buf); return 0; }
+        free(buf);
+    }
+    e->have_arts[0] = 1; e->have_arts[1] = 0;
+    memset(&e->a1_si, 0, sizeof(e->a1_si));
+    e->a1_si.struct_size = (uint32_t)sizeof(e->a1_si);
+    e->a1_si.flags = LV_ISOLATION_APPLIED_FLAG_VERIFIED;
+    e->a1_si.form = (uint32_t)LV_ISOLATION_SAME_PROCESS;
+    e->a1_si.trust_class = (uint32_t)LV_TRUST_CLASS_TRUSTED_HOST;
+    snprintf(e->a1_entry_path, sizeof(e->a1_entry_path), "%s/kplug_meta_loader.so", e->staging_dir);
+    memset(&e->a1_ex, 0, sizeof(e->a1_ex));
+    e->a1_ex.struct_size = (uint32_t)sizeof(e->a1_ex);
+    e->a1_ex.loader = e->a1_loader; e->a1_ex.cells = e->cells;
+    e->a1_ex.handles = e->a1_handles; e->a1_ex.gate = e->a1_gate;
+    e->a1_ex.faults = e->a1_faults; e->a1_ex.exec = &e->a1_iops;
+    e->a1_ex.staging_isolation = &e->a1_si;
+    e->a1_ex.candidate_entry_artifact = "kplug_meta_loader.so";
+    e->a1_ex.candidate_entry_path = e->a1_entry_path;
+    e->a1_ex.candidate_entry_symbol = NULL;
+    e->a1_ex.max_candidate_plugins = 2u;
+    e->a1_ex.evidence.kind = (uint32_t)LV_EVIDENCE_POLICY;
+    e->a1_ex.evidence.version = 1u; e->a1_ex.evidence.digest = UINT64_C(0xA1A1);
+    e->a1_ready = 1;
+    return 1;
+}
+
+static inline void m6cu_a1_fill_request(m6cu_env *e, uint64_t attempt_id,
+                                        uint64_t steps, uint64_t bytes,
+                                        uint64_t depth, lv_update_a1_request *r)
+{
+    memset(r, 0, sizeof(*r));
+    r->struct_size = (uint32_t)sizeof(*r);
+    r->attempt_id = attempt_id;
+    r->budget_steps = steps; r->budget_bytes = bytes; r->budget_depth = depth;
+    r->staging_path = e->staging_dir;
+    r->exec = &e->a1_ex;
+}
+
 static inline void m6cu_env_fini(m6cu_env *e)
 {
-    char cmd[400];
+    char cmd[400]; lv_diag ad;
+    lvmps_diag_clear(&ad);
     if (e->upd != NULL) { (void)lvmps_update_service_ops_v1()->close(e->upd, NULL); e->upd = NULL; }
+    if (e->a1_iex != NULL) { (void)lvmps_update_a1_inproc_exec_destroy(e->a1_iex, &ad); e->a1_iex = NULL; }
     if (e->aops != NULL) lvmps_artifact_provider_close(e->aops);
     if (e->store != NULL && e->sops != NULL) (void)e->sops->close(e->store, NULL);
     if (e->guard != NULL && e->guard_state != NULL) (void)lvmps_retire_guard_service_destroy(e->guard_state);
@@ -512,6 +645,7 @@ static inline int m6cu_flow_init(m6cu_env *e, m6cu_flow *f)
 {
     lv_diag d; lv_err err; const lv_update_ops *ops = lvmps_update_service_ops_v1();
     memset(f, 0, sizeof(*f));
+    if (!m6cu_a1_prepare(e)) { fprintf(stderr, "m6cu_a1_prepare failed\n"); return 0; }
     m6cu_make_image(e, &f->img, 0u, M6CU_NEW_IMAGE_COMMIT);
     m6cu_make_plan(e, &f->plan, f->entries, 0u);
     m6cu_make_deployment(e, &f->dep, &f->img, 0u, "deploy-cand-neg");
@@ -542,14 +676,13 @@ static inline int m6cu_flow_init(m6cu_env *e, m6cu_flow *f)
     {
         lv_update_a0_request r; memset(&r, 0, sizeof(r)); r.struct_size = (uint32_t)sizeof(r);
         r.flags = LV_UPDATE_CHECK_FLAG_VERIFY_ARTIFACTS; r.attempt_id = f->att.attempt_id;
+        r.staging_isolation = &e->a1_si;
         r.required_mechanisms_mask = LV_MECH_ARENA_ALLOC | LV_MECH_CLOCK_MONO;
         lvmps_diag_clear(&d); err = ops->check_a0(e->upd, &r, &f->ck, &d);
         if (err != LV_OK || f->ck.passed != 1u) { m6cu_fail("flow A0", &d); return 0; }
     }
     {
-        lv_update_a1_request r; memset(&r, 0, sizeof(r)); r.struct_size = (uint32_t)sizeof(r);
-        r.attempt_id = f->att.attempt_id; r.budget_steps = 4096u;
-        r.budget_bytes = 65536u; r.budget_depth = 8u; r.staging_path = e->staging_dir;
+        lv_update_a1_request r; m6cu_a1_fill_request(e, f->att.attempt_id, 4096u, 65536u, 8u, &r);
         lvmps_diag_clear(&d); err = ops->check_a1(e->upd, &r, &f->ck, &d);
         if (err != LV_OK || f->ck.passed != 1u) { m6cu_fail("flow A1", &d); return 0; }
     }

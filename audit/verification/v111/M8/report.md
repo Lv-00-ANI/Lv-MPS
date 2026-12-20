@@ -6,6 +6,7 @@
 | 日期 | 2026-12-19 |
 | 状态 | **正式 real-abi signoff 已执行（M8 切片；含未通过项）**：run `20261219-m8v-vm1-signoff-02`（与 `…-signoff-01` 同源/同产物；01 的 EU/MPS 为探针级映射，02 改为 case 级映射后重跑，均保留）。15/15 冻结产物 SHA 逐项一致；HEAD e1f1a39dc7b5… dirty，tree_hash `bcb3b96f20d716dc`。 |
 | 结论 | 真实 OS 隔离/不可绕过、可观测性、多进程切片、N/10N 元域增量=0、慢路径/strict-hot 语义均通过相应独立 oracle。**严格热路径不成立（V-M8-01）**：gate.invoke 逐操作 pthread_mutex_lock/unlock（实测 10/op on bounded-ticket gate；真实 type/auth 夹具 14/op）与 clock_gettime（2/op），且静态可达；与 m8-perf 自报一致。**MPS-17 不通过**（U9 预算未声明，仅观测；且 strict-hot 不成立）。MPS-02/07/12/51 仅 M8 切片；MPS-48 未覆盖（M6c P06/U-REBUILD-FULL）；**不关闭任何 MPS 整项或 G 门，不宣称生产可用**。 |
+| **M10.3 复验状态（最新）** | **正式 real-abi signoff 通过（M10.3 新口径，lead final6 冻结，2026-12-20）**：run `runs/20261220-m8v-final6-signoff-01/`；全新 BUILD `/var/tmp/lv-mps-m8v-final6`；HEAD `4963737ba9fff1c252fcb73857815bbb903683f6`、工作树 clean（tree_hash e3b0c44298fc1c14）；**25/25 冻结产物 SHA 一致**；**7 探针 113/113 checks 全通过**（P01 21/21、P02 24/24、P03 19/19、P04 14/14、P05 11/11、P06 10/10、P07 14/14）；EU1–EU9 全 pass。**V-M8-01 已按 lead 批准口径关闭**（gate 三根动态 mutex 0/op、alloc 0、syscall 增量 0、clock_gettime 1/op at commit（vDSO）；静态 gate 根 forbidden=[]）。**MPS-17 仍不通过**（U9 预算未声明，仅观测）；MPS-12/48 不关闭；不关闭任何 MPS 整项/G 门。详见 §9。 |
 | 冻结权威 | lead 消息「M8/M9 最终冻结 final4」（BUILD=/var/tmp/lv-mps-lead-final4，v111-test 365/365、harness 31/31、check 172/52、plugins 13+8、ascii 184、doc、lock）；`freeze-sha-vm1.txt`（15 项）。 |
 | 写区 | `audit/verification/v111/M8/**`、`tests/v111/independent/m8/**`（未触碰 m8-perf 的 `tests/v111/independent/m8/perf/**`）；未改实现/公共头/Makefile/脚本/旧树/external/D13；未提交。 |
 
@@ -173,3 +174,77 @@ python3 tests/v111/independent/m8/scripts/run_all.py --backend real-abi \
 - 探针/夹具/runner：`tests/v111/independent/m8/{probes,scripts,config}`。
 - 证据：`runs/20261219-m8v-vm1-signoff-02/`（官方）、`…-signoff-01/`（同源保留）、dry/planning 保留不删。
 - 本报告与全部 M8 证据未提交；不关闭 MPS 整项/G 门；不宣称生产可用；MPS-17 不通过；MPS-12/48 不关闭。
+
+## 9 M10.3 V-M8-01 独立复验（lead final6，2026-12-20；task-88）
+
+### 9.1 运行与冻结
+
+- **官方 run**：`audit/verification/v111/M8/runs/20261220-m8v-final6-signoff-01/`（env.md、result.json、summary.md、raw/*.log）。final4 的 `20261219-m8v-vm1-signoff-02` 作为历史证据保留不删。
+- **BUILD**：全新 `/var/tmp/lv-mps-m8v-final6`（runner 内 `make BUILD=…/lib v111-build v111-cic v111-plugins` + 独立探针编译）。**冻结清单** `freeze-sha-final6.txt`（lead final6，25 项：liblvmps_v111.a=85f461b0…18a3、libcic.a=360eb27c…aa83、23 kplug）；`freeze comparison: checked=25 all_match=True mismatches=0`。
+- **树**：HEAD `4963737ba9fff1c252fcb73857815bbb903683f6`，`dirty=False`，tree_hash `e3b0c44298fc1c14`（clean 树即空 status||diff 的 SHA-256）；signoff 时仅 verification 写。
+- **lead 批准的新口径**（O4）：动态稳态 `gate.invoke` 无 pthread_mutex_lock/unlock、无堆分配、无内核 syscall；`clock_gettime ≤1/admission`（commit 处唯一真实取时，vDSO，strace 增量 0），time/gettimeofday 仍为 0；静态 gate_invoke/admit/finish 三根无 lock/blocking/allocator/syscall/file/socket/dlopen，允许 `clock_gettime` 与失败分支 `lvmps_fault_emit`；auth 两根 `auth_hook_evaluate`/`lvmps_auth_model_hook_eval_locked` 仍 lock/clock/fault，仅登记，不判 gate 根失败。
+
+### 9.2 探针结果（final6 signoff-01）
+
+| 探针 | verdict | expected | checked | passes | failures | blocked |
+|---|---|---|---|---|---|---|
+| M8-P01 | pass | 21 | 21 | 21 | 0 | 0 |
+| M8-P02 | pass | 24 | 24 | 24 | 0 | 0 |
+| M8-P03 | pass | 19 | 19 | 19 | 0 | 0 |
+| M8-P04 | pass | 14 | 14 | 14 | 0 | 0 |
+| M8-P05 | pass | 11 | 11 | 11 | 0 | 0 |
+| M8-P06 | pass | 10 | 10 | 10 | 0 | 0 |
+| M8-P07 | pass | 14 | 14 | 14 | 0 | 0 |
+| **合计** |  | **113** | **113** | **113** | **0** | **0** |
+
+`all_pass=true`、`all_executed=true`、`build_ok=true`、`acceptance=true`；`budget_declared=false`、`mps17_pass=false`、`closes_any_mps_or_gate=false`、`legacy_309_counted=false`。EU1–EU9 全 pass（case 级映射）。MPS 切片：MPS-02/07/12/51 pass；MPS-17 `observations_only (budget undeclared: U9; not pass)`；MPS-48 `not_executed`（M6c P06/U-REBUILD-FULL）。
+
+### 9.3 动态观测（final6，独立拦截器 + strace）
+
+| 项目 | 观测 |
+|---|---|
+| gate+FAST hook 有界票表（每 60 op 重建 64 票；1000 ops 计数） | malloc/calloc/realloc/free/aligned=0；**mutex_lock=0、mutex_unlock=0**（final4 为 10000/10000）；**clock_gettime=1000（1/op）**（final4 为 2/op）；time/gettimeofday=0；socket/connect=0 |
+| 真实 type/auth 夹具（30 ops 计数） | malloc/calloc/realloc/free=0；**mutex_lock=0、mutex_unlock=0**（final4 为 420/420）；**clock_gettime=30（1/op）**（final4 为 60）；time/gettimeofday=0；socket/connect=0 |
+| strace `ops 0/2000/20000`（P06） | 总 syscall **239 / 239 / 239**，delta 0、per-op 0.000000；rc 0/0/0 ⇒ clock_gettime 走 vDSO，无逐 op 内核系统调用 |
+| N=2500 → 10N=25000（固定拓扑/V） | 全部 LV_OK；admits 2500/25000；**meta_events 0/0、task_records 0/0**；socket/connect 0/0；显式 note 对照非零 |
+| 真实 type/auth 夹具延迟（n=60，warmup 30，小样本） | p50 **1685.1 ns**，p95 2098.1 ns，max 16540.4 ns |
+| gate+FAST hook 有界票表延迟（n=10000，warmup 500，带拦截器未 arm） | p50 **744.4 ns**，p95 893.4 ns，p99 1076.1 ns，p99.9 43872.7 ns，max 1198019.4 ns |
+| 无拦截器干净二进制（`m8v_p03_clean latency`，-DM8V_NO_OBS） | n=10000，ok=10000/bad=0；p50 **814.5 ns**，p95 919.9 ns，p99 1053.7 ns，p99.9 31263.8 ns，max 2156048.8 ns |
+| 慢 hook（120us sleep，n=64） | 64/64 OK；slow_hook_calls=64；slow p50 296650.2 ns、p95 1207678.4 ns、max 3324514.0 ns（本 run 与其他 M10 验证并行，噪声大；仅作同 run 慢/快分离观测） |
+| STRICT_HOT/SLOW checker 等其余 17 项 P03 checks | 全 pass（T01–T08、T11–T17；T09/T10 按新口径 pass） |
+
+**延迟口径说明**：final6 signoff 时多个 M10 verification lane 并行运行，绝对延迟（尤其 max/p99.9）含明显调度噪声；例如干净二进制 p50 814.5ns 反而高于带拦截器未 arm 的 744.4ns，说明本次绝对分位不可与 final4 idle 的 350–412ns 直接比较。只报告本 run 观测，不据此声称目标硬件/SLO；MPS-17 仍因 U9 预算未声明不判通过。
+
+### 9.4 静态可达（P06，final6）
+
+- gate 三根（lvmps_gate_invoke/admit/finish）对象级 BFS：**forbidden=[]**（final4 为 clock_gettime + pthread_mutex_lock/unlock）；allowed=`clock_gettime@clock.o`、`lvmps_clock_mono@cell_core.o;fault_log.o`、`lvmps_fault_emit@gate.o`；7 对象/19 符号，间接 hook->evaluate/target 仍静态未知（由动态观测补充）。
+- auth 两根（`auth_hook_evaluate`/`lvmps_auth_model_hook_eval_locked`）**仅登记**：forbidden=`calloc@auth_model.o;auth_service.o`、`free@auth_model.o;auth_service.o`、`pthread_mutex_lock@auth_model.o;auth_model_bind.o`、`pthread_mutex_unlock@auth_model.o;auth_model_bind.o`；allowed=clock_gettime/lvmps_clock_mono/lvmps_fault_emit。M4 完整 B/控制面未在 task-73 写区，不宣称其严格热路径。
+
+### 9.5 V-M8-01 关闭与残余
+
+- **关闭（按 lead 批准的新口径）**：gate.invoke/admit/finish 稳态无 per-op mutex（10000→0）、无堆分配、无内核 syscall；clock_gettime 2→1/admission（commit 真实取时，vDSO）；gate 三根静态禁入为空。最终 7 探针 113/113 pass。
+- **残余/不宣称**：① M4 完整 B/auth 控制面根部仍 lock/clock/fault（`lvmps_auth_model_has_b` 仅在 b_ever_used==0 快路径无锁）；不声明完整 M4 B/用户 provider 路径严格热路径。② `clock_gettime` 仍为 1/admission，非零；lead 批准其经 vDSO 可接受。③ ticket 墓碑保留（见 §9.7）。④ U9 预算未声明，MPS-17 不通过；MPS-12/48 不关闭；未做多线程/1,2,4,8 线程延迟、NUMA、TSan。
+
+### 9.6 adv_m1_constraint_concurrent_reinstall 基线 vs 当前（独立复核）
+
+- 方法：同机 A/B 交替运行测试二进制；基线=lead final4（task-73 前），当前=m10-hotpath BUILD；再在 12 个 CPU 忙循环负载下交替 20 对；逐条检查失败断言。原始日志存 `audit/verification/v111/M8/reverify-m10/`（`m10v-adv-ab.log`、`m10v-adv-base30.log`、`m10v-adv-load.log`）。
+
+| 条件 | 基线失败 | 当前失败 | 失败断言 |
+|---|---|---|---|
+| 无额外负载，30 对交替 | 0/30 | 4/30 | 全部仅 `allowed_never_under_deny_and_denied_observed`（denied=0） |
+| 12 忙循环负载，20 对交替 | 5/20 | 13/20 | 全部仅 `allowed_never_under_deny_and_denied_observed`（denied=0） |
+| 另：base-build（git HEAD）30 次无负载 | 0/30 | — | — |
+
+- 所有失败输出中 `no_bad_outcomes`、`all_attempts_classified`、`stats_reconcile`、`fault_facts_reconcile`、`stop_clean` 均 PASS；仅“同一次 run 需同时观测到 allow 与 deny”的覆盖性/liveness 断言失败（如 `ok=80 denied=0 stale=520 writes=877`）。
+- **判定**：不是语义/统计回归，而是测试的亚微秒竞态窗口覆盖性 flake；无锁化后 worker/writer 更快、run 更短，更易只观测到 allow 视图。基线在负载下同样失败（5/20），支持同一根因。建议测试 owner 将该用例改为多次运行汇总或放宽为“合法结果集合+至少一种结果”，不要以单次 run 必须命中 deny 窗口为 pass 条件。报告自述基线 3/30 在本次 idle 30 次未复现（0/30），负载下 5/20 复现同类失败。
+
+### 9.7 ticket 墓碑保留设计评估（O4.3）
+
+- 冻结头 `gate.h` 语义要求同 ticket 同 report 重复 finish 幂等 OK、不同 report 冲突；回收/复用墓碑会使旧 ticket 的重复 finish 变成 E_STALE_HANDLE 或误判冲突 ⇒ 在冻结 ABI 下不可回收，**保留墓碑是正确选择**。
+- task-73 把票槽改为 `ticket_id-1` 直接映射，消除 admit/finish 的 O(max_tickets) 线性扫描与逐 op 互斥；但 `max_tickets` 仍是 gate 生命周期总准入上限（outstanding + tombstones），耗尽后 E_POOL_FULL，无 id 回绕/槽别名。属已知容量边界，非回归；长稳/无限稳态部署需按生命周期重建 gate，或未来提案引入带代数/墓碑摘要的有界回收协议。
+
+### 9.8 final6 新增/保留证据与复跑
+
+- 新增：`runs/20261220-m8v-final6-signoff-01/`、`freeze-sha-final6.txt`、`oracle/O4-m10-hotpath-reverification.md`、`reverify-m10/*.log`；更新 P03.T10/P06 判据与 auth 根登记（探针源已写入 tests 树）。
+- 复跑：`python3 tests/v111/independent/m8/scripts/run_all.py --backend real-abi --build-root <fresh-BUILD-root> --run-id <new-id> --freeze-sha audit/verification/v111/M8/freeze-sha-final6.txt`。
+- 声明：只读冻结树 signoff；未改实现/公共头/脚本/旧树/external/D13；未提交（最终提交由 lead 审批执行）；final4 run 保留不删；MPS-17 不通过（U9）、MPS-12/48 不关闭；不关闭任何 MPS 整项/G 门；不宣称生产可用。

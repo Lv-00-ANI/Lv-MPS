@@ -1,0 +1,23 @@
+# cmd: cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -I/mnt/c/Users/xingg/Desktop/lv-MPS/include -I/mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp09/probes -I/mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m6b/probes -I/mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m2/probes /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp09/probes/wp09_recovery_align.c /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m6b/probes/m6b_fixture.c /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m6b/probes/m6b_helpers.c /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m6b/probes/m6b_model.c /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m6b/probes/m6b_probe_common.c /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m2/probes/m2_probe_common.c -Wl,--whole-archive /var/tmp/lv-mps-m10-wp09-pre2/lib/v111/liblvmps_v111.a /var/tmp/lv-mps-m10-wp09-pre2/lib/v111/libcic.a -Wl,--no-whole-archive -rdynamic -pthread -ldl -lm -L/usr/lib/python3.10/config-3.10-x86_64-linux-gnu -L/usr/lib/x86_64-linux-gnu -lpython3.10 -lcrypt -ldl -lm -lm -o /var/tmp/lv-mps-m10-wp09-pre2/probes/M10-WP09-RECOVERY
+# rc=1 timed_out=False start_error=False elapsed=7.28
+--- stdout ---
+
+--- stderr ---
+/usr/bin/ld: /tmp/ccHlbIme.o: in function `export_bytes':
+/mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp09/probes/wp09_recovery_align.c:49: undefined reference to `wp09_export_alloc'
+/usr/bin/ld: /tmp/ccHlbIme.o: in function `ck_err':
+/mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp09/probes/wp09_recovery_align.c:41: undefined reference to `wp09_fmt_diag'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp09/probes/wp09_recovery_align.c:42: undefined reference to `wp09_err_is'
+/usr/bin/ld: /tmp/ccHlbIme.o: in function `main':
+/mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp09/probes/wp09_recovery_align.c:145: undefined reference to `wp09_register_checker'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp09/probes/wp09_recovery_align.c:154: undefined reference to `wp09_fnv1a'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp09/probes/wp09_recovery_align.c:157: undefined reference to `wp09_derived_fill'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp09/probes/wp09_recovery_align.c:174: undefined reference to `wp09_derived_fill'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp09/probes/wp09_recovery_align.c:189: undefined reference to `wp09_compare'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp09/probes/wp09_recovery_align.c:190: undefined reference to `wp09_oracle_diff'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp09/probes/wp09_recovery_align.c:181: undefined reference to `wp09_parse_header'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp09/probes/wp09_recovery_align.c:164: undefined reference to `wp09_parse_header'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp09/probes/wp09_recovery_align.c:199: undefined reference to `wp09_fnv1a'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp09/probes/wp09_recovery_align.c:200: undefined reference to `wp09_fnv1a'
+collect2: error: ld returned 1 exit status
+

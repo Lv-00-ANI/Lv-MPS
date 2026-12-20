@@ -1,0 +1,30 @@
+# command: /var/tmp/lv-mps-m10-4-m1-final6/probes/M1-P05_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.01s
+--- stdout ---
+{"probe": "M1-P05", "case": "fixture_start", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M1-P05", "case": "default_restricted_unrestricted_cell_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE"}
+{"probe": "M1-P05", "case": "user_pair_registers", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M1-P05", "case": "compile_allow_view", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M1-P05", "case": "task_a_allow_view_installed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M1-P05", "case": "explicit_kernel_default_bind", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK auth_version=1 kind=1"}
+{"probe": "M1-P05", "case": "get_binding_explicit_kernel_default", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK auth_version=1"}
+{"probe": "M1-P05", "case": "gate_versions_for_bound_task", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M1-P05", "case": "bound_task_allowed_executes_once", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK calls=1 effects=1"}
+{"probe": "M1-P05", "case": "missing_binding_distinct_from_explicit_default", "status": "pass", "expected": 1, "checked": 1, "detail": "install=LV_OK get=E_NOT_READY"}
+{"probe": "M1-P05", "case": "gate_versions_missing_auth_binding_accepted", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M1-P05", "case": "missing_auth_binding_fails_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED(want E_UNJUDGED) reason=AUTH_MISSING(want 9) calls=0 fault_inc=1 phase=1"}
+{"probe": "M1-P05", "case": "root_task_created", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M1-P05", "case": "set_gate_versions_stale_binding_gen", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M1-P05", "case": "stale_binding_gen_fails_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED(want E_UNJUDGED) reason=AUTH_MISSING(want 9) calls=0 fault_inc=1 phase=1"}
+{"probe": "M1-P05", "case": "bind_invalid_inputs_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "user_kind=E_OUT_OF_SCOPE policy0=E_INTERNAL bgen0=E_INTERNAL tgen0=E_INTERNAL unknown=E_STALE_HANDLE"}
+{"probe": "M1-P05", "case": "unbind_removes_binding", "status": "pass", "expected": 1, "checked": 1, "detail": "unbind=LV_OK get=E_NOT_READY"}
+{"probe": "M1-P05", "case": "unbound_task_fails_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED(want E_UNJUDGED) reason=AUTH_MISSING(want 9) calls=0 fault_inc=1 phase=1"}
+{"probe": "M1-P05", "case": "unbind_again_not_ready", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_NOT_READY"}
+{"probe": "M1-P05", "case": "rebind_advances_auth_version", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK auth_version=1->2"}
+{"probe": "M1-P05", "case": "rebind_old_auth_version_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_UNJUDGED(want E_UNJUDGED) reason=AUTH_MISSING(want 9) calls=0 fault_inc=1 phase=1"}
+{"probe": "M1-P05", "case": "rebound_task_allowed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK calls=1 effects=1"}
+{"probe": "M1-P05", "case": "auth_stats_observable", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK bindings=1 binds=2 allows=2 undecidable=4"}
+{"probe": "M1-P05", "summary": true, "backend": "real-abi", "expected": 23, "checked": 23, "passes": 23, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

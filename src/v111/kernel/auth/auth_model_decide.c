@@ -14,8 +14,6 @@
 
 #include <string.h>
 
-#define AUTH_MAX_PARENT_DEPTH 16u
-
 typedef struct eval_out {
     lv_auth_result res;
     auth_source_eval src[LVMPS_AUTH_MAX_SOURCES];
@@ -240,15 +238,28 @@ static lv_err eval_one_source_locked(struct auth_model_state *st,
         return LV_OK;
     }
     /* Delegated parent chain: every pinned ancestor must remain current,
-     * active and delegable. */
+     * active and delegable. The walk is bounded by the public named bound
+     * LVMPS_AUTH_MAX_PARENT_DEPTH (M10 WP-13): exactly that many
+     * PARENT_DELEGATE hops are verified in full; needing one more hop is a
+     * named, fail-closed depth rejection (LV_E_DEPTH_EXCEEDED /
+     * LV_REASON_DEPTH_EXCEEDED / auth.parent_depth), never an unbounded walk
+     * and never reported as a stale grant or issuer unavailability. */
     if (g->issuer_kind == (uint32_t)LV_AUTH_ISSUER_PARENT_DELEGATE) {
         auth_grant_entry *child = e;
-        uint32_t depth;
-        for (depth = 0u; depth < AUTH_MAX_PARENT_DEPTH; ++depth) {
+        uint32_t depth = 0u;
+        for (;;) {
             auth_grant_entry *parent;
             if (child->g.issuer_kind !=
                 (uint32_t)LV_AUTH_ISSUER_PARENT_DELEGATE) {
                 break;
+            }
+            if (depth == LVMPS_AUTH_MAX_PARENT_DEPTH) {
+                out->verdict = LV_TRI_UNDECIDABLE;
+                out->reason = LV_REASON_DEPTH_EXCEEDED;
+                out->status = LV_E_DEPTH_EXCEEDED;
+                out->detail = LVMPS_AUTH_DETAIL_PARENT_DEPTH;
+                out->depth_exceeded = true;
+                return LV_OK;
             }
             parent = lvmps_auth_model_grant_exact_locked(
                 st, child->g.parent_auth_ref, child->g.parent_auth_version);
@@ -293,13 +304,7 @@ static lv_err eval_one_source_locked(struct auth_model_state *st,
                 return LV_OK;
             }
             child = parent;
-        }
-        if (depth == AUTH_MAX_PARENT_DEPTH) {
-            out->verdict = LV_TRI_UNDECIDABLE;
-            out->reason = LV_REASON_AUTH_UNAVAILABLE;
-            out->status = LV_OK;
-            out->detail = LVMPS_AUTH_DETAIL_GRANT_STALE;
-            return LV_OK;
+            depth++;
         }
     }
     /* Issuer availability. */
@@ -470,6 +475,7 @@ static lv_err eval_query_locked(struct auth_model_state *st,
     bool any_delegated = false;
     bool any_independent = false;
     bool any_unavailable = false;
+    bool any_depth = false;
     bool any_stale = false;
     const char *stale_detail = NULL;
     const char *deny_detail = NULL;
@@ -643,10 +649,12 @@ static lv_err eval_query_locked(struct auth_model_state *st,
             }
             any_deny = true;
             verdict_bits |= 1u;
+        } else if (se.depth_exceeded) {
+            any_depth = true;
         } else if (se.unavailable) {
             any_unavailable = true;
         }
-        if (se.status != LV_OK) {
+        if (se.status != LV_OK && !se.depth_exceeded) {
             verdict_bits |= 2u;
             if (!any_stale) {
                 any_stale = true;
@@ -688,6 +696,15 @@ static lv_err eval_query_locked(struct auth_model_state *st,
         ev->res.flags = flags;
         st->st.allows += 1u;
         st->st.explicit_default_decisions += 1u;
+    } else if (any_depth) {
+        /* Named bounded rejection: a delegated source exceeded
+         * LVMPS_AUTH_MAX_PARENT_DEPTH and no source allowed or explicitly
+         * denied. Fail closed with the depth bound, not a stale grant. */
+        ev_set(ev, LV_E_DEPTH_EXCEEDED, LV_TRI_UNDECIDABLE,
+               LV_REASON_DEPTH_EXCEEDED, (uint32_t)LV_AUTH_UNDECIDED,
+               LVMPS_AUTH_DETAIL_PARENT_DEPTH, "auth.decide.parent_depth");
+        ev->res.flags = LV_AUTH_RESULT_FLAG_EXPLICIT_DEFAULT;
+        st->st.undecidables += 1u;
     } else if (any_stale) {
         ev_set(ev, LV_E_CONSTRAINT_CHANGED, LV_TRI_UNDECIDABLE,
                LV_REASON_CONSTRAINT_CHANGED, (uint32_t)LV_AUTH_UNDECIDED,

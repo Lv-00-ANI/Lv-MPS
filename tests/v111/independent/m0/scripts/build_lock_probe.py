@@ -162,6 +162,8 @@ def main():
     ap.add_argument("--backend", default="external-process")
     ap.add_argument("--mode", default="auto", choices=["auto", "flock", "legacy"])
     ap.add_argument("--held-timeout", type=float, default=1.5)
+    ap.add_argument("--idle-wait", type=float, default=900.0,
+                    help="max seconds to wait for unrelated concurrent builds to release the lock before B1")
     ap.add_argument("--complete-timeout", type=float, default=900.0,
                     help="per-target completion budget (final4 tree: v111-test/v111-unit are much larger than M0-era)")
     ap.add_argument("--skip-heavy", action="store_true")
@@ -195,7 +197,7 @@ def main():
     st0 = lock_status(root, lock_script)
     if st0["held"] is True:
         # Another process (possibly another agent build) holds the lock. Wait a bit.
-        deadline = time.monotonic() + 90
+        deadline = time.monotonic() + args.idle_wait
         while time.monotonic() < deadline and lock_status(root, lock_script)["held"] is True:
             time.sleep(0.5)
         st0 = lock_status(root, lock_script)
@@ -341,7 +343,8 @@ def main():
                 ok = r["rc"] == 0 and not r["timed_out"]
                 detail = f"target={target} rc={r['rc']} timed_out={r['timed_out']} elapsed={r['elapsed']:.1f}s"
                 if not ok:
-                    detail += f" err={(r['stderr'] or r['stdout'] or '').strip()[:160]!r}"
+                    combined_tail = ((r.get("stdout") or "") + "\n" + (r.get("stderr") or "")).strip()
+                    detail += " tail=" + repr(combined_tail[-1200:])
             add(f"B2c_complete_{name}", ok, detail)
 
         # B6: custom BUILD clean

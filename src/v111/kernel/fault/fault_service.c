@@ -29,6 +29,8 @@
 #include <lvmps/kernel/fault.h>
 #include <lvmps/kernel/fixed_point.h>
 
+#include "../../internal/fault/fault_internal.h"
+
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -83,8 +85,28 @@ struct lv_faults {
     uint64_t next_fault_id;
     uint64_t next_audit_id;
     uint64_t next_audit_boot;
+    /* M10 C1: capacity reserved for gate-origin full-field facts (and their
+     * DETECTED/report audits). Ordinary callers cannot consume these slots. */
+    uint32_t gate_reserved_facts;
+    uint32_t gate_reserved_audits;
     fs_counters ctr;
 };
+
+static uint32_t fs_fact_limit(const lv_faults *s, int use_reserved)
+{
+    if (use_reserved != 0) {
+        return s->cfg.max_facts;
+    }
+    return s->cfg.max_facts - s->gate_reserved_facts;
+}
+
+static uint32_t fs_audit_limit(const lv_faults *s, int use_reserved)
+{
+    if (use_reserved != 0) {
+        return s->cfg.max_audits;
+    }
+    return s->cfg.max_audits - s->gate_reserved_audits;
+}
 
 static lv_err fs_fail(lv_diag *diag, lv_err err, lv_reason reason,
                       const char *detail, uint32_t line)
@@ -467,7 +489,8 @@ typedef struct fs_audit_args {
 } fs_audit_args;
 
 static lv_err fs_append_audit_locked(lv_faults *s, const fs_audit_args *a,
-                                     lv_fault_audit_record *out, lv_diag *diag)
+                                     lv_fault_audit_record *out, lv_diag *diag,
+                                     int use_reserved)
 {
     fs_audit *sa;
     uint64_t id;
@@ -516,7 +539,7 @@ static lv_err fs_append_audit_locked(lv_faults *s, const fs_audit_args *a,
         return fs_fail(diag, LV_E_INTERNAL, LV_REASON_INTERNAL,
                        LVMPS_FAULT_DETAIL_ARGS, line);
     }
-    if (s->audit_count >= s->cfg.max_audits) {
+    if (s->audit_count >= fs_audit_limit(s, use_reserved)) {
         return fs_fail(diag, LV_E_ARENA_FULL, LV_REASON_CAPACITY,
                        LVMPS_FAULT_DETAIL_CAPACITY, line);
     }
@@ -701,7 +724,7 @@ static void fs_report_event_side_effects(fs_fact *sf, uint32_t kind,
 static lv_err fs_attempt_report_locked(lv_faults *s, fs_fact *sf,
                                        lv_store_outcome *out_outcome,
                                        uint32_t *out_outcome_valid,
-                                       lv_diag *diag)
+                                       lv_diag *diag, int use_reserved)
 {
     uint32_t required = s->cfg.report_policy.required_durability;
     uint32_t state;
@@ -803,7 +826,7 @@ static lv_err fs_attempt_report_locked(lv_faults *s, fs_fact *sf,
     aa.source = "faults.report";
     aa.detail = detail;
     aa.diag = &sdiag;
-    (void)fs_append_audit_locked(s, &aa, NULL, NULL);
+    (void)fs_append_audit_locked(s, &aa, NULL, NULL, use_reserved);
     fs_report_event_side_effects(sf, audit_state, state,
                                  persisted != 0u ? achieved : 0u, persisted,
                                  sf->report_op, 0u);
@@ -930,7 +953,8 @@ static lv_err fs_validate_fact(const lv_fault_fact *f, lv_diag *diag,
 }
 
 static lv_err emit_locked(lv_faults *s, const lv_fault_fact *fact,
-                          lv_fault_fact *out, lv_diag *diag, uint32_t line)
+                          lv_fault_fact *out, lv_diag *diag, uint32_t line,
+                          int use_reserved)
 {
     fs_fact *sf;
     lv_fault_fact in;
@@ -959,12 +983,12 @@ static lv_err emit_locked(lv_faults *s, const lv_fault_fact *fact,
         return fs_fail(diag, LV_E_INTERNAL, LV_REASON_INTERNAL,
                        LVMPS_FAULT_DETAIL_ARGS, line);
     }
-    if (s->fact_count >= s->cfg.max_facts) {
+    if (s->fact_count >= fs_fact_limit(s, use_reserved)) {
         s->ctr.emit_rejected_full += 1u;
         return fs_fail(diag, LV_E_ARENA_FULL, LV_REASON_FAULT_LOG_FULL,
                        LVMPS_FAULT_DETAIL_CAPACITY, line);
     }
-    if (s->audit_count >= s->cfg.max_audits) {
+    if (s->audit_count >= fs_audit_limit(s, use_reserved)) {
         return fs_fail(diag, LV_E_ARENA_FULL, LV_REASON_CAPACITY,
                        LVMPS_FAULT_DETAIL_CAPACITY, line);
     }
@@ -1033,10 +1057,10 @@ static lv_err emit_locked(lv_faults *s, const lv_fault_fact *fact,
     aa.evidence = &sf->f.evidence;
     aa.source = "faults.emit";
     aa.detail = sf->f.detail;
-    (void)fs_append_audit_locked(s, &aa, NULL, NULL);
+    (void)fs_append_audit_locked(s, &aa, NULL, NULL, use_reserved);
 
     /* Local report attempt (bounded, never claims durability it did not get). */
-    (void)fs_attempt_report_locked(s, sf, NULL, NULL, NULL);
+    (void)fs_attempt_report_locked(s, sf, NULL, NULL, NULL, use_reserved);
     sf->f.report_state = sf->report_state;
     sf->f.report_durability = sf->report_durability;
     sf->f.report_op = sf->report_op;
@@ -1117,6 +1141,8 @@ static lv_err op_open(void *ctx, const lv_faults_config *cfg,
     s->audits = audits;
     s->fact_count = 0u;
     s->audit_count = 0u;
+    s->gate_reserved_facts = 0u;
+    s->gate_reserved_audits = 0u;
     s->next_fault_id = 1u;
     s->next_audit_id = 1u;
     s->next_audit_boot = 0u;
@@ -1154,7 +1180,62 @@ static lv_err op_emit(lv_faults *faults, const lv_fault_fact *fact,
         return fs_fail(diag, LV_E_INTERNAL, LV_REASON_INTERNAL,
                        LVMPS_FAULT_DETAIL_ARGS, __LINE__);
     }
-    err = emit_locked(faults, fact, out, diag, __LINE__);
+    err = emit_locked(faults, fact, out, diag, __LINE__, 0);
+    (void)pthread_mutex_unlock(&faults->lock);
+    return err;
+}
+
+/* ------------------------------------------------- M10 C1 gate reservation */
+
+lv_err lvmps_faults_internal_reserve_gate(lv_faults *faults,
+                                          uint32_t reserved_facts,
+                                          uint32_t reserved_audits,
+                                          lv_diag *diag)
+{
+    lv_err err = LV_OK;
+
+    if (faults == NULL) {
+        return fs_fail(diag, LV_E_INTERNAL, LV_REASON_INTERNAL,
+                       LVMPS_FAULT_DETAIL_ARGS, __LINE__);
+    }
+    if (pthread_mutex_lock(&faults->lock) != 0) {
+        return fs_fail(diag, LV_E_INTERNAL, LV_REASON_INTERNAL,
+                       LVMPS_FAULT_DETAIL_ARGS, __LINE__);
+    }
+    if (faults->fact_count != 0u || faults->audit_count != 0u) {
+        err = fs_fail(diag, LV_E_NOT_READY, LV_REASON_NOT_READY,
+                      LVMPS_FAULT_DETAIL_NOT_READY, __LINE__);
+    } else if (reserved_facts > faults->cfg.max_facts ||
+               reserved_audits > faults->cfg.max_audits) {
+        err = fs_fail(diag, LV_E_ARENA_FULL, LV_REASON_CAPACITY,
+                      LVMPS_FAULT_DETAIL_CAPACITY, __LINE__);
+    } else if (reserved_facts > 0u && reserved_audits < reserved_facts) {
+        err = fs_fail(diag, LV_E_INTERNAL, LV_REASON_INTERNAL,
+                      LVMPS_FAULT_DETAIL_ARGS, __LINE__);
+    } else {
+        faults->gate_reserved_facts = reserved_facts;
+        faults->gate_reserved_audits = reserved_audits;
+        fs_ok(diag);
+    }
+    (void)pthread_mutex_unlock(&faults->lock);
+    return err;
+}
+
+lv_err lvmps_faults_internal_emit_gate(lv_faults *faults,
+                                       const lv_fault_fact *fact,
+                                       lv_fault_fact *out, lv_diag *diag)
+{
+    lv_err err;
+
+    if (faults == NULL || fact == NULL) {
+        return fs_fail(diag, LV_E_INTERNAL, LV_REASON_INTERNAL,
+                       LVMPS_FAULT_DETAIL_ARGS, __LINE__);
+    }
+    if (pthread_mutex_lock(&faults->lock) != 0) {
+        return fs_fail(diag, LV_E_INTERNAL, LV_REASON_INTERNAL,
+                       LVMPS_FAULT_DETAIL_ARGS, __LINE__);
+    }
+    err = emit_locked(faults, fact, out, diag, __LINE__, 1);
     (void)pthread_mutex_unlock(&faults->lock);
     return err;
 }
@@ -1208,7 +1289,7 @@ static lv_err op_append_audit(lv_faults *faults,
         return fs_fail(diag, LV_E_INTERNAL, LV_REASON_INTERNAL,
                        LVMPS_FAULT_DETAIL_ARGS, __LINE__);
     }
-    err = fs_append_audit_locked(faults, &aa, out, diag);
+    err = fs_append_audit_locked(faults, &aa, out, diag, 0);
     if (err == LV_OK) {
         if (fs_fault_find(faults, record->fault_id, &idx) == LV_OK) {
             fs_report_event_side_effects(
@@ -1541,7 +1622,7 @@ static lv_err op_flush_reports(lv_faults *faults,
         {
             uint32_t st;
             st = (uint32_t)LV_FAULT_REPORT_UNRECORDED;
-            (void)fs_attempt_report_locked(s, sf, &sr, &sr_valid, &ldiag);
+        (void)fs_attempt_report_locked(s, sf, &sr, &sr_valid, &ldiag, 0);
             st = sf->report_state;
             if (st == (uint32_t)LV_FAULT_REPORT_PERSISTED) {
                 persisted += 1u;
@@ -1770,8 +1851,8 @@ static lv_err op_ingest_minimal(lv_faults *faults, const lv_fault_log *log,
             aa.evidence = &sf->f.evidence;
             aa.source = "faults.ingest_minimal";
             aa.detail = "minimal_projection";
-            (void)fs_append_audit_locked(s, &aa, NULL, NULL);
-            (void)fs_attempt_report_locked(s, sf, NULL, NULL, NULL);
+    (void)fs_append_audit_locked(s, &aa, NULL, NULL, 0);
+    (void)fs_attempt_report_locked(s, sf, NULL, NULL, NULL, 0);
             sf->f.report_state = sf->report_state;
             sf->f.report_durability = sf->report_durability;
             sf->f.report_op = sf->report_op;

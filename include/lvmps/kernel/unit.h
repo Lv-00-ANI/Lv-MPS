@@ -210,6 +210,9 @@ extern "C" {
 #define LVMPS_UNIT_EDGE_MAX 32u
 #define LVMPS_UNIT_MAX_LAYER 64u
 #define LVMPS_UNIT_MAX_UNITS 256u
+/* M10 WP-13: capacity of lv_unit_analysis_report.cycle_chain, including the
+ * repeated closing vertex (A -> B -> A stores 3 ids). */
+#define LVMPS_UNIT_CYCLE_CHAIN_MAX 64u
 #define LVMPS_UNIT_REACHABLE_HASH_EMPTY 0xcbf29ce484222325ull
 
 /* Stable diagnostic detail tokens (lv_diag.detail). */
@@ -450,7 +453,32 @@ typedef struct lv_unit_analysis_request {
  * rows_cap==0 the analysis still runs and report is filled. On a successful
  * analysis with insufficient rows_cap, E_ARENA_FULL is returned with
  * *out_row_count set to the required total (caller retries with a larger
- * buffer). */
+ * buffer).
+ *
+ * M10 WP-13 append-only cycle observation (old fields and semantics above are
+ * unchanged): on a unit.cycle rejection, cycle_chain[0..cycle_chain_len) is
+ * the first detected simple cross-unit cycle as unit_id strings in DFS order,
+ * with the closing vertex repeated at the end (A -> B -> A gives len 3,
+ * A -> B -> C -> A gives len 4; when not truncated chain[len-1] == chain[0]).
+ * A self edge is rejected at register_unit and is not reported here.
+ * Deterministic order: DFS roots are visited in sorted (unit_id,
+ * unit_version) order and edges in declaration order. If the cycle needs more
+ * than LVMPS_UNIT_CYCLE_CHAIN_MAX ids (including the closing id), only the
+ * first LVMPS_UNIT_CYCLE_CHAIN_MAX ids are stored and
+ * cycle_chain_truncated == 1; the analysis still fails closed with
+ * E_OUT_OF_SCOPE/OUT_OF_SCOPE and detail unit.cycle. On success or any
+ * non-cycle failure cycle_chain_len == 0, cycle_chain_truncated == 0 and the
+ * array is zeroed (for current-size output).
+ * Owned/borrowed storage: the char strings are service-owned unit ids valid
+ * until the unit service is destroyed (they remain valid across later
+ * analyze_units/get_unit/list_units calls); the caller must copy them before
+ * destroy and must not free them.
+ * struct_size: writers accept 0 or the current size and fill every field; the
+ * legacy prefix size LVMPS_UNIT_ANALYSIS_REPORT_V1_SIZE is also accepted: the
+ * current layout is zero-filled (appended fields stay empty, no chain is
+ * published), only the old prefix carries data, and report.struct_size echoes
+ * the legacy size. The caller must provide current-struct storage. Any other
+ * non-zero size is rejected with E_INTERNAL/unit.args. */
 typedef struct lv_unit_analysis_report {
     uint32_t struct_size;
     uint32_t flags; /* LV_UNIT_ANALYSIS_FLAG_* */
@@ -468,7 +496,15 @@ typedef struct lv_unit_analysis_report {
     uint32_t failed_face_id;
     uint32_t failed_edge_index;
     lv_diag diag;
+    /* M10 WP-13 append-only cycle observation; see above. */
+    const char *cycle_chain[LVMPS_UNIT_CYCLE_CHAIN_MAX];
+    uint32_t cycle_chain_len;
+    uint32_t cycle_chain_truncated;
 } lv_unit_analysis_report;
+
+/* Size of the pre-M10 report prefix; accepted as legacy struct_size. */
+#define LVMPS_UNIT_ANALYSIS_REPORT_V1_SIZE \
+    offsetof(lv_unit_analysis_report, cycle_chain)
 
 typedef struct lv_unit_config {
     uint32_t struct_size;

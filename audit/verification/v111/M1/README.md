@@ -1,5 +1,7 @@
 # M1 初始材料与最小受治理闭环独立验证（M1.V / task-19）
 
+> **M10.4 正式重签（2026-12-20，final6）**：最新 signoff run = `runs/20261220-m10-4-final6-real-abi-01/`，11 探针 **202/202**、EU1–EU8 全通过、**freeze 25/25**（`audit/verification/v111/M10/freeze-sha-final6.txt`，lib `85f461b0…18a3`），全新 BUILD `/var/tmp/lv-mps-m10-4-m1-final6/lib`。修正与 drift 见 `M10.4-drift-and-pre-signoff.md` 与 `report.md` §10；以下 2026-12-18 内容保留为 REV0 历史记录（原 run 不改写）。
+
 | 项 | 内容 |
 |---|---|
 | 任务 | task-19：M1 独立验收规划与探针 |

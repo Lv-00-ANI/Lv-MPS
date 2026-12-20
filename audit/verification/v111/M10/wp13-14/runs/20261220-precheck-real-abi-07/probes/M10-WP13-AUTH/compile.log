@@ -1,0 +1,6 @@
+# cmd: cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -I/mnt/c/Users/xingg/Desktop/lv-MPS/include -I/mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp13-14/probes -I/mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m4/probes /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp13-14/probes/wp13_auth_nested.c /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m4/probes/m4_fixture.c /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m4/probes/m4_helpers.c /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m4/probes/m4_model.c /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m4/probes/m4_user_providers.c /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m4/probes/m4_binding_oracle.c /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m4/probes/m4_probe_common.c -Wl,--whole-archive /var/tmp/lv-mps-m10-wp1314/v111/liblvmps_v111.a /var/tmp/lv-mps-m10-wp1314/v111/libcic.a -Wl,--no-whole-archive -rdynamic -pthread -ldl -lm -L/usr/lib/python3.10/config-3.10-x86_64-linux-gnu -L/usr/lib/x86_64-linux-gnu -lpython3.10 -lcrypt -ldl -lm -lm -o /var/tmp/lv-mps-m10-wp1314/probes/M10-WP13-AUTH
+# rc=0 timed_out=False elapsed=12.0
+--- stdout ---
+
+--- stderr ---
+

@@ -140,6 +140,49 @@
  *   64 of the canonical declaration bytes defined by that declaration's codec
  *   version; their format is recorded in the update evidence.
  *
+ * M10 C4 additive contract (API version 2): A1 is REAL candidate execution.
+ *   - lv_update_a1_request is extended (appended) with a required
+ *     lv_update_a1_exec_context: real kernel plugin loader, real CellCore +
+ *     handle table + gate + fault log, a host isolation executor (launch/stop)
+ *     and the deployment/staging isolation context. A1 launches the staged
+ *     candidate in an isolated candidate execution domain (Cell), loads the
+ *     candidate entry plugin through the real loader under the old/current
+ *     gate and rules, runs the bounded self-check, and stops/cleans the
+ *     candidate. It must never install candidate rules in the live system:
+ *     candidate_rules_active is 0 throughout and in the result.
+ *   - A legacy request without an execution context (old struct_size or
+ *     exec == NULL) is NOT a pass: check_a1 fails closed with
+ *     LV_E_NOT_READY / LV_REASON_NOT_READY (update.a1) and
+ *     result.a1_state == LV_UPDATE_A1_EXEC_NOT_STARTED. Staged structural
+ *     self-check/metering alone is never A1 evidence.
+ *   - Budgets budget_steps/budget_bytes/budget_depth remain non-zero and
+ *     bounded: the real execution is metered; exceeding any budget stops and
+ *     cleans the candidate, records the used budget, and fails with
+ *     LV_E_NOT_READY / LV_REASON_BUDGET_EXHAUSTED (update.a1_budget).
+ *   - Failure, refusal, unknown launch result or budget exhaustion never
+ *     commits and never changes the active generation/rules: the old
+ *     generation remains active with candidate_rules_active=0. Cleanup
+ *     (exec->stop) is attempted for every successful launch; if cleanup fails
+ *     the result records a1_cleanup_done=0 and the residual responsibility is
+ *     kept (detail update.a1), never silently dropped and never reported as a
+ *     pass.
+ *   - The result (lv_update_check_result, appended fields) records whether the
+ *     candidate actually started (a1_started/launch_id/cell/load_id), the
+ *     actual applied isolation form, the state (passed/failed/budget/refused/
+ *     unknown/stopped), plugins loaded, real budget used (steps/bytes/depth)
+ *     and elapsed time, plus the existing first_failure/detail/diag/reason.
+ *     LV_OK from check_a1 iff passed==1 and a1_state==PASSED and
+ *     a1_started==1; a result that claims pass without a real launch is
+ *     invalid and treated as fail closed.
+ *   - The executor launch must perform the same deployment/operator-anchor/
+ *     trust/isolation admission as the trust.h contract (REFUSE -> no launch,
+ *     a1_state REFUSED, LV_E_OUT_OF_SCOPE / MODE_VIOLATION or MISSING_COVERAGE
+ *     with update.deployment_refused); it never downgrades isolation.
+ *   - No new lv_err/lv_reason is introduced; new detail strings are not needed
+ *     (existing update.a1 / update.a1_budget / update.deployment_refused are
+ *     reused). A1 failure detail remains update.a1; budget detail
+ *     update.a1_budget.
+ *
  * State machine:
  *   IDLE -> STAGED -> CHECKING -> CHECKED -> COMMITTING -> COMMITTED
  *   STAGED/CHECKING/CHECKED -> ABORTED (pre-commit; old remains active)
@@ -250,7 +293,8 @@
 extern "C" {
 #endif
 
-#define LVMPS_UPDATE_API_VERSION 1u
+#define LVMPS_UPDATE_API_VERSION_V1 1u
+#define LVMPS_UPDATE_API_VERSION 2u /* M10 C4: appended A1 execution context/result fields */
 #define LVMPS_UPDATE_OPS_SYMBOL "lvmps_boot_update_ops_v1"
 #define LVMPS_UPDATE_RECORD_FORMAT_V1 1u
 #define LVMPS_UPDATE_MAX_A2_ITEMS 64u
@@ -799,6 +843,22 @@ typedef struct lv_update_check_result {
     lv_diag diag;
     lv_mono_time checked_at;
     uint64_t reserved;
+    /* ---- M10 C4 (appended): real A1 candidate execution observation ----
+     * Only valid on check_a1 results (other criteria leave these zero). A1 is
+     * a pass only when passed==1, a1_started==1, a1_state==PASSED and
+     * candidate_rules_active==0. budget_used_steps/bytes above and
+     * a1_budget_used_depth are ACTUAL used amounts from the execution. */
+    uint32_t a1_started;         /* 1 iff a candidate execution domain was actually launched */
+    uint32_t a1_state;           /* lv_update_a1_exec_state */
+    uint32_t a1_isolation_form;  /* actual applied lv_isolation_form observed at launch */
+    uint32_t a1_cleanup_done;    /* 1 iff candidate stop/cleanup completed; 0 leaves residual */
+    uint64_t a1_launch_id;
+    uint64_t a1_load_id;         /* real plugin loader record id of candidate entry; 0 if none */
+    lv_cell_id a1_cell;
+    uint64_t a1_budget_used_depth;
+    uint64_t a1_elapsed_ns;
+    uint64_t a1_plugins_loaded;
+    uint64_t reserved2;
 } lv_update_check_result;
 
 enum {
@@ -836,11 +896,95 @@ typedef struct lv_update_a0_request {
     uint32_t reserved2;
 } lv_update_a0_request;
 
+/* ---- M10 C4: A1 real candidate execution context (appended contract) ---- */
+
+#define LVMPS_UPDATE_A1_EXEC_API_VERSION 1u
+
+typedef struct lv_update_a1_exec_ops lv_update_a1_exec_ops;
+typedef struct lv_update_a1_exec_record lv_update_a1_exec_record;
+typedef struct lv_update_a1_exec_context lv_update_a1_exec_context;
+typedef struct lv_update_a1_request lv_update_a1_request;
+
+/* Observed state of the candidate execution domain during/after A1. Only
+ * PASSED is a pass; UNKNOWN/STOPPED/REFUSED/BUDGET_EXHAUSTED/FAILED/NOT_STARTED
+ * never pass and never commit. */
+typedef enum lv_update_a1_exec_state {
+    LV_UPDATE_A1_EXEC_NONE = 0,
+    LV_UPDATE_A1_EXEC_NOT_STARTED = 1,      /* no launch (missing context/refused) */
+    LV_UPDATE_A1_EXEC_RUNNING = 2,          /* launched; self-check in progress */
+    LV_UPDATE_A1_EXEC_PASSED = 3,           /* real candidate execution self-check passed */
+    LV_UPDATE_A1_EXEC_FAILED = 4,           /* candidate self-check failed */
+    LV_UPDATE_A1_EXEC_BUDGET_EXHAUSTED = 5, /* metered budget exceeded */
+    LV_UPDATE_A1_EXEC_REFUSED = 6,          /* deployment/isolation/loader refused */
+    LV_UPDATE_A1_EXEC_UNKNOWN = 7,          /* launch/result unknown; never pass */
+    LV_UPDATE_A1_EXEC_STOPPED = 8           /* stopped/cleaned after failure/abort */
+} lv_update_a1_exec_state;
+
+/* Observed candidate execution record. Points/lengths are borrowed for the
+ * callback call only (unless documented otherwise). record.cell must be valid
+ * iff record.started==1. load_id is the real plugin loader record of the
+ * candidate entry plugin (0 if none was loaded). budget_* are actual used
+ * amounts, never planned amounts. isolation_form is the ACTUAL applied
+ * isolation form (trust.h), not the declared one. */
+struct lv_update_a1_exec_record {
+    uint32_t struct_size;
+    uint32_t flags; /* must be 0 */
+    uint32_t state; /* lv_update_a1_exec_state */
+    uint32_t started; /* 1 iff a real candidate execution domain was launched */
+    uint32_t isolation_form; /* actual applied lv_isolation_form */
+    uint32_t isolation_observed_only; /* 1 if isolation was observation only (never a pass) */
+    lv_cell_id cell;
+    uint64_t launch_id;      /* executor-assigned; non-zero iff started */
+    uint64_t load_id;        /* real plugin loader record id of candidate entry; 0 if none */
+    uint64_t plugins_loaded; /* candidate plugin load records actually created */
+    uint64_t steps_used;
+    uint64_t bytes_used;
+    uint64_t depth_used;
+    uint64_t elapsed_ns;
+    lv_err status;   /* candidate self-check status; LV_OK only on PASSED */
+    lv_reason reason;
+    lv_evidence evidence;
+    lv_diag diag;
+    uint64_t reserved;
+};
+
+/* Required A1 execution context (M10 C4). All kernel pointers must be the
+ * real old/current services: loader (real kernel plugin loader), cells
+ * (real CellCore), handles, gate (old/current rules), faults. exec is the
+ * host isolation executor. staging_isolation is the host-reported actual
+ * isolation state used for the candidate staging (trust.h); candidate entry
+ * artifact/path/symbol identify the staged kernel plugin to load through the
+ * real loader. max_candidate_plugins bounds how many candidate plugins may be
+ * loaded (>= 1). The candidate runs under the OLD/CURRENT versions in the
+ * gate; candidate new rules are not installed. */
+struct lv_update_a1_exec_context {
+    uint32_t struct_size;
+    uint32_t flags; /* must be 0 */
+    lv_plugin_loader *loader;
+    lv_cell_core *cells;
+    lv_handle_table *handles;
+    lv_gate *gate;
+    lv_fault_log *faults;
+    const lv_update_a1_exec_ops *exec;
+    const lv_isolation_applied *staging_isolation;
+    const char *candidate_entry_artifact; /* artifact name in candidate image */
+    const char *candidate_entry_path;     /* resolved staged path */
+    const char *candidate_entry_symbol;   /* NULL = lvmps_kernel_plugin_v1 */
+    uint32_t max_candidate_plugins;       /* >= 1, bounded */
+    uint32_t reserved;
+    lv_evidence evidence;
+    uint64_t reserved2;
+};
+
 /* A1 request. Runs the candidate self-check in isolated staging under the
  * old/current rules and a bounded budget (all three budgets must be non-zero
  * and within the configured bound). The candidate's new rules are not active
- * in the live system and cannot approve the candidate. */
-typedef struct lv_update_a1_request {
+ * in the live system and cannot approve the candidate. M10 C4: exec must
+ * point to a complete lv_update_a1_exec_context (real loader/CellCore/gate/
+ * executor/deployment context); a request whose struct_size stops before
+ * exec or with exec == NULL fails closed (update.a1) and is never A1 pass
+ * evidence. */
+struct lv_update_a1_request {
     uint32_t struct_size;
     uint32_t flags; /* must be 0 */
     uint64_t attempt_id;
@@ -850,7 +994,31 @@ typedef struct lv_update_a1_request {
     const char *staging_path; /* required; must equal the staged staging path */
     uint32_t reserved;
     uint32_t reserved2;
-} lv_update_a1_request;
+    /* ---- M10 C4 (appended; API version 2) ---- */
+    const lv_update_a1_exec_context *exec; /* required; NULL/legacy size -> fail closed */
+    uint64_t reserved3;
+};
+
+/* Isolation executor (host-provided kernel adapter). launch() starts the
+ * candidate in an isolated staging execution domain (separate process/Cell as
+ * required by the deployment/isolation admission; never activates candidate
+ * rules in the live system). It fills *record with real observations and
+ * returns LV_OK only when a candidate execution domain was actually started
+ * (record.state RUNNING/PASSED/FAILED...; record.cell valid). stop() is called
+ * for every successful launch (success or failure), bounded, and must leave
+ * the candidate stopped/cleaned; a stop failure is returned and recorded as
+ * residual responsibility, never reported as a pass. The executor must not
+ * unload old/current kernel materials or change live bindings. */
+struct lv_update_a1_exec_ops {
+    uint32_t api_version; /* LVMPS_UPDATE_A1_EXEC_API_VERSION */
+    uint32_t struct_size; /* must equal sizeof(lv_update_a1_exec_ops) */
+    void *ctx;
+    lv_err (*launch)(void *ctx, const lv_update_a1_request *request,
+                     const lv_update_a1_exec_context *exec,
+                     lv_update_a1_exec_record *out, lv_diag *diag);
+    lv_err (*stop)(void *ctx, const lv_update_a1_exec_record *launched,
+                   lv_update_a1_exec_record *out, lv_diag *diag);
+};
 
 /* A2 request. contract must equal the old/current pre-declared contract
  * captured at stage (contract_hash/rule_generation match); a candidate-supplied

@@ -1,0 +1,17 @@
+# command: LVMPS_V111_FIXTURE_DIR=/var/tmp/lv-mps-m10-4-m0-final6-02/real/build/v111/tests/fixtures /var/tmp/lv-mps-m10-4-m0-final6-02/real/M0-P15_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.00s
+--- stdout ---
+{"probe":"M0-P15","case":"L0_setup","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"arena=LV_OK handles=LV_OK cells=LV_OK loader=LV_OK fixture_dir=/var/tmp/lv-mps-m10-4-m0-final6-02/real/build/v111/tests/fixtures"}
+{"probe":"M0-P15","case":"L1_load_ok_record_cell","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"load=LV_OK id=1 pid=kplug.test.ok state=1 cell_state=2 count=1 trace_init_ok=1"}
+{"probe":"M0-P15","case":"L2_second_plugin_list","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"load=LV_OK id2=2 pid=kplug.test.alt version=2 count=2"}
+{"probe":"M0-P15","case":"L3_init_failure_cleanup","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"load=E_NOT_READY id=3 state=5 last_err=E_NOT_READY fini_called=1 init_called=1 cell_gone=1 count=3"}
+{"probe":"M0-P15","case":"L4_bad_abi_rejected","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"load=E_TYPE_MISMATCH state=5 last_err=E_TYPE_MISMATCH count=4"}
+{"probe":"M0-P15","case":"L5_missing_entry_rejected","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"load=E_NOT_READY state=5 last_err=E_NOT_READY count=5"}
+{"probe":"M0-P15","case":"L6_duplicate_active_id_rejected","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"load=E_TYPE_MISMATCH state=5 first_still_active=1 count=6"}
+{"probe":"M0-P15","case":"L7_unload_and_unknown","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"unload=LV_OK state=4 cell_gone=1 count=6 unknown=E_STALE_HANDLE again=E_NOT_READY"}
+{"probe":"M0-P15","case":"L8_role_and_expected_id","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"user_role=E_OUT_OF_SCOPE expected_id_mismatch=E_TYPE_MISMATCH state=5 last_err=E_TYPE_MISMATCH count=8"}
+{"probe":"M0-P15","case":"L9_record_capacity_pool_full","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"create=LV_OK load=LV_OK/LV_OK/E_POOL_FULL count=2 third_id=0"}
+{"probe":"M0-P15","summary":true,"backend":"real-abi-contract","mutation":null,"expected":10,"checked":10,"passes":10,"failures":0,"blocked":0,"harness_errors":0,"count_formula_ok":true,"verdict":"pass"}
+
+--- stderr ---
+

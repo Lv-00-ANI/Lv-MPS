@@ -926,6 +926,7 @@ static lv_err op_task_bind(void *ctx, const lv_auth_local_binding *in,
     st->next_effective_gen = nb.effective_generation;
     be->used = true;
     be->b = nb;
+    atomic_store_explicit(&st->b_ever_used, 1u, memory_order_release);
     pe = upsert_plan_locked(st, &plan, NULL);
     if (pe == NULL) {
         /* should not happen: free slot checked above */
@@ -1071,6 +1072,9 @@ bool lvmps_auth_model_has_b(void *state, const lv_cell_id *subject) {
     bool found = false;
     if (st == NULL || subject == NULL || !lvmps_cell_id_valid(*subject)) {
         return false;
+    }
+    if (atomic_load_explicit(&st->b_ever_used, memory_order_acquire) == 0u) {
+        return false; /* no M4 B has ever been installed: M1 fast path */
     }
     if (pthread_mutex_lock(&st->lock) != 0) {
         return false;

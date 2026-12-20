@@ -714,6 +714,119 @@ static lv_err constraint_op_compile(void *ctx,
     return LV_OK;
 }
 
+
+/* M10 WP-08: pure pre-check of an allow-view spec. Mirrors compile's
+ * validation, canonical hash and capacity checks without publishing a view or
+ * mutating counters/pool state. */
+lv_err lvmps_constraint_peek_compile(const lv_constraint_ops *ops,
+                                     const lv_allow_view_spec *spec,
+                                     lv_allow_view_info *out,
+                                     lv_diag *diag) {
+    constraint_service_state *st;
+    lv_allow_entry canonical[LVMPS_ALLOW_VIEW_MAX_ENTRIES];
+    uint32_t i;
+    uint32_t count;
+    uint64_t hash;
+    bool free_view = false;
+
+    if (diag != NULL) {
+        lvmps_diag_clear(diag);
+    }
+    if (ops == NULL || ops->ctx == NULL || spec == NULL || out == NULL) {
+        return constraint_fail(diag, LV_E_INTERNAL, LV_REASON_INTERNAL,
+                               "constraint.peek.args",
+                               "ops/spec/out is NULL");
+    }
+    st = (constraint_service_state *)ops->ctx;
+    memset(out, 0, sizeof(*out));
+    if (spec->struct_size != (uint32_t)sizeof(*spec) || spec->flags != 0u ||
+        spec->reserved != 0u || spec->reserved2 != 0u) {
+        return constraint_fail(diag, LV_E_INTERNAL, LV_REASON_INTERNAL,
+                               "constraint.peek.struct",
+                               "bad struct_size or reserved fields");
+    }
+    count = spec->entry_count;
+    if (count > LVMPS_ALLOW_VIEW_MAX_ENTRIES) {
+        return constraint_fail(diag, LV_E_INTERNAL, LV_REASON_INTERNAL,
+                               "constraint.peek.count",
+                               "entry_count exceeds LVMPS_ALLOW_VIEW_MAX_ENTRIES");
+    }
+    if (spec->entry_size != (uint32_t)sizeof(lv_allow_entry) ||
+        spec->view_format != LVMPS_ALLOW_VIEW_FORMAT_M1 ||
+        spec->entry_format != LVMPS_ALLOW_ENTRY_FORMAT_M1) {
+        return constraint_fail(diag, LV_E_TYPE_MISMATCH,
+                               LV_REASON_VERSION_MISMATCH,
+                               "constraint.peek.format",
+                               "unsupported view/entry format or entry_size");
+    }
+    if (count > 0u && spec->entries == NULL) {
+        return constraint_fail(diag, LV_E_INTERNAL, LV_REASON_INTERNAL,
+                               "constraint.peek.entries",
+                               "entries is NULL with non-zero entry_count");
+    }
+    for (i = 0u; i < count; ++i) {
+        if (!constraint_entry_valid(&spec->entries[i])) {
+            return constraint_fail(diag, LV_E_INTERNAL, LV_REASON_INTERNAL,
+                                   "constraint.peek.entry",
+                                   "invalid allow entry flags/reserved/effect");
+        }
+        canonical[i] = spec->entries[i];
+        canonical[i].reserved = 0u;
+    }
+    constraint_sort_entries(canonical, count);
+    hash = constraint_content_hash(spec->view_format, spec->entry_format,
+                                   spec->entry_size, count, canonical);
+    if (pthread_mutex_lock(&st->lock) != 0) {
+        return constraint_fail(diag, LV_E_INTERNAL, LV_REASON_INTERNAL,
+                               "constraint.peek.lock", "service lock failed");
+    }
+    if (atomic_load_explicit(&st->active, memory_order_acquire) == 0u) {
+        pthread_mutex_unlock(&st->lock);
+        return constraint_fail(diag, LV_E_NOT_READY, LV_REASON_NOT_READY,
+                               "constraint.peek.inactive",
+                               "constraint service is not active");
+    }
+    for (i = 0u; i < LVMPS_CONSTRAINT_MAX_VIEWS; ++i) {
+        if (atomic_load_explicit(&st->views[i].published,
+                                 memory_order_relaxed) == 0u) {
+            free_view = true;
+            break;
+        }
+    }
+    if (!free_view) {
+        pthread_mutex_unlock(&st->lock);
+        return constraint_fail(diag, LV_E_POOL_FULL, LV_REASON_CAPACITY,
+                               "constraint.peek.capacity",
+                               "compiled view table is full");
+    }
+    if (count > LVMPS_CONSTRAINT_ENTRY_POOL - st->entry_pool_used) {
+        pthread_mutex_unlock(&st->lock);
+        return constraint_fail(diag, LV_E_POOL_FULL, LV_REASON_CAPACITY,
+                               "constraint.peek.pool",
+                               "compiled entry pool is full");
+    }
+    out->struct_size = (uint32_t)sizeof(*out);
+    out->view_format = spec->view_format;
+    out->entry_format = spec->entry_format;
+    out->entry_count = count;
+    out->flags = 0u;
+    out->reserved = 0u;
+    out->view_id = st->next_view_id + 1u;
+    if (out->view_id == 0u) {
+        out->view_id = 1u;
+    }
+    out->view_version = st->next_view_version + 1u;
+    if (out->view_version == 0u) {
+        out->view_version = 1u;
+    }
+    out->content_hash = hash;
+    pthread_mutex_unlock(&st->lock);
+    if (diag != NULL) {
+        lvmps_diag_clear(diag);
+    }
+    return LV_OK;
+}
+
 static lv_err constraint_op_install(void *ctx, const lv_cell_id *task,
                                     uint64_t view_id, uint64_t view_version,
                                     lv_allow_binding *out, lv_diag *diag) {

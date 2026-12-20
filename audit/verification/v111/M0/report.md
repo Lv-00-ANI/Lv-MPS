@@ -1,5 +1,7 @@
 # M0 机制内核独立验证报告（M0.V / task-10 + task-15 + task-16）
 
+> 版本说明：本报告为 2026-12-18 REV0 历史记录（原 runs 不改写）。**M10.4 final6 正式重签未完成（暂停，task-74 in_progress）**：探针漂移修正与两次 final6 尝试见 `M10.4-drift-and-pre-signoff.md`；flaky 测试证据/日志见 `m10-4-flaky-evidence/README.md`。M0 当前不得宣称 final6 签收通过。
+
 | 项 | 内容 |
 |---|---|
 | 报告人 | m0-verifier（独立验证子代理） |

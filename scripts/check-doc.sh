@@ -25,6 +25,7 @@ for f in \
     audit/implementation/v111-m3m4m6b-integration-report.md \
     audit/implementation/v111-m5m6a-integration-report.md \
     audit/implementation/v111-m6c-integration-report.md \
+    audit/implementation/v111-m10-integration-report.md \
     tests/v111/README.md \
     Makefile include/lvmps/README.md src/v111/README.md; do
     if [ -f "$f" ]; then

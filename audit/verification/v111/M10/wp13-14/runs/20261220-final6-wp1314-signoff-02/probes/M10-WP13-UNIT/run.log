@@ -1,0 +1,41 @@
+# cmd: /var/tmp/lv-mps-m10-wp1314-final6/probes/M10-WP13-UNIT
+# rc=0 timed_out=False elapsed=0.01
+--- stdout ---
+{"probe": "M10-WP13-UNIT", "case": "boot_initial_group_committed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK "}
+{"probe": "M10-WP13-UNIT", "case": "unit_ops_loaded_configured", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK "}
+{"probe": "M10-WP13-UNIT", "case": "a4_H0_registered_atomic_hash_matches_oracle", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK atomic=1 root=0 hash=bd4bf63033adfb1c want=bd4bf63033adfb1c"}
+{"probe": "M10-WP13-UNIT", "case": "a4_P0_registered_atomic", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M10-WP13-UNIT", "case": "a4_F0_flow_registered_root_unique", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK atomic=0 root=1 orch=1 ref=1"}
+{"probe": "M10-WP13-UNIT", "case": "a4_H2_add_readonly_ref_registered_atomic", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK atomic=1 root=0 hash=c42a0273d7b2824d v1=bd4bf63033adfb1c"}
+{"probe": "M10-WP13-UNIT", "case": "a4_F2_orchestrates_H2_order_preserved_registered_flow", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK atomic=0 root=1 orch=1"}
+{"probe": "M10-WP13-UNIT", "case": "a4_oracle_layers_H2_1_P0_0_F2_2_H1_0", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK rep=LV_OK H2layer=1 H2atomic=1 F2layer=2 F2atomic=0 H1layer=0"}
+{"probe": "M10-WP13-UNIT", "case": "deep_chain_66_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "ok=1 err=LV_OK "}
+{"probe": "M10-WP13-UNIT", "case": "deep_chain_layer_0_to_64_matches_oracle_atomic_units", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK rows=65 max_layer=64"}
+{"probe": "M10-WP13-UNIT", "case": "deep_chain_layer_65_rejected_depth_exceeded", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_DEPTH_EXCEEDED reason=DEPTH_EXCEEDED detail=unit.depth"}
+{"probe": "M10-WP13-UNIT", "case": "multi_face_targets_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M10-WP13-UNIT", "case": "multi_face_16_faces_root_plus_2_aux_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK  faces=16 entries=3 edges=4"}
+{"probe": "M10-WP13-UNIT", "case": "multi_face_oracle_layer1_nonatomic", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK rep=LV_OK layer=1 atomic=0"}
+{"probe": "M10-WP13-UNIT", "case": "atomic_16_faces_with_aux_control_registered_still_atomic", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK  atomic=1 root=0 faces=16"}
+{"probe": "M10-WP13-UNIT", "case": "private_mutation_X_v1_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK "}
+{"probe": "M10-WP13-UNIT", "case": "reference_to_public_face_v1_accepted", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK rep=LV_OK detail="}
+{"probe": "M10-WP13-UNIT", "case": "private_mutation_X_v2_registered_immutable_version", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK  h2=aeaa95fae3fdc1ac h1=89ece64793313e7c"}
+{"probe": "M10-WP13-UNIT", "case": "neg_reference_to_new_private_face_rejected_unit_private_face", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE detail=unit.private_face"}
+{"probe": "M10-WP13-UNIT", "case": "old_reference_to_v1_public_face_still_valid_after_mutation", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK rep=LV_OK"}
+{"probe": "M10-WP13-UNIT", "case": "reference_to_v2_public_face2_accepted", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK rep=LV_OK detail="}
+{"probe": "M10-WP13-UNIT", "case": "root_removal_flow_v1_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK "}
+{"probe": "M10-WP13-UNIT", "case": "neg_flow_root_without_orchestrates_rejected_unit_root_empty", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE detail=unit.root_empty"}
+{"probe": "M10-WP13-UNIT", "case": "neg_root_entry_removed_orchestrates_kept_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE detail=unit.root_missing"}
+{"probe": "M10-WP13-UNIT", "case": "neg_unbound_orchestration_face_hidden_second_root_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE detail=unit.entry"}
+{"probe": "M10-WP13-UNIT", "case": "root_removal_conversion_flow_v1_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK "}
+{"probe": "M10-WP13-UNIT", "case": "root_orchestration_removed_new_version_atomic_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK  atomic=1 root=0 edges=0 entries=1"}
+{"probe": "M10-WP13-UNIT", "case": "root_removal_old_flow_v1_retained_v2_atomic_layer0", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK v2=yes v2layer=0 v2atomic=1 v1layer=1 v1atomic=0"}
+{"probe": "M10-WP13-UNIT", "case": "cycle2_units_registered_locally", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK "}
+{"probe": "M10-WP13-UNIT", "case": "cycle2_A_to_B_to_A_reported_unit_cycle_bounded", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE detail=unit.cycle cycles=1 failed=wp13.cy2.b"}
+{"probe": "M10-WP13-UNIT", "case": "cycle2_concrete_chain_A_B_A_observed", "status": "pass", "expected": 1, "checked": 1, "detail": "len=3 truncated=0 c0=wp13.cy2.a c1=wp13.cy2.b c2=wp13.cy2.a close=1 members=3"}
+{"probe": "M10-WP13-UNIT", "case": "cycle3_units_registered_locally", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK "}
+{"probe": "M10-WP13-UNIT", "case": "cycle3_A_to_B_to_C_to_A_reported_unit_cycle_bounded", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE detail=unit.cycle cycles=1 failed=wp13.cy3.c"}
+{"probe": "M10-WP13-UNIT", "case": "cycle3_concrete_chain_A_B_C_A_observed_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "len=4 truncated=0 c0=wp13.cy3.a c1=wp13.cy3.b c2=wp13.cy3.c c3=wp13.cy3.a close=1 members=4"}
+{"probe": "M10-WP13-UNIT", "summary": true, "backend": "real-abi", "expected": 34, "checked": 34, "passes": 34, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

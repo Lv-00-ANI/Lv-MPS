@@ -1,0 +1,13 @@
+# cmd: python3 /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp09/scripts/static_surface.py
+# rc=0 timed_out=False start_error=False elapsed=0.23
+--- stdout ---
+{"case": "S1_no_implementation_tests_or_expected_tables_in_public_probes", "status": "pass", "detail": "banned=[]"}
+{"case": "S2_public_probes_include_no_implementation_internal_header", "status": "pass", "detail": "private_includes=[]"}
+{"case": "S3_lookup_seam_is_explicit_and_only_place_with_internal_include", "status": "pass", "detail": "seam=['probes/wp09_lookup.c']"}
+{"case": "S4_all_probe_sources_present", "status": "pass", "detail": "missing=[]"}
+{"case": "S5_runner_does_not_read_implementation_expected_tables", "status": "pass", "detail": "references=[]"}
+{"case": "S6_runner_compiles_no_implementation_source", "status": "pass", "detail": "implementation_sources=[]"}
+{"probe": "M10-WP09-STATIC", "summary": true, "backend": "static", "expected": 6, "checked": 6, "passes": 6, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

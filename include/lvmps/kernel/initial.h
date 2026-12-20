@@ -114,7 +114,25 @@ typedef enum lv_initial_material_id {
     LV_INIT_BASE_CHECKERS = 5,
     LV_INIT_BASE_TYPES = 6,
     LV_INIT_CONSTRAINT = 7,
-    LV_INIT_BOOT_UPDATE = 8 /* reserved initial/boot-update material, M6c */
+    LV_INIT_BOOT_UPDATE = 8, /* reserved initial/boot-update material, M6c */
+    /* ---- M10 C6 (appended): full kernel plugin manifest ids ---- */
+    LV_INIT_PROTOCOL_SYSTEM = 9,
+    LV_INIT_LIFECYCLE = 10,
+    LV_INIT_SLOTS_HANDOVER = 11,
+    LV_INIT_DEPS = 12,
+    LV_INIT_CONTROL = 13,
+    LV_INIT_EFFECTS = 14,
+    LV_INIT_OUTBOX = 15,
+    LV_INIT_FAULTS = 16,
+    LV_INIT_STORE = 17,
+    LV_INIT_RECOVERY = 18,
+    LV_INIT_ARTIFACT = 19,
+    LV_INIT_DIAG = 20,
+    LV_INIT_BRIDGE = 21,
+    LV_INIT_BRIDGE_PYTHON = 22,
+    LV_INIT_RESOURCE = 23,   /* kplug.resource (ownership), lands with WP-10 */
+    LV_INIT_SCHEDULER = 24,  /* kplug.scheduler, later work package */
+    LV_INIT_VERIFY_HOOKS = 25 /* optional verification/test-only deployment plugin */
 } lv_initial_material_id;
 
 /* Catalogue entry. depends_on lists catalogue IDs that must appear earlier in
@@ -216,6 +234,179 @@ lv_err lvmps_boot_load_initial_group(lv_boot *boot,
                                      lv_plugin_load_record *out_records,
                                      size_t out_cap, uint32_t *out_count,
                                      lv_diag *out_diag);
+
+/* ==========================================================================
+ * M10 C6 additive contract: kernel plugin manifest and loaded snapshot.
+ *
+ * D1/T5 section 3.0 lists the kernel C plugins. Besides the seven M1 initial
+ * materials and kplug.boot_update, the following kernel components are
+ * declared as real kernel C plugins (wrappers, loaded through the real
+ * loader with a load record and Cell identity): protocol_system, lifecycle,
+ * slots_handover, deps, control, effects, outbox, faults, store, recovery,
+ * artifact, diag, bridge, bridge_python, resource (WP-10), scheduler (later),
+ * and optional verify_hooks (verification/test deployments only).
+ *
+ * Manifest = the declared kernel plugin set. Each entry names the plugin id,
+ * its exact expected loader version and, when it exports one, its service ops
+ * symbol. The full T5 manifest is declared here; wrapper availability is
+ * marked with flags. REQUIRED|AVAILABLE entries must each have exactly one
+ * ACTIVE load record with matching identity/version and a Cell in the loaded
+ * snapshot for manifest_ok to be 1. Entries without REQUIRED are declared but
+ * deferred (resource until WP-10, scheduler later); OPTIONAL entries
+ * (verify_hooks) are not required and must not be present in a production
+ * manifest=loaded comparison.
+ *
+ * The fixed point and supply primitives are unchanged: this API only declares
+ * and observes kernel plugins; it adds no fixed point, no loading privilege
+ * and no user-replaceable entry. kplug.outbox/faults/kernel_auth/base_types/
+ * base_checkers/type_system stay kernel material and user plugins cannot
+ * replace them.
+ *
+ * Error mapping (closed lv_err/lv_reason set; still no new codes):
+ *   NULL out args / bad manifest pointers     -> LV_E_INTERNAL
+ *   loaded_snapshot: unknown/absent loader    -> LV_E_INTERNAL
+ *   loaded_snapshot: cap too small            -> LV_E_ARENA_FULL with
+ *                                                *out_count = total records
+ *                                                (fills cap entries)
+ *   manifest_check: NULL args                 -> LV_E_INTERNAL
+ *   manifest_check returns LV_OK when the comparison completed, even when
+ *   out->manifest_ok == 0 (inspect counters/first_error); it returns a loader
+ *   error only if the snapshot could not be enumerated. A missing/mismatched
+ *   required plugin, unlisted loaded plugin or duplicate record makes
+ *   manifest_ok 0 and is NEVER reported as a pass.
+ * ========================================================================== */
+
+#define LVMPS_KPLUG_MANIFEST_API_VERSION 1u
+
+typedef enum lv_kernel_plugin_class {
+    LV_KPLUG_CLASS_INITIAL_ROOT = 1,  /* the seven M1 required initial materials */
+    LV_KPLUG_CLASS_BOOT_UPDATE = 2,   /* kplug.boot_update */
+    LV_KPLUG_CLASS_KERNEL_PLUGIN = 3, /* other kernel C plugins (wrappers) */
+    LV_KPLUG_CLASS_OPTIONAL_VERIFY = 4/* verify_hooks only; never production-required */
+} lv_kernel_plugin_class;
+
+enum {
+    LV_KPLUG_MANIFEST_FLAG_NONE = 0,
+    LV_KPLUG_MANIFEST_FLAG_REQUIRED = 1u << 0,  /* must be loaded ACTIVE for manifest_ok */
+    LV_KPLUG_MANIFEST_FLAG_AVAILABLE = 1u << 1, /* wrapper exists/loadable in this contract */
+    LV_KPLUG_MANIFEST_FLAG_OPTIONAL = 1u << 2,  /* verification/test-only; not required */
+    LV_KPLUG_MANIFEST_FLAG_MERGED_SO = 1u << 3, /* may share a .so artifact but is still separately registered/loaded with its own identity/Cell */
+    LV_KPLUG_MANIFEST_FLAG_RESERVED_MASK = ~0x0Fu
+};
+
+/* Static manifest entry. plugin_id is a static string ("kplug.<name>");
+ * plugin_id_hash = FNV-1a 64 of plugin_id; expected_version is the exact
+ * loader version (non-zero). ops_symbol is the service entry symbol
+ * (LVMPS_*_OPS_SYMBOL or LVMPS_BRIDGE_SYMBOL) or NULL when the wrapper has no
+ * separate public service ops symbol (diag/scheduler/verify_hooks). depends_on
+ * is a static array of lv_initial_material_id values that must be loaded
+ * earlier (declarative dependency order). Artifact name is the wrapper .so
+ * artifact (or the merged artifact when MERGED_SO is set). */
+typedef struct lv_kernel_plugin_manifest_entry {
+    uint32_t struct_size;
+    uint32_t id;              /* lv_initial_material_id */
+    uint32_t plugin_class;    /* lv_kernel_plugin_class */
+    uint32_t flags;           /* LV_KPLUG_MANIFEST_FLAG_* */
+    const char *plugin_id;
+    uint64_t plugin_id_hash;
+    uint32_t expected_version;
+    uint32_t reserved;
+    const char *artifact_name;
+    const char *ops_symbol;   /* may be NULL */
+    const uint32_t *depends_on;
+    uint32_t dependency_count;
+    uint32_t reserved2;
+} lv_kernel_plugin_manifest_entry;
+
+/* Return the static kernel plugin manifest (declared set, canonical order by
+ * id). Out pointers must be non-NULL. */
+lv_err lvmps_kernel_plugin_manifest(
+    const lv_kernel_plugin_manifest_entry **out_entries, uint32_t *out_count);
+
+enum {
+    LV_KPLUG_LOADED_FLAG_NONE = 0,
+    LV_KPLUG_LOADED_FLAG_UNLISTED = 1u << 0,        /* loaded plugin id not in manifest */
+    LV_KPLUG_LOADED_FLAG_VERSION_MISMATCH = 1u << 1,/* loaded version != manifest expected */
+    LV_KPLUG_LOADED_FLAG_ID_MISMATCH = 1u << 2,     /* manifest id/hash mismatch */
+    LV_KPLUG_LOADED_FLAG_DUPLICATE = 1u << 3        /* more than one load record for the manifest id */
+};
+
+/* Observed loaded kernel plugin record (from the real plugin loader; includes
+ * failed/unloaded attempts). id is the matching manifest id, or 0 for an
+ * unlisted plugin. manifest_matches is 1 iff listed with matching id/hash/
+ * version/kind. state is lv_plugin_state; cell/load_id are the real loader
+ * record's Cell and load id. plugin_id points to loader-owned storage. */
+typedef struct lv_kernel_plugin_loaded_entry {
+    uint32_t struct_size;
+    uint32_t id;               /* lv_initial_material_id or 0 if unlisted */
+    uint32_t state;            /* lv_plugin_state */
+    uint32_t flags;            /* LV_KPLUG_LOADED_FLAG_* */
+    const char *plugin_id;
+    uint64_t plugin_id_hash;
+    uint32_t plugin_version;
+    uint32_t kind;
+    uint64_t load_id;
+    lv_cell_id cell;
+    uint32_t manifest_expected_version;
+    uint32_t manifest_matches;
+    lv_err last_error;
+    uint32_t reason;
+} lv_kernel_plugin_loaded_entry;
+
+/* Enumerate all loader records (including failed attempts) as loaded snapshot
+ * entries. If cap is too small, fills cap entries, sets *out_count to the
+ * total and returns LV_E_ARENA_FULL. With out == NULL, cap must be 0 (count
+ * query) and *out_count receives the total, LV_OK. */
+lv_err lvmps_kernel_plugin_loaded_snapshot(
+    const lv_plugin_loader *loader, lv_kernel_plugin_loaded_entry *out,
+    uint32_t cap, uint32_t *out_count, lv_diag *diag);
+
+/* Manifest vs loaded comparison report. Counts are authoritative:
+ *   manifest_count            manifest entries
+ *   manifest_required         entries with REQUIRED flag
+ *   loaded_count              all loader records (incl. failed attempts)
+ *   matched                   manifest entries with a matching ACTIVE load record
+ *   missing                   REQUIRED entries with zero load records
+ *   not_active                REQUIRED entries with load record(s) but none ACTIVE
+ *   mismatched                load records whose identity/version does not match the manifest
+ *   unlisted                  load records whose plugin id is not in the manifest
+ *   duplicate                 extra load records for the same manifest id
+ *   optional_loaded           OPTIONAL manifest entries loaded ACTIVE
+ * manifest_ok is 1 iff missing==0 && not_active==0 && mismatched==0 &&
+ * unlisted==0 && duplicate==0 && matched==manifest_required. first_error and
+ * reason name the first failing category (LV_OK / NONE when manifest_ok==1).
+ * diag.detail names the offending plugin id (borrowed, stable until the next
+ * loader operation) when available. */
+typedef struct lv_kernel_plugin_manifest_check {
+    uint32_t struct_size;
+    uint32_t flags; /* must be 0 */
+    uint32_t manifest_ok;
+    uint32_t manifest_count;
+    uint32_t manifest_required;
+    uint32_t loaded_count;
+    uint32_t matched;
+    uint32_t missing;
+    uint32_t not_active;
+    uint32_t mismatched;
+    uint32_t unlisted;
+    uint32_t duplicate;
+    uint32_t optional_loaded;
+    lv_err first_error;
+    lv_reason reason;
+    uint32_t first_missing_id;
+    uint32_t reserved;
+    lv_diag diag;
+    const char *first_missing_plugin; /* borrowed from manifest or NULL */
+    const char *first_unlisted_plugin; /* loader-owned or NULL */
+    uint64_t reserved2;
+} lv_kernel_plugin_manifest_check;
+
+/* Compare the declared kernel plugin manifest with the real loader records.
+ * Returns LV_OK when the comparison completed (check out->manifest_ok);
+ * invalid arguments -> LV_E_INTERNAL. Never loads/unloads anything. */
+lv_err lvmps_kernel_plugin_manifest_check(
+    const lv_plugin_loader *loader, lv_kernel_plugin_manifest_check *out,
+    lv_diag *diag);
 
 #ifdef __cplusplus
 }

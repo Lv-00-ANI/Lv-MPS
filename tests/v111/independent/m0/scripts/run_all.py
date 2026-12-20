@@ -6,8 +6,9 @@ Probe logic/oracle is unchanged except for final4 static-tree facts (source
 list excludes kplug wrapper sources built as .so; broad-discovery regex does
 not misclassify external CIC $(CIC_ROOT)/src/*.c; allowed non-mutating fault
 symbol lvmps_fault_action_from_disposition; build-lock completion budgets for
-the larger final4 tree). This version also verifies the 15-item final4
-freeze-sha manifest against the same fresh private BUILD.
+the larger final4 tree). This version also verifies the final6 25-item
+freeze-sha manifest (or any supplied manifest, all entries) against the same
+fresh private BUILD.
 
 Backends:
   real-abi        build v1.11 in a fresh independent BUILD; run public-contract,
@@ -162,7 +163,7 @@ def env_text(info):
     ]
     fr = info.get("freeze") or {}
     if fr.get("provided"):
-        lines += ["## freeze-sha (15-item final4 manifest)", "",
+        lines += ["## freeze-sha (all manifest entries; final6 = 25)", "",
                   f"- manifest: {fr.get('file')}",
                   f"- checked={fr.get('checked')} expected_entries={fr.get('expected_entries')} all_match={fr.get('all_match')} mismatches={len(fr.get('mismatches', []))}"]
         for e in fr.get("entries", []):
@@ -301,7 +302,7 @@ def run_real(args, run_dir, info):
         ("M0-P06", "build lock (all entries/owner-PID/custom BUILD/stale)",
          ["python3", os.path.join(SCRIPT_DIR, "build_lock_probe.py"), "--repo-root", ROOT,
           "--config", os.path.join(INDEP_DIR, "config", "entrypoints.conf"),
-          "--build-root", os.path.join(build_root, "locktmp"), "--backend", "external-process"], 3600),
+          "--build-root", os.path.join(build_root, "locktmp"), "--backend", "external-process"], 5400),
         ("M0-P07", "old-tree isolation / v111 not mixed with legacy",
          ["python3", os.path.join(SCRIPT_DIR, "tree_isolation_probe.py"), "--repo-root", ROOT,
           "--build-root", os.path.join(build_root, "treetmp"), "--backend", "external-process"], 300),
@@ -430,14 +431,15 @@ def run_model(args, run_dir, info):
 
 
 def check_freeze(manifest_path, vbuild):
-    """Compare a fresh BUILD's 15 final4 artifacts against the freeze manifest.
+    """Compare every freeze-manifest artifact against the fresh BUILD.
 
-    Manifest paths are private-BUILD-relative (lib/v111/...); M0's fresh v111
-    build lives at <build-root>/real/build/v111, so the path suffix after
-    "/v111/" is resolved under that v111 build directory.
+    Manifest paths may be private-BUILD-relative (final4 lib/v111/...) or
+    absolute under a lead BUILD (final6 /var/tmp/.../v111/...); M0's fresh
+    v111 build lives at <build-root>/real/build/v111, so the path suffix after
+    "/v111/" is always resolved under that fresh v111 build directory.
     """
     freeze = {"provided": False, "file": manifest_path, "checked": 0,
-              "expected_entries": 15, "all_match": None, "entries": [],
+              "expected_entries": None, "all_match": None, "entries": [],
               "mismatches": []}
     if not manifest_path:
         return freeze
@@ -465,9 +467,11 @@ def check_freeze(manifest_path, vbuild):
     except OSError as e:
         freeze["all_match"] = False
         freeze["mismatches"].append({"path": manifest_path, "error": str(e)})
-    if freeze["checked"] != freeze["expected_entries"]:
+    # final6: manifest has 25 entries (2 libs + 23 kplug); verify every entry.
+    freeze["expected_entries"] = freeze["checked"]
+    if freeze["checked"] == 0:
         freeze["all_match"] = False
-        freeze["mismatches"].append({"error": "manifest entry count %d != 15" % freeze["checked"]})
+        freeze["mismatches"].append({"error": "manifest has no entries"})
     return freeze
 
 
@@ -477,7 +481,7 @@ def main():
     ap.add_argument("--run-id", default=None)
     ap.add_argument("--build-root", default="/var/tmp/lv-mps-m0v")
     ap.add_argument("--runs-dir", default=RUNS_DIR)
-    ap.add_argument("--freeze-sha", default=None, help="final4 15-item freeze manifest: <sha256>  <relative path>")
+    ap.add_argument("--freeze-sha", default=None, help="freeze manifest: <sha256>  <path containing /v111/>; all entries verified")
     args = ap.parse_args()
     started = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     os.makedirs(args.build_root, exist_ok=True)

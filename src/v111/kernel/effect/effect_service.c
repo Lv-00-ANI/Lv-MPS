@@ -2328,7 +2328,7 @@ static lv_err op_begin_operation(lv_effects *e,
             return LV_OK;
         }
         (void)pthread_mutex_unlock(&e->lock);
-        return ef_fail(diag, LV_E_TYPE_MISMATCH, LV_REASON_VERSION_MISMATCH,
+        return ef_fail(diag, LV_E_TYPE_MISMATCH, LV_REASON_TYPE_MISMATCH,
                        LVMPS_EFFECT_DETAIL_RECORD_CONFLICT, __LINE__);
     }
     if (e->contrib_count >= e->cfg.max_contributions ||

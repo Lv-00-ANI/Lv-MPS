@@ -107,15 +107,18 @@ missing/empty `CIC_ROOT` fails with a CIC-001 pointer via
   `v111-examples`, `v111-harness`, `v111-unit/negative/adversarial/test`.
   `tests/v111/harness/run-build-checks.sh` verifies that every public v111
   entry is present.
-- `check-doc.sh` requires the v1.11 reports (M0/M1/M7 build, M3/M4/M6b, M5/M6a
-  and M6c integration) and current public-header README; `include/lvmps/README.md`
-  registers 52 headers and L0-08..L0-16. M5/M6a/M6c headers are covered by
-  `check-headers` (required 52) and `contract_check` (172 checks). M6c
-  `kernel/{update,process,host,trust}.h` are kernel-only (not user-surface).
+- `check-doc.sh` requires the v1.11 reports (M0/M1/M7 build, M3/M4/M6b, M5/M6a,
+  M6c and M10 integration) and current public-header README;
+  `include/lvmps/README.md` registers 53 headers and L0-08..L0-17. M5/M6a/M6c/M10
+  headers are covered by `check-headers` (required 53) and `contract_check`
+  (179 checks). M10 `kernel/ownership.h` (and M6c update/process/host/trust) are
+  kernel-only (not user-surface); `LVMPS_UPDATE_API_VERSION=2` and
+  `LVMPS_TYPE_SYSTEM_API_VERSION=3`.
 - Non-initial kplug wrappers `kplug_boot_update.c`, `kplug_control.c` and
   `kplug_deps.c` are auto-discovered by `v111-plugins` via
-  `src/v111/plugins/initial/kplug_*.c` (13 wrappers currently); there is no new
-  public BUILD target, so the entry matrix is unchanged.
+  `src/v111/plugins/initial/kplug_*.c` (14 wrappers currently, incl M10 C6 `kplug_resource` from WP-07),
+  auto-discovered the same way. There is no new public
+  BUILD target, so the entry matrix is unchanged.
 
 ## Rules
 

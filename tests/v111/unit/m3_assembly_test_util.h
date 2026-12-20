@@ -14,7 +14,10 @@
 #include <lvmps/kernel/slots.h>
 #include <lvmps/protocol.h>
 
+#include <lvmps/kernel/auth.h>
+
 #include "internal/assembly/assembly_internal.h"
+#include "internal/auth/auth_internal.h"
 #include "internal/constraint/constraint_internal.h"
 #include "internal/protocol/protocol_internal.h"
 #include "internal/slots/slots_internal.h"
@@ -36,6 +39,8 @@ typedef struct m3a_env {
     lv_gate *gate;
     lv_constraint_ops *cops;
     void *cstate;
+    void *auth_state;
+    lv_kernel_auth_ops *auth_ops;
     lv_slots_service *sstate;
     lv_slots_ops *sops;
     const lv_protocol_system_ops *ps;
@@ -148,6 +153,20 @@ static inline lv_protocol_definition m3a_echo(lv_protocol_method *m,
     return d;
 }
 
+static inline int m3a_bind_auth(m3a_env *e, lv_cell_id cell) {
+    lv_auth_binding_record in;
+    lv_auth_binding_record out;
+    memset(&in, 0, sizeof(in));
+    memset(&out, 0, sizeof(out));
+    in.struct_size = (uint32_t)sizeof(in);
+    in.kind = (uint32_t)LV_AUTH_BINDING_KERNEL_DEFAULT;
+    in.task = cell;
+    in.policy_version = 1u;
+    in.binding_gen = 1u;
+    in.task_gen = 1u;
+    return e->auth_ops->bind(e->auth_ops->ctx, &in, &out, NULL) == LV_OK;
+}
+
 static inline int m3a_setup(m3a_env *e) {
     lv_cell_core_config ccfg;
     lv_handle_config hcfg;
@@ -230,6 +249,12 @@ static inline int m3a_setup(m3a_env *e) {
     env.plugin_id = "test.assembly.neg";
     env.plugin_id_hash = lvmps_fnv1a64("test.assembly.neg", 17u);
     env.plugin_version = 1u;
+    if (lvmps_auth_service_create(&env, &e->auth_state, &e->auth_ops) !=
+            LV_OK ||
+        !m3a_bind_auth(e, e->root) || !m3a_bind_auth(e, e->prov0) ||
+        !m3a_bind_auth(e, e->prov1)) {
+        return 0;
+    }
     if (lvmps_constraint_service_create(&env, &e->cstate, &e->cops) != LV_OK) {
         return 0;
     }
@@ -455,6 +480,7 @@ static inline void m3a_teardown(m3a_env *e) {
     lvmps_protocol_system_destroy((void *)e->ps);
     lvmps_slots_service_destroy(e->sstate);
     lvmps_constraint_service_destroy(e->cstate);
+    (void)lvmps_auth_service_destroy(e->auth_state);
     free(e->arena_mem);
     e->arena_mem = NULL;
 }

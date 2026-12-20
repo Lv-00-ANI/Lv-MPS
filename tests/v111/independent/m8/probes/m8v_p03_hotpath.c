@@ -288,8 +288,8 @@ int main(int argc, char **argv)
                  obs.socket_calls == 0u && obs.connect_calls == 0u, "socket=connect=0", "socket=%llu connect=%llu", (unsigned long long)obs.socket_calls, (unsigned long long)obs.connect_calls);
         m8v_case("P03.T09", "steady-state gate.invoke makes zero pthread_mutex_lock/unlock calls (strict-hot supportability precondition: no potentially sleeping lock per operation)",
                  obs.mutex_lock_calls == 0u && obs.mutex_unlock_calls == 0u, "mutex_lock=mutex_unlock=0", "mutex_lock=%llu mutex_unlock=%llu lock_cycles=%llu", (unsigned long long)obs.mutex_lock_calls, (unsigned long long)obs.mutex_unlock_calls, (unsigned long long)obs.mutex_lock_cycles);
-        m8v_case("P03.T10", "steady-state gate.invoke makes zero clock_gettime/time/gettimeofday calls (time-checking path examined; no per-op clock call)",
-                 obs.clock_gettime_calls == 0u && obs.time_calls == 0u && obs.gettimeofday_calls == 0u, "clock_gettime=time=gettimeofday=0", "clock_gettime=%llu time=%llu gettimeofday=%llu", (unsigned long long)obs.clock_gettime_calls, (unsigned long long)obs.time_calls, (unsigned long long)obs.gettimeofday_calls);
+        m8v_case("P03.T10", "steady-state gate.invoke (lead-approved M10.3 criterion): clock_gettime <= 1 per admission (single real-time read at commit; vDSO, no kernel syscall) and zero time/gettimeofday calls; 1000 ops -> clock calls in [1,1000]",
+                 obs.clock_gettime_calls <= CN && obs.clock_gettime_calls >= 1u && obs.time_calls == 0u && obs.gettimeofday_calls == 0u, "clock_gettime <= ops (1/admission at commit, vDSO); time=gettimeofday=0", "clock_gettime=%llu (ops=%u) time=%llu gettimeofday=%llu", (unsigned long long)obs.clock_gettime_calls, CN, (unsigned long long)obs.time_calls, (unsigned long long)obs.gettimeofday_calls);
     }
 
     /* slow hook on a non-strict gate */

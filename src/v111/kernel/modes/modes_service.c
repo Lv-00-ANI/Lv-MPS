@@ -29,7 +29,9 @@
 #include <lvmps/kernel/modes.h>
 #include <lvmps/kernel/plugin.h>
 
+#include "../../internal/assembly/assembly_lookup.h"
 #include "../../internal/modes/modes_internal.h"
+#include "../../internal/protocol/service_registry.h"
 #include "modes_priv.h"
 
 #include <pthread.h>
@@ -2466,6 +2468,15 @@ lv_err lvmps_mode_service_create(const lv_kernel_plugin_env *env,
     st->ops.notify_lifecycle = modes_notify_lifecycle;
     st->ops.stats = modes_stats;
     atomic_store_explicit(&st->active, 1u, memory_order_release);
+    err = lvmps_host_service_register((uint32_t)LV_HOST_SVC_MODES, &st->ops,
+                                      env->arena, env->cells, env->gate);
+    if (err != LV_OK) {
+        atomic_store_explicit(&st->active, 0u, memory_order_release);
+        atomic_store_explicit(&token->state, NULL, memory_order_release);
+        (void)pthread_mutex_destroy(&st->lock);
+        free(st);
+        return err;
+    }
     *out_state = st;
     *out_ops = &st->ops;
     return LV_OK;
@@ -2478,6 +2489,7 @@ lv_err lvmps_mode_service_destroy(void *state) {
     if (st == NULL || st->magic != LVMPS_MODES_MAGIC) {
         return LV_E_INTERNAL;
     }
+    lvmps_host_service_unregister((uint32_t)LV_HOST_SVC_MODES, &st->ops);
     st->magic = 0u;
     (void)atomic_exchange_explicit(&st->active, 0u, memory_order_acq_rel);
     token = st->hook_token;
@@ -2490,4 +2502,11 @@ lv_err lvmps_mode_service_destroy(void *state) {
     (void)pthread_mutex_destroy(&st->lock);
     free(st);
     return LV_OK;
+}
+
+const lv_mode_service_ops *lvmps_mode_service_ops_for(const lv_arena *arena,
+                                                      lv_cell_core *cells,
+                                                      lv_gate *gate) {
+    return (const lv_mode_service_ops *)lvmps_host_service_lookup(
+        (uint32_t)LV_HOST_SVC_MODES, arena, cells, gate);
 }

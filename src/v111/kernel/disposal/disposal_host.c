@@ -11,6 +11,8 @@
 #include <lvmps/kernel/disposal.h>
 #include <lvmps/kernel/fixed_point.h>
 
+#include "../../internal/assembly/assembly_lookup.h"
+
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -28,6 +30,49 @@ struct lv_disposal_host {
 };
 
 static _Thread_local lv_disposal_host *dh_tls_host = NULL;
+
+#define DH_MAX_OPEN_HOSTS 16u
+static pthread_mutex_t g_dh_host_lock = PTHREAD_MUTEX_INITIALIZER;
+static lv_disposal_host *g_dh_hosts[DH_MAX_OPEN_HOSTS];
+
+static lv_err dh_host_register(lv_disposal_host *h)
+{
+    uint32_t i;
+    uint32_t free_idx = DH_MAX_OPEN_HOSTS;
+    if (pthread_mutex_lock(&g_dh_host_lock) != 0) {
+        return LV_E_INTERNAL;
+    }
+    for (i = 0u; i < DH_MAX_OPEN_HOSTS; ++i) {
+        if (g_dh_hosts[i] == h) {
+            pthread_mutex_unlock(&g_dh_host_lock);
+            return LV_OK;
+        }
+        if (g_dh_hosts[i] == NULL && free_idx == DH_MAX_OPEN_HOSTS) {
+            free_idx = i;
+        }
+    }
+    if (free_idx == DH_MAX_OPEN_HOSTS) {
+        pthread_mutex_unlock(&g_dh_host_lock);
+        return LV_E_POOL_FULL;
+    }
+    g_dh_hosts[free_idx] = h;
+    pthread_mutex_unlock(&g_dh_host_lock);
+    return LV_OK;
+}
+
+static void dh_host_unregister(lv_disposal_host *h)
+{
+    uint32_t i;
+    if (pthread_mutex_lock(&g_dh_host_lock) != 0) {
+        return;
+    }
+    for (i = 0u; i < DH_MAX_OPEN_HOSTS; ++i) {
+        if (g_dh_hosts[i] == h) {
+            g_dh_hosts[i] = NULL;
+        }
+    }
+    pthread_mutex_unlock(&g_dh_host_lock);
+}
 
 typedef struct dh_binding {
     uint32_t state;
@@ -1403,6 +1448,12 @@ static lv_err op_open(void *ctx, const lv_disposal_host_config *cfg,
                        LVMPS_DISPOSAL_HOST_DETAIL_ARGS, __LINE__);
     }
     h->cfg = *cfg;
+    if (dh_host_register(h) != LV_OK) {
+        (void)pthread_mutex_destroy(&h->stats_lock);
+        free(h);
+        return dh_fail(diag, LV_E_POOL_FULL, LV_REASON_CAPACITY,
+                       LVMPS_DISPOSAL_HOST_DETAIL_CAPACITY, __LINE__);
+    }
     *out = h;
     dh_ok(diag);
     return LV_OK;
@@ -1414,9 +1465,90 @@ static lv_err op_close(lv_disposal_host *host, lv_diag *diag)
         return dh_fail(diag, LV_E_INTERNAL, LV_REASON_INTERNAL,
                        LVMPS_DISPOSAL_HOST_DETAIL_ARGS, __LINE__);
     }
+    dh_host_unregister(host);
     (void)pthread_mutex_destroy(&host->stats_lock);
     free(host);
     dh_ok(diag);
+    return LV_OK;
+}
+
+
+/* Read-only DisposalBinding lookup through the unique open host for the
+ * matching (arena, faults handle) context. Used by assembly stage 8. */
+lv_err lvmps_disposal_host_lookup_binding(const lv_arena *arena,
+                                          const lv_binding_key *key,
+                                          const lv_mono_time *now,
+                                          lv_binding_state *out_state,
+                                          lv_binding_record *out,
+                                          lv_diag *diag)
+{
+    uint32_t i;
+    uint32_t matches = 0u;
+    lv_disposal_host *h = NULL;
+    lv_err err;
+
+    if (arena == NULL || key == NULL || out_state == NULL ||
+        out == NULL) {
+        return dh_fail(diag, LV_E_INTERNAL, LV_REASON_INTERNAL,
+                       LVMPS_DISPOSAL_HOST_DETAIL_ARGS, __LINE__);
+    }
+    *out_state = LV_BINDING_STATE_CORRUPT;
+    memset(out, 0, sizeof(*out));
+    if (pthread_mutex_lock(&g_dh_host_lock) != 0) {
+        return dh_fail(diag, LV_E_INTERNAL, LV_REASON_INTERNAL,
+                       LVMPS_DISPOSAL_HOST_DETAIL_ARGS, __LINE__);
+    }
+    for (i = 0u; i < DH_MAX_OPEN_HOSTS; ++i) {
+        if (g_dh_hosts[i] != NULL && g_dh_hosts[i]->cfg.arena == arena) {
+            matches += 1u;
+            h = g_dh_hosts[i];
+        }
+    }
+    pthread_mutex_unlock(&g_dh_host_lock);
+    if (matches != 1u || h == NULL || h->cfg.store == NULL ||
+        h->cfg.store->get_binding == NULL) {
+        return dh_fail(diag, LV_E_NOT_READY,
+                       LV_REASON_DISPOSAL_UNAVAILABLE,
+                       LVMPS_DISPOSAL_HOST_DETAIL_BINDING_STATE, __LINE__);
+    }
+    err = h->cfg.store->get_binding(h->cfg.store_handle,
+                                    (uint32_t)LV_BINDING_KIND_DISPOSAL_BINDING,
+                                    key, NULL, now, out_state, out, diag);
+    if (err != LV_OK || *out_state != LV_BINDING_STATE_ACTIVE) {
+        return err;
+    }
+    if (out->kind == (uint32_t)LV_BINDING_KIND_DISPOSAL_BINDING &&
+        out->u.disposal.disposal_kind ==
+            (uint32_t)LV_BINDING_DISPOSAL_PLUGIN) {
+        const lv_disposal_ops *v1 = NULL;
+        const lv_disposal_ext_ops *ext = NULL;
+        uint64_t load_id = 0u;
+        lv_cell_id pcell = {0u, 0u, 0u};
+        lv_diag pd;
+        lv_err pe;
+        lvmps_diag_clear(&pd);
+        pe = h->cfg.resolve_provider == NULL
+                 ? LV_E_NOT_READY
+                 : h->cfg.resolve_provider(h->cfg.resolve_ctx, out, &v1,
+                                           &ext, &load_id, &pcell, &pd);
+        if (pe != LV_OK || (v1 == NULL && ext == NULL)) {
+            if (diag != NULL) {
+                *diag = pd;
+                if (diag->status == LV_OK) {
+                    diag->status = LV_E_NOT_READY;
+                }
+                if (diag->reason == LV_REASON_NONE) {
+                    diag->reason = LV_REASON_DISPOSAL_UNAVAILABLE;
+                }
+                diag->component = "lvmps.kernel.disposal_host";
+                diag->component_version = DH_COMPONENT_VERSION;
+                diag->detail =
+                    LVMPS_DISPOSAL_HOST_DETAIL_PROVIDER_UNAVAILABLE;
+                diag->location = "lookup_binding.provider";
+            }
+            return LV_E_NOT_READY;
+        }
+    }
     return LV_OK;
 }
 

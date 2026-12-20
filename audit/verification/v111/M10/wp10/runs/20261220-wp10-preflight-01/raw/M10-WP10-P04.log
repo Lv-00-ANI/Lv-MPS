@@ -1,0 +1,14 @@
+{"probe":"M10-WP10-P04","case":"race.acquire_same_key_exactly_one_winner","status":"pass","expected":1,"checked":1,"detail":"wins=1 named=7"}
+{"probe":"M10-WP10-P04","case":"race.acquire_final_record_matches_unique_winner","status":"pass","expected":1,"checked":1,"detail":"match=1 gen=1"}
+{"probe":"M10-WP10-P04","case":"race.acquire_delta_one_record_owner_rejects","status":"pass","expected":1,"checked":1,"detail":"objects_delta=1 owner_rej_delta=7"}
+{"probe":"M10-WP10-P04","case":"race.begin_setup","status":"pass","expected":1,"checked":1,"detail":"rc=0"}
+{"probe":"M10-WP10-P04","case":"race.begin_same_generation_exactly_one_winner","status":"pass","expected":1,"checked":1,"detail":"wins=1 named=6 tid=1"}
+{"probe":"M10-WP10-P04","case":"race.begin_final_record_single_pending_winner","status":"pass","expected":1,"checked":1,"detail":"state=2 pending=1"}
+{"probe":"M10-WP10-P04","case":"race.begin_winner_receiver_can_cancel","status":"pass","expected":1,"checked":1,"detail":"rc=0 detail=NULL"}
+{"probe":"M10-WP10-P04","case":"race.confirm_setup_pending","status":"pass","expected":1,"checked":1,"detail":"rc=0"}
+{"probe":"M10-WP10-P04","case":"race.confirm_same_transfer_exactly_one_success","status":"pass","expected":1,"checked":1,"detail":"wins=1 named=5 other=0"}
+{"probe":"M10-WP10-P04","case":"race.confirm_final_unique_owner_gen2","status":"pass","expected":1,"checked":1,"detail":"state=1 owner_c2=1 gen=2"}
+{"probe":"M10-WP10-P04","case":"race.confirm_old_owner_fails_after_concurrent_confirm","status":"pass","expected":1,"checked":1,"detail":"rc=12"}
+{"probe":"M10-WP10-P04","case":"race.end_vs_add_all_rounds_safe_obligation_never_lost","status":"pass","expected":1,"checked":1,"detail":"rounds=16 bad=0 end_first=8 add_first=8"}
+{"probe":"M10-WP10-P04","case":"race.old_owner_never_writes_after_confirm_linearization","status":"pass","expected":1,"checked":1,"detail":"iters=40 violations=0 confirm_fail=0 final_fail=0"}
+{"summary":true,"probe":"M10-WP10-P04","backend":"real-abi","expected":13,"checked":13,"passes":13,"failures":0,"blocked":0,"total_cases":13}

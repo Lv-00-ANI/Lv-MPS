@@ -1,5 +1,7 @@
 # M1 初始材料与最小受治理闭环独立验证报告（M1.V / task-19）
 
+> 版本说明：§1–§9 为 2026-12-18 REV0 原始签收记录（历史证据，原 run 与 runner 均保留）；**M10.4 在 final6 冻结树上的正式重签见 §10，当前 signoff 以 §10 为准**。
+
 | 项 | 内容 |
 |---|---|
 | 报告人 | m1-verifier（独立验证子代理，与实现 lane 分离） |
@@ -135,3 +137,35 @@ bash tests/v111/independent/m1/scripts/compile_check.sh
 | 历史同实现/较早 run（202/202，交叉对照） | `…-dirty-d7e8cd55-real-abi-01/`、`…-dirty-a4cd4a17-real-abi-01/`、`…-dirty-fd119f45-real-abi-02/`、`…-dirty-fd119f45-real-abi-01/` |
 | planning 自检（非验收） | `audit/verification/v111/M1/runs/20261218-e1f1a39dc7b5-dirty-a4cd4a17-planning-01/` |
 | 探针/夹具/运行器 | `tests/v111/independent/m1/`（`probes/`、`fixtures/`、`scripts/`、`config/`） |
+
+
+## 10. M10.4 重签（2026-12-20，final6 冻结；task-74）
+
+### 10.1 正式 signoff run
+
+| 项 | 内容 |
+|---|---|
+| run-id | `runs/20261220-m10-4-final6-real-abi-01/` |
+| 构建 | 全新独立 ext4 BUILD `/var/tmp/lv-mps-m10-4-m1-final6/lib`（`make -s -j8 … v111-build v111-cic v111-plugins`） |
+| 源码状态 | HEAD `4963737ba9fff1c252fcb73857815bbb903683f6`；`worktree_dirty=True`（验证侧未提交改动 + 既有未提交实现/证据），tree_hash `787a5e06ec7fd9fe`；构建期间实现 lane 已停写；产物以 final6 25 项 SHA 为准 |
+| lib SHA-256 | `85f461b0438dd5c9bbacce79623bd4a07c4486368a0ec62d3bd9d6f15ced18a3`（与 final6 清单一致） |
+| freeze-sha | `audit/verification/v111/M10/freeze-sha-final6.txt`：**checked=25、expected=25、all_match=true、mismatches=0**（liblvmps_v111.a + libcic.a + 23 kplug） |
+| 结果 | **11 探针全部 pass，202/202 case（P01 29、P02 26、P03 17、P04 24、P05 23、P06 18、P07 22、P08 18、P09 9、P10 9、P11 7），EU1–EU8 全部通过，无 fail/error/blocked/timeout/signal，退出码 0** |
+
+### 10.2 相对 REV0 的探针/链接修正（oracle 不变，语义未弱化）
+
+1. **CPython embed**：`m1/scripts/run_all.py` 的 `compile_c_probe()` 链接行追加 `python3-config --embed --ldflags`（final4 起 `liblvmps_v111.a` 含 `bridge_python.o`）；`m1/Makefile` 的 `LDLIBS` 同步追加。旧 runner 在 final4/final6 上会因未解析 CPython 符号使 P01–P09 blocked（M9 已记录）。
+2. **P01 插件数**：`count_so_files(tmpdir)==7` 改为「复制完整」断言：`src>=7`、`copied_so==src_so`、7 个 M1 必需 `.so`（`k_required_so[]`）逐个存在；失败注入 A/B 的夹具准备同一条件。final6 kplug 为 23 个 `.so`（M1 必需 7 + 后续里程碑 16），原固定 7 已过时；新断言要求完整复制全部实际 `.so` 并包含 7 必需，强于旧断言。P01 从 M9 兼容重跑的 26/28 恢复为 **29/29**。
+3. **freeze 校验**：runner 新增 `--freeze-sha`，对清单每一项计算本新 BUILD 产物 SHA（final6 清单为绝对路径，统一取 `/v111/` 后缀映射到本 BUILD 的 `lib/v111/`），结果写入 `env.md`/`result.json.freeze`/`summary.md`；不匹配时退出 1。
+4. 探针/oracle 其余内容与 2026-12-18 一致；未改实现/公共头/Makefile/scripts/旧树/external/D13；未提交。
+
+### 10.3 与原 run / 旧探针漂移的记录
+
+- 原 REV0 run `20261218-e1f1a39dc7b5-dirty-5a999bc3-real-abi-01`（202/202，lib `11f33324…`）与历史 runs 保留、不改写，作为当时快照证据。
+- M9 final4 兼容重跑 `audit/verification/v111/M9/reruns/M1/m9-final4-compat-real-abi-01`（199/201；P01 26/28；未重签）与原始 runner blocked 重跑 `…/M9/reruns/M1/m9-final4-real-abi-01` 保留，作为 drift 证据。
+- M10.4 pre-signoff 试跑 `runs/20261220-m10-4-final4-real-abi-01`：202/202，但 freeze 仅 14/15（lib `58c6f887…` ≠ final4 `280ec15c…`，因并行 M10 修改 `control_steps.c`），按 lead 裁定 A 不作签收；完整说明见 `M10.4-drift-and-pre-signoff.md`。
+- 环境：WSL2 Ubuntu 22.04 / GCC 11.4.0 / CPython 3.10.12 / GNU Make 4.3 / git 2.34.1。
+
+### 10.4 结论
+
+**M1 在 final6 冻结树上正式重签通过**（声明范围仍同 §6：仅受限模式最小闭环；不关闭任何 MPS 整项或 G2/G3 门；旧 309 不计）。`result.json` 的 `freeze.all_match=true`、`probes[]` 全 pass、`exit_criteria` EU1–EU8 通过、`target.lib_sha256=85f461b0…` 为本次判定依据。

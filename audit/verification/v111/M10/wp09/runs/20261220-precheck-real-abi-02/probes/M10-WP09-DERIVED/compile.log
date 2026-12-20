@@ -1,0 +1,30 @@
+# cmd: cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -I/mnt/c/Users/xingg/Desktop/lv-MPS/include -I/mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp09/probes -I/mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m2/probes /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp09/probes/wp09_derived.c /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m2/probes/m2_fixture.c /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m2/probes/m2_helpers.c /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m2/probes/m2_model.c /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m2/probes/m2_probe_common.c -Wl,--whole-archive /var/tmp/lv-mps-m10-wp09-pre2/lib/v111/liblvmps_v111.a /var/tmp/lv-mps-m10-wp09-pre2/lib/v111/libcic.a -Wl,--no-whole-archive -rdynamic -pthread -ldl -lm -L/usr/lib/python3.10/config-3.10-x86_64-linux-gnu -L/usr/lib/x86_64-linux-gnu -lpython3.10 -lcrypt -ldl -lm -lm -o /var/tmp/lv-mps-m10-wp09-pre2/probes/M10-WP09-DERIVED
+# rc=1 timed_out=False start_error=False elapsed=4.23
+--- stdout ---
+
+--- stderr ---
+/usr/bin/ld: /tmp/ccLm5CxS.o: in function `export_bytes':
+/mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp09/probes/wp09_derived.c:47: undefined reference to `wp09_export_alloc'
+/usr/bin/ld: /tmp/ccLm5CxS.o: in function `ck_err':
+/mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp09/probes/wp09_derived.c:29: undefined reference to `wp09_fmt_diag'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp09/probes/wp09_derived.c:34: undefined reference to `wp09_err_is'
+/usr/bin/ld: /tmp/ccLm5CxS.o: in function `main':
+/mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp09/probes/wp09_derived.c:168: undefined reference to `wp09_fnv1a'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp09/probes/wp09_derived.c:206: undefined reference to `wp09_register_checker'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp09/probes/wp09_derived.c:217: undefined reference to `wp09_derived_fill'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp09/probes/wp09_derived.c:329: undefined reference to `wp09_derived_fill'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp09/probes/wp09_derived.c:346: undefined reference to `wp09_derived_fill'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp09/probes/wp09_derived.c:409: undefined reference to `wp09_derived_fill'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp09/probes/wp09_derived.c:421: undefined reference to `wp09_derived_fill'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp09/probes/wp09_derived.c:432: undefined reference to `wp09_fnv1a'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp09/probes/wp09_derived.c:434: undefined reference to `wp09_derived_fill'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp09/probes/wp09_derived.c:444: undefined reference to `wp09_derived_fill'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp09/probes/wp09_derived.c:451: undefined reference to `wp09_derived_fill'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp09/probes/wp09_derived.c:460: undefined reference to `wp09_derived_fill'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp09/probes/wp09_derived.c:467: undefined reference to `wp09_derived_fill'
+/usr/bin/ld: /tmp/ccLm5CxS.o:/mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp09/probes/wp09_derived.c:476: more undefined references to `wp09_derived_fill' follow
+/usr/bin/ld: /tmp/ccLm5CxS.o: in function `main':
+/mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp09/probes/wp09_derived.c:283: undefined reference to `wp09_fnv1a'
+/usr/bin/ld: /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp09/probes/wp09_derived.c:770: undefined reference to `wp09_derived_fill'
+collect2: error: ld returned 1 exit status
+

@@ -209,17 +209,11 @@ static lv_err envelope_parse(const uint8_t *env, size_t len,
 }
 
 /* ---------------------------------------------------- borrowed record store */
-
-static void binding_bufs_clear(lv_store *store)
-{
-    uint32_t i;
-    for (i = 0u; i < store->binding_buf_count; ++i) {
-        free(store->binding_bufs[i]);
-    }
-    free(store->binding_bufs);
-    store->binding_bufs = NULL;
-    store->binding_buf_count = 0u;
-}
+/* Record storage is append-only per store handle and freed only by
+ * lvmps_store_close(): a payload buffer returned by get_binding/list_bindings
+ * stays valid until close, even while other threads keep reading or appending.
+ * All binding operations hold the per-store recursive mutex, so this array and
+ * the rest of the store state are never mutated concurrently. */
 
 static lv_err binding_bufs_add(lv_store *store, uint8_t *buf)
 {
@@ -325,7 +319,7 @@ static lv_err binding_load_envelope(lv_store *store, const uint8_t *env,
 
 /* ------------------------------------------------------------- put */
 
-lv_err lvmps_store_put_binding(lv_store *store, const lv_binding_record *record,
+static lv_err binding_put_unlocked(lv_store *store, const lv_binding_record *record,
                                uint32_t required_durability,
                                lv_store_write_result *out, lv_diag *diag)
 {
@@ -518,7 +512,7 @@ lv_err lvmps_store_put_binding(lv_store *store, const lv_binding_record *record,
 
 /* ------------------------------------------------------------- get */
 
-lv_err lvmps_store_get_binding(lv_store *store, uint32_t kind,
+static lv_err binding_get_unlocked(lv_store *store, uint32_t kind,
                                const lv_binding_key *key,
                                const char *structure_commit,
                                const lv_mono_time *now,
@@ -555,7 +549,6 @@ lv_err lvmps_store_get_binding(lv_store *store, uint32_t kind,
         return lvmps_store_diag(diag, LV_E_INTERNAL, LV_REASON_INTERNAL,
                                 LVMPS_STORE_DETAIL_ARGS);
     }
-    binding_bufs_clear(store);
     if (!binding_dir_path(kind, key, dir)) {
         return lvmps_store_diag(diag, LV_E_INTERNAL, LV_REASON_INTERNAL,
                                 LVMPS_STORE_DETAIL_ARGS);
@@ -633,7 +626,7 @@ lv_err lvmps_store_get_binding(lv_store *store, uint32_t kind,
 
 /* ------------------------------------------------------------- list */
 
-lv_err lvmps_store_list_bindings(lv_store *store, uint32_t kind,
+static lv_err binding_list_unlocked(lv_store *store, uint32_t kind,
                                  const char *structure_commit,
                                  lv_binding_record *out, uint32_t cap,
                                  uint32_t *out_count, lv_diag *diag)
@@ -664,7 +657,6 @@ lv_err lvmps_store_list_bindings(lv_store *store, uint32_t kind,
         return lvmps_store_diag(diag, LV_E_INTERNAL, LV_REASON_INTERNAL,
                                 LVMPS_STORE_DETAIL_ARGS);
     }
-    binding_bufs_clear(store);
     err = lvmps_store_structure_resolve(store, structure_commit, &commit, &present,
                                         diag);
     if (err != LV_OK) {
@@ -845,7 +837,6 @@ corrupt_cleanup:
         free(dirs[i]);
     }
     free(dirs);
-    binding_bufs_clear(store);
     return lvmps_store_diag(diag, LV_E_TYPE_MISMATCH, LV_REASON_TYPE_MISMATCH,
                             LVMPS_STORE_DETAIL_BINDING_CORRUPT);
 
@@ -861,7 +852,75 @@ oom:
         }
         free(dirs);
     }
-    binding_bufs_clear(store);
     return lvmps_store_diag(diag, LV_E_INTERNAL, LV_REASON_INTERNAL,
                             LVMPS_STORE_DETAIL_ARGS);
+}
+
+/* --------------------------------------------------- thread-safe entry points */
+
+/* Every binding operation (put/get/list) holds the per-store recursive mutex
+ * for its whole duration. No callback is invoked while the lock is held; the
+ * lock only serializes store state (git reads/writes, record retention). The
+ * returned record strings borrow from append-only store-owned payload buffers
+ * that are freed only by lvmps_store_close(), so concurrent readers never
+ * invalidate each other's results. */
+
+lv_err lvmps_store_put_binding(lv_store *store, const lv_binding_record *record,
+                               uint32_t required_durability,
+                               lv_store_write_result *out, lv_diag *diag)
+{
+    lv_err err;
+    if (store == NULL) {
+        return lvmps_store_diag(diag, LV_E_INTERNAL, LV_REASON_INTERNAL,
+                                LVMPS_STORE_DETAIL_ARGS);
+    }
+    err = lvmps_store_lock(store, diag);
+    if (err != LV_OK) {
+        return err;
+    }
+    err = binding_put_unlocked(store, record, required_durability, out, diag);
+    lvmps_store_unlock(store);
+    return err;
+}
+
+lv_err lvmps_store_get_binding(lv_store *store, uint32_t kind,
+                               const lv_binding_key *key,
+                               const char *structure_commit,
+                               const lv_mono_time *now,
+                               lv_binding_state *out_state,
+                               lv_binding_record *out, lv_diag *diag)
+{
+    lv_err err;
+    if (store == NULL) {
+        return lvmps_store_diag(diag, LV_E_INTERNAL, LV_REASON_INTERNAL,
+                                LVMPS_STORE_DETAIL_ARGS);
+    }
+    err = lvmps_store_lock(store, diag);
+    if (err != LV_OK) {
+        return err;
+    }
+    err = binding_get_unlocked(store, kind, key, structure_commit, now, out_state,
+                               out, diag);
+    lvmps_store_unlock(store);
+    return err;
+}
+
+lv_err lvmps_store_list_bindings(lv_store *store, uint32_t kind,
+                                 const char *structure_commit,
+                                 lv_binding_record *out, uint32_t cap,
+                                 uint32_t *out_count, lv_diag *diag)
+{
+    lv_err err;
+    if (store == NULL) {
+        return lvmps_store_diag(diag, LV_E_INTERNAL, LV_REASON_INTERNAL,
+                                LVMPS_STORE_DETAIL_ARGS);
+    }
+    err = lvmps_store_lock(store, diag);
+    if (err != LV_OK) {
+        return err;
+    }
+    err = binding_list_unlocked(store, kind, structure_commit, out, cap,
+                                out_count, diag);
+    lvmps_store_unlock(store);
+    return err;
 }

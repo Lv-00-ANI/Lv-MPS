@@ -55,6 +55,7 @@ int main(void)
     lv_git_oid oid; bool anc = false;
     memset(&d, 0, sizeof(d));
     if (!m6cu_env_init(&e, "unit")) return 2;
+    if (!m6cu_a1_prepare(&e)) { fprintf(stderr, "m6cu_a1_prepare failed\n"); return 2; }
     CHECK(ops != NULL && ops->api_version == LVMPS_UPDATE_API_VERSION &&
           ops->struct_size == (uint32_t)sizeof(lv_update_ops), "ops shape");
     if (ops == NULL || !m6cu_open_update(&e)) return 2;
@@ -124,15 +125,16 @@ int main(void)
           lvmps_err_name(err), lvmps_reason_name(d.reason),
           d.detail != NULL ? d.detail : "(null)", ck.passed, ck.compared_count);
     /* A1 bounded self-check */
-    memset(&a1r, 0, sizeof(a1r)); a1r.struct_size = (uint32_t)sizeof(a1r);
-    a1r.attempt_id = a1; a1r.budget_steps = 4096u; a1r.budget_bytes = 65536u;
-    a1r.budget_depth = 8u; a1r.staging_path = e.staging_dir;
+    m6cu_a1_fill_request(&e, a1, 4096u, 65536u, 8u, &a1r);
     lvmps_diag_clear(&d);
     err = ops->check_a1(e.upd, &a1r, &ck, &d);
     CHECK(err == LV_OK && ck.passed == 1u &&
           (ck.checks_passed & (LV_BOOT_CHECK_A0 | LV_BOOT_CHECK_A1)) ==
               (LV_BOOT_CHECK_A0 | LV_BOOT_CHECK_A1) &&
-          ck.budget_used_steps > 0u && ck.budget_used_bytes > 0u,
+          ck.budget_used_steps > 0u && ck.budget_used_bytes > 0u &&
+          ck.a1_started == 1u && ck.a1_state == (uint32_t)LV_UPDATE_A1_EXEC_PASSED &&
+          ck.a1_cleanup_done == 1u && ck.a1_launch_id != 0u && ck.a1_load_id != 0u &&
+          ck.candidate_rules_active == 0u,
           "A1 err=%s detail=%s steps=%llu bytes=%llu", lvmps_err_name(err),
           d.detail != NULL ? d.detail : "(null)",
           (unsigned long long)ck.budget_used_steps,
@@ -288,9 +290,12 @@ int main(void)
     err = ops->check_a0(e.upd, &a0r, &ck, &d);
     CHECK(err == LV_OK && ck.passed == 1u, "A0 second err=%s detail=%s",
           lvmps_err_name(err), d.detail != NULL ? d.detail : "(null)");
-    a1r.attempt_id = a2; lvmps_diag_clear(&d);
+    m6cu_a1_fill_request(&e, a2, 4096u, 65536u, 8u, &a1r); lvmps_diag_clear(&d);
     err = ops->check_a1(e.upd, &a1r, &ck, &d);
-    CHECK(err == LV_OK && ck.passed == 1u, "A1 second err=%s detail=%s",
+    CHECK(err == LV_OK && ck.passed == 1u && ck.a1_started == 1u &&
+          ck.a1_state == (uint32_t)LV_UPDATE_A1_EXEC_PASSED &&
+          ck.a1_cleanup_done == 1u && ck.candidate_rules_active == 0u,
+          "A1 second err=%s detail=%s",
           lvmps_err_name(err), d.detail != NULL ? d.detail : "(null)");
     m6cu_make_product(&e, &prod2, &img2, 1u, pitems);
     a2r.attempt_id = a2; a2r.contract = &e.contract; a2r.product = &prod2;

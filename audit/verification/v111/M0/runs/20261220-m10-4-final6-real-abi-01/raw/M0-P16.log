@@ -1,0 +1,19 @@
+# command: LVMPS_V111_FIXTURE_DIR=/var/tmp/lv-mps-m10-4-m0-final6/real/build/v111/tests/fixtures /var/tmp/lv-mps-m10-4-m0-final6/real/M0-P16_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.00s
+--- stdout ---
+{"probe":"M0-P16","case":"B0_create_selected_and_invalid_config","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"made=1 stage=0 err=LV_OK checks=0x0 invalid=E_INTERNAL/E_INTERNAL/E_INTERNAL/E_INTERNAL"}
+{"probe":"M0-P16","case":"B1_dev_select_verify_A0_only","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"select=LV_OK verify=LV_OK stage=2 checks_passed=0x1 checks_failed=0x0 A1A3_clear=1"}
+{"probe":"M0-P16","case":"B2_stage_guards_and_commit_requires_initial","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"early_verify=E_NOT_READY stage_still_selected=1 commit_no_initial=E_NOT_READY stage=7 checks=0x1"}
+{"probe":"M0-P16","case":"B3_dev_full_flow_commit_active_post_abort_rejected","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"select=LV_OK verify=LV_OK load=LV_OK commit=LV_OK stage=5 checks=0x1 post_abort=E_NOT_READY stage_after=5 plugin_active=1"}
+{"probe":"M0-P16","case":"B4_untrusted_commit_rejected","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"select=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE stage=6 verify_after=E_NOT_READY abort=LV_OK"}
+{"probe":"M0-P16","case":"B5_dev_release_signature_profile_rules","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"all profile rules ok"}
+{"probe":"M0-P16","case":"B6_A0_select_verify_rejections","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"all A0/base checks ok"}
+{"probe":"M0-P16","case":"B7_initial_failure_cleans_previous_failed","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"load1=LV_OK active1=1 load2=E_NOT_READY r2_state=5 stage=7 cleaned=1 fini_ok=1 initfail_fini=1 abort=LV_OK"}
+{"probe":"M0-P16","case":"B8_user_role_initial_rejected","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"load=E_OUT_OF_SCOPE stage=8 abort=LV_OK stage_after=8"}
+{"probe":"M0-P16","case":"B9_abort_unloads_initial_commit_after_abort_rejected","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"load=LV_OK active=1 abort1=LV_OK abort2=LV_OK commit_after=E_NOT_READY plugin_active=0"}
+{"probe":"M0-P16","case":"B10_release_signed_flow_A0_only","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"select=LV_OK verify=LV_OK load=LV_OK commit=LV_OK stage=5 checks=0x1 post_abort=E_NOT_READY plugin_active=1"}
+{"probe":"M0-P16","case":"B11_null_args_and_abort_selected","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"status_null_boot=E_INTERNAL status_null_out=E_INTERNAL select_null_image=E_INTERNAL abort=LV_OK"}
+{"probe":"M0-P16","summary":true,"backend":"real-abi-contract","mutation":null,"expected":12,"checked":12,"passes":12,"failures":0,"blocked":0,"harness_errors":0,"count_formula_ok":true,"verdict":"pass"}
+
+--- stderr ---
+

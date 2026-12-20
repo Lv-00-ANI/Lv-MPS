@@ -1,0 +1,147 @@
+$ /var/tmp/lv-mps-m10-wp06v-signoff-final6/wp06-probes/wp06_p01_gate_observer
+{"probe": "M10-WP06-P01", "case": "A.fx.init", "status": "pass", "expected": 1, "checked": 1, "detail": "fixture arena/handle/cells/fault log"}
+{"probe": "M10-WP06-P01", "case": "A.invalid.api.rc", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 out=(nil)"}
+{"probe": "M10-WP06-P01", "case": "A.invalid.api.no_arena", "status": "pass", "expected": 1, "checked": 1, "detail": "used 32328 == 32328"}
+{"probe": "M10-WP06-P01", "case": "A.invalid.size.rc", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 out=(nil)"}
+{"probe": "M10-WP06-P01", "case": "A.invalid.size.no_arena", "status": "pass", "expected": 1, "checked": 1, "detail": "used 32328 == 32328"}
+{"probe": "M10-WP06-P01", "case": "A.invalid.observe.rc", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 out=(nil)"}
+{"probe": "M10-WP06-P01", "case": "A.invalid.observe.no_arena", "status": "pass", "expected": 1, "checked": 1, "detail": "used 32328 == 32328"}
+{"probe": "M10-WP06-P01", "case": "A.create.valid", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M10-WP06-P01", "case": "A.stats.initial", "status": "pass", "expected": 1, "checked": 1, "detail": "all counters zero"}
+{"probe": "M10-WP06-P01", "case": "A.hook.add", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M10-WP06-P01", "case": "A.copy.caller_mutation_no_effect", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 calls=1"}
+{"probe": "M10-WP06-P01", "case": "A.hook.cannot_replace_observer", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 calls=2"}
+{"probe": "M10-WP06-P01", "case": "A.null_observer_legal", "status": "pass", "expected": 1, "checked": 1, "detail": "covered in group F"}
+{"probe": "M10-WP06-P01", "case": "B.fx.init", "status": "pass", "expected": 1, "checked": 1, "detail": "fixture"}
+{"probe": "M10-WP06-P01", "case": "B.gate.new", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M10-WP06-P01", "case": "B.hook.add.check", "status": "pass", "expected": 1, "checked": 1, "detail": "add CHECK"}
+{"probe": "M10-WP06-P01", "case": "B.hook.add.auth", "status": "pass", "expected": 1, "checked": 1, "detail": "add AUTH"}
+{"probe": "M10-WP06-P01", "case": "B.hook.add.disposal", "status": "pass", "expected": 1, "checked": 1, "detail": "add DISPOSAL"}
+{"probe": "M10-WP06-P01", "case": "B1.check.err", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 diag.status=20"}
+{"probe": "M10-WP06-P01", "case": "B1.check.reason", "status": "pass", "expected": 1, "checked": 1, "detail": "diag.reason=1 fact.reason=1"}
+{"probe": "M10-WP06-P01", "case": "B1.no_ticket", "status": "pass", "expected": 1, "checked": 1, "detail": "ticket_id=0"}
+{"probe": "M10-WP06-P01", "case": "B1.obs.called_once", "status": "pass", "expected": 1, "checked": 1, "detail": "calls=1"}
+{"probe": "M10-WP06-P01", "case": "B1.fact.header", "status": "pass", "expected": 1, "checked": 1, "detail": "size=512 ver=2"}
+{"probe": "M10-WP06-P01", "case": "B1.fact.phase_effect", "status": "pass", "expected": 1, "checked": 1, "detail": "phase=1 effect_state=0"}
+{"probe": "M10-WP06-P01", "case": "B1.fact.category_check_reject", "status": "pass", "expected": 1, "checked": 1, "detail": "category=0x1"}
+{"probe": "M10-WP06-P01", "case": "B1.fact.action_block", "status": "pass", "expected": 1, "checked": 1, "detail": "default=1 actual=1 fallback=0"}
+{"probe": "M10-WP06-P01", "case": "B1.fact.mode_reserved", "status": "pass", "expected": 1, "checked": 1, "detail": "mode=0"}
+{"probe": "M10-WP06-P01", "case": "B1.fact.flags_zero_reserved", "status": "pass", "expected": 1, "checked": 1, "detail": "flags=0x0 reserved zero"}
+{"probe": "M10-WP06-P01", "case": "B1.fact.ids_unassigned", "status": "pass", "expected": 1, "checked": 1, "detail": "fault_id=0 related=0"}
+{"probe": "M10-WP06-P01", "case": "B1.fact.boot_time", "status": "pass", "expected": 1, "checked": 1, "detail": "boot=10686564456881753402 occ.boot=10686564456881753402 occ.ns=8826342712513"}
+{"probe": "M10-WP06-P01", "case": "B1.fact.subject_domain_task", "status": "pass", "expected": 1, "checked": 1, "detail": "subject/domain=actor task=0 exec_gen=1"}
+{"probe": "M10-WP06-P01", "case": "B1.fact.op_commit", "status": "pass", "expected": 1, "checked": 1, "detail": "op.seq=1 commit_ref=0"}
+{"probe": "M10-WP06-P01", "case": "B1.fact.plugin_identity", "status": "pass", "expected": 1, "checked": 1, "detail": "hash=0xcf6572da7859d749 ver=7 path=1 api=1"}
+{"probe": "M10-WP06-P01", "case": "B1.fact.evidence_copied", "status": "pass", "expected": 1, "checked": 1, "detail": "kind=2 len=6 digest=0x9746a713f3a6584a copied_ptr=0x7fffa71fb1c8"}
+{"probe": "M10-WP06-P01", "case": "B1.fact.component", "status": "pass", "expected": 1, "checked": 1, "detail": "component=lvmps.kernel.gate hash_match=1 ver=1"}
+{"probe": "M10-WP06-P01", "case": "B1.fact.detail", "status": "pass", "expected": 1, "checked": 1, "detail": "detail=lvmps_gate_admit.hook_problem diag.location=lvmps_gate_admit.hook_problem"}
+{"probe": "M10-WP06-P01", "case": "B1.fact.affected", "status": "pass", "expected": 1, "checked": 1, "detail": "inflight=0 outbox=0 pending=0"}
+{"probe": "M10-WP06-P01", "case": "B1.fact.refs_zero", "status": "pass", "expected": 1, "checked": 1, "detail": "all optional refs zero"}
+{"probe": "M10-WP06-P01", "case": "B1.diag.flags_zero", "status": "pass", "expected": 1, "checked": 1, "detail": "flags=0x0 detail=(nil)"}
+{"probe": "M10-WP06-P01", "case": "B1.stats.containment_at_call", "status": "pass", "expected": 1, "checked": 1, "detail": "rejected=1 admitted=0 inflight=0"}
+{"probe": "M10-WP06-P01", "case": "B1.obs_ok_no_minimal_log", "status": "pass", "expected": 1, "checked": 1, "detail": "minimal_count=0"}
+{"probe": "M10-WP06-P01", "case": "B1.stats.full", "status": "pass", "expected": 1, "checked": 1, "detail": "rejected=1 full=1 minfb=0 obsfail=0 minfail=0 emitfail=0"}
+{"probe": "M10-WP06-P01", "case": "B2.auth.err_reason", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 diag.reason=10 fact.reason=10"}
+{"probe": "M10-WP06-P01", "case": "B2.auth.category", "status": "pass", "expected": 1, "checked": 1, "detail": "category=0x2 default=1 actual=1 phase=1"}
+{"probe": "M10-WP06-P01", "case": "B2.auth.plugin", "status": "pass", "expected": 1, "checked": 1, "detail": "hash=0x9611417b7c4e8871 ver=11 path=2 api=1"}
+{"probe": "M10-WP06-P01", "case": "B2.auth.evidence_empty", "status": "pass", "expected": 1, "checked": 1, "detail": "kind=0 len=0"}
+{"probe": "M10-WP06-P01", "case": "B3.disposal.category", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 category=0x100 reason=13 default=1 actual=1"}
+{"probe": "M10-WP06-P01", "case": "B3.disposal.plugin", "status": "pass", "expected": 1, "checked": 1, "detail": "hash=0x9559112b31ddfa48 ver=5"}
+{"probe": "M10-WP06-P01", "case": "C.fx.init", "status": "pass", "expected": 1, "checked": 1, "detail": "fixture"}
+{"probe": "M10-WP06-P01", "case": "C.gate.new", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M10-WP06-P01", "case": "C1.hook.add", "status": "pass", "expected": 1, "checked": 1, "detail": "add"}
+{"probe": "M10-WP06-P01", "case": "C1.checker_unavail.err", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 reason=7"}
+{"probe": "M10-WP06-P01", "case": "C1.checker_unavail.category", "status": "pass", "expected": 1, "checked": 1, "detail": "category=0x1 reason=7 default=1"}
+{"probe": "M10-WP06-P01", "case": "C1.checker_unavail.detail", "status": "pass", "expected": 1, "checked": 1, "detail": "detail=lvmps_gate_admit.hook diag.location=lvmps_gate_admit.hook"}
+{"probe": "M10-WP06-P01", "case": "C2.undecidable", "status": "pass", "expected": 1, "checked": 1, "detail": "err=21 reason=3 category=0x1 detail=lvmps_gate_admit.hook_undecidable"}
+{"probe": "M10-WP06-P01", "case": "C3.invalid_verdict", "status": "pass", "expected": 1, "checked": 1, "detail": "err=21 reason=3 detail=lvmps_gate_admit.hook_invalid"}
+{"probe": "M10-WP06-P01", "case": "C.stats.reconcile", "status": "pass", "expected": 1, "checked": 1, "detail": "rejected=3 full=3 calls=3 minimal=0"}
+{"probe": "M10-WP06-P01", "case": "D.fx.init", "status": "pass", "expected": 1, "checked": 1, "detail": "fixture"}
+{"probe": "M10-WP06-P01", "case": "D1.gate.new", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M10-WP06-P01", "case": "D1.missing_check.err", "status": "pass", "expected": 1, "checked": 1, "detail": "err=21 reason=7 fact.reason=7"}
+{"probe": "M10-WP06-P01", "case": "D1.missing_check.category", "status": "pass", "expected": 1, "checked": 1, "detail": "category=0x1 default=1 actual=1"}
+{"probe": "M10-WP06-P01", "case": "D1.missing_check.identity_empty", "status": "pass", "expected": 1, "checked": 1, "detail": "no hook identity/evidence"}
+{"probe": "M10-WP06-P01", "case": "D1.missing_check.detail_component", "status": "pass", "expected": 1, "checked": 1, "detail": "detail=lvmps_gate_admit.effect component=lvmps.kernel.gate"}
+{"probe": "M10-WP06-P01", "case": "D2.missing_auth", "status": "pass", "expected": 1, "checked": 1, "detail": "err=21 reason=9 category=0x2"}
+{"probe": "M10-WP06-P01", "case": "D3.missing_disposal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=21 reason=12 category=0x100"}
+{"probe": "M10-WP06-P01", "case": "D4.mode_violation", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 reason=16 cat=0x20 mode=1 default=1 actual=1 detail=lvmps_gate_admit.target"}
+{"probe": "M10-WP06-P01", "case": "D5.struct_invalid_mode", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 reason=24 mode=0 detail=lvmps_gate_admit.struct"}
+{"probe": "M10-WP06-P01", "case": "D6.invalid_op_zeroed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 opzero=1 mode=0"}
+{"probe": "M10-WP06-P01", "case": "D7.version_mismatch", "status": "pass", "expected": 1, "checked": 1, "detail": "err=22 reason=5 cat=0x10 detail=lvmps_gate_admit.versions"}
+{"probe": "M10-WP06-P01", "case": "D8.invalid_subject_no_fact", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 calls_delta=0 diag.flags=0x0"}
+{"probe": "M10-WP06-P01", "case": "E.fx.init", "status": "pass", "expected": 1, "checked": 1, "detail": "fixture"}
+{"probe": "M10-WP06-P01", "case": "E.gate.new", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M10-WP06-P01", "case": "E.hook.add", "status": "pass", "expected": 1, "checked": 1, "detail": "add"}
+{"probe": "M10-WP06-P01", "case": "E1.admit.first", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 ticket=1 calls=0"}
+{"probe": "M10-WP06-P01", "case": "E1.reject.affected_inflight", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 inflight=1"}
+{"probe": "M10-WP06-P01", "case": "E1.reject.reserves_nothing", "status": "pass", "expected": 1, "checked": 1, "detail": "admitted=1 inflight=1 res=3 rejected=1"}
+{"probe": "M10-WP06-P01", "case": "E1.finish.performed_no_fault", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 calls=1 inflight=0 finished=1"}
+{"probe": "M10-WP06-P01", "case": "E2.hostile.verdict_unchanged", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 diag.reason=1 flags=0x0 component=lvmps.kernel.gate location=lvmps_gate_admit.hook_problem"}
+{"probe": "M10-WP06-P01", "case": "E2.hostile.obs_ok_counts_full_only", "status": "pass", "expected": 1, "checked": 1, "detail": "full=2 minfb=0 obs_fail=0 minimal_count=0"}
+{"probe": "M10-WP06-P01", "case": "E2.hostile.next_fact_fresh", "status": "pass", "expected": 1, "checked": 1, "detail": "phase=1 category=0x1 detail=lvmps_gate_admit.hook_problem"}
+{"probe": "M10-WP06-P01", "case": "E3.failing_lie.diag", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 diag.reason=1 flags=0x4 location=lvmps_gate_admit.hook_problem"}
+{"probe": "M10-WP06-P01", "case": "E3.failing_lie.minimal", "status": "pass", "expected": 1, "checked": 1, "detail": "minimal=1 full=3 minfb=1 obs_fail=1"}
+{"probe": "M10-WP06-P01", "case": "G.fx.init", "status": "pass", "expected": 1, "checked": 1, "detail": "fixture"}
+{"probe": "M10-WP06-P01", "case": "G.gate.new", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M10-WP06-P01", "case": "G.admit", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 ticket=1 calls=0"}
+{"probe": "M10-WP06-P01", "case": "G.finish.rc_diag", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 diag.status=0 flags=0x0"}
+{"probe": "M10-WP06-P01", "case": "G.obs.called", "status": "pass", "expected": 1, "checked": 1, "detail": "calls=1"}
+{"probe": "M10-WP06-P01", "case": "G.fact.phase_category", "status": "pass", "expected": 1, "checked": 1, "detail": "phase=3 reason=22 category=0x80 effect=2"}
+{"probe": "M10-WP06-P01", "case": "G.fact.action_pending", "status": "pass", "expected": 1, "checked": 1, "detail": "default=7 actual=7 fallback=0 flags=0x0"}
+{"probe": "M10-WP06-P01", "case": "G.fact.mode_header", "status": "pass", "expected": 1, "checked": 1, "detail": "mode=0 version=2 fault_id=0"}
+{"probe": "M10-WP06-P01", "case": "G.fact.subject_refs", "status": "pass", "expected": 1, "checked": 1, "detail": "commit_ref=1 ticket=1"}
+{"probe": "M10-WP06-P01", "case": "G.fact.boot_time", "status": "pass", "expected": 1, "checked": 1, "detail": "boot=10686564456881753402 occ.boot=10686564456881753402 occ.ns=8826450213530 range=[8826450210486,8826450215357]"}
+{"probe": "M10-WP06-P01", "case": "G.fact.evidence", "status": "pass", "expected": 1, "checked": 1, "detail": "kind=2 len=9 digest=0xa67a6a05c325a6bc ptr_copied=1"}
+{"probe": "M10-WP06-P01", "case": "G.fact.component_detail", "status": "pass", "expected": 1, "checked": 1, "detail": "detail=lvmps_gate_finish component=lvmps.kernel.gate"}
+{"probe": "M10-WP06-P01", "case": "G.fact.affected_after_release", "status": "pass", "expected": 1, "checked": 1, "detail": "inflight=0 outbox=0 pending=0 plugin_hash=0x0"}
+{"probe": "M10-WP06-P01", "case": "G.fact.refs_zero", "status": "pass", "expected": 1, "checked": 1, "detail": "all optional refs zero"}
+{"probe": "M10-WP06-P01", "case": "G.stats_at_observer_settled", "status": "pass", "expected": 1, "checked": 1, "detail": "finished=1 inflight=0 reserved=0"}
+{"probe": "M10-WP06-P01", "case": "G.obs_ok_no_minimal_log", "status": "pass", "expected": 1, "checked": 1, "detail": "minimal=0"}
+{"probe": "M10-WP06-P01", "case": "G.stats.full", "status": "pass", "expected": 1, "checked": 1, "detail": "admitted=1 finished=1 full=1 minfb=0 obsfail=0"}
+{"probe": "M10-WP06-P01", "case": "G2.idempotent_no_second_observe", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 calls=1 full=1 finished=1"}
+{"probe": "M10-WP06-P01", "case": "G3.conflict_no_observe", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 reason=21 calls=1"}
+{"probe": "M10-WP06-P01", "case": "G4.admit.two", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 tickets=2,3"}
+{"probe": "M10-WP06-P01", "case": "G4.unknown.inflight", "status": "pass", "expected": 1, "checked": 1, "detail": "inflight=1 stats.inflight=1 reserved=5 calls=2"}
+{"probe": "M10-WP06-P01", "case": "G4.finish.first_no_fact", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 calls=2 inflight=0 full=2"}
+{"probe": "M10-WP06-P01", "case": "G5.unknown.fresh_fact", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 calls=3 commit_ref=4 ev.len=0"}
+{"probe": "M10-WP06-P01", "case": "F.fx.init", "status": "pass", "expected": 1, "checked": 1, "detail": "fixture"}
+{"probe": "M10-WP06-P01", "case": "F.gate.new", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M10-WP06-P01", "case": "F.hook.add", "status": "pass", "expected": 1, "checked": 1, "detail": "add"}
+{"probe": "M10-WP06-P01", "case": "F1.observer_fail.err_preserved", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 diag.reason=1 location=lvmps_gate_admit.hook_problem"}
+{"probe": "M10-WP06-P01", "case": "F1.observer_fail.diag_flags", "status": "pass", "expected": 1, "checked": 1, "detail": "flags=0x4"}
+{"probe": "M10-WP06-P01", "case": "F1.observer_fail.minimal_written", "status": "pass", "expected": 1, "checked": 1, "detail": "count=0"}
+{"probe": "M10-WP06-P01", "case": "F1.observer_fail.bit3", "status": "pass", "expected": 1, "checked": 1, "detail": "flags=0x8 phase=1 reason=1 mode=0 subject_gen=1"}
+{"probe": "M10-WP06-P01", "case": "F1.observer_fail.stats", "status": "pass", "expected": 1, "checked": 1, "detail": "rejected=1 full=0 minfb=1 obsfail=1 minfail=0 emitfail=0 calls=1"}
+{"probe": "M10-WP06-P01", "case": "F2.recover.full_only", "status": "pass", "expected": 1, "checked": 1, "detail": "diag.flags=0x0 calls=2 minimal=1 full=1 minfb=1 obsfail=1"}
+{"probe": "M10-WP06-P01", "case": "F3.unknown_fail.rc_diag", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 diag.flags=0x4"}
+{"probe": "M10-WP06-P01", "case": "F3.unknown_fail.minimal_unknown", "status": "pass", "expected": 1, "checked": 1, "detail": "count=0 flags=0x0 phase=0 reason=0 commit_ref=0"}
+{"probe": "M10-WP06-P01", "case": "F3.unknown_fail.stats", "status": "pass", "expected": 1, "checked": 1, "detail": "finished=1 inflight=0 minfb=2 obsfail=2 full=1"}
+{"probe": "M10-WP06-P01", "case": "F4.fx.init", "status": "pass", "expected": 1, "checked": 1, "detail": "fixture"}
+{"probe": "M10-WP06-P01", "case": "F4.gate.new", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M10-WP06-P01", "case": "F4.null.reject_diag", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 flags=0x4"}
+{"probe": "M10-WP06-P01", "case": "F4.null.minimal_bit3", "status": "pass", "expected": 1, "checked": 1, "detail": "count=0 flags=0x0 phase=0"}
+{"probe": "M10-WP06-P01", "case": "F4.null.unknown_fallback", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 diag.flags=0x4 count=0 rec.flags=0x0"}
+{"probe": "M10-WP06-P01", "case": "F4.null.stats", "status": "pass", "expected": 1, "checked": 1, "detail": "rejected=1 admitted=1 finished=1 minfb=2 obsfail=0"}
+{"probe": "M10-WP06-P01", "case": "F5.fx.init", "status": "pass", "expected": 1, "checked": 1, "detail": "fixture"}
+{"probe": "M10-WP06-P01", "case": "F5.gate.new", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M10-WP06-P01", "case": "F5.hook.add", "status": "pass", "expected": 1, "checked": 1, "detail": "add"}
+{"probe": "M10-WP06-P01", "case": "F5.first.written", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 flags=0x4 count=0"}
+{"probe": "M10-WP06-P01", "case": "F5.second.unrecorded_diag", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 diag.reason=1 flags=0x5"}
+{"probe": "M10-WP06-P01", "case": "F5.second.first_record_unchanged", "status": "pass", "expected": 1, "checked": 1, "detail": "count=0 unchanged=0"}
+{"probe": "M10-WP06-P01", "case": "F5.second.stats", "status": "pass", "expected": 1, "checked": 1, "detail": "rejected=2 full=0 minfb=1 obsfail=2 minfail=1 emitfail=1"}
+{"probe": "M10-WP06-P01", "case": "F6.fx.init", "status": "pass", "expected": 1, "checked": 1, "detail": "fixture"}
+{"probe": "M10-WP06-P01", "case": "F6.gate.new", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M10-WP06-P01", "case": "F6.first.unknown_minimal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 flags=0x4 count=0"}
+{"probe": "M10-WP06-P01", "case": "F6.second.unknown_unrecorded", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 flags=0x5 count=0 unchanged=0"}
+{"probe": "M10-WP06-P01", "case": "F6.stats", "status": "pass", "expected": 1, "checked": 1, "detail": "admitted=2 finished=2 minfb=1 emitfail=1 minfail=1"}
+{"probe": "M10-WP06-P01", "case": "H.fx.init", "status": "pass", "expected": 1, "checked": 1, "detail": "fixture"}
+{"probe": "M10-WP06-P01", "case": "H1.gate.new", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M10-WP06-P01", "case": "H1.thread.create", "status": "pass", "expected": 1, "checked": 1, "detail": "pthread"}
+{"probe": "M10-WP06-P01", "case": "H1.reject.observer_outside_lock", "status": "pass", "expected": 1, "checked": 1, "detail": "reject_err=20 calls=1 other_done_at_observe=1 timed_out=0 other_err=0"}
+{"probe": "M10-WP06-P01", "case": "H2.fx.init", "status": "pass", "expected": 1, "checked": 1, "detail": "fixture"}
+{"probe": "M10-WP06-P01", "case": "H2.gate.new", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M10-WP06-P01", "case": "H2.thread.create", "status": "pass", "expected": 1, "checked": 1, "detail": "pthread"}
+{"probe": "M10-WP06-P01", "case": "H2.unknown.observer_outside_lock", "status": "pass", "expected": 1, "checked": 1, "detail": "finish_err=0 calls=1 other_done_at_observe=1 timed_out=0 other_err=0 stats.finished=1 stats.inflight=0"}
+{"probe": "M10-WP06-P01", "summary": true, "backend": "real-abi", "expected": 143, "checked": 143, "passes": 143, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+[runner] exit_code=0

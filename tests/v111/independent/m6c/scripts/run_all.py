@@ -120,6 +120,8 @@ def run_c_probe(row, run_dir, build_root, env):
            src,
            os.path.join(ROOT, "tests", "v111", "independent", "m6c", "probes", "m6cv_model.c"),
            os.path.join(ROOT, "tests", "v111", "independent", "m6c", "probes", "m6cv_fixture.c"),
+           os.path.join(ROOT, "tests", "v111", "independent", "m6c", "probes", "m6cv_bootfx.c"),
+           os.path.join(ROOT, "tests", "v111", "independent", "m6c", "probes", "m6cv_bind.c"),
            "-Wl,--whole-archive", lib, libcic, "-Wl,--no-whole-archive",
            "-rdynamic", "-ldl", "-lm", "-pthread"] + pylib + ["-o", binp]
     comp = sh(cmd, cwd=ROOT, env=env, timeout=300)
@@ -167,6 +169,9 @@ def main():
     env = dict(os.environ)
     kplug_dir = os.path.join(args.build_root, "lib", "v111", "kplug")
     env["LVMPS_M6CV_KPLUG_DIR"] = kplug_dir
+    bindir0 = os.path.join(args.build_root, "bin")
+    os.makedirs(bindir0, exist_ok=True)
+    env["LVMPS_M6CV_CANDIDATE_PLUGIN"] = os.path.join(bindir0, "m6cv_candidate_entry.so")
     reg = load_registry()
     build_res = None
     build_ok = True
@@ -176,6 +181,13 @@ def main():
         build_res = sh(cmd, cwd=ROOT, env=env, timeout=1200)
         C.write_log(run_dir, "build-v111.log", build_res, " ".join(cmd))
         build_ok = (build_res.get("rc") == 0)
+        cand_src = os.path.join(ROOT, "tests", "v111", "independent", "m6c", "probes", "m6cv_candidate_plugin.c")
+        cand_out = os.path.join(bindir0, "m6cv_candidate_entry.so")
+        ccmd = ["cc", "-std=c17", "-O2", "-g", "-Wall", "-Wextra", "-Werror", "-fPIC", "-shared", "-I" + os.path.join(ROOT, "include"), cand_src, "-o", cand_out]
+        cres = sh(ccmd, cwd=ROOT, env=env, timeout=120)
+        C.write_log(run_dir, "candidate-plugin-build.log", cres, " ".join(ccmd))
+        if cres.get("rc") != 0:
+            build_ok = False
     probes = []
     for row in reg:
         if args.backend == "planning":

@@ -1,0 +1,17 @@
+# command: python3 scripts/static_surface_probe.py
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.33s
+--- stdout ---
+{"case": "P07.S01", "probe": "M6c-P07", "ok": true, "expected": "all oracle docs exist", "actual": "missing=[]", "desc": "oracle index O1-O7 present (derived from D13/P-013/frozen headers)"}
+{"case": "P07.S02", "probe": "M6c-P07", "ok": true, "expected": "all audit docs exist", "actual": "missing=[]", "desc": "acceptance plan, report, evidence template, dependency registry present"}
+{"case": "P07.S03", "probe": "M6c-P07", "ok": true, "expected": "no internal/implementation headers", "actual": "disallowed=[]", "desc": "probe sources include only public include/lvmps headers, probe-local m6cv_*.h and standard C/POSIX headers"}
+{"case": "P07.S04", "probe": "M6c-P07", "ok": true, "expected": "no forbidden tokens", "actual": "hits=[]", "desc": "probes do not reference implementation internals, implementation tests, old expected tables or old 309 evidence"}
+{"case": "P07.S05", "probe": "M6c-P07", "ok": true, "expected": "entries declared in probe header/source", "actual": "declared=['lvmps_artifact_provider_open', 'lvmps_retire_guard_service_create', 'lvmps_control_ops_v1']", "desc": "implementation-versioned host-supply entries used by the fixture (artifact area open, retire guard service create, control ops) are declared by the probe itself, not via internal includes"}
+{"case": "P07.S06", "probe": "M6c-P07", "ok": true, "expected": "registry P01..P08; P01-P06 sources exist", "actual": "reg=['M6c-P01', 'M6c-P02', 'M6c-P03', 'M6c-P04', 'M6c-P05', 'M6c-P06', 'M6c-P07', 'M6c-P08'] srcs_ok=True", "desc": "registry lists P01-P08 and all six C probe sources (P01-P06) exist; P06 uses real recovery (public ABI) with a labelled injected-report case only for the ISOLATED publish gate"}
+{"case": "P07.S07", "probe": "M6c-P07", "ok": true, "expected": "pending state text present; no passed claim", "actual": "len=16240", "desc": "report.md is honest before real-abi signoff (states pending / no pass claim, no 'signoff passed' claim, no MPS/G closure)"}
+{"case": "P07.S08", "probe": "M6c-P07", "ok": true, "expected": "D13/T5/headers cited; no expected.json", "actual": "oracle_chars=24937", "desc": "oracle documents cite D13 / T5 / frozen headers and do not reference implementation expected tables as authority"}
+{"case": "P07.S09", "probe": "M6c-P07", "ok": true, "expected": "all key deps listed", "actual": "missing=[]", "desc": "dependency registry covers git, SCM_RIGHTS, SO_PEERCRED//proc, /bin/sleep, signature verification and power-loss limits"}
+{"case": "P07.S10", "probe": "M6c-P07", "ok": true, "expected": "all filesystem probes use /var/tmp scratch; no Makefile edits", "actual": "c_sources=11 fs_ok=True", "desc": "probe sources contain no build rule / do not write into the repository (filesystem probes use /var/tmp scratch only); evidence is append-only by runner"}
+{"summary": true, "probe": "M6c-P07", "verdict": "pass", "expected": 10, "checked": 10, "passes": 10, "failures": 0, "blocked": 0}
+
+--- stderr ---
+

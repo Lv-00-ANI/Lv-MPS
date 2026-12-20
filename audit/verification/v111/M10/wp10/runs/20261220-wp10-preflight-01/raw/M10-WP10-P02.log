@@ -1,0 +1,85 @@
+{"probe":"M10-WP10-P02","case":"xfer.setup_acquire","status":"pass","expected":1,"checked":1,"detail":"rc=0"}
+{"probe":"M10-WP10-P02","case":"xfer.begin_non_owner_rejected","status":"pass","expected":1,"checked":1,"detail":"rc=12 detail=ownership.not_owner"}
+{"probe":"M10-WP10-P02","case":"xfer.begin_stale_generation_rejected","status":"pass","expected":1,"checked":1,"detail":"rc=22 detail=ownership.stale"}
+{"probe":"M10-WP10-P02","case":"xfer.rejected_begins_create_nothing","status":"pass","expected":1,"checked":1,"detail":"count"}
+{"probe":"M10-WP10-P02","case":"xfer.begin_pending_receiver_two_confirmations","status":"pass","expected":1,"checked":1,"detail":"rc=0 tid=1 state=1 conf=1 req=2"}
+{"probe":"M10-WP10-P02","case":"xfer.begin_does_not_change_owner","status":"pass","expected":1,"checked":1,"detail":"state=1 gen=1 pending=0"}
+{"probe":"M10-WP10-P02","case":"xfer.pending_old_owner_still_may_write","status":"pass","expected":1,"checked":1,"detail":"rc=0"}
+{"probe":"M10-WP10-P02","case":"xfer.second_begin_while_pending_named","status":"pass","expected":1,"checked":1,"detail":"rc=30 detail=ownership.transfer_state"}
+{"probe":"M10-WP10-P02","case":"xfer.initiator_cannot_confirm_for_receiver","status":"pass","expected":1,"checked":1,"detail":"rc=12 detail=ownership.not_owner"}
+{"probe":"M10-WP10-P02","case":"xfer.confirm_stale_generation_named","status":"pass","expected":1,"checked":1,"detail":"rc=22 detail=ownership.stale"}
+{"probe":"M10-WP10-P02","case":"xfer.decline_cancels_and_keeps_owner","status":"pass","expected":1,"checked":1,"detail":"rc=0 trstate=3 rstate=1 gen=1"}
+{"probe":"M10-WP10-P02","case":"xfer.reconfirm_canceled_transfer_state","status":"pass","expected":1,"checked":1,"detail":"rc=30 detail=ownership.transfer_state"}
+{"probe":"M10-WP10-P02","case":"xfer.confirm_unknown_transfer_id","status":"pass","expected":1,"checked":1,"detail":"rc=10 detail=ownership.unknown"}
+{"probe":"M10-WP10-P02","case":"xfer.second_begin_fresh_id","status":"pass","expected":1,"checked":1,"detail":"rc=0 tid2=2"}
+{"probe":"M10-WP10-P02","case":"xfer.confirm_effective_generation_advances","status":"pass","expected":1,"checked":1,"detail":"rc=0 trstate=2 conf=3 gen=2 ownerhash=462183367540962718"}
+{"probe":"M10-WP10-P02","case":"xfer.old_owner_immediately_lost_write","status":"pass","expected":1,"checked":1,"detail":"rc=12 detail=ownership.not_owner"}
+{"probe":"M10-WP10-P02","case":"xfer.new_owner_old_generation_stale","status":"pass","expected":1,"checked":1,"detail":"rc=22 detail=ownership.stale"}
+{"probe":"M10-WP10-P02","case":"xfer.new_owner_new_generation_ok","status":"pass","expected":1,"checked":1,"detail":"rc=0"}
+{"probe":"M10-WP10-P02","case":"xfer.old_owner_cannot_derive","status":"pass","expected":1,"checked":1,"detail":"rc=12 detail=ownership.not_owner"}
+{"probe":"M10-WP10-P02","case":"xfer.transfer_list_has_decided_entries","status":"pass","expected":1,"checked":1,"detail":"count"}
+{"probe":"M10-WP10-P02","case":"xfer.stats_started_confirmed_declined","status":"pass","expected":1,"checked":1,"detail":"started=2 conf=1 decl=1"}
+{"probe":"M10-WP10-P02","case":"ob.setup_acquire","status":"pass","expected":1,"checked":1,"detail":"rc=0"}
+{"probe":"M10-WP10-P02","case":"ob.non_owner_add_rejected","status":"pass","expected":1,"checked":1,"detail":"rc=12 detail=ownership.not_owner"}
+{"probe":"M10-WP10-P02","case":"ob.unknown_effect_added_open","status":"pass","expected":1,"checked":1,"detail":"rc=0 id=1 state=1"}
+{"probe":"M10-WP10-P02","case":"ob.pending_effect_added_open","status":"pass","expected":1,"checked":1,"detail":"rc=0 id2=2"}
+{"probe":"M10-WP10-P02","case":"ob.invalid_kind_args","status":"pass","expected":1,"checked":1,"detail":"rc=255 detail=ownership.args"}
+{"probe":"M10-WP10-P02","case":"ob.record_counts_unknown_retained","status":"pass","expected":1,"checked":1,"detail":"open=2 unknown=1 flags=0xc"}
+{"probe":"M10-WP10-P02","case":"ob.begin_records_open_snapshot","status":"pass","expected":1,"checked":1,"detail":"rc=0 snapshot=2"}
+{"probe":"M10-WP10-P02","case":"ob.confirm_without_resolutions_draining","status":"pass","expected":1,"checked":1,"detail":"rc=31 detail=ownership.obligations"}
+{"probe":"M10-WP10-P02","case":"ob.draining_no_mutation_old_owner_intact","status":"pass","expected":1,"checked":1,"detail":"state=2 gen=1 unknown=1"}
+{"probe":"M10-WP10-P02","case":"ob.handover_to_non_receiver_rejected","status":"pass","expected":1,"checked":1,"detail":"rc=20 detail=ownership.unknown_effect"}
+{"probe":"M10-WP10-P02","case":"ob.handover_without_evidence_rejected","status":"pass","expected":1,"checked":1,"detail":"rc=30 detail=ownership.unknown_effect"}
+{"probe":"M10-WP10-P02","case":"ob.unknown_effect_bare_settle_claim_rejected","status":"pass","expected":1,"checked":1,"detail":"rc=30 detail=ownership.unknown_effect"}
+{"probe":"M10-WP10-P02","case":"ob.partial_resolution_draining_atomic","status":"pass","expected":1,"checked":1,"detail":"rc=31 detail=ownership.obligations"}
+{"probe":"M10-WP10-P02","case":"ob.partial_resolution_no_state_change","status":"pass","expected":1,"checked":1,"detail":"open=2 unknown=1 state=2"}
+{"probe":"M10-WP10-P02","case":"ob.confirm_handover_and_settle_atomic","status":"pass","expected":1,"checked":1,"detail":"rc=0 h=1 s=1 uh=1"}
+{"probe":"M10-WP10-P02","case":"ob.after_confirm_owner_receiver_gen2_unknown_still_counted","status":"pass","expected":1,"checked":1,"detail":"ownerhash=462183367540962718 gen=2 unknown=1 open=0 handed=1 settled=1 flags=0xc"}
+{"probe":"M10-WP10-P02","case":"ob.list_two_obligations_after_confirm","status":"pass","expected":1,"checked":1,"detail":"rc=0 cnt=2 o1state=3 o2state=2"}
+{"probe":"M10-WP10-P02","case":"ob.old_owner_lost_after_confirm","status":"pass","expected":1,"checked":1,"detail":"rc=12 detail=ownership.not_owner"}
+{"probe":"M10-WP10-P02","case":"ob.new_owner_write_ok","status":"pass","expected":1,"checked":1,"detail":"rc=0"}
+{"probe":"M10-WP10-P02","case":"ob.settle_handed_over_unknown_requires_evidence","status":"pass","expected":1,"checked":1,"detail":"rc=30 detail=ownership.unknown_effect"}
+{"probe":"M10-WP10-P02","case":"ob.settle_handed_over_unknown_with_evidence","status":"pass","expected":1,"checked":1,"detail":"rc=0 state=2 gen=3"}
+{"probe":"M10-WP10-P02","case":"ob.settled_unknown_count_now_zero_flags_clear","status":"pass","expected":1,"checked":1,"detail":"unknown=0 handed=0 settled=2 flags=0x0"}
+{"probe":"M10-WP10-P02","case":"ob.settled_obligation_immutable","status":"pass","expected":1,"checked":1,"detail":"rc=30 detail=ownership.obligations"}
+{"probe":"M10-WP10-P02","case":"ob.non_unknown_settle_without_evidence_args","status":"pass","expected":1,"checked":1,"detail":"rc=255 detail=ownership.args"}
+{"probe":"M10-WP10-P02","case":"ob.resolve_non_owner_non_responsible_rejected","status":"pass","expected":1,"checked":1,"detail":"rc=12 detail=ownership.not_owner"}
+{"probe":"M10-WP10-P02","case":"ob.resolve_stale_expected_obligation_generation","status":"pass","expected":1,"checked":1,"detail":"rc=22 detail=ownership.stale"}
+{"probe":"M10-WP10-P02","case":"ob.resolve_unknown_obligation_id","status":"pass","expected":1,"checked":1,"detail":"rc=10 detail=ownership.unknown"}
+{"probe":"M10-WP10-P02","case":"ob.handover_to_same_responsible_rejected_new_owner_required","status":"fail","expected":1,"checked":1,"detail":"rc=0 detail=NULL (expected rejection: HANDOVER requires a new responsible owner)"}
+{"probe":"M10-WP10-P02","case":"ob.self_handover_must_not_bypass_release_drain","status":"fail","expected":1,"checked":1,"detail":"after self-handover END RELEASE rc=0 state=4 (contract: RELEASE requires obligations settled/handed to a new responsible)"}
+{"probe":"M10-WP10-P02","case":"end.setup_acquire","status":"pass","expected":1,"checked":1,"detail":"rc=0"}
+{"probe":"M10-WP10-P02","case":"end.release_with_open_obligation_draining","status":"pass","expected":1,"checked":1,"detail":"rc=31 detail=ownership.obligations"}
+{"probe":"M10-WP10-P02","case":"end.release_draining_no_mutation","status":"pass","expected":1,"checked":1,"detail":"state=1 gen=1"}
+{"probe":"M10-WP10-P02","case":"end.unknown_action_args_before_effect","status":"pass","expected":1,"checked":1,"detail":"rc=255 detail=ownership.args"}
+{"probe":"M10-WP10-P02","case":"end.non_owner_rejected","status":"pass","expected":1,"checked":1,"detail":"rc=12"}
+{"probe":"M10-WP10-P02","case":"end.stale_generation_rejected","status":"pass","expected":1,"checked":1,"detail":"rc=22 detail=ownership.stale"}
+{"probe":"M10-WP10-P02","case":"ob.direct_unknown_settle_without_evidence_named","status":"pass","expected":1,"checked":1,"detail":"rc=30 detail=ownership.unknown_effect"}
+{"probe":"M10-WP10-P02","case":"end.release_success_ended_gen_plus1_last_owner_kept","status":"pass","expected":1,"checked":1,"detail":"rc=0 state=4 gen=2 flags=0x10"}
+{"probe":"M10-WP10-P02","case":"end.ended_write_never_passes_even_at_current_gen","status":"pass","expected":1,"checked":1,"detail":"rc=12 detail=ownership.not_owner"}
+{"probe":"M10-WP10-P02","case":"end.ended_old_generation_stale","status":"pass","expected":1,"checked":1,"detail":"rc=22 detail=ownership.stale"}
+{"probe":"M10-WP10-P02","case":"end.second_release_transfer_state","status":"pass","expected":1,"checked":1,"detail":"rc=30 detail=ownership.transfer_state"}
+{"probe":"M10-WP10-P02","case":"end.release_while_transfer_pending_transfer_state","status":"pass","expected":1,"checked":1,"detail":"rc=30 detail=ownership.transfer_state"}
+{"probe":"M10-WP10-P02","case":"end.release_while_pending_no_mutation","status":"pass","expected":1,"checked":1,"detail":"state=2"}
+{"probe":"M10-WP10-P02","case":"end.late_unknown_effect_retained_on_ended_record","status":"pass","expected":1,"checked":1,"detail":"rc=0 state=4 unknown=1"}
+{"probe":"M10-WP10-P02","case":"end.transfer_returns_pending_two_party_transfer","status":"pass","expected":1,"checked":1,"detail":"rc=0 tid=5 state=1"}
+{"probe":"M10-WP10-P02","case":"end.transfer_record_ending_owner_generation_unchanged","status":"pass","expected":1,"checked":1,"detail":"state=3 gen=1"}
+{"probe":"M10-WP10-P02","case":"end.ending_is_not_a_write_permission","status":"pass","expected":1,"checked":1,"detail":"rc=12 detail=ownership.not_owner"}
+{"probe":"M10-WP10-P02","case":"end.transfer_decline_restores_held_old_owner_write","status":"pass","expected":1,"checked":1,"detail":"rc=0 rstate=1 rc2=0"}
+{"probe":"M10-WP10-P02","case":"end.transfer_second_begin_ok","status":"pass","expected":1,"checked":1,"detail":"rc=0"}
+{"probe":"M10-WP10-P02","case":"end.transfer_confirm_without_resolution_draining_ending_kept","status":"pass","expected":1,"checked":1,"detail":"rc=31"}
+{"probe":"M10-WP10-P02","case":"end.transfer_draining_still_ending","status":"pass","expected":1,"checked":1,"detail":"state=3"}
+{"probe":"M10-WP10-P02","case":"end.transfer_confirm_effective_gen2_unknown_retained","status":"pass","expected":1,"checked":1,"detail":"rc=0 state=1 gen=2 unknown=1"}
+{"probe":"M10-WP10-P02","case":"end.transfer_old_owner_lost","status":"pass","expected":1,"checked":1,"detail":"rc=12"}
+{"probe":"M10-WP10-P02","case":"pool.unseen_pool_is_not_active_rejected","status":"pass","expected":1,"checked":1,"detail":"rc=12 detail=ownership.not_owner"}
+{"probe":"M10-WP10-P02","case":"pool.reject_unseen_no_mutation","status":"pass","expected":1,"checked":1,"detail":"state=1"}
+{"probe":"M10-WP10-P02","case":"pool.pool_owner_record_acquire_activates_pool","status":"pass","expected":1,"checked":1,"detail":"rc=0 detail=NULL"}
+{"probe":"M10-WP10-P02","case":"pool.end_pool_active_takes_over_gen2_obligations_handed","status":"pass","expected":1,"checked":1,"detail":"rc=0 state=1 gen=2 handed=2 unknown=1"}
+{"probe":"M10-WP10-P02","case":"pool.handed_obligations_responsible_is_pool_and_unknown_stays","status":"pass","expected":1,"checked":1,"detail":"rc=0 cnt=2"}
+{"probe":"M10-WP10-P02","case":"pool.old_owner_lost_after_end_pool","status":"pass","expected":1,"checked":1,"detail":"rc=12"}
+{"probe":"M10-WP10-P02","case":"pool.pool_owner_write_ok_at_gen2","status":"pass","expected":1,"checked":1,"detail":"rc=0"}
+{"probe":"M10-WP10-P02","case":"pool.logical_target_not_pool_rejected","status":"pass","expected":1,"checked":1,"detail":"rc=12"}
+{"probe":"M10-WP10-P02","case":"pool.handover_responsible_reference_creates_active_pool","status":"pass","expected":1,"checked":1,"detail":"rc=0 detail=NULL"}
+{"probe":"M10-WP10-P02","case":"pool.active_via_obligation_responsible_end_pool_ok","status":"pass","expected":1,"checked":1,"detail":"rc=0 gen=2 handed=1"}
+{"probe":"M10-WP10-P02","case":"pool.activity_is_local_to_service_instance","status":"pass","expected":1,"checked":1,"detail":"rc=12 detail=ownership.not_owner"}
+{"summary":true,"probe":"M10-WP10-P02","backend":"real-abi","expected":84,"checked":84,"passes":82,"failures":2,"blocked":0,"total_cases":84}

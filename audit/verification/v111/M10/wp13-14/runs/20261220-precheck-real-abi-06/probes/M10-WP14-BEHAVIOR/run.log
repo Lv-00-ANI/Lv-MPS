@@ -1,0 +1,43 @@
+# cmd: /var/tmp/lv-mps-m10-wp1314/probes/M10-WP14-BEHAVIOR
+# rc=2 timed_out=False elapsed=0.05
+--- stdout ---
+{"probe": "M10-WP14-BEHAVIOR", "case": "boot_initial_group_committed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK "}
+{"probe": "M10-WP14-BEHAVIOR", "case": "slot_ops_loaded_configured", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK "}
+{"probe": "M10-WP14-BEHAVIOR", "case": "occupancy_gate_created_no_required_hooks", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M10-WP14-BEHAVIOR", "case": "cells_and_target_created", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK "}
+{"probe": "M10-WP14-BEHAVIOR", "case": "gate_versions_installed_for_actor", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK "}
+{"probe": "M10-WP14-BEHAVIOR", "case": "gate_admit_reserves_units_and_inflight_in_gate_and_cell", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK gate=1/3 cell=1/3"}
+{"probe": "M10-WP14-BEHAVIOR", "case": "gate_finish_not_performed_returns_all_occupancy", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK gate=0/0 cell=0/0"}
+{"probe": "M10-WP14-BEHAVIOR", "case": "slot_created", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M10-WP14-BEHAVIOR", "case": "type_layer_binding_A_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err="}
+{"probe": "M10-WP14-BEHAVIOR", "case": "A_publish_postcondition_published", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK published=1 queued=0 occ=0"}
+{"probe": "M10-WP14-BEHAVIOR", "case": "A_cancel_returns_occupancy", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK lease_after=0 gate_res=0 cell_res=0 occ=0 leaked=0"}
+{"probe": "M10-WP14-BEHAVIOR", "case": "type_layer_binding_Aprime_same_hashes_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err="}
+{"probe": "M10-WP14-BEHAVIOR", "case": "Aprime_publish_postcondition_published", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK published=1 queued=0 occ=0"}
+{"probe": "M10-WP14-BEHAVIOR", "case": "Aprime_cancel_returns_occupancy", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK lease_after=0 gate_res=0 cell_res=0 occ=0 leaked=0"}
+{"probe": "M10-WP14-BEHAVIOR", "case": "type_layer_binding_B_same_hashes_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err="}
+{"probe": "M10-WP14-BEHAVIOR", "case": "B_publish_postcondition_not_published_enqueue_only", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK published=0 queued=1 occ=0"}
+{"probe": "M10-WP14-BEHAVIOR", "case": "B_cancel_returns_occupancy", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK lease_after=0 gate_res=0 cell_res=0 occ=1 leaked=0"}
+{"probe": "M10-WP14-BEHAVIOR", "case": "type_layer_binding_C_same_hashes_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err="}
+{"probe": "M10-WP14-BEHAVIOR", "case": "C_publish_postcondition_published", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK published=1 queued=0 occ=1"}
+{"probe": "M10-WP14-BEHAVIOR", "case": "C_cancel_leaves_occupancy_leaked_detected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK lease_after=1 gate_res=0 cell_res=0 occ=1 leaked=1"}
+{"probe": "M10-WP14-BEHAVIOR", "case": "type_layer_identical_signature_protocol_for_A_Aprime_B_C", "status": "pass", "expected": 1, "checked": 1, "detail": "sig=1111 hashes=a14a14a14a14a141/a14a14a14a14a141 iface=b24b24b24b24b242/b24b24b24b24b242"}
+{"probe": "M10-WP14-BEHAVIOR", "case": "oracle_A_reference_compatible", "status": "pass", "expected": 1, "checked": 1, "detail": "verdict=1"}
+{"probe": "M10-WP14-BEHAVIOR", "case": "pos_behavior_compatible_A_prime", "status": "pass", "expected": 1, "checked": 1, "detail": "verdict=1"}
+{"probe": "M10-WP14-BEHAVIOR", "case": "neg_enqueue_as_publish_B_oracle_incompatible", "status": "pass", "expected": 1, "checked": 1, "detail": "verdict=2 published=0"}
+{"probe": "M10-WP14-BEHAVIOR", "case": "neg_permanent_occupancy_C_oracle_incompatible", "status": "pass", "expected": 1, "checked": 1, "detail": "verdict=2"}
+{"probe": "M10-WP14-BEHAVIOR", "case": "type_layer_pass_alone_not_behavior_verdict_B", "status": "pass", "expected": 1, "checked": 1, "detail": "same_signature=1 oracle=2"}
+{"probe": "M10-WP14-BEHAVIOR", "case": "A_and_Aprime_observations_identical_postcondition_cancel_occupancy", "status": "pass", "expected": 1, "checked": 1, "detail": "pub=1/1 cancel_ret=1/1 leaked=0/0"}
+{"probe": "M10-WP14-BEHAVIOR", "case": "oracle_missing_postcondition_basis_undetermined", "status": "pass", "expected": 1, "checked": 1, "detail": "v=0"}
+{"probe": "M10-WP14-BEHAVIOR", "case": "oracle_missing_occupancy_basis_undetermined", "status": "pass", "expected": 1, "checked": 1, "detail": "v=0"}
+{"probe": "M10-WP14-BEHAVIOR", "case": "oracle_no_common_basis_null_undetermined", "status": "pass", "expected": 1, "checked": 1, "detail": "null basis => UNDETERMINED"}
+{"probe": "M10-WP14-BEHAVIOR", "case": "real_consumer_A_publishes_observed", "status": "pass", "expected": 1, "checked": 1, "detail": "bind=1 err=LV_OK pub=1"}
+{"probe": "M10-WP14-BEHAVIOR", "case": "real_consumer_replacement_A_to_Aprime_same_observation_compatible", "status": "pass", "expected": 1, "checked": 1, "detail": "bind=1 pub=1/1 gen=5->6"}
+{"probe": "M10-WP14-BEHAVIOR", "case": "neg_consumer_diff_after_replacement_Aprime_to_B_detected", "status": "pass", "expected": 1, "checked": 1, "detail": "bind=1 published Aprime=1 B=0 queued=1"}
+{"probe": "M10-WP14-BEHAVIOR", "case": "neg_consumer_cancel_C_occupancy_leak_observed_through_slot", "status": "pass", "expected": 1, "checked": 1, "detail": "bind=1 lease_after=1 leaked=1"}
+{"probe": "M10-WP14-BEHAVIOR", "case": "cancel_race_bounded_Aprime_outcome_consistent_no_double_claim", "status": "pass", "expected": 1, "checked": 1, "detail": "iterations=200 consistent=1 (probe-level model; no kernel race claim)"}
+{"probe": "M10-WP14-BEHAVIOR", "case": "fault_crash_after_success_before_publish", "status": "blocked", "expected": 1, "checked": 0, "detail": "requires durable store + crash/restart recovery integration (M6b); uncovered by WP-14, deferred to WP-17"}
+{"probe": "M10-WP14-BEHAVIOR", "summary": true, "backend": "real-abi", "expected": 36, "checked": 35, "passes": 35, "failures": 0, "blocked": 1, "count_formula_ok": true, "verdict": "blocked"}
+
+--- stderr ---
+

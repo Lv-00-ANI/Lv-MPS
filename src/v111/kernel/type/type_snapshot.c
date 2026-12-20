@@ -518,17 +518,114 @@ static lv_err snap_export_locked(ts_state *state, snap_w *payload,
     return LV_OK;
 }
 
+/* Encode the canonical payload under the registry lock. The caller owns
+ * payload->buf and frees it. */
+static lv_err snap_export_payload(ts_state *state, snap_w *payload,
+                                  lv_type_snapshot_info *info,
+                                  lv_diag *diag)
+{
+    lv_err err;
+    memset(payload, 0, sizeof(*payload));
+    memset(info, 0, sizeof(*info));
+    if (pthread_mutex_lock(&state->lock) != 0) {
+        return snap_fail(diag, LV_E_INTERNAL, LV_REASON_INTERNAL, 0u,
+                         LVMPS_DETAIL_SNAPSHOT_ARGS, __LINE__);
+    }
+    err = snap_export_locked(state, payload, info, diag);
+    pthread_mutex_unlock(&state->lock);
+    return err;
+}
+
+/* Build the complete canonical container from an encoded payload and its
+ * info. Shared by export_snapshot and compare_snapshot so both observe the
+ * exact same canonical bytes. */
+static lv_err snap_build_container(const snap_w *payload,
+                                   const lv_type_snapshot_info *info,
+                                   uint8_t **out_buf, size_t *out_total,
+                                   lv_diag *diag)
+{
+    uint8_t *final;
+    size_t total;
+    uint64_t payload_hash;
+    uint64_t snap_hash;
+
+    total = SNAP_HDR_BYTES + (size_t)info->payload_len;
+    if (total > (size_t)SNAP_MAX_BYTES) {
+        return snap_fail(diag, LV_E_ARENA_FULL, LV_REASON_CAPACITY, 0u,
+                         LVMPS_DETAIL_SNAPSHOT_SIZE, __LINE__);
+    }
+    final = (uint8_t *)malloc(total);
+    if (final == NULL) {
+        return snap_fail(diag, LV_E_ARENA_FULL, LV_REASON_CAPACITY, 0u,
+                         LVMPS_DETAIL_SNAPSHOT_SIZE, __LINE__);
+    }
+    memset(final, 0, SNAP_HDR_BYTES);
+    memcpy(final, LVMPS_TYPE_SNAPSHOT_MAGIC, 8u);
+    sw_u32(final + 8, (uint32_t)LVMPS_TYPE_SNAPSHOT_FORMAT_V1);
+    sw_u32(final + 12, (uint32_t)LVMPS_TYPE_SNAPSHOT_SCHEMA_V1);
+    sw_u32(final + 16, (uint32_t)LVMPS_TYPE_CONTRACT_VERSION);
+    sw_u32(final + 20, 0u);
+    sw_u64(final + 24, info->generation);
+    sw_u32(final + 32, info->checker_count);
+    sw_u32(final + 36, info->type_count);
+    sw_u64(final + 40, info->payload_len);
+    sw_u64(final + 48, info->payload_hash);
+    sw_u64(final + 56, info->snapshot_hash);
+    if (info->payload_len > 0u) {
+        memcpy(final + SNAP_HDR_BYTES, payload->buf, (size_t)info->payload_len);
+    }
+    /* Self-check the on-wire hashes against the final buffer. */
+    payload_hash = lvmps_fnv1a64(final + SNAP_HDR_BYTES,
+                                 (size_t)info->payload_len);
+    snap_hash = fnv_update(UINT64_C(14695981039346656037), final, 56u);
+    snap_hash = fnv_update(snap_hash, final + SNAP_HDR_BYTES,
+                           (size_t)info->payload_len);
+    if (payload_hash != info->payload_hash ||
+        snap_hash != info->snapshot_hash) {
+        free(final);
+        return snap_fail(diag, LV_E_INTERNAL, LV_REASON_INTERNAL, 0u,
+                         LVMPS_DETAIL_SNAPSHOT_HASH, __LINE__);
+    }
+    *out_buf = final;
+    *out_total = total;
+    return LV_OK;
+}
+
+/* Full canonical container for internal read-only observation. */
+static lv_err snap_export_container(ts_state *state, uint8_t **out_buf,
+                                    size_t *out_total,
+                                    lv_type_snapshot_info *info,
+                                    lv_diag *diag)
+{
+    snap_w payload;
+    lv_type_snapshot_info local_info;
+    lv_err err;
+
+    err = snap_export_payload(state, &payload, &local_info, diag);
+    if (err != LV_OK) {
+        return err;
+    }
+    err = snap_build_container(&payload, &local_info, out_buf, out_total,
+                               diag);
+    free(payload.buf);
+    if (err != LV_OK) {
+        return err;
+    }
+    if (info != NULL) {
+        *info = local_info;
+    }
+    return LV_OK;
+}
+
 lv_err ts_export_snapshot(void *ctx, lv_bytes_out *out,
                           lv_type_snapshot_info *info, lv_diag *diag)
 {
     ts_state *state = (ts_state *)ctx;
     snap_w payload;
     lv_type_snapshot_info local_info;
-    lv_err err;
     uint8_t *final = NULL;
     size_t total;
-    uint64_t payload_hash;
-    uint64_t snap_hash;
+    lv_err err;
 
     if (!ts_state_active(state)) {
         return snap_fail(diag, LV_E_NOT_READY, LV_REASON_NOT_READY, 0u,
@@ -538,14 +635,7 @@ lv_err ts_export_snapshot(void *ctx, lv_bytes_out *out,
         return snap_fail(diag, LV_E_INTERNAL, LV_REASON_INTERNAL, 0u,
                          LVMPS_DETAIL_SNAPSHOT_ARGS, __LINE__);
     }
-    memset(&payload, 0, sizeof(payload));
-    memset(&local_info, 0, sizeof(local_info));
-    if (pthread_mutex_lock(&state->lock) != 0) {
-        return snap_fail(diag, LV_E_INTERNAL, LV_REASON_INTERNAL, 0u,
-                         LVMPS_DETAIL_SNAPSHOT_ARGS, __LINE__);
-    }
-    err = snap_export_locked(state, &payload, &local_info, diag);
-    pthread_mutex_unlock(&state->lock);
+    err = snap_export_payload(state, &payload, &local_info, diag);
     if (err != LV_OK) {
         return err;
     }
@@ -559,42 +649,167 @@ lv_err ts_export_snapshot(void *ctx, lv_bytes_out *out,
         return snap_fail(diag, LV_E_ARENA_FULL, LV_REASON_CAPACITY, 0u,
                          LVMPS_DETAIL_SNAPSHOT_SIZE, __LINE__);
     }
-    final = (uint8_t *)malloc(total);
-    if (final == NULL) {
-        free(payload.buf);
-        return snap_fail(diag, LV_E_ARENA_FULL, LV_REASON_CAPACITY, 0u,
-                         LVMPS_DETAIL_SNAPSHOT_SIZE, __LINE__);
-    }
-    memset(final, 0, SNAP_HDR_BYTES);
-    memcpy(final, LVMPS_TYPE_SNAPSHOT_MAGIC, 8u);
-    sw_u32(final + 8, (uint32_t)LVMPS_TYPE_SNAPSHOT_FORMAT_V1);
-    sw_u32(final + 12, (uint32_t)LVMPS_TYPE_SNAPSHOT_SCHEMA_V1);
-    sw_u32(final + 16, (uint32_t)LVMPS_TYPE_CONTRACT_VERSION);
-    sw_u32(final + 20, 0u);
-    sw_u64(final + 24, local_info.generation);
-    sw_u32(final + 32, local_info.checker_count);
-    sw_u32(final + 36, local_info.type_count);
-    sw_u64(final + 40, local_info.payload_len);
-    sw_u64(final + 48, local_info.payload_hash);
-    sw_u64(final + 56, local_info.snapshot_hash);
-    memcpy(final + SNAP_HDR_BYTES, payload.buf, (size_t)local_info.payload_len);
-    /* Self-check the on-wire hashes against the final buffer. */
-    payload_hash = lvmps_fnv1a64(final + SNAP_HDR_BYTES,
-                                 (size_t)local_info.payload_len);
-    snap_hash = fnv_update(UINT64_C(14695981039346656037), final, 56u);
-    snap_hash = fnv_update(snap_hash, final + SNAP_HDR_BYTES,
-                           (size_t)local_info.payload_len);
-    if (payload_hash != local_info.payload_hash ||
-        snap_hash != local_info.snapshot_hash) {
-        free(final);
-        free(payload.buf);
-        return snap_fail(diag, LV_E_INTERNAL, LV_REASON_INTERNAL, 0u,
-                         LVMPS_DETAIL_SNAPSHOT_HASH, __LINE__);
+    err = snap_build_container(&payload, &local_info, &final, &total, diag);
+    free(payload.buf);
+    if (err != LV_OK) {
+        return err;
     }
     memcpy(out->buf, final, total);
     out->len = total;
     free(final);
-    free(payload.buf);
+    ts_diag(diag, LV_OK, LV_REASON_NONE, 0u, NULL, 0u);
+    return LV_OK;
+}
+
+/* Pure byte-level first-difference helper (M10 C3). Preserves the caller's
+ * struct_size/flags inputs and fills every output; no container validation is
+ * performed here (snapshot hash outputs stay 0). */
+lv_err lvmps_type_snapshot_first_diff(const uint8_t *a, size_t alen,
+                                      const uint8_t *b, size_t blen,
+                                      lv_type_snapshot_diff *out)
+{
+    uint32_t in_size;
+    uint32_t in_flags;
+    size_t minlen;
+    size_t i;
+
+    if (out == NULL || (a == NULL && alen > 0u) ||
+        (b == NULL && blen > 0u)) {
+        return LV_E_INTERNAL;
+    }
+    in_size = out->struct_size;
+    in_flags = out->flags;
+    minlen = alen < blen ? alen : blen;
+    i = 0u;
+    while (i < minlen && a[i] == b[i]) {
+        i += 1u;
+    }
+    memset(out, 0, sizeof(*out));
+    out->struct_size = in_size;
+    out->flags = in_flags;
+    out->anchor_len = (uint64_t)alen;
+    out->current_len = (uint64_t)blen;
+    out->anchor_hash = fnv_update(UINT64_C(14695981039346656037), a, alen);
+    out->current_hash = fnv_update(UINT64_C(14695981039346656037), b, blen);
+    out->common_prefix = (uint64_t)i;
+    if (i == alen && i == blen) {
+        out->equal = 1u;
+        out->kind = (uint32_t)LV_TYPE_SNAPSHOT_DIFF_EQUAL;
+        out->first_diff_offset = 0u;
+    } else if (i < minlen) {
+        out->equal = 0u;
+        out->kind = (uint32_t)LV_TYPE_SNAPSHOT_DIFF_CONTENT;
+        out->first_diff_offset = (uint64_t)i;
+    } else {
+        out->equal = 0u;
+        out->kind = (uint32_t)LV_TYPE_SNAPSHOT_DIFF_LENGTH;
+        out->first_diff_offset = (uint64_t)minlen;
+    }
+    out->anchor_snapshot_hash = 0u;
+    out->current_snapshot_hash = 0u;
+    out->reserved = 0u;
+    return LV_OK;
+}
+
+/* Validate that anchor is a well-formed LVMPS-TS container: length bounds,
+ * magic, format/schema/contract, reserved flags, counts, payload length and
+ * both FNV hashes. Returns the header snapshot_hash on success. */
+static lv_err snap_validate_anchor(lv_bytes_in anchor,
+                                   uint64_t *out_snapshot_hash,
+                                   lv_diag *diag)
+{
+    const uint8_t *p = anchor.ptr;
+    size_t len = anchor.len;
+    uint32_t checker_count;
+    uint32_t type_count;
+    uint32_t hflags;
+    uint64_t payload_len;
+    uint64_t payload_hash;
+    uint64_t snapshot_hash;
+    uint64_t calc_payload_hash;
+    uint64_t calc_snapshot_hash;
+
+    if (len < (size_t)SNAP_HDR_BYTES || len > (size_t)SNAP_MAX_BYTES) {
+        return snap_malformed(diag, __LINE__);
+    }
+    if (memcmp(p, LVMPS_TYPE_SNAPSHOT_MAGIC, 8u) != 0) {
+        return snap_malformed(diag, __LINE__);
+    }
+    if (sr_u32(p + 8) != (uint32_t)LVMPS_TYPE_SNAPSHOT_FORMAT_V1 ||
+        sr_u32(p + 12) != (uint32_t)LVMPS_TYPE_SNAPSHOT_SCHEMA_V1 ||
+        sr_u32(p + 16) != (uint32_t)LVMPS_TYPE_CONTRACT_VERSION) {
+        return snap_fail(diag, LV_E_TYPE_MISMATCH, LV_REASON_VERSION_MISMATCH,
+                         0u, LVMPS_DETAIL_SNAPSHOT_VERSION, __LINE__);
+    }
+    hflags = sr_u32(p + 20);
+    checker_count = sr_u32(p + 32);
+    type_count = sr_u32(p + 36);
+    payload_len = sr_u64(p + 40);
+    payload_hash = sr_u64(p + 48);
+    snapshot_hash = sr_u64(p + 56);
+    if (hflags != 0u || checker_count > SNAP_CHECKER_MAX ||
+        type_count > SNAP_TYPE_MAX ||
+        payload_len != (uint64_t)(len - SNAP_HDR_BYTES)) {
+        return snap_malformed(diag, __LINE__);
+    }
+    calc_payload_hash = lvmps_fnv1a64(p + SNAP_HDR_BYTES,
+                                      (size_t)payload_len);
+    if (calc_payload_hash != payload_hash) {
+        return snap_fail(diag, LV_E_TYPE_MISMATCH, LV_REASON_TYPE_MISMATCH,
+                         0u, LVMPS_DETAIL_SNAPSHOT_HASH, __LINE__);
+    }
+    calc_snapshot_hash = fnv_update(UINT64_C(14695981039346656037), p, 56u);
+    calc_snapshot_hash = fnv_update(calc_snapshot_hash, p + SNAP_HDR_BYTES,
+                                    (size_t)payload_len);
+    if (calc_snapshot_hash != snapshot_hash) {
+        return snap_fail(diag, LV_E_TYPE_MISMATCH, LV_REASON_TYPE_MISMATCH,
+                         0u, LVMPS_DETAIL_SNAPSHOT_HASH, __LINE__);
+    }
+    *out_snapshot_hash = snapshot_hash;
+    return LV_OK;
+}
+
+/* M10 C3: compare the canonically re-exported current registry with a valid
+ * anchor container. Read-only: no registry/view mutation. */
+lv_err ts_compare_snapshot(void *ctx, lv_bytes_in anchor,
+                           lv_type_snapshot_diff *out, lv_diag *diag)
+{
+    ts_state *state = (ts_state *)ctx;
+    uint64_t anchor_snapshot_hash = 0u;
+    uint8_t *current = NULL;
+    size_t current_len = 0u;
+    lv_type_snapshot_info info;
+    lv_err err;
+
+    if (!ts_state_active(state)) {
+        return snap_fail(diag, LV_E_NOT_READY, LV_REASON_NOT_READY, 0u,
+                         LVMPS_DETAIL_SNAPSHOT_ARGS, __LINE__);
+    }
+    if (out == NULL ||
+        (out->struct_size != 0u &&
+         out->struct_size != (uint32_t)sizeof(*out)) ||
+        out->flags != 0u || (anchor.ptr == NULL && anchor.len > 0u)) {
+        return snap_fail(diag, LV_E_INTERNAL, LV_REASON_INTERNAL, 0u,
+                         LVMPS_DETAIL_SNAPSHOT_ARGS, __LINE__);
+    }
+    err = snap_validate_anchor(anchor, &anchor_snapshot_hash, diag);
+    if (err != LV_OK) {
+        return err;
+    }
+    memset(&info, 0, sizeof(info));
+    err = snap_export_container(state, &current, &current_len, &info, diag);
+    if (err != LV_OK) {
+        return err;
+    }
+    err = lvmps_type_snapshot_first_diff(anchor.ptr, anchor.len, current,
+                                         current_len, out);
+    free(current);
+    if (err != LV_OK) {
+        return snap_fail(diag, LV_E_INTERNAL, LV_REASON_INTERNAL, 0u,
+                         LVMPS_DETAIL_SNAPSHOT_ARGS, __LINE__);
+    }
+    out->anchor_snapshot_hash = anchor_snapshot_hash;
+    out->current_snapshot_hash = info.snapshot_hash;
     ts_diag(diag, LV_OK, LV_REASON_NONE, 0u, NULL, 0u);
     return LV_OK;
 }

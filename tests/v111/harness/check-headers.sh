@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Compile-time header check: every public header must be self-contained and
 # warning-free in C17 with the v111 warning set. Also rejects quoted/internal
-# includes in public headers, checks the required header set (M0-M6c: 52
+# includes in public headers, checks the required header set (M0-M10: 53
 # headers), and enforces that user-facing headers (common/abi/type/bridge/
 # control/protocol + plugin/* including dependencies) do not pull in kernel
 # headers or expose kernel mechanism tables/internal surfaces. Does not link
@@ -45,6 +45,8 @@ required=(
     kernel/effect.h kernel/outbox.h kernel/disposal.h
     # M6c (4 new; kernel-only: update/process/host/trust; not user-facing).
     kernel/update.h kernel/process.h kernel/host.h kernel/trust.h
+    # M10 C5 (1 new; kernel-only: five-dimensional ownership; not user-facing).
+    kernel/ownership.h
 )
 for rel in "${required[@]}"; do
     if [ ! -f "include/lvmps/$rel" ]; then
@@ -96,6 +98,6 @@ if [ "$count" -eq 0 ]; then
     exit 1
 fi
 if [ "$fail" -eq 0 ]; then
-    echo "[headers] PASS: $count public headers compile standalone (C17, -Werror); required set (52) present; user/kernel surface separated"
+    echo "[headers] PASS: $count public headers compile standalone (C17, -Werror); required set (53) present; user/kernel surface separated"
 fi
 exit "$fail"

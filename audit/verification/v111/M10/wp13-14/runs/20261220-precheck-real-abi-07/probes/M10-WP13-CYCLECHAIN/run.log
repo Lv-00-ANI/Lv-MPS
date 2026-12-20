@@ -1,0 +1,11 @@
+# cmd: /var/tmp/lv-mps-m10-wp1314/probes/M10-WP13-CYCLECHAIN
+# rc=1 timed_out=False elapsed=0.01
+--- stdout ---
+{"probe": "M10-WP13-CYCLECHAIN", "case": "boot_initial_group_committed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK "}
+{"probe": "M10-WP13-CYCLECHAIN", "case": "unit_ops_loaded_configured", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK "}
+{"probe": "M10-WP13-CYCLECHAIN", "case": "cycle63_63_units_registered", "status": "fail", "expected": 1, "checked": 1, "detail": "made=0/63 err=E_INTERNAL unit.args"}
+{"probe": "M10-WP13-CYCLECHAIN", "case": "cycle64_64_units_registered_total_127", "status": "fail", "expected": 1, "checked": 1, "detail": "made=0/64 err=E_INTERNAL unit.args"}
+{"probe": "M10-WP13-CYCLECHAIN", "summary": true, "backend": "real-abi", "expected": 4, "checked": 4, "passes": 2, "failures": 2, "blocked": 0, "count_formula_ok": true, "verdict": "fail"}
+
+--- stderr ---
+

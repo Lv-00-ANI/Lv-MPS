@@ -61,6 +61,7 @@
 #include <lvmps/kernel/process.h>
 #include <lvmps/kernel/host.h>
 #include <lvmps/kernel/trust.h>
+#include <lvmps/kernel/ownership.h>
 
 /* ------------------------------------------------ compile-time ABI checks */
 
@@ -170,12 +171,13 @@ _Static_assert(LVMPS_USER_PLUGIN_API_VERSION == 1u &&
                LVMPS_AUTH_API_VERSION == 1u &&
                LVMPS_DISPOSAL_API_VERSION == 1u,
                "user plugin hook ABI versions");
-_Static_assert(LVMPS_TYPE_SYSTEM_API_VERSION == 2u &&
+_Static_assert(LVMPS_TYPE_SYSTEM_API_VERSION == 3u &&
+               LVMPS_TYPE_SYSTEM_API_VERSION_M2 == 2u &&
                LVMPS_CONSTRAINT_API_VERSION == 1u &&
                LVMPS_KERNEL_AUTH_API_VERSION == 1u &&
                LVMPS_META_API_VERSION == 1u &&
                LVMPS_INITIAL_API_VERSION == 1u,
-               "service API versions (type system M2 = 2)");
+               "service API versions (type system M10 = 3, M2 = 2 retained)");
 
 /* M2 contract constants (additive; M1 constants above stay frozen). */
 _Static_assert(LVMPS_TYPE_SNAPSHOT_FORMAT_V1 == 1u &&
@@ -443,11 +445,12 @@ _Static_assert(LV_OUTBOX_ADAPTER_CAP_SEND == 1u &&
 
 /* M6c contract constants (M6c: update/process/host/trust; API=1; additive
  * new kernel-only headers; no new fixed point). */
-_Static_assert(LVMPS_UPDATE_API_VERSION == 1u &&
+_Static_assert(LVMPS_UPDATE_API_VERSION == 2u &&
+               LVMPS_UPDATE_API_VERSION_V1 == 1u &&
                LVMPS_CONTROL_API_VERSION == 1u &&
                LVMPS_HOST_API_VERSION == 1u &&
                LVMPS_TRUST_API_VERSION == 1u,
-               "M6c update/control/host/trust API versions");
+               "M6c/M10 update=2 (V1=1), control/host/trust API versions");
 _Static_assert(LVMPS_UPDATE_RECORD_FORMAT_V1 == 1u &&
                LVMPS_UPDATE_MAX_A2_ITEMS == 64u &&
                LVMPS_UPDATE_MAX_A3_SURFACES == 64u &&
@@ -532,6 +535,79 @@ _Static_assert(LV_TRUST_ANCHOR_OPERATOR_POLICY == 1 &&
                LV_ISOLATION_APPLIED_FLAG_VERIFIED == 1u &&
                LV_ISOLATION_APPLIED_FLAG_OS_ATTESTED == 2u,
                "M6c trust anchors/classes/isolation forms");
+
+/* M10 C1-C6 + WP-13 gap constants (53rd header ownership.h; update API=2,
+ * type API=3; additive fault/gate/assembly/update/type/initial/auth/unit). */
+_Static_assert(LVMPS_OWNERSHIP_API_VERSION == 1u &&
+               LVMPS_FAULT_OBSERVER_API_VERSION == 1u &&
+               LVMPS_ASSEMBLY_VERIFIER_API_VERSION == 1u &&
+               LVMPS_ASSEMBLY_VERIFY_DIM_COUNT == 5u &&
+               LVMPS_UPDATE_A1_EXEC_API_VERSION == 1u &&
+               LVMPS_KPLUG_MANIFEST_API_VERSION == 1u,
+               "M10 ownership/observer/verifier/A1/manifest API versions");
+_Static_assert(LV_FAULT_FLAG_MINIMAL_PROJECTION == 8u &&
+               LV_OWNERSHIP_OWNER_NONE == 0 && LV_OWNERSHIP_OWNER_CELL == 1 &&
+               LV_OWNERSHIP_OWNER_LOGICAL == 2 && LV_OWNERSHIP_OWNER_POOL == 3 &&
+               LV_OWNERSHIP_STATE_NONE == 0 && LV_OWNERSHIP_STATE_HELD == 1 &&
+               LV_OWNERSHIP_STATE_TRANSFER_PENDING == 2 &&
+               LV_OWNERSHIP_STATE_ENDING == 3 && LV_OWNERSHIP_STATE_ENDED == 4 &&
+               LV_OWNERSHIP_STATE_ISOLATED == 5,
+               "M10 minimal-projection flag and ownership owner/state enums");
+_Static_assert(LV_OWNERSHIP_OBLIGATION_PENDING_EFFECT == 1 &&
+               LV_OWNERSHIP_OBLIGATION_UNKNOWN_EFFECT == 2 &&
+               LV_OWNERSHIP_OBLIGATION_OUTBOX == 3 &&
+               LV_OWNERSHIP_OBLIGATION_INFLIGHT_OP == 4 &&
+               LV_OWNERSHIP_OBLIGATION_CHILD_TASK == 5 &&
+               LV_OWNERSHIP_OBLIGATION_OTHER == 6 &&
+               LV_OWNERSHIP_OBLIGATION_OPEN == 1 &&
+               LV_OWNERSHIP_OBLIGATION_SETTLED == 2 &&
+               LV_OWNERSHIP_OBLIGATION_HANDED_OVER == 3 &&
+               LV_OWNERSHIP_OBLIGATION_ISOLATED == 4,
+               "M10 ownership obligation kinds/states");
+_Static_assert(LV_OWNERSHIP_TRANSFER_PENDING_RECEIVER == 1 &&
+               LV_OWNERSHIP_TRANSFER_CONFIRMED == 2 &&
+               LV_OWNERSHIP_TRANSFER_CANCELED == 3 &&
+               LV_OWNERSHIP_TRANSFER_EXPIRED == 4 &&
+               LV_OWNERSHIP_TRANSFER_ISOLATED == 5 &&
+               LV_OWNERSHIP_END_RELEASE == 1 &&
+               LV_OWNERSHIP_END_TRANSFER == 2 &&
+               LV_OWNERSHIP_END_POOL == 3 &&
+               LV_OWNERSHIP_RESOLUTION_SETTLE == 1 &&
+               LV_OWNERSHIP_RESOLUTION_HANDOVER == 2,
+               "M10 ownership transfer/END/resolution enums");
+_Static_assert(LV_UPDATE_A1_EXEC_NOT_STARTED == 1 && LV_UPDATE_A1_EXEC_RUNNING == 2 &&
+               LV_UPDATE_A1_EXEC_PASSED == 3 && LV_UPDATE_A1_EXEC_FAILED == 4 &&
+               LV_UPDATE_A1_EXEC_BUDGET_EXHAUSTED == 5 &&
+               LV_UPDATE_A1_EXEC_REFUSED == 6 && LV_UPDATE_A1_EXEC_UNKNOWN == 7 &&
+               LV_UPDATE_A1_EXEC_STOPPED == 8,
+               "M10 A1 execution states");
+_Static_assert(LV_ASSEMBLY_VERIFY_TYPE == 1 && LV_ASSEMBLY_VERIFY_AUTH == 2 &&
+               LV_ASSEMBLY_VERIFY_DISPOSAL == 3 && LV_ASSEMBLY_VERIFY_MODE == 4 &&
+               LV_ASSEMBLY_VERIFY_CONSTRAINT == 5 &&
+               LV_ASSEMBLY_VERIFY_READY == 1 && LV_ASSEMBLY_VERIFY_ABSENT == 2 &&
+               LV_ASSEMBLY_VERIFY_MISMATCH == 3 && LV_ASSEMBLY_VERIFY_CORRUPT == 4 &&
+               LV_ASSEMBLY_VERIFY_UNAVAILABLE == 5 &&
+               LV_ASSEMBLY_VERIFY_UNDECIDABLE == 6 &&
+               LV_ASSEMBLY_VERIFY_NOT_APPLICABLE == 7,
+               "M10 assembly verify dimensions/statuses");
+_Static_assert(LV_KPLUG_CLASS_INITIAL_ROOT == 1 && LV_KPLUG_CLASS_BOOT_UPDATE == 2 &&
+               LV_KPLUG_CLASS_KERNEL_PLUGIN == 3 && LV_KPLUG_CLASS_OPTIONAL_VERIFY == 4 &&
+               LV_KPLUG_MANIFEST_FLAG_REQUIRED == 1u &&
+               LV_KPLUG_MANIFEST_FLAG_AVAILABLE == 2u &&
+               LV_KPLUG_MANIFEST_FLAG_OPTIONAL == 4u &&
+               LV_KPLUG_MANIFEST_FLAG_MERGED_SO == 8u &&
+               LV_KPLUG_LOADED_FLAG_UNLISTED == 1u &&
+               LV_KPLUG_LOADED_FLAG_VERSION_MISMATCH == 2u &&
+               LV_KPLUG_LOADED_FLAG_ID_MISMATCH == 4u &&
+               LV_KPLUG_LOADED_FLAG_DUPLICATE == 8u,
+               "M10 kplug manifest classes/flags/loaded flags");
+_Static_assert(LV_TYPE_SNAPSHOT_DIFF_EQUAL == 0 &&
+               LV_TYPE_SNAPSHOT_DIFF_CONTENT == 1 &&
+               LV_TYPE_SNAPSHOT_DIFF_LENGTH == 2,
+               "M10 type snapshot diff kinds");
+_Static_assert(LVMPS_AUTH_MAX_PARENT_DEPTH == 16u &&
+               LVMPS_UNIT_CYCLE_CHAIN_MAX == 64u,
+               "M10 WP-13 auth parent-depth / unit cycle-chain bounds");
 
 /* ------------------------------------------------------------- harness state */
 
@@ -943,6 +1019,24 @@ static void test_m6c_contract_strings(void)
               "host isolation-required token");
 }
 
+static void test_m10_contract_strings(void)
+{
+    CHECK_STR(LVMPS_OWNERSHIP_OPS_SYMBOL, "lvmps_ownership_ops_v1",
+              "ownership ops symbol");
+    CHECK_STR(LVMPS_OWNERSHIP_DETAIL_ARGS, "ownership.args",
+              "ownership args token");
+    CHECK_STR(LVMPS_OWNERSHIP_DETAIL_NOT_OWNER, "ownership.not_owner",
+              "ownership not-owner token");
+    CHECK_STR(LVMPS_OWNERSHIP_DETAIL_DUAL_OWNER, "ownership.dual_owner",
+              "ownership dual-owner token");
+    CHECK_STR(LVMPS_OWNERSHIP_DETAIL_UNKNOWN_EFFECT, "ownership.unknown_effect",
+              "ownership unknown-effect token");
+    CHECK_STR(LVMPS_AUTH_DETAIL_PARENT_DEPTH, "auth.parent_depth",
+              "auth parent-depth token");
+    CHECK_STR(LVMPS_UPDATE_DETAIL_A3_VERSION_ONLY, "update.a3_version_only",
+              "update A3 version-only token");
+}
+
 int main(void)
 {
     test_names();
@@ -951,6 +1045,7 @@ int main(void)
     test_m3m4m6b_contract_strings();
     test_m5m6a_contract_strings();
     test_m6c_contract_strings();
+    test_m10_contract_strings();
     test_tri_and();
     test_ids();
     test_hash();

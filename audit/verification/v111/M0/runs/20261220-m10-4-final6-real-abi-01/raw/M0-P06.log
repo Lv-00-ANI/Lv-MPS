@@ -1,0 +1,8 @@
+# command: python3 /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m0/scripts/build_lock_probe.py --repo-root /mnt/c/Users/xingg/Desktop/lv-MPS --config /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m0/config/entrypoints.conf --build-root /var/tmp/lv-mps-m10-4-m0-final6/real/locktmp --backend external-process
+# rc=2 signal=None timed_out=False start_error=False elapsed=90.96s
+--- stdout ---
+{"probe": "M0-P06", "case": "B1_idle_status", "status": "blocked", "expected": 1, "checked": 0, "detail": "lock held by another process; cannot run isolated lock probe: [lock] held by pid 23848 owner=root started=1797732147 cmd=make --no-print-directory LV_MPS_INTERNAL=1 _v111_plugins"}
+{"probe": "M0-P06", "summary": true, "backend": "external-process", "expected": 1, "checked": 0, "passes": 0, "failures": 0, "blocked": 1, "count_formula_ok": true, "verdict": "blocked"}
+
+--- stderr ---
+

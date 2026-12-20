@@ -1,0 +1,21 @@
+# cmd: /var/tmp/lv-mps-m10-wp09-pre2/probes/M10-WP09-LOOKUP
+# rc=0 timed_out=False start_error=False elapsed=0.01
+--- stdout ---
+{"probe": "M10-WP09-LOOKUP", "case": "uninitialised_fixture_prepared", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 cells=0x711091606ce8 gate=0x711091616be8"}
+{"probe": "M10-WP09-LOOKUP", "case": "lookup_before_any_instance_fails_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 reason=23 ops=(nil) detail=type service instance is not registered"}
+{"probe": "M10-WP09-LOOKUP", "case": "fixture1_boot_committed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail=(null)"}
+{"probe": "M10-WP09-LOOKUP", "case": "lookup_active_instance_resolves_exact_ops", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 ops=0x71108ff3b010 want=0x71108ff3b010 ctx=0x71108ff3b010/0x71108ff3b010 api=3"}
+{"probe": "M10-WP09-LOOKUP", "case": "lookup_is_read_only_and_returns_usable_ops", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0  types=11/11"}
+{"probe": "M10-WP09-LOOKUP", "case": "lookup_null_arguments_fail_closed_E_INTERNAL", "status": "pass", "expected": 1, "checked": 1, "detail": "failed: (none)"}
+{"probe": "M10-WP09-LOOKUP", "case": "fixture2_boot_committed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail=(null)"}
+{"probe": "M10-WP09-LOOKUP", "case": "second_instance_resolves_its_own_ops", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 ops=0x71108e771010 ops1=0x71108ff3b010 ctx=0x71108e771010/0x71108ff3b010"}
+{"probe": "M10-WP09-LOOKUP", "case": "cross_pair_cells1_gate2_fails_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 reason=23 ops=(nil)"}
+{"probe": "M10-WP09-LOOKUP", "case": "cross_pair_cells2_gate1_fails_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 reason=23 ops=(nil)"}
+{"probe": "M10-WP09-LOOKUP", "case": "type_system_plugin_unloaded_fini_ran", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0 detail=(null); want err=0 reason=0 detail=(any)"}
+{"probe": "M10-WP09-LOOKUP", "case": "lookup_after_fini_fails_closed_no_stale_ops", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 reason=23 ops=(nil) detail=type service instance is not registered"}
+{"probe": "M10-WP09-LOOKUP", "case": "surviving_instance_still_resolves_after_peer_fini", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 ops=0x71108e771010 ops2=0x71108e771010"}
+{"probe": "M10-WP09-LOOKUP", "case": "lookup_after_fini_repeat_stays_fail_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 reason=23 ops=(nil)"}
+{"probe": "M10-WP09-LOOKUP", "summary": true, "backend": "real-abi", "expected": 14, "checked": 14, "passes": 14, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

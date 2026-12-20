@@ -5,9 +5,310 @@
 #include "m6cv_common.h"
 #include "m6cv_model.h"
 #include "m6cv_fixture.h"
+#include "m6cv_bootfx.h"
+
+/* ---- M10 C4 / D-7: A1 real candidate execution context (update API v2) ----
+ * Real kernel services come from the public-ABI Stage-0 boot fixture
+ * (real kplug initial materials). The probe provides the host isolation
+ * executor adapter (launch/stop) required by update.h: launch starts a real
+ * candidate Cell in the real CellCore and reports real observations; the
+ * update service owns candidate plugin loading via ctx->loader and metering. */
+static m6cv_bootfx g_a1fx;
+static int g_a1fx_ok = 0;
+static lv_isolation_applied g_a1iso;
+static lv_update_a1_exec_ops g_a1ops;
+static lv_update_a1_exec_context g_a1ctx;
+static int g_a1_launch_calls = 0, g_a1_stop_calls = 0;
+static uint64_t g_a1_next_launch = 1;
+static char g_a1_entry_path[700];
+
+/* Active in-probe launch slot (one at a time is enough for P03). */
+static struct {
+    int used;
+    uint64_t launch_id;
+    uint64_t load_id;
+    lv_cell_id cell;
+    lv_cell_id child;
+    lv_plugin_loader *loader;
+    lv_cell_core *cells;
+} g_a1_slot;
+
+static void a1_force_destroy_cell(lv_cell_core *cells, lv_cell_id cell)
+{
+    lv_cell_info ci;
+    memset(&ci, 0, sizeof(ci));
+    if (lvmps_cell_core_get(cells, &cell, &ci) != LV_OK) return;
+    if (ci.state == (uint32_t)LV_CELL_DESTROYED) return;
+    if (ci.state == (uint32_t)LV_CELL_READY || ci.state == (uint32_t)LV_CELL_RUNNING) {
+        (void)lvmps_cell_core_transition(cells, &cell, (uint32_t)LV_CELL_DRAINING);
+        (void)lvmps_cell_core_transition(cells, &cell, (uint32_t)LV_CELL_DRAINED);
+        (void)lvmps_cell_core_transition(cells, &cell, (uint32_t)LV_CELL_DESTROYED);
+        return;
+    }
+    if (ci.state != (uint32_t)LV_CELL_DRAINED) {
+        (void)lvmps_cell_core_transition(cells, &cell, (uint32_t)LV_CELL_FAILED);
+    }
+    (void)lvmps_cell_core_transition(cells, &cell, (uint32_t)LV_CELL_DESTROYED);
+}
+
+static lv_err a1_exec_launch(void *ctx, const lv_update_a1_request *req,
+                             const lv_update_a1_exec_context *exec,
+                             lv_update_a1_exec_record *out, lv_diag *diag)
+{
+    lv_cell_spec cs;
+    lv_cell_id staging;
+    lv_plugin_load_spec pspec;
+    lv_plugin_load_record rec;
+    lv_diag ld;
+    lv_cell_info ci;
+    lv_err err;
+    uint64_t steps = 0u, bytes = 0u;
+    memset(diag, 0, sizeof(*diag));
+    memset(&ld, 0, sizeof(ld));
+    memset(&rec, 0, sizeof(rec));
+    g_a1_launch_calls += 1;
+    if (ctx != (void *)&g_a1ops || req == NULL || exec == NULL || out == NULL ||
+        exec->cells == NULL || exec->loader == NULL || exec->gate == NULL ||
+        exec->candidate_entry_path == NULL || req->budget_steps == 0u ||
+        req->budget_bytes == 0u || req->budget_depth == 0u || g_a1_slot.used) {
+        diag->status = LV_E_INTERNAL;
+        diag->reason = LV_REASON_INTERNAL;
+        return LV_E_INTERNAL;
+    }
+    memset(out, 0, sizeof(*out));
+    out->struct_size = (uint32_t)sizeof(*out);
+
+    /* 1) real candidate staging Cell in the supplied real CellCore */
+    memset(&cs, 0, sizeof(cs));
+    cs.mode = (uint32_t)LV_MODE_RESTRICTED;
+    cs.max_inflight = 1u;
+    memset(&staging, 0, sizeof(staging));
+    steps += 1u;
+    err = lvmps_cell_core_add(exec->cells, &cs, &staging);
+    if (err != LV_OK) {
+        out->state = (uint32_t)LV_UPDATE_A1_EXEC_FAILED;
+        out->status = err; out->reason = LV_REASON_NOT_READY;
+        diag->status = err; diag->reason = LV_REASON_NOT_READY; diag->detail = "update.a1";
+        return err;
+    }
+    steps += 1u;
+    err = lvmps_cell_core_transition(exec->cells, &staging, (uint32_t)LV_CELL_LOADING);
+    if (err == LV_OK) err = lvmps_cell_core_transition(exec->cells, &staging, (uint32_t)LV_CELL_READY);
+    if (err != LV_OK) {
+        a1_force_destroy_cell(exec->cells, staging);
+        out->state = (uint32_t)LV_UPDATE_A1_EXEC_FAILED;
+        out->status = err; out->reason = LV_REASON_NOT_READY;
+        diag->status = err; diag->reason = LV_REASON_NOT_READY; diag->detail = "update.a1";
+        return err;
+    }
+
+    /* 2) real kernel plugin loader loads the staged candidate entry .so with
+     *    the staging Cell as parent (candidate init runs under the real loader) */
+    memset(&pspec, 0, sizeof(pspec));
+    pspec.role = (uint32_t)LV_PLUGIN_ROLE_KERNEL;
+    pspec.parent = staging;
+    pspec.cell_max_inflight = 1u;
+    steps += 1u;
+    err = lvmps_plugin_loader_load(exec->loader, exec->candidate_entry_path, &pspec, &rec, &ld);
+    if (rec.load_id != 0u) {
+        out->load_id = rec.load_id;
+        out->plugins_loaded = 1u;
+    }
+    if (err != LV_OK) {
+        if (rec.load_id != 0u && lvmps_cell_id_valid(rec.cell)) {
+            /* candidate code started before failing init: keep staging Cell for stop() */
+            out->started = 1u;
+            out->state = (uint32_t)LV_UPDATE_A1_EXEC_FAILED;
+            out->cell = staging;
+            out->isolation_form = (uint32_t)LV_ISOLATION_SAME_PROCESS;
+            out->isolation_observed_only = 0u;
+            out->steps_used = steps; out->bytes_used = 512u; out->depth_used = 1u;
+            out->status = err; out->reason = ld.reason != LV_REASON_NONE ? ld.reason : LV_REASON_NOT_READY;
+            out->elapsed_ns = 1000u;
+            memset(&g_a1_slot, 0, sizeof(g_a1_slot));
+            g_a1_slot.used = 1; g_a1_slot.launch_id = g_a1_next_launch++;
+            g_a1_slot.load_id = rec.load_id; g_a1_slot.cell = staging;
+            g_a1_slot.child = rec.cell; g_a1_slot.loader = exec->loader; g_a1_slot.cells = exec->cells;
+            out->launch_id = g_a1_slot.launch_id;
+            diag->status = err; diag->reason = out->reason; diag->detail = "update.a1";
+            return err;
+        }
+        a1_force_destroy_cell(exec->cells, staging);
+        out->state = (uint32_t)LV_UPDATE_A1_EXEC_REFUSED;
+        out->started = 0u; out->steps_used = steps; out->bytes_used = 512u;
+        out->status = err; out->reason = ld.reason != LV_REASON_NONE ? ld.reason : LV_REASON_NOT_READY;
+        diag->status = err; diag->reason = out->reason; diag->detail = "update.a1";
+        return err;
+    }
+    /* 3) observation consistency: real ACTIVE loader record whose plugin Cell is a child of staging */
+    memset(&ci, 0, sizeof(ci));
+    steps += 1u;
+    if (rec.state != (uint32_t)LV_PLUGIN_ACTIVE || rec.load_id == 0u ||
+        lvmps_cell_core_get(exec->cells, &rec.cell, &ci) != LV_OK ||
+        memcmp(&ci.parent, &staging, sizeof(staging)) != 0) {
+        lv_diag ud; memset(&ud, 0, sizeof(ud));
+        (void)lvmps_plugin_loader_unload(exec->loader, rec.load_id, &ud);
+        a1_force_destroy_cell(exec->cells, staging);
+        out->state = (uint32_t)LV_UPDATE_A1_EXEC_FAILED;
+        out->load_id = rec.load_id; out->plugins_loaded = 1u;
+        out->steps_used = steps; out->bytes_used = 512u;
+        out->status = LV_E_NOT_READY; out->reason = LV_REASON_NOT_READY;
+        diag->status = LV_E_NOT_READY; diag->reason = LV_REASON_NOT_READY; diag->detail = "update.a1";
+        return LV_E_NOT_READY;
+    }
+    steps += 1u;
+    err = lvmps_cell_core_transition(exec->cells, &staging, (uint32_t)LV_CELL_RUNNING);
+    if (err != LV_OK) {
+        lv_diag ud; memset(&ud, 0, sizeof(ud));
+        (void)lvmps_plugin_loader_unload(exec->loader, rec.load_id, &ud);
+        a1_force_destroy_cell(exec->cells, staging);
+        out->state = (uint32_t)LV_UPDATE_A1_EXEC_FAILED;
+        out->load_id = rec.load_id; out->plugins_loaded = 1u;
+        out->steps_used = steps; out->bytes_used = 512u;
+        out->status = err; out->reason = LV_REASON_NOT_READY;
+        diag->status = err; diag->reason = LV_REASON_NOT_READY; diag->detail = "update.a1";
+        return err;
+    }
+    bytes = 256u + (uint64_t)strlen(exec->candidate_entry_path);
+    if (exec->candidate_entry_artifact != NULL) bytes += (uint64_t)strlen(exec->candidate_entry_artifact);
+    memset(&g_a1_slot, 0, sizeof(g_a1_slot));
+    g_a1_slot.used = 1;
+    g_a1_slot.launch_id = g_a1_next_launch++;
+    if (g_a1_slot.launch_id == 0u) g_a1_slot.launch_id = g_a1_next_launch++;
+    g_a1_slot.load_id = rec.load_id;
+    g_a1_slot.cell = staging;
+    g_a1_slot.child = rec.cell;
+    g_a1_slot.loader = exec->loader;
+    g_a1_slot.cells = exec->cells;
+    out->started = 1u;
+    out->state = (uint32_t)LV_UPDATE_A1_EXEC_PASSED;
+    out->isolation_form = (uint32_t)LV_ISOLATION_SAME_PROCESS; /* actual form of this host-trusted same-process staging */
+    out->isolation_observed_only = 0u;
+    out->cell = staging;
+    out->launch_id = g_a1_slot.launch_id;
+    out->steps_used = steps;
+    out->bytes_used = bytes;
+    out->depth_used = 2u;
+    out->elapsed_ns = 1000u;
+    out->status = LV_OK;
+    out->reason = LV_REASON_NONE;
+    out->evidence.kind = (uint32_t)LV_EVIDENCE_POLICY;
+    out->evidence.version = 1u;
+    out->evidence.digest = UINT64_C(0x4121);
+    out->evidence.data = (const uint8_t *)"m6cv a1 executor: real Cell + real loader candidate entry";
+    out->evidence.len = 56u;
+    return LV_OK;
+}
+
+static lv_err a1_exec_stop(void *ctx, const lv_update_a1_exec_record *launched,
+                           lv_update_a1_exec_record *out, lv_diag *diag)
+{
+    lv_diag ud;
+    lv_err uerr = LV_OK, err = LV_OK;
+    lv_plugin_load_record rec;
+    memset(diag, 0, sizeof(*diag));
+    memset(&ud, 0, sizeof(ud));
+    g_a1_stop_calls += 1;
+    if (ctx != (void *)&g_a1ops || launched == NULL || out == NULL ||
+        !g_a1_slot.used || launched->launch_id != g_a1_slot.launch_id ||
+        launched->cell.instance != g_a1_slot.cell.instance) {
+        diag->status = LV_E_NOT_READY;
+        diag->reason = LV_REASON_NOT_READY;
+        diag->detail = "update.a1";
+        return LV_E_NOT_READY;
+    }
+    /* 1) unload the candidate entry plugin through the real loader */
+    memset(&rec, 0, sizeof(rec));
+    if (g_a1_slot.load_id != 0u &&
+        lvmps_plugin_loader_get(g_a1_slot.loader, g_a1_slot.load_id, &rec) == LV_OK &&
+        (rec.state == (uint32_t)LV_PLUGIN_ACTIVE || rec.state == (uint32_t)LV_PLUGIN_UNLOAD_FAILED)) {
+        uerr = lvmps_plugin_loader_unload(g_a1_slot.loader, g_a1_slot.load_id, &ud);
+    }
+    /* 2) destroy the staging Cell in the real CellCore */
+    a1_force_destroy_cell(g_a1_slot.cells, g_a1_slot.cell);
+    /* 3) verify the loader record is cleaned and the staging Cell is destroyed */
+    {
+        lv_cell_info ci;
+        memset(&ci, 0, sizeof(ci));
+        if (lvmps_cell_core_get(g_a1_slot.cells, &g_a1_slot.cell, &ci) == LV_OK &&
+            ci.state != (uint32_t)LV_CELL_DESTROYED) {
+            err = LV_E_NOT_READY;
+        }
+    }
+    if (g_a1_slot.load_id != 0u) {
+        lv_plugin_load_record chk;
+        memset(&chk, 0, sizeof(chk));
+        if (lvmps_plugin_loader_get(g_a1_slot.loader, g_a1_slot.load_id, &chk) == LV_OK &&
+            (chk.state == (uint32_t)LV_PLUGIN_ACTIVE || chk.state == (uint32_t)LV_PLUGIN_UNLOAD_FAILED ||
+             chk.state == (uint32_t)LV_PLUGIN_FAILED)) {
+            lv_diag ud2;
+            memset(&ud2, 0, sizeof(ud2));
+            (void)lvmps_plugin_loader_unload(g_a1_slot.loader, g_a1_slot.load_id, &ud2);
+        }
+    }
+    *out = *launched;
+    out->struct_size = (uint32_t)sizeof(*out);
+    out->state = (uint32_t)LV_UPDATE_A1_EXEC_STOPPED;
+    out->started = 1u;
+    out->launch_id = launched->launch_id;
+    out->cell = launched->cell;
+    out->load_id = launched->load_id;
+    out->plugins_loaded = launched->plugins_loaded;
+    out->status = LV_OK;
+    out->reason = LV_REASON_NONE;
+    if (uerr != LV_OK && err == LV_OK) err = uerr;
+    if (err != LV_OK) {
+        diag->status = err;
+        diag->reason = LV_REASON_NOT_READY;
+        diag->detail = "update.a1";
+        return err;
+    }
+    g_a1_slot.used = 0;
+    return LV_OK;
+}
+
+static int a1_fixture_init(void)
+{
+    lv_diag d;
+    memset(&d, 0, sizeof(d));
+    if (m6cv_bootfx_start(&g_a1fx, m6cv_kplug_dir(), &d) != LV_OK ||
+        g_a1fx.services.type_system == NULL) {
+        fprintf(stderr, "P03 a1 fixture: boot failed: %s\n", d.detail ? d.detail : "(null)");
+        return 0;
+    }
+    memset(&g_a1iso, 0, sizeof(g_a1iso));
+    g_a1iso.struct_size = (uint32_t)sizeof(g_a1iso);
+    g_a1iso.flags = (uint32_t)LV_ISOLATION_APPLIED_FLAG_VERIFIED;
+    g_a1iso.form = (uint32_t)LV_ISOLATION_SAME_PROCESS;
+    g_a1iso.trust_class = (uint32_t)LV_TRUST_CLASS_TRUSTED_HOST;
+    g_a1iso.observed_only = 0u;
+    memset(&g_a1ops, 0, sizeof(g_a1ops));
+    g_a1ops.api_version = LVMPS_UPDATE_A1_EXEC_API_VERSION;
+    g_a1ops.struct_size = (uint32_t)sizeof(g_a1ops);
+    g_a1ops.ctx = (void *)&g_a1ops;
+    g_a1ops.launch = a1_exec_launch;
+    g_a1ops.stop = a1_exec_stop;
+    memset(&g_a1ctx, 0, sizeof(g_a1ctx));
+    g_a1ctx.struct_size = (uint32_t)sizeof(g_a1ctx);
+    g_a1ctx.flags = 0u;
+    g_a1ctx.loader = g_a1fx.loader;
+    g_a1ctx.cells = g_a1fx.cells;
+    g_a1ctx.handles = g_a1fx.handles;
+    g_a1ctx.gate = g_a1fx.gate;
+    g_a1ctx.faults = g_a1fx.faults;
+    g_a1ctx.exec = &g_a1ops;
+    g_a1ctx.staging_isolation = &g_a1iso;
+    g_a1ctx.candidate_entry_artifact = m6cv_art_names[M6CV_ART_COUNT - 1u];
+    g_a1ctx.candidate_entry_path = NULL; /* filled per flow staging dir */
+    g_a1ctx.candidate_entry_symbol = NULL; /* lvmps_kernel_plugin_v1 */
+    g_a1ctx.max_candidate_plugins = 2u;
+    g_a1fx_ok = 1;
+    return 1;
+}
 
 #include <dlfcn.h>
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
@@ -35,6 +336,14 @@ typedef struct m6cv_flow {
     uint32_t icount;
     lv_diag diag;
 } m6cv_flow;
+
+static void a1_ctx_for(m6cv_flow *f, lv_update_a1_exec_context *ctx)
+{
+    *ctx = g_a1ctx;
+    (void)snprintf(g_a1_entry_path, sizeof(g_a1_entry_path), "%s/%s", f->e.staging_dir,
+                   m6cv_art_names[M6CV_ART_COUNT - 1u]);
+    ctx->candidate_entry_path = g_a1_entry_path;
+}
 
 static void ev(lv_evidence *v, uint64_t digest)
 {
@@ -107,6 +416,7 @@ static lv_err do_a0(m6cv_flow *f, lv_diag *d)
 static lv_err do_a1(m6cv_flow *f, uint64_t steps, uint64_t bytes, uint64_t depth, lv_diag *d)
 {
     lv_update_a1_request r;
+    lv_update_a1_exec_context ctx;
     memset(&r, 0, sizeof(r));
     r.struct_size = (uint32_t)sizeof(r);
     r.attempt_id = f->att.attempt_id;
@@ -114,6 +424,9 @@ static lv_err do_a1(m6cv_flow *f, uint64_t steps, uint64_t bytes, uint64_t depth
     r.budget_bytes = bytes;
     r.budget_depth = depth;
     r.staging_path = f->e.staging_dir;
+    a1_ctx_for(f, &ctx);
+    r.exec = &ctx;
+    r.reserved3 = 0u;
     memset(&f->ck, 0, sizeof(f->ck));
     f->ck.struct_size = (uint32_t)sizeof(f->ck);
     return f->e.uops->check_a1(f->e.upd, &r, &f->ck, d);
@@ -251,6 +564,20 @@ static int flow_pass_through_a2(m6cv_flow *f, const char *tag)
     return 1;
 }
 
+/* stage + compat + A0 only (leaves CHECKING with A0 passed, before A1). */
+static int flow_ready_a0(m6cv_flow *f, const char *tag)
+{
+    lv_diag d;
+    if (!flow_init(f, tag)) return 0;
+    memset(&d, 0, sizeof(d));
+    if (flow_stage(f, &d) != LV_OK) return 0;
+    memset(&d, 0, sizeof(d));
+    if (do_compat(f) != LV_OK || f->cres.compat != (uint32_t)LV_UPDATE_COMPAT_COMPATIBLE) return 0;
+    memset(&d, 0, sizeof(d));
+    if (do_a0(f, &d) != LV_OK || f->ck.passed != 1u) return 0;
+    return 1;
+}
+
 static int find_gen(const lv_update_generation *g, uint32_t n, uint64_t gen,
                     lv_update_generation *out)
 {
@@ -315,19 +642,34 @@ int main(void)
                   "h=%p of=%p ops_before=%p", h, (void *)of, (const void *)ops_before);
         if (h != NULL) dlclose(h);
     }
+    {
+        int a1ok = a1_fixture_init();
+        m6cv_case("P03.A00", "M10 C4 A1 execution context: public-ABI Stage-0 boot fixture supplies real lv_plugin_loader/CellCore/handle table/gate/fault log; host isolation executor (launch/stop) and staging isolation are ready",
+                  a1ok && g_a1fx_ok && g_a1ctx.loader != NULL && g_a1ctx.cells != NULL &&
+                  g_a1ctx.handles != NULL && g_a1ctx.gate != NULL && g_a1ctx.faults != NULL &&
+                  g_a1ctx.exec == &g_a1ops && g_a1ops.api_version == LVMPS_UPDATE_A1_EXEC_API_VERSION &&
+                  g_a1ops.launch != NULL && g_a1ops.stop != NULL,
+                  "boot ok; all exec-context pointers real/non-NULL; exec ops api=1 with launch/stop",
+                  "ok=%d loader=%p cells=%p handles=%p gate=%p faults=%p", a1ok,
+                  (void *)g_a1ctx.loader, (void *)g_a1ctx.cells, (void *)g_a1ctx.handles,
+                  (void *)g_a1ctx.gate, (void *)g_a1ctx.faults);
+        if (!a1ok) return m6cv_finish();
+    }
     if (!flow_init(&f, "p03main")) {
         m6cv_block("P03.A02", "update fixture (real store/artifact/git/retire guard/kplug)", "fixture init failed");
         return m6cv_finish();
     }
     {
         const lv_update_ops *o = f.e.uops;
-        int okops = o != NULL && o->api_version == LVMPS_UPDATE_API_VERSION &&
+        int okops = o != NULL && LVMPS_UPDATE_API_VERSION == 2u && LVMPS_UPDATE_API_VERSION_V1 == 1u &&
+                    o->api_version == LVMPS_UPDATE_API_VERSION &&
                     o->struct_size == (uint32_t)sizeof(lv_update_ops) && o->open && o->close &&
                     o->stage && o->check_a0 && o->check_a1 && o->check_a2 && o->check_a3 &&
                     o->check_compat && o->commit && o->abort && o->rollback && o->release_old &&
                     o->status && o->list_generations && o->get_active_generation && o->get_evidence;
-        m6cv_case("P03.A02", "real store/artifact/git/retire guard + kplug.boot_update ops table (all 16 operations) available",
-                  okops, "ops header + all function pointers non-NULL", "uops=%p", (const void *)o);
+        m6cv_case("P03.A02", "kplug.boot_update publishes the current update ops table: API version 2 (M10 C4/D-7; legacy _V1=1 constant kept), sizeof(lv_update_ops) and all 16 operations",
+                  okops, "api_version==2, struct_size==sizeof(lv_update_ops), all function pointers non-NULL",
+                  "uops=%p api=%u size=%u", (const void *)o, o ? o->api_version : 0u, o ? o->struct_size : 0u);
     }
 
     /* A03: idle, no active generation before any commit */
@@ -448,15 +790,28 @@ int main(void)
     /* A11: A1 bounded self-check */
     memset(&d, 0, sizeof(d));
     err = do_a1(&f, 4096u, 65536u, 8u, &d);
-    m6cv_case("P03.A11", "A1 passes within bounded budget and reports used steps/bytes (old-rule staged self-check; no candidate code execution claimed)",
+    m6cv_case("P03.A11", "A1 passes with a REAL candidate execution launched in a candidate Cell under old rules/bounded budget: a1_started=1, a1_state=PASSED, cleanup done, launch id/cell/actual isolation, used budget; A0|A1 bits; candidate_rules_active=0; validated refs are old/current",
               err == LV_OK && f.ck.passed == 1u &&
               (f.ck.checks_passed & (LV_BOOT_CHECK_A0 | LV_BOOT_CHECK_A1)) ==
                   (LV_BOOT_CHECK_A0 | LV_BOOT_CHECK_A1) &&
-              f.ck.budget_used_steps > 0u && f.ck.budget_used_bytes > 0u,
-              "passed=1, A0|A1 bits, budget_used_steps>0, budget_used_bytes>0",
-              "err=%s passed=%u bits=0x%x steps=%llu bytes=%llu detail=%s", lvmps_err_name(err),
-              f.ck.passed, f.ck.checks_passed, (unsigned long long)f.ck.budget_used_steps,
-              (unsigned long long)f.ck.budget_used_bytes, d.detail ? d.detail : "(null)");
+              f.ck.budget_used_steps > 0u && f.ck.budget_used_bytes > 0u &&
+              f.ck.a1_started == 1u && f.ck.a1_state == (uint32_t)LV_UPDATE_A1_EXEC_PASSED &&
+              f.ck.a1_cleanup_done == 1u && f.ck.a1_launch_id != 0u &&
+              f.ck.a1_cell.realm != 0u && f.ck.a1_budget_used_depth > 0u &&
+              f.ck.a1_isolation_form == (uint32_t)LV_ISOLATION_SAME_PROCESS &&
+              f.ck.candidate_rules_active == 0u &&
+              f.ck.validated_rule_generation == 1u &&
+              f.ck.validated_kernel_auth_ref == f.e.rules.kernel_auth_ref &&
+              g_a1_launch_calls >= 1 && g_a1_stop_calls >= 1,
+              "passed=1, A0|A1 bits, budget used>0, a1_started=1, a1_state=PASSED, a1_cleanup_done=1, launch_id!=0, cell valid, depth>0, actual isolation=SAME_PROCESS, candidate_rules_active=0, old validated refs, executor launch/stop called",
+              "err=%s passed=%u bits=0x%x steps=%llu bytes=%llu depth=%llu started=%u a1_state=%u cleanup=%u launch=%llu cell=%llu iso=%u active=%u vrule=%llu launches=%d stops=%d detail=%s",
+              lvmps_err_name(err), f.ck.passed, f.ck.checks_passed,
+              (unsigned long long)f.ck.budget_used_steps, (unsigned long long)f.ck.budget_used_bytes,
+              (unsigned long long)f.ck.a1_budget_used_depth, f.ck.a1_started, f.ck.a1_state,
+              f.ck.a1_cleanup_done, (unsigned long long)f.ck.a1_launch_id,
+              (unsigned long long)f.ck.a1_cell.instance, f.ck.a1_isolation_form,
+              f.ck.candidate_rules_active, (unsigned long long)f.ck.validated_rule_generation,
+              g_a1_launch_calls, g_a1_stop_calls, d.detail ? d.detail : "(null)");
 
     /* A12: A2 against captured old contract */
     memset(&d, 0, sizeof(d));
@@ -1211,6 +1566,156 @@ int main(void)
                       d.detail ? d.detail : "(null)");
             m6cv_ud_fini(&nf.e);
         } else { m6cv_block("P03.N10", "early-commit env", "setup failed"); m6cv_ud_fini(&nf.e); }
+    }
+
+    /* ===== N16..N19: legacy / incomplete A1 requests (M10 C4/D-7) =====
+     * A1 is REAL candidate execution (API v2). A legacy request without an
+     * execution context is NOT a pass: fail closed, no launch, no commit, old
+     * generation retained (or initial root still the only authority). */
+    /* N16: legacy 56-byte request struct_size (stops before the exec field) */
+    {
+        static m6cv_flow nf;
+        if (flow_ready_a0(&nf, "p03a1legacy_size")) {
+            lv_update_a1_request lr;
+            lv_update_a1_exec_context lctx;
+            int lc0 = g_a1_launch_calls, sc0 = g_a1_stop_calls;
+            lv_update_generation ag;
+            memset(&lr, 0, sizeof(lr));
+            lr.struct_size = (uint32_t)offsetof(lv_update_a1_request, exec);
+            lr.attempt_id = nf.att.attempt_id;
+            lr.budget_steps = 4096u; lr.budget_bytes = 65536u; lr.budget_depth = 8u;
+            lr.staging_path = nf.e.staging_dir;
+            a1_ctx_for(&nf, &lctx);
+            lr.exec = &lctx; /* bytes beyond legacy struct_size must not be trusted */
+            memset(&nf.ck, 0, sizeof(nf.ck)); nf.ck.struct_size = (uint32_t)sizeof(nf.ck);
+            memset(&d, 0, sizeof(d));
+            err = nf.e.uops->check_a1(nf.e.upd, &lr, &nf.ck, &d);
+            memset(&ag, 0, sizeof(ag));
+            {
+                lv_diag ds; lv_err eg; memset(&ds, 0, sizeof(ds));
+                eg = nf.e.uops->get_active_generation(nf.e.upd, &ag, &ds);
+                m6cv_case("P03.N16", "legacy A1 request (struct_size stops before exec; legacy layout) fails closed: NOT_READY/UNJUDGED/update.a1, a1_state=NOT_STARTED, passed=0, no launch/stop, candidate not active (no generation published; initial root retained)",
+                          err == LV_E_NOT_READY && d.reason == LV_REASON_NOT_READY &&
+                          d.detail != NULL && strcmp(d.detail, "update.a1") == 0 && nf.ck.passed == 0u &&
+                          nf.ck.a1_state == (uint32_t)LV_UPDATE_A1_EXEC_NOT_STARTED && nf.ck.a1_started == 0u &&
+                          (nf.ck.checks_passed & LV_BOOT_CHECK_A1) == 0u && nf.ck.candidate_rules_active == 0u &&
+                          g_a1_launch_calls == lc0 && g_a1_stop_calls == sc0 && eg == LV_E_STALE_HANDLE,
+                          "LV_E_NOT_READY / LV_REASON_NOT_READY (lead L0-M10-01) / update.a1; a1_state NOT_STARTED; a1_started=0; passed=0; no launch/stop; candidate_rules_active=0; no active generation",
+                          "err=%s reason=%s detail=%s passed=%u a1_state=%u started=%u launches=%d->%d active=%s",
+                          lvmps_err_name(err), lvmps_reason_name(d.reason), d.detail ? d.detail : "(null)",
+                          nf.ck.passed, nf.ck.a1_state, nf.ck.a1_started, lc0, g_a1_launch_calls,
+                          lvmps_err_name(eg));
+            }
+            m6cv_ud_fini(&nf.e);
+        } else { m6cv_block("P03.N16", "legacy A1 (size) env", "setup failed"); m6cv_ud_fini(&nf.e); }
+    }
+    /* N17: current struct_size but exec == NULL */
+    {
+        static m6cv_flow nf;
+        if (flow_ready_a0(&nf, "p03a1legacy_null")) {
+            lv_update_a1_request lr;
+            int lc0 = g_a1_launch_calls, sc0 = g_a1_stop_calls;
+            lv_update_generation ag;
+            memset(&lr, 0, sizeof(lr));
+            lr.struct_size = (uint32_t)sizeof(lr);
+            lr.attempt_id = nf.att.attempt_id;
+            lr.budget_steps = 4096u; lr.budget_bytes = 65536u; lr.budget_depth = 8u;
+            lr.staging_path = nf.e.staging_dir;
+            lr.exec = NULL;
+            memset(&nf.ck, 0, sizeof(nf.ck)); nf.ck.struct_size = (uint32_t)sizeof(nf.ck);
+            memset(&d, 0, sizeof(d));
+            err = nf.e.uops->check_a1(nf.e.upd, &lr, &nf.ck, &d);
+            memset(&ag, 0, sizeof(ag));
+            {
+                lv_diag ds; lv_err eg; memset(&ds, 0, sizeof(ds));
+                eg = nf.e.uops->get_active_generation(nf.e.upd, &ag, &ds);
+                m6cv_case("P03.N17", "A1 request with current struct_size but exec == NULL fails closed: NOT_READY/UNJUDGED/update.a1, a1_state=NOT_STARTED, passed=0, no launch/stop, candidate not active",
+                          err == LV_E_NOT_READY && d.reason == LV_REASON_NOT_READY &&
+                          d.detail != NULL && strcmp(d.detail, "update.a1") == 0 && nf.ck.passed == 0u &&
+                          nf.ck.a1_state == (uint32_t)LV_UPDATE_A1_EXEC_NOT_STARTED && nf.ck.a1_started == 0u &&
+                          (nf.ck.checks_passed & LV_BOOT_CHECK_A1) == 0u && nf.ck.candidate_rules_active == 0u &&
+                          g_a1_launch_calls == lc0 && g_a1_stop_calls == sc0 && eg == LV_E_STALE_HANDLE,
+                          "LV_E_NOT_READY + closed-set NOT_READY/UNDECIDABLE reason (header names LV_REASON_UNJUDGED which is not in common.h closed set) update.a1; a1_state NOT_STARTED; a1_started=0; passed=0; no launch/stop; no active generation",
+                          "err=%s reason=%s detail=%s passed=%u a1_state=%u started=%u launches=%d->%d active=%s",
+                          lvmps_err_name(err), lvmps_reason_name(d.reason), d.detail ? d.detail : "(null)",
+                          nf.ck.passed, nf.ck.a1_state, nf.ck.a1_started, lc0, g_a1_launch_calls,
+                          lvmps_err_name(eg));
+            }
+            m6cv_ud_fini(&nf.e);
+        } else { m6cv_block("P03.N17", "legacy A1 (exec NULL) env", "setup failed"); m6cv_ud_fini(&nf.e); }
+    }
+    /* N18: exec context with legacy struct_size (stops before evidence/reserved) */
+    {
+        static m6cv_flow nf;
+        if (flow_ready_a0(&nf, "p03a1legacy_ctx")) {
+            lv_update_a1_request lr;
+            lv_update_a1_exec_context lctx;
+            int lc0 = g_a1_launch_calls, sc0 = g_a1_stop_calls;
+            lv_update_generation ag;
+            memset(&lr, 0, sizeof(lr));
+            lr.struct_size = (uint32_t)sizeof(lr);
+            lr.attempt_id = nf.att.attempt_id;
+            lr.budget_steps = 4096u; lr.budget_bytes = 65536u; lr.budget_depth = 8u;
+            lr.staging_path = nf.e.staging_dir;
+            a1_ctx_for(&nf, &lctx);
+            lctx.struct_size = (uint32_t)offsetof(lv_update_a1_exec_context, evidence); /* legacy context layout */
+            lr.exec = &lctx;
+            memset(&nf.ck, 0, sizeof(nf.ck)); nf.ck.struct_size = (uint32_t)sizeof(nf.ck);
+            memset(&d, 0, sizeof(d));
+            err = nf.e.uops->check_a1(nf.e.upd, &lr, &nf.ck, &d);
+            memset(&ag, 0, sizeof(ag));
+            {
+                lv_diag ds; lv_err eg; memset(&ds, 0, sizeof(ds));
+                eg = nf.e.uops->get_active_generation(nf.e.upd, &ag, &ds);
+                m6cv_case("P03.N18", "A1 with an execution context whose struct_size is a legacy layout fails closed: non-OK, passed=0, a1_started=0 / a1_state != PASSED, no launch, no generation published",
+                          err != LV_OK && nf.ck.passed == 0u && nf.ck.a1_started == 0u &&
+                          nf.ck.a1_state != (uint32_t)LV_UPDATE_A1_EXEC_PASSED &&
+                          g_a1_launch_calls == lc0 && g_a1_stop_calls == sc0 &&
+                          eg == LV_E_STALE_HANDLE, "non-OK; passed=0; a1_started=0; a1_state!=PASSED; no launch; no active generation",
+                          "err=%s detail=%s passed=%u a1_state=%u started=%u launches=%d->%d active=%s",
+                          lvmps_err_name(err), d.detail ? d.detail : "(null)", nf.ck.passed,
+                          nf.ck.a1_state, nf.ck.a1_started, lc0, g_a1_launch_calls, lvmps_err_name(eg));
+            }
+            m6cv_ud_fini(&nf.e);
+        } else { m6cv_block("P03.N18", "legacy A1 (ctx size) env", "setup failed"); m6cv_ud_fini(&nf.e); }
+    }
+    /* N19: executor ops with a wrong/legacy api_version */
+    {
+        static m6cv_flow nf;
+        if (flow_ready_a0(&nf, "p03a1legacy_ops_api")) {
+            lv_update_a1_request lr;
+            lv_update_a1_exec_context lctx;
+            lv_update_a1_exec_ops badops;
+            int lc0 = g_a1_launch_calls, sc0 = g_a1_stop_calls;
+            lv_update_generation ag;
+            memset(&lr, 0, sizeof(lr));
+            lr.struct_size = (uint32_t)sizeof(lr);
+            lr.attempt_id = nf.att.attempt_id;
+            lr.budget_steps = 4096u; lr.budget_bytes = 65536u; lr.budget_depth = 8u;
+            lr.staging_path = nf.e.staging_dir;
+            a1_ctx_for(&nf, &lctx);
+            badops = g_a1ops;
+            badops.api_version = 0u; /* wrong/legacy executor API version */
+            lctx.exec = &badops;
+            lr.exec = &lctx;
+            memset(&nf.ck, 0, sizeof(nf.ck)); nf.ck.struct_size = (uint32_t)sizeof(nf.ck);
+            memset(&d, 0, sizeof(d));
+            err = nf.e.uops->check_a1(nf.e.upd, &lr, &nf.ck, &d);
+            memset(&ag, 0, sizeof(ag));
+            {
+                lv_diag ds; lv_err eg; memset(&ds, 0, sizeof(ds));
+                eg = nf.e.uops->get_active_generation(nf.e.upd, &ag, &ds);
+                m6cv_case("P03.N19", "A1 with an executor ops table whose api_version is not LVMPS_UPDATE_A1_EXEC_API_VERSION fails closed: non-OK, passed=0, a1_started=0, no launch, no generation published",
+                          err != LV_OK && nf.ck.passed == 0u && nf.ck.a1_started == 0u &&
+                          nf.ck.a1_state != (uint32_t)LV_UPDATE_A1_EXEC_PASSED &&
+                          g_a1_launch_calls == lc0 && g_a1_stop_calls == sc0 &&
+                          eg == LV_E_STALE_HANDLE, "non-OK; passed=0; a1_started=0; no launch; no active generation",
+                          "err=%s detail=%s passed=%u a1_started=%u launches=%d->%d active=%s",
+                          lvmps_err_name(err), d.detail ? d.detail : "(null)", nf.ck.passed,
+                          nf.ck.a1_started, lc0, g_a1_launch_calls, lvmps_err_name(eg));
+            }
+            m6cv_ud_fini(&nf.e);
+        } else { m6cv_block("P03.N19", "legacy A1 (exec ops api) env", "setup failed"); m6cv_ud_fini(&nf.e); }
     }
 
     /* N11..N15: compatibility matrix (fresh env each) */

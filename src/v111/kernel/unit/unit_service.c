@@ -235,6 +235,29 @@ static int unit_out_size_ok(const void *out, size_t want)
     return sz == 0u || sz == (uint32_t)want;
 }
 
+/* M10 WP-13: the analysis report accepts the current size, 0 (current), or the
+ * legacy prefix size. Legacy callers get only the old prefix written (zero
+ * filled for that prefix); appended cycle fields are never touched so an old
+ * caller allocation is not overrun. */
+static int unit_report_size_ok(const lv_unit_analysis_report *report,
+                               size_t *out_size)
+{
+    uint32_t sz;
+    if (report == NULL || out_size == NULL) {
+        return 0;
+    }
+    memcpy(&sz, report, sizeof(sz));
+    if (sz == 0u || sz == (uint32_t)sizeof(*report)) {
+        *out_size = sizeof(*report);
+        return 1;
+    }
+    if (sz == (uint32_t)LVMPS_UNIT_ANALYSIS_REPORT_V1_SIZE) {
+        *out_size = (size_t)LVMPS_UNIT_ANALYSIS_REPORT_V1_SIZE;
+        return 1;
+    }
+    return 0;
+}
+
 static int unit_face_valid_kind(uint32_t kind)
 {
     return kind == (uint32_t)LV_UNIT_FACE_DOMAIN ||
@@ -1153,6 +1176,10 @@ typedef struct unit_analysis_fail {
     uint64_t cycle_count;
     uint32_t graph_units;
     uint64_t edge_total;
+    /* M10 WP-13: first detected cycle chain (borrowed service-owned ids). */
+    const char *cycle_chain[LVMPS_UNIT_CYCLE_CHAIN_MAX];
+    uint32_t cycle_chain_len;
+    uint32_t cycle_chain_truncated;
 } unit_analysis_fail;
 
 static lv_err unit_core_fail(unit_service *st, lv_diag *diag,
@@ -1186,12 +1213,58 @@ typedef struct unit_dfs_ctx {
     uint32_t first_edge;
     uint32_t first_face;
     int have_first;
+    /* M10 WP-13: current DFS path and bounded first-cycle chain. */
+    uint32_t stack[LVMPS_UNIT_MAX_UNITS];
+    uint32_t sp;
+    const char *chain[LVMPS_UNIT_CYCLE_CHAIN_MAX];
+    uint32_t chain_len;
+    uint32_t chain_truncated;
 } unit_dfs_ctx;
+
+/* Record the first detected cycle as the gray-ancestor path t -> ... -> u
+ * followed by the closing t (closing vertex repeated at the end). Only the
+ * first LVMPS_UNIT_CYCLE_CHAIN_MAX ids are stored; longer cycles set
+ * chain_truncated and remain fail-closed. */
+static void unit_dfs_record_cycle(unit_dfs_ctx *c, uint32_t u, uint32_t t)
+{
+    uint32_t j;
+    uint32_t k;
+    uint32_t n = 0u;
+    uint32_t total;
+
+    for (j = 0u; j < c->sp; ++j) {
+        if (c->stack[j] == t) {
+            break;
+        }
+    }
+    if (j >= c->sp) {
+        /* Defensive: t is not on the active path (cannot happen with color
+         * invariants). Still emit the closing edge and fail closed. */
+        c->chain[n++] = c->st->slots[u].unit_id;
+        c->chain[n++] = c->st->slots[t].unit_id;
+        c->chain_len = n;
+        c->chain_truncated = 1u;
+        return;
+    }
+    total = (c->sp - j) + 1u;
+    for (k = j; k < c->sp; ++k) {
+        if (n < LVMPS_UNIT_CYCLE_CHAIN_MAX) {
+            c->chain[n++] = c->st->slots[c->stack[k]].unit_id;
+        }
+    }
+    if (n < LVMPS_UNIT_CYCLE_CHAIN_MAX) {
+        c->chain[n++] = c->st->slots[t].unit_id;
+    }
+    c->chain_len = n;
+    c->chain_truncated = (total > n) ? 1u : 0u;
+}
 
 static void unit_dfs_visit(unit_dfs_ctx *c, uint32_t u)
 {
     const unit_slot *slot = &c->st->slots[u];
     uint32_t e;
+    c->stack[c->sp] = u;
+    c->sp++;
     c->color[u] = 1u;
     for (e = 0u; e < slot->edge_count; ++e) {
         uint32_t t = (uint32_t)c->targets[u][e];
@@ -1204,9 +1277,11 @@ static void unit_dfs_visit(unit_dfs_ctx *c, uint32_t u)
                 c->first_slot = u;
                 c->first_edge = e;
                 c->first_face = slot->edges[e].target_face_id;
+                unit_dfs_record_cycle(c, u, t);
             }
         }
     }
+    c->sp--;
     c->color[u] = 2u;
 }
 
@@ -1424,11 +1499,20 @@ static lv_err unit_analyze_core(unit_service *st, const uint32_t *selected,
             }
         }
         if (dctx.cycle_count > 0u) {
-            return unit_core_fail(st, diag, fail, UNIT_REJECT_CYCLE,
-                                  LV_E_OUT_OF_SCOPE, LV_REASON_OUT_OF_SCOPE,
-                                  LVMPS_DETAIL_UNIT_CYCLE, dctx.first_slot,
-                                  dctx.first_face, dctx.first_edge,
-                                  dctx.cycle_count, graph_n, edge_total);
+            lv_err cyc_err = unit_core_fail(
+                st, diag, fail, UNIT_REJECT_CYCLE, LV_E_OUT_OF_SCOPE,
+                LV_REASON_OUT_OF_SCOPE, LVMPS_DETAIL_UNIT_CYCLE,
+                dctx.first_slot, dctx.first_face, dctx.first_edge,
+                dctx.cycle_count, graph_n, edge_total);
+            if (fail != NULL) {
+                uint32_t ci;
+                fail->cycle_chain_len = dctx.chain_len;
+                fail->cycle_chain_truncated = dctx.chain_truncated;
+                for (ci = 0u; ci < dctx.chain_len; ++ci) {
+                    fail->cycle_chain[ci] = dctx.chain[ci];
+                }
+            }
+            return cyc_err;
         }
     }
 
@@ -1668,22 +1752,28 @@ static lv_err unit_op_list(void *ctx, uint64_t realm, lv_unit_record *out,
     return LV_OK;
 }
 
-static void unit_report_init(lv_unit_analysis_report *report, uint64_t realm)
+static void unit_report_init(lv_unit_analysis_report *report, uint64_t realm,
+                             size_t write_size)
 {
+    /* Always clear the current full layout (including the appended cycle
+     * fields, which a legacy-size request reports as empty) and record the
+     * size the caller asked to be written. A legacy struct_size request gets
+     * semantically valid old fields only: the chain is left zeroed. */
     memset(report, 0, sizeof(*report));
-    report->struct_size = (uint32_t)sizeof(*report);
+    report->struct_size = (uint32_t)write_size;
     report->flags = LV_UNIT_ANALYSIS_FLAG_MASK;
     report->realm = realm;
 }
 
 static lv_err unit_analyze_args_fail(unit_service *st, lv_diag *d,
                                      lv_unit_analysis_report *report,
-                                     uint64_t realm, size_t *out_row_count,
+                                     uint64_t realm, size_t report_size,
+                                     size_t *out_row_count,
                                      const char *detail)
 {
     lv_err err = unit_args_fail(st, d, detail);
     if (report != NULL) {
-        unit_report_init(report, realm);
+        unit_report_init(report, realm, report_size);
         report->result = (uint32_t)err;
         report->reason = LV_REASON_INTERNAL;
         report->diag = *d;
@@ -1718,6 +1808,7 @@ static lv_err unit_op_analyze(void *ctx,
     uint32_t i;
     size_t total;
     size_t written;
+    size_t report_size = 0u;
 
     if (diag != NULL) {
         lvmps_diag_clear(diag);
@@ -1742,7 +1833,7 @@ static lv_err unit_op_analyze(void *ctx,
                       LVMPS_DETAIL_UNIT_ARGS);
         return LV_E_INTERNAL;
     }
-    if (!unit_out_size_ok(report, sizeof(*report))) {
+    if (!unit_report_size_ok(report, &report_size)) {
         (void)pthread_mutex_unlock(&st->lock);
         unit_diag_set(d, LV_E_INTERNAL, LV_REASON_INTERNAL,
                       LVMPS_DETAIL_UNIT_ARGS);
@@ -1752,7 +1843,8 @@ static lv_err unit_op_analyze(void *ctx,
         (void)pthread_mutex_unlock(&st->lock);
         return unit_analyze_args_fail(st, d, report,
                                       (request != NULL) ? request->realm : 0u,
-                                      NULL, LVMPS_DETAIL_UNIT_ARGS);
+                                      report_size, NULL,
+                                      LVMPS_DETAIL_UNIT_ARGS);
     }
     *out_row_count = 0u;
     if (request == NULL || request->struct_size != (uint32_t)sizeof(*request) ||
@@ -1762,9 +1854,10 @@ static lv_err unit_op_analyze(void *ctx,
         (void)pthread_mutex_unlock(&st->lock);
         return unit_analyze_args_fail(st, d, report,
                                       (request != NULL) ? request->realm : 0u,
-                                      out_row_count, LVMPS_DETAIL_UNIT_ARGS);
+                                      report_size, out_row_count,
+                                      LVMPS_DETAIL_UNIT_ARGS);
     }
-    unit_report_init(report, request->realm);
+    unit_report_init(report, request->realm, report_size);
 
     /* ---- filter argument shape and existence ---------------------------- */
     if (request->filter_count > 0u) {
@@ -1777,7 +1870,8 @@ static lv_err unit_op_analyze(void *ctx,
                 key->unit_version == 0u) {
                 (void)pthread_mutex_unlock(&st->lock);
                 return unit_analyze_args_fail(st, d, report,
-                                              request->realm, out_row_count,
+                                              request->realm, report_size,
+                                              out_row_count,
                                               LVMPS_DETAIL_UNIT_ARGS);
             }
         }
@@ -1849,6 +1943,18 @@ static lv_err unit_op_analyze(void *ctx,
             report->unit_count = (uint64_t)fail.graph_units;
             report->edge_count = fail.edge_total;
             report->cycle_count = fail.cycle_count;
+        }
+        if (report_size == sizeof(*report)) {
+            /* Full-size caller: publish the bounded first-cycle chain. For a
+             * legacy-size caller the appended fields are left untouched. */
+            uint32_t ci;
+            for (ci = 0u; ci < fail.cycle_chain_len &&
+                           ci < LVMPS_UNIT_CYCLE_CHAIN_MAX;
+                 ++ci) {
+                report->cycle_chain[ci] = fail.cycle_chain[ci];
+            }
+            report->cycle_chain_len = fail.cycle_chain_len;
+            report->cycle_chain_truncated = fail.cycle_chain_truncated;
         }
         report->max_layer = 0u;
         report->max_reachable = 0u;

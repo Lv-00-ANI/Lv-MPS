@@ -1,0 +1,30 @@
+# command: /var/tmp/lv-mps-m10-wp08-r2-run2/m3probes/m3_p03_assembly
+# rc=1 timed_out=False start_error=False elapsed=0.00s
+--- stdout ---
+{"probe": "M3-P03", "case": "boot_initial_group_committed", "status": "pass", "expected": 1, "checked": 1, "detail": "start err=0 (LV_OK) "}
+{"probe": "M3-P03", "case": "m3_kernel_plugins_loaded_and_ops_resolved", "status": "pass", "expected": 1, "checked": 1, "detail": "load err=0 (LV_OK) "}
+{"probe": "M3-P03", "case": "protocol_assembly_slots_configured_same_instance_key", "status": "pass", "expected": 1, "checked": 1, "detail": "cfg err=0 (LV_OK) "}
+{"probe": "M3-P03", "case": "probe_cells_created", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P03", "case": "domain_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) "}
+{"probe": "M3-P03", "case": "kernel_default_auth_bound_for_providers", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P03", "case": "slots_created_for_assembly_entries", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M3-P03", "case": "merge_config_later_segment_wins_with_provenance", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 count=4 detail="}
+{"probe": "M3-P03", "case": "provenance_k1_winning_segment_run_group", "status": "pass", "expected": 1, "checked": 1, "detail": "k1=0 seg=3 val=run-override ver=33"}
+{"probe": "M3-P03", "case": "provenance_k2_winning_segment_plugin", "status": "pass", "expected": 1, "checked": 1, "detail": "k2=1 seg=4 val=plugin-override"}
+{"probe": "M3-P03", "case": "provenance_k3_module_group_and_k4_run_group", "status": "pass", "expected": 1, "checked": 1, "detail": "k3=2 k4=3"}
+{"probe": "M3-P03", "case": "merge_config_duplicate_key_in_segment_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=assembly.config"}
+{"probe": "M3-P03", "case": "merge_config_self_declared_scope_conflict_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=20 (E_OUT_OF_SCOPE) reason=1 detail=assembly.config"}
+{"probe": "M3-P03", "case": "merge_config_wrong_segment_order_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 (E_INTERNAL) reason=24 detail=assembly.args"}
+{"probe": "M3-P03", "case": "merge_config_missing_segment_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 (E_INTERNAL)"}
+{"probe": "M3-P03", "case": "merge_config_entry_order_within_segment_invariant", "status": "pass", "expected": 1, "checked": 1, "detail": "ca=4 cb=4 err=0"}
+{"probe": "M3-P03", "case": "begin_empty_body_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=assembly.request"}
+{"probe": "M3-P03", "case": "begin_duplicate_definition_identity_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 (E_TYPE_MISMATCH) reason=26 detail=assembly.request"}
+{"probe": "M3-P03", "case": "begin_missing_parent_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 (E_INTERNAL) reason=24 detail=assembly.args"}
+{"probe": "M3-P03", "case": "begin_zero_config_version_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=255 (E_INTERNAL)"}
+{"probe": "M3-P03", "case": "begin_canonical_request_ready", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 (LV_OK) reason=0 state=1 id=1 detail="}
+{"probe": "M3-P03", "case": "get_stage_before_execution_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=30 (E_NOT_READY)"}
+{"probe": "M3-P03", "case": "stage_executed_in_order", "status": "fail", "expected": 1, "checked": 1, "detail": "stage=3 err=30 (E_NOT_READY) rec_stage=3 outcome=2 detail=assembly.binding"}
+{"probe": "M3-P03", "summary": true, "backend": "real-abi", "expected": 23, "checked": 23, "passes": 22, "failures": 1, "blocked": 0, "count_formula_ok": true, "verdict": "fail"}
+
+--- stderr ---
+

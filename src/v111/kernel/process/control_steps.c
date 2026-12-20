@@ -1006,6 +1006,16 @@ lv_err lvmps_control_rebuild_recover(lv_control *h,
     rep.struct_size = (uint32_t)sizeof(rep);
     rerr = h->cfg.recovery->run(h->cfg.recovery_handle, &req, &rep, &rd);
     rs = rep.state;
+    /* COMPLETE is accepted only when the report is internally complete:
+     * unresolved pending/residual/blocked/open findings never publish as
+     * success, even if a faulty report claims COMPLETE. */
+    if (rs == (uint32_t)LV_RECOVERY_COMPLETE &&
+        (rep.pending != 0u || rep.skipped != 0u || rep.residual != 0u ||
+         rep.blocked_instances != 0u || rep.reconcile_open != 0u)) {
+        rs = rep.blocked_instances != 0u ? (uint32_t)LV_RECOVERY_BLOCKED
+                                          : (uint32_t)LV_RECOVERY_INCOMPLETE;
+    }
+    rep.state = rs;
     t->recovery_ran = 1;
     t->recovery_state = rs;
     t->report_blocked = rep.blocked_instances;
@@ -1108,11 +1118,14 @@ lv_err lvmps_control_rebuild_publish(lv_control *h, const lv_control_step *step,
         goto done;
     }
     allow_blocked = (step->flags & (uint32_t)LV_CONTROL_STEP_FLAG_ALLOW_BLOCKED_AFFECTED) != 0u;
-    if (!ctl_holder_valid(&step->new_holder) || step->new_endpoint_id == 0u ||
-        step->evidence.len == 0u) {
+    if (!ctl_holder_valid(&step->new_holder) || step->new_endpoint_id == 0u) {
+        err = ctl_fail(diag, LV_E_INTERNAL, LV_REASON_INTERNAL,
+                       LVMPS_REBUILD_DETAIL_ARGS);
+        goto done;
+    }
+    if (step->evidence.len == 0u || step->evidence.data == NULL) {
         err = ctl_fail(diag, LV_E_NOT_READY, LV_REASON_NOT_READY,
-                       step->evidence.len == 0u ? LVMPS_REBUILD_DETAIL_EVIDENCE
-                                                : LVMPS_REBUILD_DETAIL_ARGS);
+                       LVMPS_REBUILD_DETAIL_EVIDENCE);
         goto done;
     }
     if (ctl_holder_equal(&step->new_holder, &t->t.old_holder)) {
@@ -1132,6 +1145,12 @@ lv_err lvmps_control_rebuild_publish(lv_control *h, const lv_control_step *step,
         goto done;
     }
     if (rs != (uint32_t)LV_RECOVERY_COMPLETE) {
+        if (rs != (uint32_t)LV_RECOVERY_BLOCKED &&
+            rs != (uint32_t)LV_RECOVERY_INCOMPLETE) {
+            err = ctl_fail(diag, LV_E_NOT_READY, LV_REASON_NOT_READY,
+                           LVMPS_REBUILD_DETAIL_RECOVERY_INCOMPLETE);
+            goto done;
+        }
         if (!allow_blocked) {
             err = ctl_fail(diag, LV_E_NOT_READY, LV_REASON_NOT_READY,
                            rs == (uint32_t)LV_RECOVERY_BLOCKED
@@ -1143,6 +1162,12 @@ lv_err lvmps_control_rebuild_publish(lv_control *h, const lv_control_step *step,
         t->t.blocked_instances = t->report_blocked;
         t->t.flags_observed |= (uint32_t)LV_CONTROL_TXN_OBS_BLOCKED_AFFECTED;
     }
+    /* Pending/residual counters are derived from the recovery report on
+     * every publish attempt (idempotent; a failed publish retry does not
+     * accumulate them). Pending work retained by an allowed blocked publish
+     * remains residual; it is never reported as completed. */
+    t->t.pending_items = t->report_pending;
+    t->t.residual_items = t->report_residual;
     if (t->t.pending_items > 0u) {
         t->t.residual_items += t->t.pending_items;
     }
@@ -1208,7 +1233,12 @@ lv_err lvmps_control_rebuild_finish(lv_control *h, const lv_control_step *step,
     err = ctl_rebuild_phase(h, step, (uint32_t)LV_CONTROL_PHASE_REBUILD_PUBLISHED,
                             &t, diag);
     if (err != LV_OK) { goto done; }
-    if (step->flags != 0u || step->evidence.len == 0u) {
+    if (step->flags != 0u) {
+        err = ctl_fail(diag, LV_E_INTERNAL, LV_REASON_INTERNAL,
+                       LVMPS_REBUILD_DETAIL_ARGS);
+        goto done;
+    }
+    if (step->evidence.len == 0u || step->evidence.data == NULL) {
         err = ctl_fail(diag, LV_E_NOT_READY, LV_REASON_NOT_READY,
                        LVMPS_REBUILD_DETAIL_RELEASE_BLOCKED);
         goto done;

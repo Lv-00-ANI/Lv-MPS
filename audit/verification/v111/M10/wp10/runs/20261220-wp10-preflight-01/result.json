@@ -1,0 +1,249 @@
+{
+  "run_id": "20261220-wp10-preflight-01",
+  "mode": "preflight",
+  "timestamp_utc": "2026-12-20T00:57:30.411597+00:00",
+  "repo_root": "/mnt/c/Users/xingg/Desktop/lv-MPS",
+  "build_root": "/var/tmp/lv-mps-m10-wp10-run1",
+  "git_head": "4963737ba9fff1c252fcb73857815bbb903683f6",
+  "overall": "fail",
+  "notes": [
+    "preflight mode: working tree may be dirty; NOT a signoff"
+  ],
+  "totals": {
+    "cases": 232,
+    "passes": 230,
+    "failures": 2,
+    "blocked": 0
+  },
+  "probes": [
+    {
+      "id": "M10-WP10-P01",
+      "binary": "wp10_p01_dims",
+      "coverage": [
+        "LVMPS-34/35/46/28: five-dimension ownership, acquire/derive, type-declared COATTACHED/NON_TRANSFERABLE, check_write, error mapping, fault facts, queries, capacity"
+      ],
+      "exit_code": 0,
+      "summary": {
+        "summary": true,
+        "probe": "M10-WP10-P01",
+        "backend": "real-abi",
+        "expected": 73,
+        "checked": 73,
+        "passes": 73,
+        "failures": 0,
+        "blocked": 0,
+        "total_cases": 73
+      },
+      "counts_consistent": true,
+      "cases_total": 73,
+      "passes": 73,
+      "failures": 0,
+      "blocked": 0,
+      "failed_cases": [],
+      "blocked_cases": [],
+      "log": "raw/M10-WP10-P01.log"
+    },
+    {
+      "id": "M10-WP10-P02",
+      "binary": "wp10_p02_transfer_end",
+      "coverage": [
+        "LVMPS-34/35/46: two-party transfer with generations, old-owner immediate loss, obligation settle/handover, unknown effect retention, END RELEASE/TRANSFER/POOL and active pool definition"
+      ],
+      "exit_code": 1,
+      "summary": {
+        "summary": true,
+        "probe": "M10-WP10-P02",
+        "backend": "real-abi",
+        "expected": 84,
+        "checked": 84,
+        "passes": 82,
+        "failures": 2,
+        "blocked": 0,
+        "total_cases": 84
+      },
+      "counts_consistent": true,
+      "cases_total": 84,
+      "passes": 82,
+      "failures": 2,
+      "blocked": 0,
+      "failed_cases": [
+        {
+          "case": "ob.handover_to_same_responsible_rejected_new_owner_required",
+          "detail": "rc=0 detail=NULL (expected rejection: HANDOVER requires a new responsible owner)"
+        },
+        {
+          "case": "ob.self_handover_must_not_bypass_release_drain",
+          "detail": "after self-handover END RELEASE rc=0 state=4 (contract: RELEASE requires obligations settled/handed to a new responsible)"
+        }
+      ],
+      "blocked_cases": [],
+      "log": "raw/M10-WP10-P02.log"
+    },
+    {
+      "id": "M10-WP10-P03",
+      "binary": "wp10_p03_persist",
+      "coverage": [
+        "LVMPS-34/46: real M6b store journal persistence, replay after crash between begin and confirm, END survival, write/unknown store failure never reports success"
+      ],
+      "exit_code": 0,
+      "summary": {
+        "summary": true,
+        "probe": "M10-WP10-P03",
+        "backend": "real-abi",
+        "expected": 31,
+        "checked": 31,
+        "passes": 31,
+        "failures": 0,
+        "blocked": 0,
+        "total_cases": 31
+      },
+      "counts_consistent": true,
+      "cases_total": 31,
+      "passes": 31,
+      "failures": 0,
+      "blocked": 0,
+      "failed_cases": [],
+      "blocked_cases": [],
+      "log": "raw/M10-WP10-P03.log"
+    },
+    {
+      "id": "M10-WP10-P04",
+      "binary": "wp10_p04_race",
+      "coverage": [
+        "LVMPS-34: pthread races: acquire, same-generation begin, concurrent confirm, END vs late unknown effect, check_write after confirm linearization"
+      ],
+      "exit_code": 0,
+      "summary": {
+        "summary": true,
+        "probe": "M10-WP10-P04",
+        "backend": "real-abi",
+        "expected": 13,
+        "checked": 13,
+        "passes": 13,
+        "failures": 0,
+        "blocked": 0,
+        "total_cases": 13
+      },
+      "counts_consistent": true,
+      "cases_total": 13,
+      "passes": 13,
+      "failures": 0,
+      "blocked": 0,
+      "failed_cases": [],
+      "blocked_cases": [],
+      "log": "raw/M10-WP10-P04.log"
+    },
+    {
+      "id": "M10-WP10-P05",
+      "binary": "wp10_p05_kplug",
+      "coverage": [
+        "LVMPS-34/30/53: real plugin loader load/resolve/unload/reload of kplug_resource.so, manifest entry, multi-instance ops, missing gate/cells/faults/arena fail closed"
+      ],
+      "exit_code": 0,
+      "summary": {
+        "summary": true,
+        "probe": "M10-WP10-P05",
+        "backend": "real-abi",
+        "expected": 31,
+        "checked": 31,
+        "passes": 31,
+        "failures": 0,
+        "blocked": 0,
+        "total_cases": 31
+      },
+      "counts_consistent": true,
+      "cases_total": 31,
+      "passes": 31,
+      "failures": 0,
+      "blocked": 0,
+      "failed_cases": [],
+      "blocked_cases": [],
+      "log": "raw/M10-WP10-P05.log"
+    }
+  ],
+  "inputs_sha256": [
+    {
+      "path": "include/lvmps/kernel/ownership.h",
+      "present": true,
+      "sha256": "619d1aa34c27d2a34644896bd78a45c1be1daa7fc53aaef65157d2dca8e81908"
+    },
+    {
+      "path": "include/lvmps/kernel/initial.h",
+      "present": true,
+      "sha256": "6159a2e10d0aa126b688fd13a5fb4bf4b2dbfd13233c38e4c26d02755f5b9f11"
+    },
+    {
+      "path": "include/lvmps/kernel/store.h",
+      "present": true,
+      "sha256": "9c94dca094a36718944ced2b74d35144021588cc556bb67d51b12fb2c15848b3"
+    },
+    {
+      "path": "include/lvmps/kernel/type.h",
+      "present": true,
+      "sha256": "919533f6381d38fd7b76356f8c41c4193667cef182939607f958da03989b78d9"
+    },
+    {
+      "path": "include/lvmps/kernel/plugin.h",
+      "present": true,
+      "sha256": "68d02a595eeb2ff500b8ce7f3d2499066aba575b540484f2a198bfe3c2ff5e6c"
+    },
+    {
+      "path": "src/v111/internal/ownership/ownership_internal.h",
+      "present": true,
+      "sha256": "186419615225aaff7ff9dd54830567c9a7cbddaf4d312ccdee810e5d3e3c6c02"
+    },
+    {
+      "path": "src/v111/kernel/ownership/ownership_codec.h",
+      "present": true,
+      "sha256": "c9f93e45fe7f9e128e445fc1f4016927f18eefab1835281550493c4227a006ba"
+    },
+    {
+      "path": "src/v111/kernel/ownership/ownership_codec.c",
+      "present": true,
+      "sha256": "a5223f752c826f1dfb694f52ad70e59e790f90c2232d4992b612cdddf3af5fe0"
+    },
+    {
+      "path": "src/v111/kernel/ownership/ownership_service.c",
+      "present": true,
+      "sha256": "322887e2096846820dfff0eb45e73c0792c081ee0a27e72e985ef7d7621125ac"
+    },
+    {
+      "path": "src/v111/plugins/initial/kplug_resource.c",
+      "present": true,
+      "sha256": "07cd8b506e013a21b9e3b5434bd235f84308911288a321b1c3208804bfdd9fcf"
+    },
+    {
+      "path": "src/v111/kernel/initial/kernel_plugin_manifest.c",
+      "present": true,
+      "sha256": "93476fcb56949387b03b5a133265c20d5e676d446d221254cdb7af14ec1e33fa"
+    },
+    {
+      "path": "src/v111/kernel/initial/kernel_plugin_snapshot.c",
+      "present": true,
+      "sha256": "c4ec3f29f51796e9431f1902bc5a8aeb78825ecf9d036d7666424d776565a439"
+    },
+    {
+      "path": "src/v111/boot/plugin_loader.c",
+      "present": true,
+      "sha256": "1b9f825412e825a5ef7dab85ea4e3b74ad7b205cf7a7f887caf28b69343dc43f"
+    },
+    {
+      "path": "src/v111/kernel/store/store_log.c",
+      "present": true,
+      "sha256": "5d28cdbc5b3b6ab5c9caa9846430c17f4c946da8dbabf07fae9aa3d7a7e2535f"
+    },
+    {
+      "path": "src/v111/kernel/type/base_types.c",
+      "present": true,
+      "sha256": "1a5a9f7e35ed3eeba9f769e322d74724f04476058d6d93c5a3cd79ac1124574d"
+    }
+  ],
+  "environment": {
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "compiler": [
+      "cc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0"
+    ],
+    "kernel": "6.18.33.2-microsoft-standard-WSL2"
+  },
+  "git_status_porcelain": " M audit/implementation/v111-env-baseline-cic-fail.log\n M audit/implementation/v111-m6a-effect-report.md\n M audit/verification/v111/M6c/README.md\n M audit/verification/v111/M6c/acceptance-plan.md\n M audit/verification/v111/M6c/oracle/O2-update.md\n M audit/verification/v111/M6c/report.md\n M include/lvmps/README.md\n M include/lvmps/kernel/assembly.h\n M include/lvmps/kernel/auth.h\n M include/lvmps/kernel/fault.h\n M include/lvmps/kernel/gate.h\n M include/lvmps/kernel/initial.h\n M include/lvmps/kernel/lifecycle.h\n M include/lvmps/kernel/type.h\n M include/lvmps/kernel/unit.h\n M include/lvmps/kernel/update.h\n M scripts/README.md\n M scripts/check-doc.sh\n M src/v111/boot/plugin_loader.c\n M src/v111/fp/handle.c\n M src/v111/internal/auth/auth_model_internal.h\n M src/v111/internal/cell/gate_internal.h\n M src/v111/internal/protocol/service_registry.h\n M src/v111/internal/type/type_state.h\n M src/v111/kernel/assembly/assembly_service.c\n M src/v111/kernel/auth/auth_model_bind.c\n M src/v111/kernel/auth/auth_model_decide.c\n M src/v111/kernel/auth/auth_service.c\n M src/v111/kernel/cell/cell_core.c\n M src/v111/kernel/cell/fault_log.c\n M src/v111/kernel/cell/gate.c\n M src/v111/kernel/disposal/disposal_host.c\n M src/v111/kernel/effect/effect_service.c\n M src/v111/kernel/fault/README.md\n M src/v111/kernel/fault/fault_service.c\n M src/v111/kernel/lifecycle/lifecycle_task.c\n M src/v111/kernel/modes/modes_service.c\n M src/v111/kernel/process/control_steps.c\n M src/v111/kernel/protocol/service_registry.c\n M src/v111/kernel/type/README.md\n M src/v111/kernel/type/type_snapshot.c\n M src/v111/kernel/type/type_system.c\n M src/v111/kernel/unit/unit_service.c\n M src/v111/kernel/update/update_checks.c\n M tests/v111/README.md\n M tests/v111/harness/README.md\n M tests/v111/harness/check-headers.sh\n M tests/v111/harness/contract_check.c\n M tests/v111/independent/config/entrypoints.conf\n M tests/v111/independent/m0/scripts/tree_isolation_probe.py\n M tests/v111/independent/m6c/config/probes.conf\n M tests/v111/independent/m6c/probes/m6cv_fixture.c\n M tests/v111/independent/m6c/probes/m6cv_fixture.h\n M tests/v111/independent/m6c/probes/m6cv_p03_update.c\n M tests/v111/independent/m6c/scripts/build_probe.sh\n M tests/v111/independent/m6c/scripts/compile_check.sh\n M tests/v111/independent/m6c/scripts/run_all.py\n M tests/v111/independent/m6c/scripts/static_surface_probe.py\n M tests/v111/independent/m8/probes/m8v_p03_hotpath.c\n M tests/v111/independent/m8/scripts/static_surface_probe.py\n M tests/v111/negative/neg_m6a_effect_refusal_test.c\n M tests/v111/negative/neg_m6c_update_a1_budget.c\n M tests/v111/negative/neg_m6c_update_a2_contract.c\n M tests/v111/unit/m3_assembly_test.c\n M tests/v111/unit/m3_assembly_test_util.h\n M tests/v111/unit/m6a_effect_flow_test.c\n M tests/v111/unit/m6c_update_test.c\n M tests/v111/unit/m6c_update_test_util.h\n?? audit/implementation/v111-m10-a1-report.md\n?? audit/implementation/v111-m10-assembly-report.md\n?? audit/implementation/v111-m10-auth-unit-gaps-report.md\n?? audit/implementation/v111-m10-contract-report.md\n?? audit/implementation/v111-m10-contract-review.md\n?? audit/implementation/v111-m10-decisions.md\n?? audit/implementation/v111-m10-gap-plan.md\n?? audit/implementation/v111-m10-hotpath-report.md\n?? audit/implementation/v111-m10-integration-report.md\n?? audit/implementation/v111-m10-ownership-report.md\n?? audit/implementation/v111-m10-p06-report.md\n?? audit/implementation/v111-m10-task-roles-report.md\n?? audit/implementation/v111-m10-type-report.md\n?? audit/verification/v111/M0/M10.4-drift-and-pre-signoff.md\n?? audit/verification/v111/M1/M10.4-drift-and-pre-signoff.md\n?? audit/verification/v111/M1/runs/20261220-m10-4-final4-real-abi-01/\n?? audit/verification/v111/M10/\n?? audit/verification/v111/M6c/runs/20261220-m6cv-p06-dry-01/\n?? audit/verification/v111/M6c/runs/20261220-m6cv-p06-dry-02/\n?? audit/verification/v111/M6c/runs/20261220-m6cv-p06-dry-03/\n?? audit/verification/v111/M8/oracle/O4-m10-hotpath-reverification.md\n?? audit/verification/v111/M8/reverify-m10/\n?? include/lvmps/kernel/ownership.h\n?? src/v111/internal/assembly/assembly_lookup.h\n?? src/v111/internal/assembly/assembly_verify_internal.h\n?? src/v111/internal/fault/\n?? src/v111/internal/initial/initial_host_ops.h\n?? src/v111/internal/initial/initial_loader_internal.h\n?? src/v111/internal/ownership/\n?? src/v111/internal/type/type_service_lookup.h\n?? src/v111/internal/update/update_a1_exec.h\n?? src/v111/kernel/assembly/assembly_verify.c\n?? src/v111/kernel/fault/gate_fault_bridge.c\n?? src/v111/kernel/initial/\n?? src/v111/kernel/ownership/\n?? src/v111/kernel/update/update_a1.c\n?? src/v111/kernel/update/update_a1_exec.c\n?? src/v111/plugins/initial/kplug_artifact.c\n?? src/v111/plugins/initial/kplug_bridge.c\n?? src/v111/plugins/initial/kplug_bridge_python.c\n?? src/v111/plugins/initial/kplug_diag.c\n?? src/v111/plugins/initial/kplug_effects.c\n?? src/v111/plugins/initial/kplug_faults.c\n?? src/v111/plugins/initial/kplug_outbox.c\n?? src/v111/plugins/initial/kplug_recovery.c\n?? src/v111/plugins/initial/kplug_resource.c\n?? src/v111/plugins/initial/kplug_store.c\n?? tests/v111/adversarial/adv_m10_a1_fake_pass.c\n?? tests/v111/adversarial/adv_m10_assembly_lying_verifier.c\n?? tests/v111/adversarial/adv_m10_assembly_stage9_atomic.c\n?? tests/v111/adversarial/adv_m10_gate_fault_concurrency.c\n?? tests/v111/adversarial/adv_m10_gate_fault_observer_hostile.c\n?? tests/v111/adversarial/adv_m10_manifest_forged_pass.c\n?? tests/v111/adversarial/adv_m10_ownership_race.c\n?? tests/v111/adversarial/adv_m10_task_roles_no_smuggle.c\n?? tests/v111/adversarial/adv_m10_type_snapshot_diff.c\n?? tests/v111/fixtures/m10_manifest_fixture_optional.c\n?? tests/v111/fixtures/m10_manifest_fixture_unlisted.c\n?? tests/v111/fixtures/m10_manifest_fixture_wrong_kind.c\n?? tests/v111/fixtures/m10_manifest_fixture_wrong_version.c\n?? tests/v111/independent/m10/\n?? tests/v111/independent/m6c/probes/m6cv_bind.c\n?? tests/v111/independent/m6c/probes/m6cv_bind.h\n?? tests/v111/independent/m6c/probes/m6cv_bootfx.c\n?? tests/v111/independent/m6c/probes/m6cv_bootfx.h\n?? tests/v111/independent/m6c/probes/m6cv_candidate_plugin.c\n?? tests/v111/independent/m6c/probes/m6cv_p06_rebuild.c\n?? tests/v111/negative/neg_m10_a1_budget.c\n?? tests/v111/negative/neg_m10_a1_isolation.c\n?? tests/v111/negative/neg_m10_a1_legacy.c\n?? tests/v111/negative/neg_m10_assembly_auth_missing.c\n?? tests/v111/negative/neg_m10_assembly_auth_version.c\n?? tests/v111/negative/neg_m10_assembly_disposal_absent.c\n?? tests/v111/negative/neg_m10_assembly_mode_mismatch.c\n?? tests/v111/negative/neg_m10_assembly_type_mismatch.c\n?? tests/v111/negative/neg_m10_auth_parent_depth.c\n?? tests/v111/negative/neg_m10_gate_fault_invalid_observer.c\n?? tests/v111/negative/neg_m10_kplug_bad_version.c\n?? tests/v111/negative/neg_m10_manifest_duplicate.c\n?? tests/v111/negative/neg_m10_manifest_mismatch.c\n?? tests/v111/negative/neg_m10_manifest_missing.c\n?? tests/v111/negative/neg_m10_manifest_not_active.c\n?? tests/v111/negative/neg_m10_manifest_unlisted.c\n?? tests/v111/negative/neg_m10_observer_bridge_contract.c\n?? tests/v111/negative/neg_m10_ownership_dual_owner.c\n?? tests/v111/negative/neg_m10_ownership_unknown_effect_drain.c\n?? tests/v111/negative/neg_m10_task_roles_protocol_scope.c\n?? tests/v111/negative/neg_m10_task_roles_unknown_bits.c\n?? tests/v111/negative/neg_m10_type_compare_bad_anchor.c\n?? tests/v111/negative/neg_m10_type_derived_duplicate_conflict.c\n?? tests/v111/negative/neg_m10_type_derived_self_member.c\n?? tests/v111/negative/neg_m10_type_derived_unknown_parent.c\n?? tests/v111/negative/neg_m10_unit_cycle_chain.c\n?? tests/v111/perf/results/20261220-m10-hotpath-01/\n?? tests/v111/unit/m10_a1_real_test.c\n?? tests/v111/unit/m10_a1_retain_test.c\n?? tests/v111/unit/m10_a1_test_util.h\n?? tests/v111/unit/m10_a1_unknown_test.c\n?? tests/v111/unit/m10_assembly_disposal_states_test.c\n?? tests/v111/unit/m10_assembly_stage8_test.c\n?? tests/v111/unit/m10_assembly_test_util.h\n?? tests/v111/unit/m10_auth_parent_depth_test.c\n?? tests/v111/unit/m10_gate_fault_hotpath_test.c\n?? tests/v111/unit/m10_gate_fault_test.c\n?? tests/v111/unit/m10_gate_fault_test_util.h\n?? tests/v111/unit/m10_kplug_wrappers_test.c\n?? tests/v111/unit/m10_manifest_test.c\n?? tests/v111/unit/m10_manifest_test_util.h\n?? tests/v111/unit/m10_observer_bridge_test.c\n?? tests/v111/unit/m10_ownership_persist_test.c\n?? tests/v111/unit/m10_ownership_plugin_test.c\n?? tests/v111/unit/m10_ownership_service_test.c\n?? tests/v111/unit/m10_ownership_test_util.h\n?? tests/v111/unit/m10_ownership_type_test.c\n?? tests/v111/unit/m10_task_roles_test.c\n?? tests/v111/unit/m10_task_roles_test_util.h\n?? tests/v111/unit/m10_type_derived_snapshot_test.c\n?? tests/v111/unit/m10_type_service_lookup_test.c\n?? tests/v111/unit/m10_type_test_util.h\n?? tests/v111/unit/m10_unit_cycle_chain_test.c\n?? tests/v111/unit/m6c_process_rebuild_gate_test.c\n?? tests/v111/unit/m8_hotpath_lockfree_test.c\n?? tests/v111/unit/m8_hotpath_stress_test.c\n"
+}

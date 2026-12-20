@@ -15,6 +15,16 @@
  *
  * The log is an in-memory, thread-safe, linearizable append log (M0). Durable
  * reporting and external reporting (via outbox/authorization) are M6a.
+ *
+ * M10 C1 (additive; M0 record layout/v1 functions unchanged): gate-origin
+ * facts are full-field facts delivered to a kernel-registered lv_fault_observer
+ * (see the M6a section below). The M0 minimal log is only the EXPLICIT
+ * fallback for early boot or an unavailable/failed full-field observer; a
+ * minimal record written by the gate carries
+ * LV_FAULT_FLAG_MINIMAL_PROJECTION. A full-field observer success does not
+ * also write a minimal record; a silent downgrade to the minimal log is
+ * forbidden. An observer is configured once at gate creation, is never a user
+ * plugin hook, and has no remove/suppress operation.
  */
 #ifndef LVMPS_KERNEL_FAULT_H
 #define LVMPS_KERNEL_FAULT_H
@@ -54,8 +64,15 @@ enum {
     LV_FAULT_FLAG_CRITICAL = 1u << 0, /* may use reserved slots */
     LV_FAULT_FLAG_DISPOSITION_FAILED = 1u << 1,
     LV_FAULT_FLAG_FALLBACK_USED = 1u << 2,
-    LV_FAULT_FLAG_RESERVED_MASK = ~7u
+    LV_FAULT_FLAG_MINIMAL_PROJECTION = 1u << 3, /* M10 C1: lossy minimal-log fallback record */
+    LV_FAULT_FLAG_RESERVED_MASK = ~15u
 };
+
+/* M10 C1: records written to the M0 minimal log by the gate as the explicit
+ * fallback path carry LV_FAULT_FLAG_MINIMAL_PROJECTION. This flag is the
+ * public marker that the record is NOT a full-field fact; consumers must not
+ * present it as full fidelity. lv_fault_record v1 layout and the five M0
+ * functions are unchanged. */
 
 /* Minimal fault record (M0). Fields:
  *   fault_id/boot_generation/occurred_at are assigned by lvmps_fault_emit().
@@ -483,6 +500,107 @@ typedef struct lv_fault_fact {
     uint64_t reserved2;
 } lv_fault_fact;
 
+/* ==========================================================================
+ * M10 C1 additive contract: gate-origin full-field fault observer / bridge.
+ *
+ * The gate (kernel/cell/gate.c) generates fault facts on its failure paths:
+ * a rejected admission (phase BLOCKED, containment already applied) and an
+ * UNKNOWN settlement (phase UNKNOWN, effect responsibility retained). The
+ * gate keeps the M0 minimal log as the explicit fallback and hands the SAME
+ * event to a full-field observer when one is configured at gate creation.
+ *
+ * Observer bridge:
+ *   - The observer is a kernel-level bridge object (host/kernel adapter) that
+ *     forwards the full-field lv_fault_fact to kplug.faults (emit), or to a
+ *     verifying test observer. It is NOT a user plugin hook: no gate hook kind
+ *     carries it, no user plugin receives, replaces, deletes or suppresses it.
+ *   - It is supplied once in lv_gate_config (kernel/gate.h) and is immutable
+ *     for the gate lifetime. There is no remove/disable/suppress operation.
+ *     Passing a NULL observer is legal and means every gate-origin fact uses
+ *     the explicit minimal fallback.
+ *   - observe(ctx, fact, out_diag) is called OUTSIDE gate locks, after the
+ *     containment decision is already fixed (a rejection never becomes a pass
+ *     and a fact is never deleted/modified by the observer). It must be
+ *     bounded (no unbounded retry or wait on user code) and must not re-enter
+ *     the same gate. The fact pointer is borrowed for the call only; the
+ *     observer must copy anything it retains.
+ *   - Return LV_OK means the full-field fact was accepted (recorded). On any
+ *     non-LV_OK return the gate treats the observer as unavailable and writes
+ *     an M0 minimal record carrying LV_FAULT_FLAG_MINIMAL_PROJECTION to its
+ *     lv_fault_log (if configured). If that write also fails the gate reports
+ *     LV_DIAG_FLAG_FAULT_UNRECORDED; it never claims a fact was recorded and
+ *     never turns the original rejection into success.
+ *   - On an observer LV_OK the gate does NOT also write a minimal record, so
+ *     one event has one authoritative full-field fact (not a lossy duplicate).
+ *     lvmps_faults_ops.ingest_minimal remains available for genuinely minimal
+ *     records, which are flagged MINIMAL_PROJECTION and never presented as
+ *     full fidelity.
+ *   - Full-field success on the success hot path costs nothing: the observer
+ *     is only invoked on the rejection/UNKNOWN paths, not per admitted op.
+ *     Failure-path construction of the fact is bounded (stack value + bounded
+ *     copy; no dynamic allocation by the gate); the full-field service must
+ *     reserve capacity for gate-origin facts (a full service rejects the emit
+ *     and the gate then takes the explicit minimal fallback).
+ *
+ * Gate-filled fields of the fact passed to observe():
+ *   struct_size, record_version = LVMPS_FAULT_RECORD_VERSION_M6A (2), flags,
+ *   mode (the request mode, RESTRICTED if the request mode was invalid),
+ *   phase, reason, category (best kernel category for the cause; BYPASS /
+ *   EFFECT_UNKNOWN for UNKNOWN), effect_state (NO for BLOCKED, UNKNOWN for
+ *   UNKNOWN), default_action / actual_action (BLOCK for BLOCKED, PENDING for
+ *   UNKNOWN; containment is already applied; no allow/exempt action exists),
+ *   fallback_used = 0 (gate does not run a disposition plugin; an observer
+ *   fallback is reported on the minimal record/diag, not as a disposition
+ *   fallback), boot_generation and occurred_at (gate monotonic clock, read on
+ *   the failure path only), subject = actor cell, domain = actor cell, task = 0
+ *   (the request does not name a task), execution_generation = actor.generation,
+ *   op = request.op when valid, commit_ref = ticket id when a ticket exists
+ *   (UNKNOWN settlement; 0 for pre-ticket rejection), boundary_ref/rule_ref =
+ *   0 unless supplied by a future hook (not present in M0/M10), type_id /
+ *   type_version / constraint / auth / effect / disposal / outbox / pending
+ *   refs = 0 when the gate has no such ref for the rejection, evidence = the
+ *   causing hook's evidence when a hook denied/undecided (else empty; copied
+ *   from bounded hook evidence), disposition_plugin_id_hash/version/path/api =
+ *   the deciding hook identity (id_hash, version, path class, gate hook API)
+ *   when a hook caused the rejection; 0 otherwise (the gate does not invoke a
+ *   disposition plugin), affected_inflight = the gate's in-flight count at
+ *   emission (after any reservation release for finish), affected_outbox = 0,
+ *   affected_pending = 0 (the gate owns no outbox/pending ledger; 0 means the
+ *   gate knows of none and is not a claim that no external responsibility
+ *   exists), component_id_hash = FNV-1a 64 of the gate component id / version
+ *   from the gate config, detail = stable existing detail token or NULL.
+ *   fault_id / related_fault_id: 0 on input (assigned by kplug.faults.emit);
+ *   an observer that records directly assigns its own identifiers.
+ *   EFFECTIVE / BYPASS facts are not gate-origin: they are emitted by the
+ *   kernel containment/reporting path through kplug.faults (M6a full-field
+ *   record covers all four phases). No gate report/allow API is added.
+ *
+ * Error mapping for the observer:
+ *   NULL observe callback / wrong api_version or struct_size -> gate_create
+ *                                                    returns LV_E_INTERNAL
+ *                                                    (gate.args; existing token)
+ *   observer returns non-LV_OK                        -> minimal fallback with
+ *                                                    MINIMAL_PROJECTION;
+ *                                                    out_diag gets
+ *                                                    LV_DIAG_FLAG_FALLBACK_USED
+ *                                                    (and FAULT_UNRECORDED only
+ *                                                    if the minimal emit also
+ *                                                    fails); stats
+ *                                                    fault_observer_failures++.
+ *   No new error code or lv_reason is introduced (closed set from common.h).
+ */
+#define LVMPS_FAULT_OBSERVER_API_VERSION 1u
+
+typedef struct lv_fault_observer {
+    uint32_t api_version; /* LVMPS_FAULT_OBSERVER_API_VERSION */
+    uint32_t struct_size; /* must equal sizeof(lv_fault_observer) */
+    void *ctx;            /* observer-owned; may be NULL */
+    /* Full-field sink. Returns LV_OK only when the fact was accepted/recorded;
+     * any other closed lv_err value means unavailable -> explicit minimal
+     * fallback by the gate. out_diag (optional) describes the failure. */
+    lv_err (*observe)(void *ctx, const lv_fault_fact *fact, lv_diag *out_diag);
+} lv_fault_observer;
+
 /* Append-only audit record. Audit entries never modify or replace a fact;
  * they attach disposition/report/external evidence to a fault id. Returned
  * evidence/detail pointers are borrowed from service-owned storage. */
@@ -669,6 +787,13 @@ typedef struct lv_faults_ops {
     lv_err (*stats)(const lv_faults *faults, lv_fault_fact_stats *out,
                     lv_diag *diag);
 } lv_faults_ops;
+
+/* M10 C1 note: gate-written minimal fallback records carry
+ * LV_FAULT_FLAG_MINIMAL_PROJECTION (lv_fault_record.flags bit 3). A full-field
+ * gate-origin fact delivered through lv_fault_observer must NOT also appear as
+ * a minimal record; ingest_minimal is idempotent and never overwrites an
+ * existing full-field fact. Legacy/unflagged minimal records remain importable
+ * (projected) for M0 compatibility but are never full-fidelity evidence. */
 
 /* Helper mapping used by hosts/verifiers: M0 disposition -> M6a action. Values
  * outside the M0 set map to LV_FAULT_ACTION_NONE. Pure lookup; no state. */

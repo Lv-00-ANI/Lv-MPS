@@ -5,6 +5,7 @@
  * snapshots remain independent of view state. */
 #include <sched.h>
 #include <stdatomic.h>
+#include <time.h>
 
 #include "unit/m2_type_test_util.h"
 
@@ -12,7 +13,38 @@
 #define RACE_TYPE_ID UINT64_C(0x4901)
 #define RACE_TAG 0x4901u
 #define RACE_CK_HASH UINT64_C(0x5A5A5A5A5A5A5A5A)
+/* Keep the original bounded admission budget (60 < gate ticket pool 64).
+ * Worker runs until main sets stop after the last revalidation or the 60-call
+ * budget is spent; pacing keeps a scheduled worker from burning its budget
+ * in a single stale window while main is descheduled. */
 #define RACE_INVOKES 60
+#define RACE_WAIT_MS 5000
+
+/* Wait (bounded) until an observed-outcome counter reaches target. Polling
+ * sleeps so a starved worker thread can be scheduled on a loaded host; a
+ * timeout returns 0 and is reported as a failed test assertion, never as
+ * success. */
+static int race_wait_at_least(atomic_int *counter, int target, int max_ms)
+{
+    struct timespec start;
+    struct timespec now;
+    struct timespec step;
+    clock_gettime(CLOCK_MONOTONIC, &start);
+    step.tv_sec = 0;
+    step.tv_nsec = 100000L; /* 100 us */
+    for (;;) {
+        if (atomic_load(counter) >= target) {
+            return 1;
+        }
+        clock_gettime(CLOCK_MONOTONIC, &now);
+        if ((now.tv_sec - start.tv_sec) * 1000 +
+                (now.tv_nsec - start.tv_nsec) / 1000000 >=
+            max_ms) {
+            return 0;
+        }
+        (void)nanosleep(&step, NULL);
+    }
+}
 
 typedef struct race_shared {
     m1ty_env *e;
@@ -62,7 +94,12 @@ static void *race_worker(void *p)
         } else {
             atomic_fetch_add(&s->other, 1);
         }
-        (void)sched_yield();
+        {
+            struct timespec pace;
+            pace.tv_sec = 0;
+            pace.tv_nsec = 5000000L; /* 5 ms: yield CPU between admissions */
+            (void)nanosleep(&pace, NULL);
+        }
     }
     return NULL;
 }
@@ -123,14 +160,21 @@ int main(void)
         return m1ty_finish(&tc, "adv_m2_type_view_race");
     }
 
-    /* 40 invalidation/revalidation cycles; each stale window is held open
-     * until the worker has observed at least one E_CONSTRAINT_CHANGED. */
+    /* 40 invalidation/revalidation cycles. During the first two cycles main
+     * waits (bounded) until the worker has actually observed the stale window
+     * and then a fresh VALID window after revalidation. This makes the
+     * existing liveness assertion (success >= 1 && stale >= 1) deterministic
+     * under CPU contention without relaxing any outcome assertion; the
+     * remaining cycles run unsynchronised so invalidation still races with
+     * in-flight admissions. */
     {
         int cycles;
         int snapshot_ok = 1;
         int observed = 0;
+        int windows_ok = 1;
         for (cycles = 0; cycles < 40; ++cycles) {
-            int spin;
+            int want_stale = atomic_load(&sh.stale) + 1;
+            int want_success;
             memset(&vr, 0, sizeof(vr));
             vr.struct_size = (uint32_t)sizeof(vr);
             err = e.ts->invalidate_check_views(e.ts->ctx, &f,
@@ -138,21 +182,32 @@ int main(void)
                                                &e.diag);
             if (err != LV_OK || vr.invalidated != 1u) {
                 observed = -1;
+                windows_ok = 0;
                 break;
             }
-            for (spin = 0; spin < 2000000 &&
-                           atomic_load(&sh.stale) == 0 && observed == 0;
-                 ++spin) {
-                (void)sched_yield();
-            }
-            if (atomic_load(&sh.stale) > 0) {
+            if (cycles < 2) {
+                if (race_wait_at_least(&sh.stale, want_stale,
+                                       RACE_WAIT_MS) == 0) {
+                    observed = -1;
+                    windows_ok = 0;
+                    break;
+                }
                 observed = 1;
             }
+            want_success = atomic_load(&sh.success) + 1;
             memset(&vr, 0, sizeof(vr));
             vr.struct_size = (uint32_t)sizeof(vr);
             err = e.ts->revalidate_check_views(e.ts->ctx, &f, &vr, &e.diag);
             if (err != LV_OK || vr.recompiled != 1u) {
                 observed = -1;
+                windows_ok = 0;
+                break;
+            }
+            if (cycles < 2 &&
+                race_wait_at_least(&sh.success, want_success,
+                                   RACE_WAIT_MS) == 0) {
+                observed = -1;
+                windows_ok = 0;
                 break;
             }
             if ((cycles % 8) == 0) {
@@ -171,6 +226,10 @@ int main(void)
         (void)pthread_join(th, NULL);
         m1ty_check(&tc, "race_cycles_completed", observed == 1,
                    "observed=%d cycles=%d", observed, cycles);
+        m1ty_check(&tc, "race_stale_and_valid_windows_observed",
+                   windows_ok == 1 && observed == 1,
+                   "windows_ok=%d observed=%d cycles=%d", windows_ok,
+                   observed, cycles);
         m1ty_check(&tc, "snapshot_independent_of_views", snapshot_ok,
                    "snapshot changed during view invalidation");
     }

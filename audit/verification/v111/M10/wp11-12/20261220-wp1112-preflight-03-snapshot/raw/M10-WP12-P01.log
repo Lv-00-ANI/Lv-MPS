@@ -1,0 +1,34 @@
+# command: /var/tmp/lv-mps-m10-wp1112-pre/probes/M10-WP12-P01_probe
+# rc=2 timed_out=False start_error=False elapsed=0.01s
+--- stdout ---
+{"probe":"M10-WP12-P01","case":"setup.boot_initial_group_committed","status":"pass","expected":1,"checked":1,"detail":"err=0 (LV_OK) detail="}
+{"probe":"M10-WP12-P01","case":"setup.protocol_lifecycle_services","status":"pass","expected":1,"checked":1,"detail":"err=0 detail="}
+{"probe":"M10-WP12-P01","case":"setup.cells_created","status":"pass","expected":1,"checked":1,"detail":"err=0"}
+{"probe":"M10-WP12-P01","case":"setup.domain_initial_root","status":"pass","expected":1,"checked":1,"detail":"err=0 detail="}
+{"probe":"M10-WP12-P01","case":"setup.two_definitions_registered","status":"pass","expected":1,"checked":1,"detail":"err=0 detail="}
+{"probe":"M10-WP12-P01","case":"setup.shared_impl_declares_two_protocols","status":"pass","expected":1,"checked":1,"detail":"err=0 impl_count=2 detail="}
+{"probe":"M10-WP12-P01","case":"setup.two_groups_registered","status":"pass","expected":1,"checked":1,"detail":"err=0 g1=756a75fca437c3d1 g2=e46a287786408452 detail="}
+{"probe":"M10-WP12-P01","case":"pos_two_groups_shared_instance.two_published_instances_on_same_impl_cell","status":"pass","expected":1,"checked":1,"detail":"err=0 i1=1 i2=2"}
+{"probe":"M10-WP12-P01","case":"setup.deps_kernel_plugin_opened","status":"pass","expected":1,"checked":1,"detail":"err=0"}
+{"probe":"M10-WP12-P01","case":"pos_two_groups_shared_instance.two_consumers_use_shared_provider","status":"pass","expected":1,"checked":1,"detail":"err=0 s1=2 s2=2 detail="}
+{"probe":"M10-WP12-P01","case":"pos_two_groups_shared_instance.same_impl_member_of_both","status":"pass","expected":1,"checked":1,"detail":"s1=1 s2=1 c1=1 c2=1 errs=0/0/0/0"}
+{"probe":"M10-WP12-P01","case":"pos_two_groups_shared_instance.baseline_counts","status":"pass","expected":1,"checked":1,"detail":"groups=2 impls=1 published=2"}
+{"probe":"M10-WP12-P01","case":"neg_group_kills_other.remove_group_with_published_relation_requires_attestation","status":"pass","expected":1,"checked":1,"detail":"err=30 detail=protocol.relation get=0 inst=2"}
+{"probe":"M10-WP12-P01","case":"neg_stale_index.revoke_impl_updates_both_groups_without_touching_instances","status":"pass","expected":1,"checked":1,"detail":"revoke=0 before=1/1 after=0/0 cell=3 inst=2"}
+{"probe":"M10-WP12-P01","case":"neg_stale_index.rejoin_impl_restores_membership_once","status":"pass","expected":1,"checked":1,"detail":"re=0 classify=0 count=1"}
+{"probe":"M10-WP12-P01","case":"fault_concurrent_group_exit.group_exit_race_keeps_g2_service","status":"pass","expected":1,"checked":1,"detail":"spawned=8 removes_ok=1 others_ok=6 (expect 1 / 6)"}
+{"probe":"M10-WP12-P01","case":"fault_concurrent_group_exit.g2_and_instances_alive_after_race","status":"pass","expected":1,"checked":1,"detail":"eval=0 state=1 cell=3"}
+{"probe":"M10-WP12-P01","case":"pos_two_groups_shared_instance.exit_g1_keeps_g2_and_instances","status":"pass","expected":1,"checked":1,"detail":"gone=20 g2=0 member=1 inst=0 cell=3 deps=0 state=2"}
+{"probe":"M10-WP12-P01","case":"neg_stale_index.removed_group_has_no_stale_rows","status":"pass","expected":1,"checked":1,"detail":"classify=20 eval=20 groups=1 detail=protocol.unknown"}
+{"probe":"M10-WP12-P01","case":"pos_two_groups_shared_instance.rejoin_g1_member_once_g2_stable","status":"pass","expected":1,"checked":1,"detail":"rejoin=0 c1=1 c2=1"}
+{"probe":"M10-WP12-P01","case":"ctrl_last_user_exit.last_consumer_withdraw_breaks_resolution","status":"pass","expected":1,"checked":1,"detail":"withdraw=0 resolve=0 state=1"}
+{"probe":"M10-WP12-P01","case":"ctrl_last_user_exit.instance_withdraw_retire_requires_attestation","status":"pass","expected":1,"checked":1,"detail":"withdraw=0 retire=0 state=4"}
+{"probe":"M10-WP12-P01","case":"ctrl_last_user_exit.last_user_exit_enables_group_exit_without_destroy","status":"pass","expected":1,"checked":1,"detail":"remove_g2=0 i1_state=2 cell=3"}
+{"probe":"M10-WP12-P01","case":"ctrl_last_user_exit.remove_remaining_group_keeps_instance_and_cell","status":"pass","expected":1,"checked":1,"detail":"remove=0 inst=2 cell=3"}
+{"probe":"M10-WP12-P01","case":"ctrl_last_user_exit.retire_instance_does_not_destroy_cell","status":"pass","expected":1,"checked":1,"detail":"withdraw=0 retire=0 inst=4 cell=3"}
+{"probe":"M10-WP12-P01","case":"ctrl_last_user_exit.explicit_cell_destroy_after_all_users_released","status":"pass","expected":1,"checked":1,"detail":"transition=0 state=6"}
+{"probe":"M10-WP12-P01","case":"fault_concurrent_group_exit.crash_restart_persistence","status":"blocked","expected":1,"checked":0,"detail":"protocol_system has no durable/restart surface in this slice; group exit across process crash/restart requires WP-17/M6b orchestration (not executed, not passed)"}
+{"summary":true,"probe":"M10-WP12-P01","backend":"real-abi","expected":27,"checked":26,"passes":26,"failures":0,"blocked":1,"total_cases":27}
+
+--- stderr ---
+

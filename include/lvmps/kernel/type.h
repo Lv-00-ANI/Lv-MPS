@@ -342,6 +342,58 @@
  * M2 does not unload checkers, and referenced-checker unload protection is
  * M3. Loading/binding is never authority: all governed calls still pass the
  * gate, type checks and constraints.
+ *
+ * --------------------- M10 C3: second legal registry state -----------------
+ * MPS-14/42 need a legal second registry state to exercise the snapshot
+ * import->re-export "first difference" positive. The public ABI could not
+ * construct one without an internal CIC model encoder, so M10 adds a governed
+ * construction entry and a first-difference observation entry (API version 3;
+ * M1/M2 operations and layouts unchanged, new operations appended):
+ *
+ *   register_derived_type: register a new USER type version that REUSES the
+ *     canonical CIC model bytes of an existing registered parent type (no
+ *     model encoder is exposed and no model bytes are trusted from the
+ *     caller). The new type has its own type_id/version/name/tag; by default
+ *     it also inherits the parent's checker binding, or it may name an
+ *     already registered rooted USER checker. It then goes through the SAME
+ *     governed registration path as register_type: new identity checks (user
+ *     id/tag not in the base range, no base spoof, no ID/tag collision),
+ *     exact parent lookup, model scope completeness, checker closure/root and
+ *     version match, member/composition correspondence (the new type's
+ *     member chain reaches a base type and covers the checker dependency
+ *     bound types), ownership declaration validity, fixed-point CIC judging
+ *     through the current decider with the same model budget, deterministic
+ *     content hash, immutable record and compiled check view. It never
+ *     modifies the parent, never claims BASE_ROOT and never bypasses CIC.
+ *     Unknown parent -> E_OUT_OF_SCOPE / MISSING_COVERAGE (the existing
+ *     register_type lookup mapping); base range misuse / non-USER -> the
+ *     existing register_type mapping (E_OUT_OF_SCOPE / OUT_OF_SCOPE); bad args
+ *     -> E_INTERNAL (type.args); duplicate (type_id,version) identical ->
+ *     idempotent LV_OK, different content -> E_TYPE_MISMATCH /
+ *     VERSION_MISMATCH; capacity -> E_POOL_FULL / CAPACITY; CIC non-LEGAL ->
+ *     the existing register_type mapping (E_TYPE_MISMATCH or E_UNJUDGED with
+ *     preserved reason). A successful call registers a new record and
+ *     increments the registry generation, so a subsequent export_snapshot is a
+ *     distinct, canonical second legal state (B) for comparison with an anchor
+ *     snapshot (A).
+ *
+ *   compare_snapshot: read-only first-difference observation. The service
+ *     canonically re-exports its CURRENT registry and compares it with the
+ *     supplied anchor snapshot bytes. The anchor is validated as an LVMPS-TS
+ *     container (magic/format/schema/length/hashes); malformed/unsupported ->
+ *     E_TYPE_MISMATCH with snapshot.malformed or snapshot.version (existing
+ *     tokens). On success returns LV_OK and fills lv_type_snapshot_diff:
+ *     equal, kind (EQUAL/CONTENT/LENGTH), first_diff_offset (0-based, first
+ *     differing byte; min(len) when one is a prefix), anchor/current lengths
+ *     and FNV-1a hashes, and container snapshot_hash values when available.
+ *     It never mutates the registry or views. Export of the current state uses
+ *     the same canonical bytes as export_snapshot (byte-identical for an
+ *     unchanged registry), so an import that reproduces the anchor yields
+ *     equal=1, and a legitimately changed registry yields the exact first
+ *     differing offset. The pure helper lvmps_type_snapshot_first_diff()
+ *     exposes the same byte comparison for callers that already hold both
+ *     canonical byte strings; it has no state and returns LV_E_INTERNAL only
+ *     for NULL arguments/out.
  */
 #ifndef LVMPS_KERNEL_TYPE_H
 #define LVMPS_KERNEL_TYPE_H
@@ -353,7 +405,8 @@
 extern "C" {
 #endif
 
-#define LVMPS_TYPE_SYSTEM_API_VERSION 2u
+#define LVMPS_TYPE_SYSTEM_API_VERSION_M2 2u
+#define LVMPS_TYPE_SYSTEM_API_VERSION 3u /* M10 C3: appended derived-type + snapshot diff ops */
 #define LVMPS_TYPE_SYSTEM_OPS_SYMBOL "lvmps_type_system_ops_v1"
 
 /* Checker registration (M1). ops must remain valid for at least the lifetime
@@ -420,6 +473,73 @@ typedef struct lv_type_system_stats {
     uint64_t cic_problem;
     uint64_t cic_undecidable;
 } lv_type_system_stats;
+
+/* ----------------------- M10 C3: snapshot diff/derived type ---------------- */
+
+typedef enum lv_type_snapshot_diff_kind {
+    LV_TYPE_SNAPSHOT_DIFF_EQUAL = 0,
+    LV_TYPE_SNAPSHOT_DIFF_CONTENT = 1, /* first differing byte at offset */
+    LV_TYPE_SNAPSHOT_DIFF_LENGTH = 2   /* one byte string is a strict prefix of the other */
+} lv_type_snapshot_diff_kind;
+
+/* First-difference observation between an anchor snapshot (a) and the current
+ * canonical snapshot (b). first_diff_offset is 0-based; when equal it is 0.
+ * anchor_hash/current_hash are FNV-1a 64 over the full byte strings;
+ * anchor_snapshot_hash/current_snapshot_hash are the LVMPS-TS header
+ * snapshot_hash values when the respective bytes are a valid container (else
+ * 0). struct_size/flags are inputs; the rest are outputs. */
+typedef struct lv_type_snapshot_diff {
+    uint32_t struct_size;
+    uint32_t flags; /* must be 0 */
+    uint32_t equal; /* 1 iff byte-identical */
+    uint32_t kind;  /* lv_type_snapshot_diff_kind */
+    uint64_t first_diff_offset;
+    uint64_t anchor_len;
+    uint64_t current_len;
+    uint64_t anchor_hash;
+    uint64_t current_hash;
+    uint64_t anchor_snapshot_hash;
+    uint64_t current_snapshot_hash;
+    uint64_t common_prefix;
+    uint64_t reserved;
+} lv_type_snapshot_diff;
+
+/* Pure byte comparison helper (no registry state, no allocation). NULL a/b
+ * with non-zero length or NULL out -> LV_E_INTERNAL; otherwise LV_OK with out
+ * filled (kind EQUAL/CONTENT/LENGTH, first_diff_offset, lengths, FNV hashes;
+ * snapshot_hash fields are 0 because no container validation is performed). */
+lv_err lvmps_type_snapshot_first_diff(const uint8_t *a, size_t alen,
+                                      const uint8_t *b, size_t blen,
+                                      lv_type_snapshot_diff *out);
+
+/* Governed second legal registry construction: a new USER type version that
+ * reuses the registered parent type's canonical CIC model bytes. parent_* must
+ * name an existing registered type version (base or user). type_id/type_version
+ * are the new identity (type_id must be outside the base range and not already
+ * mapped to a different handle_type_tag); handle_type_tag is non-zero and
+ * >= 0x2000 (user range). inherit_checker=1 reuses the parent's checker
+ * binding (checker ignored); inherit_checker=0 requires a registered rooted
+ * USER checker in checker. scope/composition/ownership are the new declaration
+ * and are validated exactly as register_type. flags must be 0. evidence is
+ * copied/bounded on success. */
+typedef struct lv_type_derived_registration {
+    uint32_t struct_size;
+    uint32_t flags; /* must be 0 */
+    uint64_t parent_type_id;
+    uint64_t parent_type_version;
+    uint64_t type_id;
+    uint64_t type_version;
+    uint32_t handle_type_tag;
+    uint32_t inherit_checker; /* 1 = reuse parent checker binding; 0 = use checker */
+    const char *type_id_name;
+    lv_model_scope scope;
+    lv_checker_ref checker;
+    lv_type_composition composition;
+    lv_type_ownership ownership;
+    lv_evidence evidence;
+    uint64_t reserved;
+    uint64_t reserved2;
+} lv_type_derived_registration;
 
 /* Type system operations. ctx is plugin-private and opaque to callers.
  * register_type/get_type records are copies; pointer fields reference
@@ -497,6 +617,23 @@ typedef struct lv_type_system_ops {
     /* Compiled check view counters and current view_epoch. */
     lv_err (*check_view_stats)(void *ctx, lv_check_view_stats *out,
                                lv_diag *diag);
+
+    /* ---- M10 C3 extension (API version 3) ---- */
+
+    /* Register a new USER type version derived from an existing registered
+     * type's canonical CIC model (see header comment). Full governed
+     * validation; appends one immutable record/version and compiles a view.
+     * Never modifies the parent or any base root. */
+    lv_err (*register_derived_type)(void *ctx,
+                                    const lv_type_derived_registration *reg,
+                                    lv_type_record *out, lv_diag *diag);
+
+    /* Compare the canonically re-exported current registry with an anchor
+     * snapshot; fills first-difference observation. Read-only; anchor must be
+     * a valid LVMPS-TS container. Returns LV_OK when comparison completed
+     * (equal may be 0). */
+    lv_err (*compare_snapshot)(void *ctx, lv_bytes_in anchor,
+                               lv_type_snapshot_diff *out, lv_diag *diag);
 } lv_type_system_ops;
 
 #ifdef __cplusplus

@@ -41,8 +41,10 @@ lv_err lvmps_retire_guard_service_destroy(void *state);
  * LVMPS_M6CV_KPLUG_DIR or /var/tmp/lv-mps-m6cv/lib/v111/kplug. */
 const char *m6cv_kplug_dir(void);
 
-#define M6CV_ART_COUNT 8u
+#define M6CV_ART_COUNT 9u /* 8 staged kernel materials + a probe-built candidate entry plugin (M10 C4 A1) */
 extern const char *const m6cv_art_names[M6CV_ART_COUNT];
+/* Host-probe-built candidate entry plugin path (env LVMPS_M6CV_CANDIDATE_PLUGIN). */
+const char *m6cv_candidate_plugin_path(void);
 #define M6CV_OLD_IMG "1111111111111111111111111111111111111111"
 #define M6CV_NEW_IMG "2222222222222222222222222222222222222222"
 #define M6CV_IMG3    "3333333333333333333333333333333333333333"

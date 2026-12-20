@@ -3,7 +3,10 @@
  * create_task creates a child Cell under a READY/RUNNING parent (CREATED ->
  * LOADING -> READY), with its own identity, quota source/units, effect domain,
  * stop/retire boundary and a task plan. Task creation never inherits the
- * parent's authorization: it records the task_set_id reference only. activate
+ * parent's authorization: it records the task_set_id reference only. The task
+ * Cell's role bits come from the appended lv_task_spec.roles field (always
+ * including LVMPS_ROLE_TASK; zero/legacy struct_size defaults to TASK only).
+ * Roles are structural/observational bits, never authorization. activate
  * performs the ready -> running transition; revise_plan is strictly additive
  * (new plan version, extra services/effects/quota/children only).
  *
@@ -15,6 +18,9 @@
 
 #include <stdint.h>
 #include <stdlib.h>
+
+_Static_assert(sizeof(lv_task_spec) > LVMPS_TASK_SPEC_V1_SIZE,
+               "lv_task_spec.roles must extend the legacy layout");
 
 static void lc_copy_str(char *dst, size_t cap, const char *src)
 {
@@ -151,6 +157,7 @@ lv_err lc_op_create_task(void *ctx, const lv_task_spec *spec,
     lv_mono_time now;
     lv_lifecycle_event evs[2];
     lv_op_id eop;
+    uint32_t task_roles;
     uint32_t i;
     uint32_t slot = 0u;
     int have_slot = 0;
@@ -161,7 +168,8 @@ lv_err lc_op_create_task(void *ctx, const lv_task_spec *spec,
                             LVMPS_DETAIL_LIFECYCLE_ARGS, __LINE__);
     }
     if (out_task == NULL || spec == NULL ||
-        spec->struct_size != (uint32_t)sizeof(*spec) ||
+        (spec->struct_size != (uint32_t)sizeof(*spec) &&
+         spec->struct_size != LVMPS_TASK_SPEC_V1_SIZE) ||
         (spec->flags & (uint32_t)LV_TASK_FLAG_RESERVED_MASK) != 0u ||
         spec->reserved != 0u ||
         (spec->allowed_effects & ~(uint32_t)LV_TASK_EFFECT_ALL) != 0u ||
@@ -187,6 +195,17 @@ lv_err lc_op_create_task(void *ctx, const lv_task_spec *spec,
         !lc_mono_valid(spec->response_deadline)) {
         return lc_task_arg_error(diag, __LINE__);
     }
+    /* Legacy callers (pre-roles struct_size) have no readable roles field:
+     * they default to LVMPS_ROLE_TASK. New callers may request additional
+     * valid role bits; unknown bits are rejected before any side effect and
+     * LVMPS_ROLE_TASK is always present in the resulting Cell role set. */
+    task_roles = (spec->struct_size == (uint32_t)sizeof(*spec))
+                     ? spec->roles
+                     : 0u;
+    if ((task_roles & ~(uint32_t)LVMPS_ROLE_MASK) != 0u) {
+        return lc_task_arg_error(diag, __LINE__);
+    }
+    task_roles |= (uint32_t)LVMPS_ROLE_TASK;
     if (spec->mode == (uint32_t)LV_MODE_UNRESTRICTED) {
         return lc_diag_fail(diag, LV_E_OUT_OF_SCOPE,
                             LV_REASON_MODE_VIOLATION,
@@ -239,7 +258,7 @@ lv_err lc_op_create_task(void *ctx, const lv_task_spec *spec,
     memset(&cspec, 0, sizeof(cspec));
     cspec.parent = spec->parent;
     cspec.mode = (uint32_t)LV_MODE_RESTRICTED;
-    cspec.roles = 0u;
+    cspec.roles = task_roles;
     cspec.image_ref = parent_ci.image_ref;
     cspec.max_inflight = spec->max_inflight;
     cspec.quota_units = spec->quota_units;

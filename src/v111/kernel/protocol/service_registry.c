@@ -38,7 +38,7 @@ lv_err lvmps_host_service_register(uint32_t kind, const void *ops,
     lv_err err = LV_OK;
 
     if (ops == NULL || kind < (uint32_t)LV_HOST_SVC_PROTOCOL_SYSTEM ||
-        kind > (uint32_t)LV_HOST_SVC_ASSEMBLY || cells == NULL) {
+        kind > (uint32_t)LV_HOST_SVC_MODES || cells == NULL) {
         return LV_E_INTERNAL;
     }
     boot = svc_boot_generation();

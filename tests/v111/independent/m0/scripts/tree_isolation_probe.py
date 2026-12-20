@@ -148,7 +148,7 @@ def main():
                 rel = os.path.relpath(os.path.join(dp, fn), bdir).replace("\\", "/")
                 if not rel.startswith("v111/obj/"):
                     stray_objs.append(rel)
-    critical_src = ["src/v111/host/host.c", "src/v111/kernel/diag/perf_diag.c"]
+    critical_src = ["src/v111/kernel/host/host.c", "src/v111/kernel/diag/perf_diag.c"]
     critical_in_list = all(s in listed_lines for s in critical_src)
     critical_objs = all(os.path.basename(s).replace(".c", ".o") in actual_objs for s in critical_src)
     t3 = build["rc"] == 0 and compile_only_v111 and actual_objs == expected_objs and not stray_objs and critical_in_list and critical_objs

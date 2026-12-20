@@ -1,0 +1,38 @@
+# cmd: /var/tmp/lv-mps-m10-wp07-final6/probes/wp07_p04_oldwrappers
+# rc=0 timed_out=False start_error=False elapsed=0.01
+--- stdout ---
+{"probe":"M10-WP07-P04","case":"old.meta_loader.load_active","status":"pass","detail":"load_id=1 state=ACTIVE"}
+{"probe":"M10-WP07-P04","case":"old.meta_loader.resolve_ops_valid","status":"pass","detail":"lvmps_meta_loader_ops_v1 resolved"}
+{"probe":"M10-WP07-P04","case":"old.kernel_auth.load_active","status":"pass","detail":"load_id=2 state=ACTIVE"}
+{"probe":"M10-WP07-P04","case":"old.kernel_auth.resolve_ops_valid","status":"pass","detail":"lvmps_kernel_auth_ops_v1 resolved"}
+{"probe":"M10-WP07-P04","case":"old.type_system.load_active","status":"pass","detail":"load_id=3 state=ACTIVE"}
+{"probe":"M10-WP07-P04","case":"old.type_system.resolve_ops_valid","status":"pass","detail":"lvmps_type_system_ops_v1 resolved"}
+{"probe":"M10-WP07-P04","case":"old.decider_cic.load_active","status":"pass","detail":"load_id=4 state=ACTIVE"}
+{"probe":"M10-WP07-P04","case":"old.decider_cic.resolve_ops_valid","status":"pass","detail":"lvmps_decider_cic_v1 resolved"}
+{"probe":"M10-WP07-P04","case":"old.base_checkers.load_active","status":"pass","detail":"load_id=5 state=ACTIVE"}
+{"probe":"M10-WP07-P04","case":"old.base_checkers.resolve_ops_valid","status":"pass","detail":"lvmps_base_checkers_ops_v1 resolved"}
+{"probe":"M10-WP07-P04","case":"old.base_types.load_active","status":"pass","detail":"load_id=6 state=ACTIVE"}
+{"probe":"M10-WP07-P04","case":"old.base_types.resolve_ops_valid","status":"pass","detail":"lvmps_base_types_ops_v1 resolved"}
+{"probe":"M10-WP07-P04","case":"old.constraint.load_active","status":"pass","detail":"load_id=7 state=ACTIVE"}
+{"probe":"M10-WP07-P04","case":"old.constraint.resolve_ops_valid","status":"pass","detail":"lvmps_constraint_ops_v1 resolved"}
+{"probe":"M10-WP07-P04","case":"old.boot_update.load_active","status":"pass","detail":"load_id=8 state=ACTIVE"}
+{"probe":"M10-WP07-P04","case":"old.boot_update.resolve_ops_valid","status":"pass","detail":"lvmps_boot_update_ops_v1 resolved"}
+{"probe":"M10-WP07-P04","case":"old.protocol_system.load_active","status":"pass","detail":"load_id=9 state=ACTIVE"}
+{"probe":"M10-WP07-P04","case":"old.protocol_system.resolve_ops_valid","status":"pass","detail":"lvmps_protocol_system_ops_v1 resolved"}
+{"probe":"M10-WP07-P04","case":"old.lifecycle.load_active","status":"pass","detail":"load_id=10 state=ACTIVE"}
+{"probe":"M10-WP07-P04","case":"old.lifecycle.resolve_ops_valid","status":"pass","detail":"lvmps_lifecycle_ops_v1 resolved"}
+{"probe":"M10-WP07-P04","case":"old.slots_handover.load_active","status":"pass","detail":"load_id=11 state=ACTIVE"}
+{"probe":"M10-WP07-P04","case":"old.slots_handover.resolve_ops_valid","status":"pass","detail":"lvmps_slots_ops_v1 resolved"}
+{"probe":"M10-WP07-P04","case":"old.deps.load_active","status":"pass","detail":"load_id=12 state=ACTIVE"}
+{"probe":"M10-WP07-P04","case":"old.deps.resolve_ops_valid","status":"pass","detail":"lvmps_deps_ops_v1 resolved"}
+{"probe":"M10-WP07-P04","case":"old.control.load_active","status":"pass","detail":"load_id=13 state=ACTIVE"}
+{"probe":"M10-WP07-P04","case":"old.control.resolve_ops_valid","status":"pass","detail":"lvmps_control_ops_v1 resolved"}
+{"probe":"M10-WP07-P04","case":"old.resource.load_active","status":"pass","detail":"load_id=14 state=ACTIVE"}
+{"probe":"M10-WP07-P04","case":"old.resource.resolve_ops_valid","status":"pass","detail":"lvmps_ownership_ops_v1 resolved"}
+{"probe":"M10-WP07-P04","case":"old.all_14_wrappers_loaded_active","status":"pass","detail":"old_loaded=14"}
+{"probe":"M10-WP07-P04","case":"old.snapshot_audit_14_records","status":"pass","detail":"records=14"}
+{"probe":"M10-WP07-P04","case":"old.manifest_check_old14_counts_missing_new9","status":"pass","detail":"loaded=14 matched=13 missing=9 first_missing=kplug.effects"}
+{"summary":true,"probe":"M10-WP07-P04","expected":31,"checked":31,"passes":31,"failures":0,"blocked":0,"count_formula_ok":true}
+
+--- stderr ---
+

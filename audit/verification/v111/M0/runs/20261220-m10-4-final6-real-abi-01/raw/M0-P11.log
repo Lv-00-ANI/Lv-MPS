@@ -1,0 +1,16 @@
+# command: make -C tests/v111/independent contract V111_LIB=/var/tmp/lv-mps-m10-4-m0-final6/real/build/v111/liblvmps_v111.a BUILD=/var/tmp/lv-mps-m10-4-m0-final6/real/probes
+# rc=0 signal=None timed_out=False start_error=False elapsed=1.03s
+--- stdout ---
+{"probe":"M0-P11","case":"C1_versions_runtime_info","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"abi=1.0.0 image=1 codec=1 schema=1 hash=6bd15b482e1ded9e build_flags=0x3"}
+{"probe":"M0-P11","case":"C2_abi_compat","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"p10=0x10000 p11=0x10001 p20=0x20000"}
+{"probe":"M0-P11","case":"C3_tri_lattice_fail_closed","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"invalid+LEGAL=UNDECIDABLE PROBLEM+invalid=UNDECIDABLE"}
+{"probe":"M0-P11","case":"C4_names_unknown_safe","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"err99=E_UNKNOWN tri99=TRI_UNKNOWN reason999=REASON_UNKNOWN"}
+{"probe":"M0-P11","case":"C5_id_validity","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"cell all-nonzero only; op all-nonzero only"}
+{"probe":"M0-P11","case":"C6_time_deadline_boot_generation","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"cmp(-1,1,0)=-1/1/0 boot_mismatch=EUNKNOWN out=0; closed=1 open=0 expired_at_equal=1"}
+{"probe":"M0-P11","case":"C7_fnv1a64_vectors","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"empty=cbf29ce484222325 a=af63dc4c8601ec8c foobar=85944171f73967e8 null3=0"}
+{"probe":"M0-P11","case":"C8_diag_clear","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"status=0 reason=0 flags=0 ptrs_null=1"}
+{"probe":"M0-P11","case":"C9_mechanism_capabilities_fail_closed","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"NULL=false; all=1 unknownbit=1 missing=1 nullfn=1 badver=1 short=1"}
+{"probe":"M0-P11","summary":true,"backend":"real-abi-contract","mutation":null,"expected":9,"checked":9,"passes":9,"failures":0,"blocked":0,"harness_errors":0,"count_formula_ok":true,"verdict":"pass"}
+
+--- stderr ---
+

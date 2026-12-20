@@ -31,7 +31,9 @@ typedef enum lv_host_service_kind {
     LV_HOST_SVC_PROTOCOL_SYSTEM = 1,
     LV_HOST_SVC_CONSTRAINT = 2,
     LV_HOST_SVC_SLOTS = 3,
-    LV_HOST_SVC_ASSEMBLY = 4
+    LV_HOST_SVC_ASSEMBLY = 4,
+    LV_HOST_SVC_AUTH = 5,
+    LV_HOST_SVC_MODES = 6
 } lv_host_service_kind;
 
 #define LVMPS_HOST_SERVICE_MAX 64u

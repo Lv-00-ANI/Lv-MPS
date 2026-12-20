@@ -52,6 +52,55 @@
  *     (MPS-04 pos_permutation_invariant). Changing one definition/declaration
  *     field changes the observed result.
  *
+ * M10 C2 additive contract: real deep verification at stage 8, publish only
+ * fully ready items at stage 9, observable named reasons, no synthetic
+ * auth_version.
+ *   - Stage 8 INSTALL_ADMISSION no longer trusts admission fields as a tuple
+ *     write. For every admission the engine obtains a five-dimension
+ *     verification report from the configured lv_assembly_verifier (or, when
+ *     none is configured, from the kernel-resolved real type/auth/binding/
+ *     disposal/mode/constraint services; if those cannot be resolved the
+ *     stage fails closed). Dimensions: TYPE (type pin registered, exact
+ *     version/content hash, checker registered/available/version/closure/root
+ *     and a VALID check view), AUTH (explicit kernel-default or user-plugin
+ *     AuthBinding / installed auth snapshot present and active), DISPOSAL
+ *     (explicit DisposalBinding when admission.disposal_version != 0),
+ *     MODE (admission.mode equals the Cell mode; UNRESTRICTED requires an
+ *     active, authority-valid ModeGrant) and CONSTRAINT (allow view compiled
+ *     and installed, gate version tuple installed and the mandatory gate path
+ *     present). Every dimension records state/status/reason/diag and observed
+ *     identity; the full report is stored and can be read with
+ *     get_verification()/verify_admission() even after a failure.
+ *   - The engine never synthesizes auth_version=1 (or any constant). The gate
+ *     tuple's auth_version is the REAL observed installed authorization
+ *     version (nonzero on READY); admission.auth_version is an expected value:
+ *     0 adopts the real observed version, non-zero must equal it. Missing,
+ *     corrupt, expired, revoked, version-mismatched or unavailable bindings
+ *     fail closed at stage 8 with the dimension's mapped status/reason and
+ *     detail LVMPS_DETAIL_ASSEMBLY_BINDING. On any failure the attempt is
+ *     reverse-withdrawn (no admission tuple/view from the failed attempt is
+ *     published; the previous version's views/tuples are restored) and the
+ *     old version remains active. Protocol governance records produced by the
+ *     engine use the Cell's verified authorization version, never a constant.
+ *   - Stage 9 ENABLE_ENTRIES is all-or-nothing: every entry is checked for
+ *     readiness BEFORE anything is published (provider Cell RUNNING, stage-8
+ *     admission installed and verification all_ready==1, implementation
+ *     declared, required slot/protocol services available, no duplicate
+ *     publication). If any entry is not ready the stage fails with a named
+ *     status/reason (detail assembly.relation / assembly.binding), publishes
+ *     ZERO entries and reverse-withdraws; a partial publish is never visible.
+ *     Only when all entries are ready are all of them published.
+ *   - Verification is pure read/validation plus the existing constraint view
+ *     install in stage 8; it never invokes user hooks/checkers, never changes
+ *     registry contents, never creates permission and never bypasses the gate.
+ *     It may allocate only bounded service-owned storage. The verifier
+ *     callback must be deterministic for unchanged inputs.
+ *   - Dimension/state/error mapping is documented at the new types below.
+ *     Closed lv_err/lv_reason sets are not extended; all stage-8 failures use
+ *     existing detail tokens (assembly.binding, assembly.scope, assembly.args,
+ *     assembly.capacity, assembly.phase, assembly.relation, assembly.unknown,
+ *     assembly.stage) and the verifier's own lv_diag.
+ *
  * Four-segment config (D13 6.2 parameter composition):
  *   Ordered segments: ENTRY (harness) -> MODULE_GROUP -> RUN_GROUP -> PLUGIN.
  *   Each segment is key-sorted; within a segment duplicate keys are rejected;
@@ -280,19 +329,24 @@ typedef struct lv_assembly_group_binding {
 } lv_assembly_group_binding;
 
 /* Admission rule installed in stage 8: compile/install the allow view for the
- * cell, verify its type pin (if non-zero), and set the Cell's gate version
- * tuple. The Cell's authorization binding (M1 kernel default; M4 user
- * providers) must already exist when auth_version != 0; a missing binding is
- * reported by the gate hook at run time and stage 8 fails closed when it can
- * verify the absence. service_gen is the slot binding generation for
- * slot-bound cells (M3 pin) or a non-zero local service generation. */
+ * cell, run the five-dimension deep verification (M10 C2), and set the Cell's
+ * gate version tuple from the REAL observed versions. auth_version is an
+ * expected installed authorization version: 0 adopts the real observed
+ * version; non-zero must equal it. A missing/corrupt/expired/revoked or
+ * version-mismatched authorization binding (explicit kernel default vs user
+ * provider) fails stage 8 closed (no synthetic auth_version=1 fallback).
+ * type_pin (if declared) is verified exactly; disposal_version, when non-zero,
+ * expects the observed DisposalBinding record_generation; mode is verified
+ * against the Cell and a ModeGrant for UNRESTRICTED. service_gen is the slot
+ * binding generation for slot-bound cells (M3 pin) or a non-zero local service
+ * generation. */
 typedef struct lv_assembly_admission {
     uint32_t struct_size;
     uint32_t flags; /* must be 0 */
     lv_cell_id cell;
     lv_type_pin type_pin; /* optional; zero type_id means "no type pin" */
     lv_allow_view_spec view;
-    uint64_t auth_version;
+    uint64_t auth_version; /* expected installed auth version; 0 = adopt the real observed version (never synthesized) */
     uint64_t binding_gen;
     uint64_t task_gen;
     uint64_t disposal_version;
@@ -448,6 +502,164 @@ typedef struct lv_assembly_stats {
     uint64_t capacity_rejects;
 } lv_assembly_stats;
 
+/* ------------------- M10 C2: stage-8 verification (additive) ------------- */
+
+#define LVMPS_ASSEMBLY_VERIFIER_API_VERSION 1u
+#define LVMPS_ASSEMBLY_VERIFY_DIM_COUNT 5u
+
+/* Five binding dimensions verified for each admission at stage 8. */
+typedef enum lv_assembly_verify_dimension {
+    LV_ASSEMBLY_VERIFY_TYPE = 1,       /* type pin/registration/checker/closure/view */
+    LV_ASSEMBLY_VERIFY_AUTH = 2,       /* explicit AuthBinding / installed auth snapshot */
+    LV_ASSEMBLY_VERIFY_DISPOSAL = 3,   /* DisposalBinding when a disposal version is declared */
+    LV_ASSEMBLY_VERIFY_MODE = 4,       /* Cell mode + ModeGrant for unrestricted */
+    LV_ASSEMBLY_VERIFY_CONSTRAINT = 5  /* allow view install + gate tuple/path */
+} lv_assembly_verify_dimension;
+
+/* Verification state per dimension. READY is the only passing state. */
+typedef enum lv_assembly_verify_state {
+    LV_ASSEMBLY_VERIFY_NONE = 0,
+    LV_ASSEMBLY_VERIFY_READY = 1,        /* verified present, exact, active and usable */
+    LV_ASSEMBLY_VERIFY_ABSENT = 2,       /* required record/binding is missing */
+    LV_ASSEMBLY_VERIFY_MISMATCH = 3,     /* version/identity/content differs from expectation */
+    LV_ASSEMBLY_VERIFY_CORRUPT = 4,      /* record exists but is corrupt/invalid */
+    LV_ASSEMBLY_VERIFY_UNAVAILABLE = 5,  /* provider/checker/service cannot be used */
+    LV_ASSEMBLY_VERIFY_UNDECIDABLE = 6,  /* cannot be decided; fail closed */
+    LV_ASSEMBLY_VERIFY_NOT_APPLICABLE = 7 /* dimension not required by this admission */
+} lv_assembly_verify_state;
+
+enum {
+    LV_ASSEMBLY_VERIFY_ITEM_FLAG_NONE = 0,
+    LV_ASSEMBLY_VERIFY_ITEM_FLAG_REQUIRED = 1u << 0,       /* required for this admission */
+    LV_ASSEMBLY_VERIFY_ITEM_FLAG_DEFAULT_BINDING = 1u << 1,/* explicit kernel-default binding observed */
+    LV_ASSEMBLY_VERIFY_ITEM_FLAG_USER_BINDING = 1u << 2,   /* user-plugin binding observed */
+    LV_ASSEMBLY_VERIFY_ITEM_FLAG_FALLBACK_DEFAULT = 1u << 3,/* recorded default disposal fallback */
+    LV_ASSEMBLY_VERIFY_ITEM_FLAG_RESERVED_MASK = ~0x0Fu
+};
+
+/* One dimension's verification result. expected_version is the admission's
+ * declared expectation (0 = none/adopt observed); observed_version is the
+ * real version/generation read from the registry/binding service; both 0 when
+ * not applicable. observed_ref_hash is the observed content hash or identity
+ * hash (e.g. type content hash, binding content hash, view id) when known.
+ * checked=1 iff the dimension was actually evaluated against real state (0
+ * for NOT_APPLICABLE or when the verifier could not run). status is LV_OK
+ * iff state is READY or NOT_APPLICABLE; otherwise a closed lv_err with a
+ * closed lv_reason and diag. diag.detail is the existing assembly.binding
+ * token for stage-8 failures (the verifier's own diag may be preserved in
+ * evidence/last_failure). */
+typedef struct lv_assembly_verify_item {
+    uint32_t struct_size;
+    uint32_t dimension;         /* lv_assembly_verify_dimension */
+    uint32_t state;             /* lv_assembly_verify_state */
+    uint32_t flags;             /* LV_ASSEMBLY_VERIFY_ITEM_FLAG_* */
+    lv_err status;              /* LV_OK iff READY or NOT_APPLICABLE */
+    lv_reason reason;           /* lv_reason */
+    uint64_t expected_version;
+    uint64_t observed_version;
+    uint64_t observed_generation; /* binding record_generation / registry generation; 0 if none */
+    uint64_t observed_ref_hash;
+    lv_diag diag;
+    lv_evidence evidence;
+    uint64_t reserved;
+} lv_assembly_verify_item;
+
+/* Complete stage-8 verification report for one admission. all_ready==1 iff
+ * every item is READY or NOT_APPLICABLE (i.e. every REQUIRED item is READY).
+ * first_failed_dimension/first_status/first_reason describe the first required
+ * item that is not READY (0/LV_OK/NONE when all_ready==1). The summary version
+ * fields are the REAL observed versions used for the gate tuple:
+ *   auth_version      always non-zero on READY (never synthesized as 1);
+ *   type_version      observed pin version, 0 only when no pin was declared;
+ *   disposal_version  observed DisposalBinding record_generation, 0 only when
+ *                     admission.disposal_version was 0 (not applicable);
+ *   constraint_version observed installed allow-view constraint version;
+ *   mode              observed Cell mode (must equal admission.mode);
+ *   view_epoch        gate view epoch installed by the constraint binding.
+ * The report is copied into service storage; get_verification returns a copy
+ * whose diag/evidence pointers are borrowed until the next call/close. */
+typedef struct lv_assembly_verify_report {
+    uint32_t struct_size;
+    uint32_t flags; /* must be 0 */
+    lv_cell_id cell;
+    uint32_t all_ready;
+    uint32_t first_failed_dimension;
+    lv_err first_status;
+    lv_reason first_reason;
+    uint32_t mode;
+    uint32_t reserved;
+    uint64_t auth_version;
+    uint64_t type_version;
+    uint64_t disposal_version;
+    uint64_t constraint_version;
+    uint64_t view_epoch;
+    uint64_t observed_generation;
+    lv_assembly_verify_item items[LVMPS_ASSEMBLY_VERIFY_DIM_COUNT];
+    lv_diag diag;
+    lv_evidence evidence;
+    uint64_t reserved2;
+} lv_assembly_verify_report;
+
+/* Kernel-supplied verifier. The assembly service calls verify() for each
+ * admission during stage 8 and from verify_admission(). It must inspect REAL
+ * state: type registry (verify_type_pin/get_check_view/resolve_root),
+ * authorization binding/auth snapshot (kernel default or user plugin, absent
+ * vs explicit default distinguished), disposal binding, mode service/grant,
+ * constraint service/gate versions. It must not install views or mutate the
+ * gate/registry; stage 8 performs the install after all_ready==1.
+ *
+ * verify() returns LV_OK when verification completed (out is a complete
+ * report; out->all_ready may be 0). A non-LV_OK return means the verifier
+ * itself could not run (missing service, invalid args); stage 8 then fails
+ * closed with that error/reason. Required per-dimension mapping (closed set):
+ *   TYPE:
+ *     absent pin target / missing checker        -> E_UNJUDGED / CHECKER_UNAVAILABLE
+ *                                                   or E_OUT_OF_SCOPE / MISSING_COVERAGE
+ *     version/hash/content mismatch              -> E_CONSTRAINT_CHANGED / VERSION_MISMATCH
+ *                                                   or E_TYPE_MISMATCH / TYPE_MISMATCH
+ *     checker/view invalid/unavailable           -> E_UNJUDGED / CHECKER_UNAVAILABLE
+ *     no pin declared                            -> NOT_APPLICABLE (observed 0)
+ *   AUTH:
+ *     absent AuthBinding/installed auth          -> E_NOT_READY / AUTH_MISSING
+ *     corrupt binding                            -> E_TYPE_MISMATCH / TYPE_MISMATCH
+ *     expired                                    -> E_LEASE_EXPIRED / LEASE_EXPIRED
+ *     revoked                                    -> E_OUT_OF_SCOPE / AUTH_DENIED
+ *     version differs from admission.auth_version (when non-zero)
+ *                                                -> E_CONSTRAINT_CHANGED / VERSION_MISMATCH
+ *     provider unavailable                       -> E_UNJUDGED / AUTH_UNAVAILABLE
+ *   DISPOSAL (required iff admission.disposal_version != 0):
+ *     absent binding                             -> E_NOT_READY / DISPOSAL_UNAVAILABLE
+ *     corrupt binding                            -> E_TYPE_MISMATCH / TYPE_MISMATCH
+ *     record_generation differs from expected    -> E_CONSTRAINT_CHANGED / VERSION_MISMATCH
+ *     provider unavailable                       -> E_UNJUDGED / DISPOSAL_UNAVAILABLE
+ *     explicit KERNEL_DEFAULT binding            -> READY with DEFAULT_BINDING |
+ *                                                   FALLBACK_DEFAULT, observed_version
+ *                                                   = record_generation
+ *     not declared (admission.disposal_version 0) -> NOT_APPLICABLE
+ *   MODE:
+ *     admission.mode != Cell mode                -> E_OUT_OF_SCOPE / MODE_VIOLATION
+ *     UNRESTRICTED without active valid grant    -> E_OUT_OF_SCOPE / MODE_VIOLATION
+ *     expired/revoked grant                      -> E_LEASE_EXPIRED / LEASE_EXPIRED
+ *                                                   or E_OUT_OF_SCOPE / OUT_OF_SCOPE
+ *     RESTRICTED with restricted Cell            -> READY (observed_version 0)
+ *   CONSTRAINT:
+ *     constraint service/gate missing            -> E_NOT_READY / NOT_READY
+ *     allow view compile/install failure         -> that constraint status
+ *     gate tuple install failure                 -> that gate status
+ *     installed                                  -> READY, observed_version =
+ *                                                   binding.constraint_version
+ * stage 8 then uses report.auth_version/type_version/disposal_version/
+ * constraint_version/view_epoch/mode as the gate tuple; a READY dimension with
+ * observed_version==0 where non-zero is required is treated as UNAVAILABLE.
+ */
+typedef struct lv_assembly_verifier {
+    uint32_t api_version; /* LVMPS_ASSEMBLY_VERIFIER_API_VERSION */
+    uint32_t struct_size; /* must equal sizeof(lv_assembly_verifier) */
+    void *ctx;
+    lv_err (*verify)(void *ctx, const lv_assembly_admission *admission,
+                     lv_assembly_verify_report *out, lv_diag *diag);
+} lv_assembly_verifier;
+
 typedef struct lv_assembly_service_config {
     uint32_t struct_size;
     uint32_t flags;
@@ -457,6 +669,12 @@ typedef struct lv_assembly_service_config {
     lv_fault_log *faults;
     uint32_t max_assemblies;
     uint32_t reserved;
+    /* M10 C2 (appended): optional explicit verifier. NULL = kernel-resolved
+     * real services (type/auth/disposal/mode/constraint) must be available or
+     * stage 8 fails closed. A non-NULL verifier must have a valid
+     * api_version/struct_size and verify callback; invalid -> configure fails
+     * LV_E_INTERNAL (assembly.args). Borrowed for the service lifetime. */
+    const lv_assembly_verifier *verifier;
 } lv_assembly_service_config;
 
 /* Assembly service ops. configure() must succeed once before any other
@@ -487,6 +705,23 @@ typedef struct lv_assembly_ops {
                            lv_config_provenance *out, size_t cap,
                            size_t *out_count, lv_diag *diag);
     lv_err (*stats)(void *ctx, lv_assembly_stats *out, lv_diag *diag);
+    /* ---- M10 C2 (appended) ---- */
+    /* Pure pre-check of one admission against real state: runs the same
+     * five-dimension verification as stage 8 with zero mutation (no view
+     * install, no gate tuple write, no attempt state change). Returns LV_OK
+     * when verification completed (out->all_ready may be 0), or the
+     * verifier's failure status; args bad -> E_INTERNAL (assembly.args). */
+    lv_err (*verify_admission)(void *ctx,
+                               const lv_assembly_admission *admission,
+                               lv_assembly_verify_report *out, lv_diag *diag);
+    /* Read the stored stage-8 verification report for (assembly_id, cell).
+     * Unknown assembly -> E_STALE_HANDLE (assembly.unknown); cell not yet
+     * verified in this attempt -> E_NOT_READY (assembly.phase/relation).
+     * Reports are retained for the assembly record lifetime (also after a
+     * failed/aborted attempt) for observation. */
+    lv_err (*get_verification)(void *ctx, uint64_t assembly_id,
+                               const lv_cell_id *cell,
+                               lv_assembly_verify_report *out, lv_diag *diag);
 } lv_assembly_ops;
 
 #ifdef __cplusplus

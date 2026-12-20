@@ -1,5 +1,7 @@
 # M0 机制内核独立验证（M0.V / task-10 + task-15 + task-16）
 
+> **M10.4 状态（2026-12-20，final6）**：旧探针已按 final4/final6 树事实修正（新自包含副本 `tests/v111/independent/m0/**`）；final6 正式重签**尚未通过**：attempt01 因并发持锁 P06 blocked（EC4 阻断），attempt02 因 final6 树 flaky 并发测试 P06 37/39（`v111-adversarial`/`v111-test` rc=2；25/25 freeze 与其余探针全 pass），按 lead 裁定暂停并保留证据。详见 `M10.4-drift-and-pre-signoff.md` 与 `m10-4-flaky-evidence/README.md`。以下 2026-12-18 内容及 runs 保留为 REV0 历史记录。
+
 | 项 | 内容 |
 |---|---|
 | 任务 | task-10（探针/计划）、task-15（真实 ABI 接入：real_adapter + P01–P05）、task-16（Stage-0 boot A0：P16） |

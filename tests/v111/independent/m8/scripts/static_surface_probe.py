@@ -82,7 +82,7 @@ lib = os.path.join(BUILD_ROOT, "lib", "v111", "liblvmps_v111.a")
 FORBID = ["malloc","calloc","realloc","free","aligned_alloc","posix_memalign","memalign","mmap","mmap64","munmap","brk","sbrk",
           "pthread_mutex_lock","pthread_mutex_unlock","pthread_mutex_trylock","pthread_rwlock_rdlock","pthread_rwlock_wrlock",
           "pthread_cond_wait","pthread_cond_timedwait","sem_wait","nanosleep","clock_nanosleep","usleep","sleep","poll","ppoll","select","epoll_wait",
-          "open","open64","openat","read","write","fsync","fdatasync","close","clock_gettime","time","gettimeofday","clock_gettime64",
+          "open","open64","openat","read","write","fsync","fdatasync","close","time","gettimeofday",
           "syscall","socket","connect","send","recv","sendto","recvfrom","sendmsg","recvmsg","dlopen","dlsym","getenv","pthread_create"]
 if not os.path.isfile(lib):
     block("P06.S04", "static reachability from gate entries", "private-build liblvmps_v111.a not found")
@@ -108,40 +108,53 @@ else:
     d1, _ = nm_parse(["--defined-only"])
     _, u1 = nm_parse(["-u"])
     entries = ["lvmps_gate_invoke", "lvmps_gate_admit", "lvmps_gate_finish"]
-    seen_obj = set(); seen_sym = set(); forbidden_hit = {}; queue = list(entries); missing_entries = []
-    for e in entries:
-        if e not in d1: missing_entries.append(e)
-    while queue:
-        sym = queue.pop(0)
-        if sym in seen_sym: continue
-        seen_sym.add(sym)
-        for obj in d1.get(sym, ()):
-            if obj in seen_obj: continue
-            seen_obj.add(obj)
-            for u in u1.get(obj, ()):
-                if u in FORBID:
-                    forbidden_hit.setdefault(u, set()).add(obj)
-                if u in d1 and u not in seen_sym: queue.append(u)
+    def bfs(roots):
+        seen_obj = set(); seen_sym = set(); forbidden_hit = {}; allowed_hit = {}; queue = list(roots)
+        while queue:
+            sym = queue.pop(0)
+            if sym in seen_sym: continue
+            seen_sym.add(sym)
+            for obj in d1.get(sym, ()):
+                if obj in seen_obj: continue
+                seen_obj.add(obj)
+                for u in u1.get(obj, ()):
+                    if u in FORBID:
+                        forbidden_hit.setdefault(u, set()).add(obj)
+                    if u in ("clock_gettime", "clock_gettime64", "lvmps_fault_emit", "lvmps_clock_mono"):
+                        allowed_hit.setdefault(u, set()).add(obj)
+                    if u in d1 and u not in seen_sym: queue.append(u)
+        return seen_obj, seen_sym, forbidden_hit, allowed_hit
+    seen_obj, seen_sym, forbidden_hit, allowed_hit = bfs(entries)
+    missing_entries = [e for e in entries if e not in d1]
     fb = {k: sorted(v) for k, v in forbidden_hit.items()}
+    _auth_obj, _auth_sym, auth_forbid_hit, auth_allowed_hit = bfs(["auth_hook_evaluate", "lvmps_auth_model_hook_eval_locked"])
+    auth_fb = {k: sorted(v) for k, v in auth_forbid_hit.items()}
     observe("P06.entry_objects", str(len(seen_obj)))
     observe("P06.reachable_symbols", str(len(seen_sym)))
     observe("P06.forbidden_reachable", ",".join("%s@%s" % (k, ";".join(v[:2])) for k, v in sorted(fb.items())))
-    observe("P06.static_note", "object-level BFS over-approximates within each object; indirect hook->evaluate/target targets are statically unknown and require dynamic observation")
-    static_data = {"objects": sorted(seen_obj), "symbols": sorted(seen_sym), "forbidden": fb, "missing_entries": missing_entries}
+    observe("P06.allowed_symbols_reachable", ",".join("%s@%s" % (k, ";".join(sorted(v)[:2])) for k, v in sorted(allowed_hit.items())))
+    observe("P06.auth_roots_forbidden", ",".join("%s@%s" % (k, ";".join(v[:2])) for k, v in sorted(auth_fb.items())))
+    observe("P06.auth_roots_allowed", ",".join(sorted(auth_allowed_hit.keys())))
+    observe("P06.static_note", "object-level BFS over-approximates within an object; indirect hook->evaluate/target are static-unknown; lead-approved M10.3 criterion: clock_gettime (1/admission at commit, vDSO) and failure-branch lvmps_fault_emit are allowed from gate roots; auth_hook_evaluate/auth_model_hook_eval_locked roots are registered separately (M4 B/control path not in task-73)")
+    static_data = {"objects": sorted(seen_obj), "symbols": sorted(seen_sym), "forbidden": fb, "allowed": {k: sorted(v) for k, v in allowed_hit.items()}, "auth_forbidden": auth_fb, "missing_entries": missing_entries}
     case("P06.S04", "static reachability: object-level BFS from lvmps_gate_invoke/admit/finish resolves a non-empty closure in the private-build archive; indirect hook->evaluate/target targets are recorded as static-unknown",
          len(missing_entries) == 0 and len(seen_obj) > 0, "entries defined; closure non-empty", "objects=%d symbols=%d missing=%s" % (len(seen_obj), len(seen_sym), missing_entries))
-    case("P06.S05", "static strict-hot precondition: no forbidden symbol (heap allocator, mutex/cond/sem wait, syscall/clock/file/socket/dlopen) is reachable from gate.invoke/admit/finish; else record that strict hot path is not statically supportable",
+    case("P06.S05", "static strict-hot precondition (M10.3 criterion): no forbidden symbol (heap allocator, pthread mutex/cond/sem wait, blocking, syscall, file/socket/dlopen) reachable from gate.invoke/admit/finish; clock_gettime at commit (vDSO) and failure-branch lvmps_fault_emit are allowed. Auth roots (auth_hook_evaluate/auth_model_hook_eval_locked) are reported separately and do not fail gate roots",
          len(fb) == 0, "0 forbidden reachable symbols (else strict-hot NOT supportable; MPS-17 not passed)",
-         "forbidden=%s" % sorted(fb.keys()))
+         "forbidden=%s allowed=%s auth_forbidden=%s" % (sorted(fb.keys()), sorted(allowed_hit.keys()), sorted(auth_fb.keys())))
 
 # ---------- S06 perf report cross-check (if present) ------------------------
 m8r = os.path.join(ROOT, "audit", "implementation", "v111-m8-perf-report.md")
-if not os.path.isfile(m8r):
-    block("P06.S06", "m8-perf report cross-check of static reachable forbidden facts", "audit/implementation/v111-m8-perf-report.md not present yet")
+m10r = os.path.join(ROOT, "audit", "implementation", "v111-m10-hotpath-report.md")
+if not os.path.isfile(m8r) and not os.path.isfile(m10r):
+    block("P06.S06", "perf/hotpath report cross-check of static reachable facts", "m8-perf/m10-hotpath reports not present yet")
 else:
-    rt = open(m8r, encoding="utf-8", errors="replace").read()
-    hits = [w for w in ("pthread_mutex_lock", "clock_gettime", "malloc", "strict", "budget", "预算") if w in rt]
-    case("P06.S06", "m8-perf implementation report exists and discloses the hot-path caveat/strictness/budget boundary (mentions at least one of lock/clock/malloc/strict/budget)",
+    rt = ""
+    for _rp in (m8r, m10r):
+        try: rt += open(_rp, encoding="utf-8", errors="replace").read() + "\n"
+        except OSError: pass
+    hits = [w for w in ("pthread_mutex_lock", "clock_gettime", "malloc", "strict", "budget", "预算", "V-M8-01") if w in rt]
+    case("P06.S06", "m8-perf and/or m10-hotpath implementation report exists and discloses the hot-path caveat/strictness/budget boundary (mentions at least one of lock/clock/malloc/strict/budget/V-M8-01)",
          len(hits) >= 1, "report exists and discloses caveat", "hits=%s report_len=%d" % (hits, len(rt)))
     observe("P06.m8perf_static_claim_consistent", "see report; independent forbidden keys: " + (",".join(sorted(static_data["forbidden"].keys())) if static_data else "n/a"))
 

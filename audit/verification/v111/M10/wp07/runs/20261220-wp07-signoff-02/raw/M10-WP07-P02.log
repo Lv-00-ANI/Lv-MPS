@@ -1,0 +1,96 @@
+# cmd: /var/tmp/lv-mps-m10-wp07-final6-02/probes/wp07_p02_snapshot
+# rc=0 timed_out=False start_error=False elapsed=0.05
+--- stdout ---
+{"probe":"M10-WP07-P02","case":"empty.snapshot_count_query_zero","status":"pass","detail":""}
+{"probe":"M10-WP07-P02","case":"empty.snapshot_array_zero_readonly","status":"pass","detail":"snapshot_records=0"}
+{"probe":"M10-WP07-P02","case":"empty.loader_count_zero","status":"pass","detail":""}
+{"probe":"M10-WP07-P02","case":"empty.manifest_check_missing_22","status":"pass","detail":"ok=0 matched=0 required=22 loaded=0 missing=22 not_active=0 mismatched=0 unlisted=0 duplicate=0 optional=0 first_error=20 reason=2"}
+{"probe":"M10-WP07-P02","case":"empty.check_is_read_only","status":"pass","detail":""}
+{"probe":"M10-WP07-P02","case":"full.load_22_required_real_wrappers","status":"pass","detail":"loaded=22"}
+{"probe":"M10-WP07-P02","case":"full.loader_count_22","status":"pass","detail":""}
+{"probe":"M10-WP07-P02","case":"full.snapshot_enumerates_22_and_matches_loader_get","status":"pass","detail":"snapshot_records=22"}
+{"probe":"M10-WP07-P02","case":"full.manifest_check_ok_all_zero_matched_eq_required","status":"pass","detail":"ok=1 matched=22 required=22 loaded=22 missing=0 not_active=0 mismatched=0 unlisted=0 duplicate=0 optional=0 first_error=0 reason=0"}
+{"probe":"M10-WP07-P02","case":"full.manifest_check_repeat_stable","status":"pass","detail":"ok=1 matched=22 required=22 loaded=22 missing=0 not_active=0 mismatched=0 unlisted=0 duplicate=0 optional=0 first_error=0 reason=0"}
+{"probe":"M10-WP07-P02","case":"full.check_and_snapshot_are_read_only","status":"pass","detail":""}
+{"probe":"M10-WP07-P02","case":"full.resource_available_only_loads_active","status":"pass","detail":"load_id=23"}
+{"probe":"M10-WP07-P02","case":"full.resource_snapshot_id23_matches","status":"pass","detail":"snapshot_records=23"}
+{"probe":"M10-WP07-P02","case":"full.resource_active_keeps_manifest_ok","status":"pass","detail":"ok=1 matched=22 required=22 loaded=23 missing=0 not_active=0 mismatched=0 unlisted=0 duplicate=0 optional=0 first_error=0 reason=0"}
+{"probe":"M10-WP07-P02","case":"full.optional_verify_hooks_loads_active","status":"pass","detail":"load_id=24"}
+{"probe":"M10-WP07-P02","case":"full.optional_snapshot_id25_matches","status":"pass","detail":"snapshot_records=24"}
+{"probe":"M10-WP07-P02","case":"full.optional_loaded_reported_and_ok","status":"pass","detail":"ok=1 matched=22 required=22 loaded=24 missing=0 not_active=0 mismatched=0 unlisted=0 duplicate=0 optional=1 first_error=0 reason=0"}
+{"probe":"M10-WP07-P02","case":"full.optional_unload_keeps_required_ok","status":"pass","detail":""}
+{"probe":"M10-WP07-P02","case":"full.optional_unloaded_snapshot_still_24_records","status":"pass","detail":"snapshot_records=24"}
+{"probe":"M10-WP07-P02","case":"full.optional_unloaded_optional_loaded_zero_ok","status":"pass","detail":"ok=1 matched=22 required=22 loaded=24 missing=0 not_active=0 mismatched=0 unlisted=0 duplicate=0 optional=0 first_error=0 reason=0"}
+{"probe":"M10-WP07-P02","case":"full.unload_all_cleanup","status":"pass","detail":""}
+{"probe":"M10-WP07-P02","case":"unload_reload.unload_required_effects","status":"pass","detail":""}
+{"probe":"M10-WP07-P02","case":"unload_reload.unloaded_snapshot_audit","status":"pass","detail":"snapshot_records=22"}
+{"probe":"M10-WP07-P02","case":"unload_reload.unloaded_manifest_not_active","status":"pass","detail":"ok=0 matched=21 required=22 loaded=22 missing=0 not_active=1 mismatched=0 unlisted=0 duplicate=0 optional=0 first_error=30 reason=23"}
+{"probe":"M10-WP07-P02","case":"unload_reload.reload_effects_new_active_record","status":"pass","detail":"old_load_id=14 new_load_id=23"}
+{"probe":"M10-WP07-P02","case":"unload_reload.reloaded_snapshot_audit_both_records","status":"pass","detail":"snapshot_records=23"}
+{"probe":"M10-WP07-P02","case":"unload_reload.history_states_unloaded_then_active","status":"pass","detail":""}
+{"probe":"M10-WP07-P02","case":"unload_reload.reload_creates_duplicate_from_history","status":"pass","detail":"ok=0 matched=22 required=22 loaded=23 missing=0 not_active=0 mismatched=0 unlisted=0 duplicate=1 optional=0 first_error=11 reason=26"}
+{"probe":"M10-WP07-P02","case":"dup_active.failed_second_load_record_retained","status":"pass","detail":""}
+{"probe":"M10-WP07-P02","case":"dup_active.snapshot_audit_failed_record_duplicate","status":"pass","detail":"snapshot_records=23"}
+{"probe":"M10-WP07-P02","case":"dup_active.failed_attempt_counts_only_as_duplicate","status":"pass","detail":"ok=0 matched=22 required=22 loaded=23 missing=0 not_active=0 mismatched=0 unlisted=0 duplicate=1 optional=0 first_error=11 reason=26"}
+{"probe":"M10-WP07-P02","case":"missing.snapshot_audit_21_records","status":"pass","detail":"snapshot_records=21"}
+{"probe":"M10-WP07-P02","case":"missing.manifest_check_names_diag","status":"pass","detail":"ok=0 matched=21 required=22 loaded=21 missing=1 not_active=0 mismatched=0 unlisted=0 duplicate=0 optional=0 first_error=20 reason=2"}
+{"probe":"M10-WP07-P02","case":"not_active.failing_store_init_record_is_listed_failed","status":"pass","detail":""}
+{"probe":"M10-WP07-P02","case":"not_active.snapshot_audit_failed_identity_match","status":"pass","detail":"snapshot_records=22"}
+{"probe":"M10-WP07-P02","case":"not_active.manifest_check_names_store","status":"pass","detail":"ok=0 matched=21 required=22 loaded=22 missing=0 not_active=1 mismatched=0 unlisted=0 duplicate=0 optional=0 first_error=30 reason=23"}
+{"probe":"M10-WP07-P02","case":"version_mismatch.v2_foreign_wrapper_loads_active","status":"pass","detail":""}
+{"probe":"M10-WP07-P02","case":"version_mismatch.active_v2_snapshot_audit","status":"pass","detail":"snapshot_records=22"}
+{"probe":"M10-WP07-P02","case":"version_mismatch.active_v2_counts_mismatched_version","status":"pass","detail":"ok=0 matched=21 required=22 loaded=22 missing=0 not_active=0 mismatched=1 unlisted=0 duplicate=0 optional=0 first_error=11 reason=5"}
+{"probe":"M10-WP07-P02","case":"version_mismatch.loader_rejects_v2_attempt","status":"pass","detail":""}
+{"probe":"M10-WP07-P02","case":"version_mismatch.failed_v2_snapshot_audit","status":"pass","detail":"snapshot_records=22"}
+{"probe":"M10-WP07-P02","case":"version_mismatch.failed_v2_is_null_identity_unlisted_and_missing","status":"pass","detail":"ok=0 matched=21 required=22 loaded=22 missing=1 not_active=0 mismatched=0 unlisted=1 duplicate=0 optional=0 first_error=20 reason=2"}
+{"probe":"M10-WP07-P02","case":"kind_mismatch.decider_expected_got_generic_active","status":"pass","detail":""}
+{"probe":"M10-WP07-P02","case":"kind_mismatch.decider_generic_snapshot_audit","status":"pass","detail":"snapshot_records=22"}
+{"probe":"M10-WP07-P02","case":"kind_mismatch.decider_expected_generic_counts_mismatch","status":"pass","detail":"ok=0 matched=21 required=22 loaded=22 missing=0 not_active=0 mismatched=1 unlisted=0 duplicate=0 optional=0 first_error=11 reason=26"}
+{"probe":"M10-WP07-P02","case":"kind_mismatch.generic_expected_got_decider_active","status":"pass","detail":""}
+{"probe":"M10-WP07-P02","case":"kind_mismatch.effects_decider_snapshot_audit","status":"pass","detail":"snapshot_records=22"}
+{"probe":"M10-WP07-P02","case":"kind_mismatch.generic_expected_decider_counts_mismatch","status":"pass","detail":"ok=0 matched=21 required=22 loaded=22 missing=0 not_active=0 mismatched=1 unlisted=0 duplicate=0 optional=0 first_error=11 reason=26"}
+{"probe":"M10-WP07-P02","case":"unlisted.fixture_loads_active","status":"pass","detail":""}
+{"probe":"M10-WP07-P02","case":"unlisted.snapshot_audit_id0_unlisted_flag","status":"pass","detail":"snapshot_records=23"}
+{"probe":"M10-WP07-P02","case":"unlisted.snapshot_entry_id0_flags_unlisted","status":"pass","detail":""}
+{"probe":"M10-WP07-P02","case":"unlisted.manifest_check_names_unlisted_fixture","status":"pass","detail":"ok=0 matched=22 required=22 loaded=23 missing=0 not_active=0 mismatched=0 unlisted=1 duplicate=0 optional=0 first_error=20 reason=1"}
+{"probe":"M10-WP07-P02","case":"null_identity_A.failed_dlopen_has_null_identity","status":"pass","detail":""}
+{"probe":"M10-WP07-P02","case":"null_identity_A.snapshot_audit","status":"pass","detail":"snapshot_records=23"}
+{"probe":"M10-WP07-P02","case":"null_identity_A.snapshot_last_is_id0_null_unlisted","status":"pass","detail":""}
+{"probe":"M10-WP07-P02","case":"null_identity_A.null_identity_counts_unlisted","status":"pass","detail":"ok=0 matched=22 required=22 loaded=23 missing=0 not_active=0 mismatched=0 unlisted=1 duplicate=0 optional=0 first_error=20 reason=1"}
+{"probe":"M10-WP07-P02","case":"null_identity_B.first_failed_attempt_no_identity","status":"pass","detail":""}
+{"probe":"M10-WP07-P02","case":"null_identity_B.snapshot_audit_23_records_sorted","status":"pass","detail":"snapshot_records=23"}
+{"probe":"M10-WP07-P02","case":"null_identity_B.first_snapshot_record_id0_null_failed","status":"pass","detail":""}
+{"probe":"M10-WP07-P02","case":"null_identity_B.unlisted_null_first_still_unlisted","status":"pass","detail":"ok=0 matched=22 required=22 loaded=23 missing=0 not_active=0 mismatched=0 unlisted=1 duplicate=0 optional=0 first_error=20 reason=1"}
+{"probe":"M10-WP07-P02","case":"null_identity_C.user_role_reject_null_identity","status":"pass","detail":""}
+{"probe":"M10-WP07-P02","case":"null_identity_C.snapshot_audit_single_unlisted","status":"pass","detail":"snapshot_records=1"}
+{"probe":"M10-WP07-P02","case":"null_identity_C.missing_priority_over_unlisted","status":"pass","detail":"ok=0 matched=0 required=22 loaded=1 missing=22 not_active=0 mismatched=0 unlisted=1 duplicate=0 optional=0 first_error=20 reason=2"}
+{"probe":"M10-WP07-P02","case":"capacity.count_query_null_out_cap0_ok","status":"pass","detail":""}
+{"probe":"M10-WP07-P02","case":"capacity.null_out_nonzero_cap_internal","status":"pass","detail":""}
+{"probe":"M10-WP07-P02","case":"capacity.null_out_count_internal","status":"pass","detail":""}
+{"probe":"M10-WP07-P02","case":"capacity.null_loader_internal","status":"pass","detail":""}
+{"probe":"M10-WP07-P02","case":"capacity.cap5_arena_full_fills_prefix_and_reports_total","status":"pass","detail":""}
+{"probe":"M10-WP07-P02","case":"capacity.cap0_nonnull_out_arena_full_no_write","status":"pass","detail":""}
+{"probe":"M10-WP07-P02","case":"capacity.cap21_arena_full","status":"pass","detail":""}
+{"probe":"M10-WP07-P02","case":"capacity.exact_cap22_ok","status":"pass","detail":""}
+{"probe":"M10-WP07-P02","case":"capacity.cap30_ok_only_22_written","status":"pass","detail":""}
+{"probe":"M10-WP07-P02","case":"check_args.null_loader_internal","status":"pass","detail":""}
+{"probe":"M10-WP07-P02","case":"check_args.null_out_internal","status":"pass","detail":""}
+{"probe":"M10-WP07-P02","case":"check_args.nonzero_report_flags_internal","status":"pass","detail":""}
+{"probe":"M10-WP07-P02","case":"check_args.zero_struct_size_and_null_diag_accepted","status":"pass","detail":""}
+{"probe":"M10-WP07-P02","case":"multi.loader_A_full_ok","status":"pass","detail":"ok=1 matched=22 required=22 loaded=22 missing=0 not_active=0 mismatched=0 unlisted=0 duplicate=0 optional=0 first_error=0 reason=0"}
+{"probe":"M10-WP07-P02","case":"multi.loader_B_empty_missing_22","status":"pass","detail":"ok=0 matched=0 required=22 loaded=0 missing=22 not_active=0 mismatched=0 unlisted=0 duplicate=0 optional=0 first_error=20 reason=2"}
+{"probe":"M10-WP07-P02","case":"multi.loader_B_snapshot_zero","status":"pass","detail":""}
+{"probe":"M10-WP07-P02","case":"multi.unload_in_A_does_not_affect_B","status":"pass","detail":""}
+{"probe":"M10-WP07-P02","case":"multi.A_after_unload_not_active","status":"pass","detail":"ok=0 matched=21 required=22 loaded=22 missing=0 not_active=1 mismatched=0 unlisted=0 duplicate=0 optional=0 first_error=30 reason=23"}
+{"probe":"M10-WP07-P02","case":"multi.B_unchanged_by_A_unload","status":"pass","detail":"ok=0 matched=0 required=22 loaded=0 missing=22 not_active=0 mismatched=0 unlisted=0 duplicate=0 optional=0 first_error=20 reason=2"}
+{"probe":"M10-WP07-P02","case":"multi.disjoint_partition_loads","status":"pass","detail":""}
+{"probe":"M10-WP07-P02","case":"multi.loader_C_snapshot_11","status":"pass","detail":"snapshot_records=11"}
+{"probe":"M10-WP07-P02","case":"multi.loader_D_snapshot_11","status":"pass","detail":"snapshot_records=11"}
+{"probe":"M10-WP07-P02","case":"multi.loader_C_missing_12_to_22_first_deps","status":"pass","detail":"ok=0 matched=11 required=22 loaded=11 missing=11 not_active=0 mismatched=0 unlisted=0 duplicate=0 optional=0 first_error=20 reason=2"}
+{"probe":"M10-WP07-P02","case":"multi.loader_D_missing_1_to_11_first_meta_loader","status":"pass","detail":"ok=0 matched=11 required=22 loaded=11 missing=11 not_active=0 mismatched=0 unlisted=0 duplicate=0 optional=0 first_error=20 reason=2"}
+{"probe":"M10-WP07-P02","case":"multi.fresh_loader_after_unloads_ok","status":"pass","detail":"ok=1 matched=22 required=22 loaded=22 missing=0 not_active=0 mismatched=0 unlisted=0 duplicate=0 optional=0 first_error=0 reason=0"}
+{"probe":"M10-WP07-P02","case":"multi.fresh_loader_snapshot_audit_22","status":"pass","detail":"snapshot_records=22"}
+{"summary":true,"probe":"M10-WP07-P02","expected":89,"checked":89,"passes":89,"failures":0,"blocked":0,"count_formula_ok":true}
+
+--- stderr ---
+

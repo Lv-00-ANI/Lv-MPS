@@ -1,0 +1,54 @@
+# cmd: /var/tmp/lv-mps-m10-wp1314/probes/M10-WP13-AUTH
+# rc=0 timed_out=False elapsed=0.01
+--- stdout ---
+{"probe": "M10-WP13-AUTH", "case": "boot_resolve_ops", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M10-WP13-AUTH", "case": "setup_root1_root2_child_grand_sibling", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M10-WP13-AUTH", "case": "P_installed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M10-WP13-AUTH", "case": "targets_issued_by_root1", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M10-WP13-AUTH", "case": "layer0_root_grant_delegable_issued", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M10-WP13-AUTH", "case": "layer1_child_delegated_subset_issued", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK src=1 detail=(null)"}
+{"probe": "M10-WP13-AUTH", "case": "layer2_grandchild_delegated_subset_issued", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK src=1 detail=(null)"}
+{"probe": "M10-WP13-AUTH", "case": "neg_child_delegation_scope_exceeds_parent_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE detail=auth.delegation_exceeds"}
+{"probe": "M10-WP13-AUTH", "case": "neg_grandchild_delegation_ceiling_exceeds_parent_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE detail=auth.delegation_exceeds"}
+{"probe": "M10-WP13-AUTH", "case": "neg_grandchild_target_instance_mismatch_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE detail=auth.delegation_exceeds"}
+{"probe": "M10-WP13-AUTH", "case": "child_bound_to_delegated_grant", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M10-WP13-AUTH", "case": "grandchild_bound_to_delegated_grant", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M10-WP13-AUTH", "case": "pos_nested_within_three_layers_legal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=LEGAL reason=NONE detail=(null)"}
+{"probe": "M10-WP13-AUTH", "case": "neg_grandchild_units_exceed_inherited_ceiling_not_legal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=PROBLEM reason=AUTH_DENIED detail=auth.denied"}
+{"probe": "M10-WP13-AUTH", "case": "neg_missing_key_not_treated_as_universe", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=UNDECIDABLE reason=AUTH_MISSING detail=auth.no_coverage"}
+{"probe": "M10-WP13-AUTH", "case": "independent_grant_for_grandchild_issued_beyond_parent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK src=2 parent=0 detail=(null)"}
+{"probe": "M10-WP13-AUTH", "case": "second_independent_grant_from_other_root_issued", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK src=2 detail=(null)"}
+{"probe": "M10-WP13-AUTH", "case": "pos_independent_exceeds_parent_scope_legal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=LEGAL reason=NONE detail=(null)"}
+{"probe": "M10-WP13-AUTH", "case": "pos_other_root_independent_TT_X_legal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=LEGAL reason=NONE"}
+{"probe": "M10-WP13-AUTH", "case": "neg_parent_cannot_borrow_grandchild_independent_grant", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OWNER_MISMATCH detail=auth.subject_mismatch"}
+{"probe": "M10-WP13-AUTH", "case": "neg_sibling_cannot_borrow_grandchild_independent_grant", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OWNER_MISMATCH detail=auth.subject_mismatch"}
+{"probe": "M10-WP13-AUTH", "case": "neg_missing_grant_binding_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_INTERNAL detail=auth.args"}
+{"probe": "M10-WP13-AUTH", "case": "neg_auth_reference_cycle_supersede_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE detail=auth.parent_not_delegable"}
+{"probe": "M10-WP13-AUTH", "case": "fault_mid_revoke_child_grant_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M10-WP13-AUTH", "case": "fault_mid_revoke_blocks_delegated_grandchild_A", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=UNDECIDABLE reason=AUTH_MISSING detail=auth.no_coverage"}
+{"probe": "M10-WP13-AUTH", "case": "fault_mid_revoke_independent_grandchild_B_still_legal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=LEGAL reason=NONE"}
+{"probe": "M10-WP13-AUTH", "case": "neg_delegation_from_revoked_parent_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE detail=auth.parent_not_delegable"}
+{"probe": "M10-WP13-AUTH", "case": "parent_change_cells_created", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M10-WP13-AUTH", "case": "parent_change_chain_grants_issued", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M10-WP13-AUTH", "case": "parent_change_before_supersede_delegated_legal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=LEGAL detail=(null)"}
+{"probe": "M10-WP13-AUTH", "case": "parent_change_supersede_mid_chain_grant_to_v2", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK ver1=1 ver2=2 detail=(null)"}
+{"probe": "M10-WP13-AUTH", "case": "parent_change_old_pinned_descendant_fails_closed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=UNDECIDABLE reason=AUTH_MISSING detail=auth.no_coverage"}
+{"probe": "M10-WP13-AUTH", "case": "parent_change_reissued_descendant_grant_issued", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M10-WP13-AUTH", "case": "parent_change_reissued_descendant_legal_again", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=LEGAL detail=(null)"}
+{"probe": "M10-WP13-AUTH", "case": "deep_chain_20_cells_created", "status": "pass", "expected": 1, "checked": 1, "detail": "made=1"}
+{"probe": "M10-WP13-AUTH", "case": "deep_chain_20_delegated_grants_issued", "status": "pass", "expected": 1, "checked": 1, "detail": "all=1"}
+{"probe": "M10-WP13-AUTH", "case": "deep_chain_deepest_binding", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M10-WP13-AUTH", "case": "deep_chain_20_bounded_named_depth_rejection", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=UNDECIDABLE status=E_DEPTH_EXCEEDED reason=DEPTH_EXCEEDED detail=auth.parent_depth"}
+{"probe": "M10-WP13-AUTH", "case": "empty_ct_grant_issued", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M10-WP13-AUTH", "case": "neg_empty_ct_is_explicit_deny_not_unlimited", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=PROBLEM reason=AUTH_DENIED"}
+{"probe": "M10-WP13-AUTH", "case": "boundary_chain_17_cells_created", "status": "pass", "expected": 1, "checked": 1, "detail": "made=1"}
+{"probe": "M10-WP13-AUTH", "case": "boundary_chain_17_delegated_grants_issued", "status": "pass", "expected": 1, "checked": 1, "detail": "all=1"}
+{"probe": "M10-WP13-AUTH", "case": "boundary_16_hop_binding", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M10-WP13-AUTH", "case": "boundary_16_parent_delegation_hops_legal", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=LEGAL reason=NONE detail=(null)"}
+{"probe": "M10-WP13-AUTH", "case": "boundary_17th_parent_delegation_hop_named_depth_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=UNDECIDABLE status=E_DEPTH_EXCEEDED reason=DEPTH_EXCEEDED detail=auth.parent_depth"}
+{"probe": "M10-WP13-AUTH", "case": "boundary_17_independent_grant_issued", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK detail=(null)"}
+{"probe": "M10-WP13-AUTH", "case": "boundary_17_independent_source_allows_despite_depth", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK verdict=LEGAL reason=NONE detail=(null)"}
+{"probe": "M10-WP13-AUTH", "summary": true, "backend": "real-abi", "expected": 47, "checked": 47, "passes": 47, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

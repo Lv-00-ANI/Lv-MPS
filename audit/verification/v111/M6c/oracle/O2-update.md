@@ -41,3 +41,18 @@
 ## 4 证据
 
 每个完成/失败/拒绝的结果含状态/原因/detail 与可核验证据（attempt 字段、generation 列表、git 图）。正确拒绝不等于实现有 bug；未覆盖的故障注入（commit unknown）不得以正常路径冒充。
+
+## 5 M10 C4 / D-7 追加：update API version 2 与 A1 真实候选执行（2026-12-20）
+
+依据：M10 冻结头 `update.h`（L143–L184, L296–L297, L846–L1021）、M10 契约评审 D-7、lead “P03 适配” 指示。旧 API v1 断言保留；新增以下 oracle：
+
+- **ops 表版本**：`lvmps_boot_update_ops_v1()` 返回的 `lv_update_ops.api_version == LVMPS_UPDATE_API_VERSION == 2`（`LVMPS_UPDATE_API_VERSION_V1 == 1` 仅保留常量）；`struct_size == sizeof(lv_update_ops)`；16 个函数指针完整。旧实现（api_version=1/旧结构）不满足当前契约。
+- **合法 A1 请求**：`lv_update_a1_request.struct_size == sizeof(lv_update_a1_request)`（含追加的 `exec`），`exec != NULL` 指向完整 `lv_update_a1_exec_context`（`struct_size == sizeof`），其中 `loader/cells/handles/gate/faults` 为真实旧/当前服务、`exec` 为完整 `lv_update_a1_exec_ops`（`api_version == LVMPS_UPDATE_A1_EXEC_API_VERSION == 1`、`struct_size == sizeof`、launch/stop 非空）、`staging_isolation` 为主机上报告实际隔离、`candidate_entry_artifact` 为候选 image 中的制品名、`candidate_entry_path` 为已暂存的真实候选入口插件路径、`max_candidate_plugins >= 1`。
+- **A1 通过的必要充分观察**（在旧断言 passed=1、A0|A1 bits、budget_used_steps>0、budget_used_bytes>0 之外）：`a1_started == 1`、`a1_state == LV_UPDATE_A1_EXEC_PASSED`、`a1_cleanup_done == 1`、`a1_launch_id != 0`、`a1_cell` 有效、`a1_budget_used_depth > 0`、`a1_isolation_form` 为实际施加的隔离形态（本探针候选为 host-trusted 同进程部署，实际=SAME_PROCESS）、`candidate_rules_active == 0`（A1 期间与结果均不得生效候选规则）、`validated_rule_generation/kernel_auth_ref` 为捕获的旧/当前值。探针的主机隔离执行器为真实适配器：launch 在真实 CellCore 创建候选 Cell 并驱动至 RUNNING（launch_id 递增），stop 在每次成功 launch 后被调用并报告清理完成。
+- **legacy A1 必须 fail-closed**（不是 A1 通过证据；不发布、不改变活动代/候选规则不生效）：
+  1. 旧 `struct_size`（止于 `exec` 之前，旧 56 字节布局；即使旧布局之后的字节位置写了非空 exec 指针也不得采信）：`check_a1` 返回 `LV_E_NOT_READY`，detail `update.a1`，`ck.passed == 0`，`ck.a1_state == LV_UPDATE_A1_EXEC_NOT_STARTED`，`ck.a1_started == 0`，A1 位未通过，`candidate_rules_active == 0`，无 launch/stop 调用，无新代（初始根场景 `get_active_generation → LV_E_STALE_HANDLE`）。
+  2. 当前 `struct_size` 但 `exec == NULL`：同上 fail-closed（`LV_E_NOT_READY` + `update.a1` + `a1_state == NOT_STARTED` + `a1_started == 0` + 无 launch + 无新代）。
+  3. `exec` 指向 legacy `struct_size` 的 `lv_update_a1_exec_context`：非 OK、`passed == 0`、`a1_started == 0`、`a1_state != PASSED`、无 launch、无新代。
+  4. `exec->exec->api_version != LVMPS_UPDATE_A1_EXEC_API_VERSION`（错误/旧执行器 API 版本）：非 OK、`passed == 0`、`a1_started == 0`、无 launch、无新代。
+- **契约不一致登记（C-1，lead 已裁定 L0-M10-01）**：`update.h` L155 原写 `LV_E_NOT_READY / LV_REASON_UNJUDGED`，但 `common.h` 的原因闭集无 `LV_REASON_UNJUDGED`。lead 正式裁定 + m10-a1 实现/测试同步：legacy A1 fail-closed 用 `LV_E_NOT_READY / LV_REASON_NOT_READY / update.a1`（不新增 reason）。**P03.N16/N17 仅接受 LV_REASON_NOT_READY（不再接受 UNDECIDABLE，无双口径）**。
+- **实现状态**：WP-15（task-84，m10-a1）已落盘并稳定；P03 v2 已按公共头/实现报告对齐（真实 loader 校验候选 plugin_id_hash=FNV1a64(plugin_id)；executor 真实 load/unload + Cell 创建/销毁）。dry run `20261220-m6cv-m10-dry-01`：P03 56/56、全 8 探针 219/219 pass（非验收）；正式 signoff 待 lead 新冻结。

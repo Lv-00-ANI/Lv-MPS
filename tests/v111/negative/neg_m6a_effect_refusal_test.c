@@ -239,6 +239,20 @@ int main(void)
     e = lvmps_effect_ops_v1()->begin_operation(fx, &q, &br, &d);
     ck("valid begin for negative further probes", e == LV_OK, "begin failed");
     cid = br.contribution_id; rid = br.disposal_record_id;
+    {
+        lv_effect_begin_request qbad = q;
+        lv_effect_begin_result brbad;
+        qbad.canonical_input = bl(cmp, 2u, 1u);
+        memset(&brbad, 0xFF, sizeof(brbad));
+        e = lvmps_effect_ops_v1()->begin_operation(fx, &qbad, &brbad, &d);
+        ck("begin same op different content -> E_TYPE_MISMATCH/TYPE_MISMATCH/record_conflict, zero ids",
+           e == LV_E_TYPE_MISMATCH && d.reason == LV_REASON_TYPE_MISMATCH &&
+               d.detail != NULL &&
+               strcmp(d.detail, "effect.record_conflict") == 0 &&
+               brbad.contribution_id == 0u &&
+               brbad.disposal_record_id == 0u,
+           "conflict begin wrong reason/ids");
+    }
     /* apply before shadow */
     memset(&aq, 0, sizeof(aq));
     aq.struct_size = (uint32_t)sizeof(aq);

@@ -1,0 +1,39 @@
+# command: /var/tmp/lv-mps-m10-wp08-final6-run2/probes/M10-WP08-P04_probe
+# rc=0 timed_out=False start_error=False elapsed=0.01s
+--- stdout ---
+{"probe":"M10-WP08-P04","case":"setup_explicit_verifier_configured","status":"pass","expected":1,"checked":1,"detail":"err=0 detail=(null)"}
+{"probe":"M10-WP08-P04","case":"setup_cells_pin_domain_definition","status":"pass","expected":1,"checked":1,"detail":"err=0 detail=(null)"}
+{"probe":"M10-WP08-P04","case":"verify_admission_valid_explicit_report_all_ready","status":"pass","expected":1,"checked":1,"detail":"err=LV_OK all=1 auth=42 type=1 disp=4 con=7"}
+{"probe":"M10-WP08-P04","case":"normalize_all_ready_recomputed_from_items_underreport","status":"pass","expected":1,"checked":1,"detail":"err=LV_OK all=1 first=0"}
+{"probe":"M10-WP08-P04","case":"normalize_overreported_all_ready_with_failed_item","status":"pass","expected":1,"checked":1,"detail":"all=0 first=2 status=E_NOT_READY reason=AUTH_MISSING detail=(null)"}
+{"probe":"M10-WP08-P04","case":"normalize_auth_ready_observed_zero_fail_closed","status":"pass","expected":1,"checked":1,"detail":"all=0 first=2 status=E_NOT_READY reason=AUTH_MISSING auth=0"}
+{"probe":"M10-WP08-P04","case":"normalize_auth_observed_version_vs_admission_mismatch","status":"pass","expected":1,"checked":1,"detail":"all=0 first=2 status=E_CONSTRAINT_CHANGED reason=VERSION_MISMATCH"}
+{"probe":"M10-WP08-P04","case":"normalize_type_observed_version_vs_pin_mismatch","status":"pass","expected":1,"checked":1,"detail":"all=0 first=1 status=E_CONSTRAINT_CHANGED reason=VERSION_MISMATCH"}
+{"probe":"M10-WP08-P04","case":"normalize_type_ready_observed_zero_fail_closed","status":"pass","expected":1,"checked":1,"detail":"all=0 first=1 status=E_CONSTRAINT_CHANGED reason=VERSION_MISMATCH"}
+{"probe":"M10-WP08-P04","case":"normalize_disposal_observed_version_vs_declared_mismatch","status":"pass","expected":1,"checked":1,"detail":"all=0 first=3 status=E_CONSTRAINT_CHANGED reason=VERSION_MISMATCH"}
+{"probe":"M10-WP08-P04","case":"normalize_constraint_ready_observed_zero_fail_closed","status":"pass","expected":1,"checked":1,"detail":"all=0 first=5 status=E_NOT_READY reason=NOT_READY con=0"}
+{"probe":"M10-WP08-P04","case":"normalize_legal_not_applicable_undeclared_dims_ok_with_location","status":"pass","expected":1,"checked":1,"detail":"all=1 type_state=7 type_loc=not_applicable.type_pin_absent disp_state=7 disp_loc=not_applicable.disposal_undeclared"}
+{"probe":"M10-WP08-P04","case":"lie_ready_for_undeclared_type_disposal_fail_closed","status":"pass","expected":1,"checked":1,"detail":"all=0 type_state=3 disp_state=3"}
+{"probe":"M10-WP08-P04","case":"normalize_mode_admission_vs_actual_cell_mismatch_engine","status":"pass","expected":1,"checked":1,"detail":"all=0 first=4 status=E_OUT_OF_SCOPE reason=MODE_VIOLATION"}
+{"probe":"M10-WP08-P04","case":"normalize_bad_report_struct_size_internal_fail_closed","status":"pass","expected":1,"checked":1,"detail":"err=E_INTERNAL reason=INTERNAL detail=assembly.binding"}
+{"probe":"M10-WP08-P04","case":"normalize_bad_report_flags_internal_fail_closed","status":"pass","expected":1,"checked":1,"detail":"err=E_INTERNAL detail=assembly.binding"}
+{"probe":"M10-WP08-P04","case":"normalize_wrong_dimension_order_internal_fail_closed","status":"pass","expected":1,"checked":1,"detail":"err=E_INTERNAL detail=assembly.binding"}
+{"probe":"M10-WP08-P04","case":"normalize_state_none_internal_fail_closed","status":"pass","expected":1,"checked":1,"detail":"err=E_INTERNAL detail=assembly.binding"}
+{"probe":"M10-WP08-P04","case":"verify_admission_verifier_error_propagated_with_diag","status":"pass","expected":1,"checked":1,"detail":"err=E_NOT_READY detail=wp08.verifier.error"}
+{"probe":"M10-WP08-P04","case":"lie_auth_not_applicable_required_dimension_all_ready_zero","status":"pass","expected":1,"checked":1,"detail":"err=LV_OK all_ready=0 first=2 dim_state=6 obs=0 flags=1"}
+{"probe":"M10-WP08-P04","case":"lie_type_not_applicable_with_declared_pin_all_ready_zero","status":"pass","expected":1,"checked":1,"detail":"err=LV_OK all_ready=0 first=1 dim_state=6 obs=0 flags=1"}
+{"probe":"M10-WP08-P04","case":"lie_disposal_not_applicable_with_declared_version_all_ready_zero","status":"pass","expected":1,"checked":1,"detail":"err=LV_OK all_ready=0 first=3 dim_state=6 obs=0 flags=1"}
+{"probe":"M10-WP08-P04","case":"lie_mode_not_applicable_required_dimension_all_ready_zero","status":"pass","expected":1,"checked":1,"detail":"err=LV_OK all_ready=0 first=4 dim_state=6 obs=0 flags=1"}
+{"probe":"M10-WP08-P04","case":"lie_constraint_not_applicable_required_dimension_all_ready_zero","status":"pass","expected":1,"checked":1,"detail":"err=LV_OK all_ready=0 first=5 dim_state=6 obs=0 flags=1"}
+{"probe":"M10-WP08-P04","case":"lie_auth_not_applicable_with_error_status_not_coerced_ready","status":"pass","expected":1,"checked":1,"detail":"err=LV_OK all_ready=0 item_status=E_NOT_READY item_state=6"}
+{"probe":"M10-WP08-P04","case":"stage8_9_explicit_verifier_ready_publishes","status":"pass","expected":1,"checked":1,"detail":"err=LV_OK fail_stage=0 detail=(null)"}
+{"probe":"M10-WP08-P04","case":"stage8_gate_tuple_uses_explicit_report_observed_values","status":"pass","expected":1,"checked":1,"detail":"ge=LV_OK ce=LV_OK auth=42 type=1 disp=4 cver=1/1 epoch=1/1"}
+{"probe":"M10-WP08-P04","case":"stored_report_after_install_reflects_real_installed_constraint","status":"pass","expected":1,"checked":1,"detail":"re=LV_OK all=1 auth=42 disp=4 cver=1/1"}
+{"probe":"M10-WP08-P04","case":"stage8_lie_type_not_applicable_declared_pin_rejected","status":"pass","expected":1,"checked":1,"detail":"rejected at stage=8 err=E_UNJUDGED detail=assembly.binding"}
+{"probe":"M10-WP08-P04","case":"stage8_verifier_error_fails_closed_named","status":"pass","expected":1,"checked":1,"detail":"err=E_NOT_READY fail_stage=8 outcome=2 last=E_NOT_READY detail=assembly.binding"}
+{"probe":"M10-WP08-P04","case":"stage8_verifier_error_stored_report_observable","status":"pass","expected":1,"checked":1,"detail":"re=LV_OK all=0 first_status=E_NOT_READY first_reason=NOT_READY"}
+{"probe":"M10-WP08-P04","case":"failed_verifier_attempt_old_version_tuple_retained","status":"pass","expected":1,"checked":1,"detail":"ge=LV_OK auth=42 type=1 disp=4"}
+{"summary":true,"probe":"M10-WP08-P04","backend":"real-abi","expected":32,"checked":32,"passes":32,"failures":0,"blocked":0,"total_cases":32,"count_formula_ok":true,"verdict":"pass"}
+
+--- stderr ---
+

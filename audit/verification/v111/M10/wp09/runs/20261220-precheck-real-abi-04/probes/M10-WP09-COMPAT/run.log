@@ -1,0 +1,34 @@
+# cmd: /var/tmp/lv-mps-m10-wp09-pre2/probes/M10-WP09-COMPAT
+# rc=0 timed_out=False start_error=False elapsed=0.01
+--- stdout ---
+{"probe": "M10-WP09-COMPAT", "case": "m2_api_constant_preserved_and_api_3", "status": "pass", "expected": 1, "checked": 1, "detail": "api=3 m2=2 symbol=lvmps_type_system_ops_v1"}
+{"probe": "M10-WP09-COMPAT", "case": "ops_layout_prefix_frozen_and_two_appended", "status": "pass", "expected": 1, "checked": 1, "detail": "base=16 ptr=8 sizeof=168 new=152/160"}
+{"probe": "M10-WP09-COMPAT", "case": "fixture_boot_committed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail=(null)"}
+{"probe": "M10-WP09-COMPAT", "case": "service_reports_api_3_and_all_ops_wired", "status": "pass", "expected": 1, "checked": 1, "detail": "api=3 size=168"}
+{"probe": "M10-WP09-COMPAT", "case": "m2_register_checker_and_type_still_work", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0 detail=(null); want err=0 reason=0 detail=(any)"}
+{"probe": "M10-WP09-COMPAT", "case": "m2_registered_type_record_shape", "status": "pass", "expected": 1, "checked": 1, "detail": "type=31233 ver=1 origin=2 status=1 checker=user.m2v.checker.compat"}
+{"probe": "M10-WP09-COMPAT", "case": "m2_export_size_query_semantics", "status": "pass", "expected": 1, "checked": 1, "detail": "err=51 len=17648 reason=27 types=12 checkers=12"}
+{"probe": "M10-WP09-COMPAT", "case": "m2_export_short_buffer_no_partial_write", "status": "pass", "expected": 1, "checked": 1, "detail": "err=51 len=17648 untouched=1"}
+{"probe": "M10-WP09-COMPAT", "case": "m2_export_deterministic_byte_identical", "status": "pass", "expected": 1, "checked": 1, "detail": "len=17648/17648"}
+{"probe": "M10-WP09-COMPAT", "case": "m2_export_header_matches_info", "status": "pass", "expected": 1, "checked": 1, "detail": "types=12/12 checkers=12/12 gen=24/24"}
+{"probe": "M10-WP09-COMPAT", "case": "m2_verify_type_pin_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 hash=ea0b008845777d99/ea0b008845777d99"}
+{"probe": "M10-WP09-COMPAT", "case": "m2_verify_type_pin_mismatch_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 reason=26 detail=pin.mismatch; want err=11 reason=26 detail=pin.mismatch"}
+{"probe": "M10-WP09-COMPAT", "case": "m2_get_current_type_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 ver=1"}
+{"probe": "M10-WP09-COMPAT", "case": "m2_compile_check_view_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=1 view=12"}
+{"probe": "M10-WP09-COMPAT", "case": "m2_get_check_view_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=1"}
+{"probe": "M10-WP09-COMPAT", "case": "m2_invalidate_check_views_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 matched=1 invalidated=1"}
+{"probe": "M10-WP09-COMPAT", "case": "m2_invalidated_view_is_stale", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=2"}
+{"probe": "M10-WP09-COMPAT", "case": "m2_revalidate_check_views_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 matched=1 recompiled=1 failed=0"}
+{"probe": "M10-WP09-COMPAT", "case": "m2_revalidated_view_valid_again", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=1"}
+{"probe": "M10-WP09-COMPAT", "case": "m2_check_view_stats_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 epoch=14"}
+{"probe": "M10-WP09-COMPAT", "case": "m2_import_same_snapshot_idempotent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 app=0 matched=12/12 verified=12/12 gen=24/24 "}
+{"probe": "M10-WP09-COMPAT", "case": "m10_compare_snapshot_equal_on_legacy_state", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 eq=1 kind=0 snap=876a0c595b9df820/876a0c595b9df820"}
+{"probe": "M10-WP09-COMPAT", "case": "m10_derived_type_succeeds_on_legacy_fixture", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0 detail=(null); want err=0 reason=0 detail=(any)"}
+{"probe": "M10-WP09-COMPAT", "case": "m2_ops_still_consistent_after_m10_registration", "status": "pass", "expected": 1, "checked": 1, "detail": "len=18250/18250 types=13/12"}
+{"probe": "M10-WP09-COMPAT", "case": "m2_pin_verifies_m10_derived_type", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M10-WP09-COMPAT", "case": "m2_view_query_works_for_m10_derived_type", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 state=1"}
+{"probe": "M10-WP09-COMPAT", "case": "m2_import_after_m10_registration_idempotent", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 app=0 matched=13/13 "}
+{"probe": "M10-WP09-COMPAT", "summary": true, "backend": "real-abi", "expected": 27, "checked": 27, "passes": 27, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

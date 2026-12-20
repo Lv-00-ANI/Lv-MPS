@@ -35,6 +35,7 @@
 #include <lvmps/kernel/plugin.h>
 
 #include "../internal/boot/boot_internal.h"
+#include "../internal/initial/initial_loader_internal.h"
 
 #include <dlfcn.h>
 #include <pthread.h>
@@ -1153,4 +1154,55 @@ lv_err lvmps_plugin_loader_resolve(lv_plugin_loader *loader, uint64_t load_id,
     *out = sym;
     pthread_mutex_unlock(&loader->lock);
     return LV_OK;
+}
+
+/* Internal record enumeration for the kernel plugin manifest (M10 C6).
+ * Copies used records oldest-load-id first so callers get a deterministic
+ * observation without any plugin callback or side effect. */
+lv_err lvmps_initial_loader_snapshot_records(const lv_plugin_loader *loader,
+                                             lv_plugin_load_record *out,
+                                             uint32_t cap,
+                                             uint32_t *out_count)
+{
+    uint32_t i;
+    uint32_t total = 0u;
+    uint32_t copied = 0u;
+
+    if (out_count != NULL) {
+        *out_count = 0u;
+    }
+    if (loader == NULL || out_count == NULL || (out == NULL && cap != 0u)) {
+        return LV_E_INTERNAL;
+    }
+    if (loader_lock_const(loader) != 0) {
+        return LV_E_INTERNAL;
+    }
+    for (i = 0u; i < loader->max_plugins; ++i) {
+        if (!loader->slots[i].used) {
+            continue;
+        }
+        total += 1u;
+        if (out != NULL && copied < cap) {
+            out[copied] = loader->slots[i].rec;
+            copied += 1u;
+        }
+    }
+    (void)loader_unlock_const(loader);
+    *out_count = total;
+    if (out != NULL && cap > 1u) {
+        uint32_t a;
+        for (a = 1u; a < copied; ++a) {
+            lv_plugin_load_record key = out[a];
+            uint32_t b = a;
+            while (b > 0u && out[b - 1u].load_id > key.load_id) {
+                out[b] = out[b - 1u];
+                b -= 1u;
+            }
+            out[b] = key;
+        }
+    }
+    if (out == NULL) {
+        return LV_OK; /* count-only query */
+    }
+    return total > cap ? LV_E_ARENA_FULL : LV_OK;
 }

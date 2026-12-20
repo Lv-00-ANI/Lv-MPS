@@ -1,0 +1,702 @@
+{
+  "run_id": "20261220-wp1112-preflight-04-snapshot",
+  "mode": "preflight",
+  "overall": "failed",
+  "env": {
+    "run_id": "20261220-wp1112-preflight-04-snapshot",
+    "mode": "preflight",
+    "started_utc": "2026-12-20T00:14:11.194663+00:00",
+    "host": "localhost",
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "python": "3.10.12 (main, Dec  2 2026, 15:13:05) [GCC 11.4.0]",
+    "git_head": "4963737ba9fff1c252fcb73857815bbb903683f6",
+    "git_status_rc": null,
+    "dirty": true,
+    "git_status_lines": [],
+    "git_status_stderr": "",
+    "build_root": "/var/tmp/lv-mps-m10-wp1112-pre",
+    "uname": [
+      "Linux localhost 6.18.33.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun 18 21:54:43 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux"
+    ],
+    "gcc": [
+      "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0"
+    ],
+    "make": [
+      "GNU Make 4.3"
+    ],
+    "py_ldflags": [
+      "-L/usr/lib/python3.10/config-3.10-x86_64-linux-gnu -L/usr/lib/x86_64-linux-gnu -lpython3.10 -lcrypt -ldl  -lm -lm "
+    ],
+    "header_sha256": {
+      "cell.h": "201a4e393de47a471a8c3c7a8ff9cbb7e9c845630e314a262b0dff4c992569d2",
+      "protocol.h": "9d26953c4b8d6d74eeef6bc75f62c650ef73ac154b9936ed20d43f95017f8f9f",
+      "lifecycle.h": "63d4f8fd6fbe5d351cd96217c1ff7a4593853b6c5b28f7fdfb44f5c860ab49c1",
+      "effect.h": "ed6bfd99907bdf06d4501ee4d0e9d1920210fa45d05598d02d6f381e918f7ed8",
+      "auth.h": "b27dfaf6ad61ec026af5f82e76bd8ad7d65269c8c6eabd09bbc0e1caf10dc9d4",
+      "deps.h": "fcaad6ee7271a9b8a2ca77d9fdb6269a31bcd45b9789969c43ddff3f340546a1",
+      "gate.h": "bc1cd207d0228deed3d1059f7d78c13ce18c3d31e1977db8535407546fd89a87",
+      "update.h": "33a42338043d3cbb81a98fc224ec4394edbe9b9f880511f0935b91bcbe8f1b7c",
+      "assembly.h": "e615a93fce9b542114914c6473691533b9f1a34aef9176031b5dba704048ab68",
+      "initial.h": "6159a2e10d0aa126b688fd13a5fb4bf4b2dbfd13233c38e4c26d02755f5b9f11",
+      "ownership.h": "619d1aa34c27d2a34644896bd78a45c1be1daa7fc53aaef65157d2dca8e81908"
+    },
+    "build_rc": null,
+    "lib_sha256": "643f263647ca73029aab6cd72334d57b0f978351e714186ef3b3d43bfeedc092",
+    "libcic_sha256": "360eb27c2f93d434a1879c14b5e085f2c88c43057dbb0387ba2a8bb18806aa83",
+    "kplug_sha256": {
+      "kplug_protocol_system.so": "61b854ed743207e00c41cb6fe7063fbff02fa548e0428b83ac4af03db9db624a",
+      "kplug_lifecycle.so": "6e3cc2ecdedc426aea3b04dfb59cf7117bea0e5171e8b7ecad7cce71e205e8b8",
+      "kplug_deps.so": "3feac04e4d2e905dda41c194ae04caa78ae06603636fda59326a271c233100b1",
+      "kplug_meta_loader.so": "79a460b9f33d12a11813df55def564e56c9a7ce64819d366157bb49bb40afb9b",
+      "kplug_type_system.so": "f447207b1d75426a8604d6c97453c8aa0c9734fc6d09cc42958a8c99b90015fe"
+    },
+    "finished_utc": "2026-12-20T00:14:16.730856+00:00"
+  },
+  "probes": [
+    {
+      "id": "M10-WP11-P01",
+      "name": "MPS-28 unified execution domain and composable roles",
+      "mps": "MPS-28",
+      "source": "probes/m10_mps28_probe.c",
+      "source_sha256": "f8d7ebbebd822e0fdb031d5eaa2c28d1edac99c5650d96f4c89132216bfd1e13",
+      "status": "failed",
+      "cases": [
+        {
+          "probe": "M10-WP11-P01",
+          "case": "setup.boot_initial_group_committed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) detail="
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "setup.protocol_lifecycle_services",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) detail="
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "setup.effect_service_context_local",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) detail="
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "setup.role_cells_created",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "setup.domain_initial_root",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail="
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "setup.definition_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail="
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "pos_roles_same_cell.distinct_identity_additive_roles",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "biz=13 shared=14 roles_shared=17"
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "pos_roles_same_cell.same_impl_declared_for_business_and_composite_cell",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "biz_err=0 shared_err=0"
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "pos_roles_same_cell.protocol_instance_role_on_composite_cell",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "create=0 publish=0 state=2"
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "neg_protocol_as_cell.missing_instance_role_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 detail=protocol.scope"
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "pos_roles_same_cell.task_created_as_child_cell",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 task_roles=0x0 ti.parent=1295069266/17 parent=1295069266/17 task=18 detail="
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "pos_task_inline_boundaries.task_activated_child_of_parent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=3 parent_children=1 detail="
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "pos_roles_same_cell.task_takes_protocol_instance_role",
+          "status": "fail",
+          "expected": 1,
+          "checked": 1,
+          "detail": "GAP: create_instance on lifecycle task rejected err=20 (E_OUT_OF_SCOPE) detail=protocol.scope; task spec carries no roles and no public role-change op"
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "ctrl_role_change.role_bits_stable_across_transition",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "roles_before=17 after=17 state=4"
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "ctrl_role_change.new_identity_not_mutated_role",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 new_instance=19"
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "neg_role_grants.all_roles_without_auth_denied",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 (E_NOT_READY) called=0 detail="
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "ctrl_role_change.zero_role_bits_with_auth_allowed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 called=1 reason=0 detail= loc=lvmps_gate_finish dbg_bind=0 bepoch=1 bcv=1 gvep=1 gvcv=1 reqep=1 reqcv=1"
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "neg_role_grants.governance_actor_field_grants_no_authority",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "governance evidence accepted err=0 (authority still requires gate admission)"
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "neg_role_grants.meta_role_holder_gate_denied",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 called=0"
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "neg_role_grants.stale_control_gen_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 detail=protocol.control_stale"
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "neg_role_grants.stale_control_left_no_definition",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20"
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "neg_protocol_as_cell.definition_creates_no_cell",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 roots_before=18 after=18"
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "neg_protocol_as_cell.definition_identity_is_not_a_cell",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "cell_get_err=10"
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "neg_protocol_as_cell.instance_with_definition_cell_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=10 detail=protocol.candidate"
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "pos_task_inline_boundaries.parent_bound",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "bind parent err=0 detail="
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "pos_task_inline_boundaries.task_does_not_inherit_parent_auth",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 (E_NOT_READY) called=0 detail="
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "pos_task_inline_boundaries.task_independent_view_exceeds_parent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "task_err=0 called=1 parent_over_limit_rejected=1 detail="
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "pos_task_inline_boundaries.parent_own_view_allows",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 called=1"
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "pos_task_inline_boundaries.effect_domains_distinct_with_task_parent_link",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 parent_dom=1 task_dom=2 detail="
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "pos_task_inline_boundaries.effect_ledger_independent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "tmpl=0 begin=0 task_count=1 parent_count=0 detail="
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "pos_task_inline_boundaries.close_refused_with_unsettled_contribution",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "close=30 detail=effect.domain_state state=1"
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "pos_task_inline_boundaries.closing_task_domain_leaves_parent_open",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "de=0 close=0 task_state=3 parent_state=1"
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "pos_task_inline_boundaries.sibling_created",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "pos_task_inline_boundaries.task_running_before_stop",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 called=1"
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "pos_task_inline_boundaries.stop_closes_task_admission_only",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 task_state=4 admission_closed=1 sibling_state=3 detail="
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "pos_task_inline_boundaries.stopped_task_new_admission_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=31 called=0"
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "pos_task_inline_boundaries.parent_admission_survives_task_stop",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "parent_err=0 called=1 sibling_state=3"
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "ctrl_last_user_exit.task_destroy_is_scoped",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "drain_err=0 drain_state=5 destroy_err=0 task_state=6 parent_state=3"
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "fault_task_stop.inflight_admission_held",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "req=0 admit=0 in_flight=1"
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "fault_task_stop.stop_with_inflight_rejects_new_admission",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "stop=0 state=4 closed=1 new=31 called=0"
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "fault_task_stop.inflight_ticket_settles_and_clears",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "finish=0 in_flight=0 detail="
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "fault_task_stop.drains_after_inflight_settles",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "drain=0 state=5 reasons=0"
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "fault_task_stop.failed_child_isolated_from_parent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "fail=0 child_err=30 child_called=0 parent_err=0 parent_called=1"
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "fault_task_stop.ancestor_stop_blocks_child_admission",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "stop=0 child_err=31 child_called=0 child_state=3"
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "fault_task_stop.propagated_stop_reaches_child",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "stop=0 children_stopping=1 child_state=4"
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "fault_task_stop.other_root_unaffected_by_parent_stop",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "other_state=3"
+        },
+        {
+          "probe": "M10-WP11-P01",
+          "case": "fault_task_stop.handover_preserves_identity_owner_changes",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail="
+        }
+      ],
+      "summary": {
+        "summary": true,
+        "probe": "M10-WP11-P01",
+        "backend": "real-abi",
+        "expected": 47,
+        "checked": 47,
+        "passes": 46,
+        "failures": 1,
+        "blocked": 0,
+        "total_cases": 47
+      },
+      "log": "raw/M10-WP11-P01.log",
+      "probe_sha256": "5cd0f9b4f50af5d5e73b5e367163983811d5486bb1f4e6d9175956f068fca7b5",
+      "exit_code": 1,
+      "timed_out": false,
+      "elapsed_s": 0.01
+    },
+    {
+      "id": "M10-WP12-P01",
+      "name": "MPS-22 module group does not hold member lifecycle",
+      "mps": "MPS-22",
+      "source": "probes/m10_mps22_probe.c",
+      "source_sha256": "503e0329f1ee1544f5c57a44e72885c79387b991be1ad71a060bf0f64fc486ac",
+      "status": "blocked",
+      "cases": [
+        {
+          "probe": "M10-WP12-P01",
+          "case": "setup.boot_initial_group_committed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 (LV_OK) detail="
+        },
+        {
+          "probe": "M10-WP12-P01",
+          "case": "setup.protocol_lifecycle_services",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail="
+        },
+        {
+          "probe": "M10-WP12-P01",
+          "case": "setup.cells_created",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M10-WP12-P01",
+          "case": "setup.domain_initial_root",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail="
+        },
+        {
+          "probe": "M10-WP12-P01",
+          "case": "setup.two_definitions_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail="
+        },
+        {
+          "probe": "M10-WP12-P01",
+          "case": "setup.shared_impl_declares_two_protocols",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 impl_count=2 detail="
+        },
+        {
+          "probe": "M10-WP12-P01",
+          "case": "setup.two_groups_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 g1=756a75fca437c3d1 g2=e46a287786408452 detail="
+        },
+        {
+          "probe": "M10-WP12-P01",
+          "case": "pos_two_groups_shared_instance.two_published_instances_on_same_impl_cell",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 i1=1 i2=2"
+        },
+        {
+          "probe": "M10-WP12-P01",
+          "case": "setup.deps_kernel_plugin_opened",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M10-WP12-P01",
+          "case": "pos_two_groups_shared_instance.two_consumers_use_shared_provider",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 s1=2 s2=2 detail="
+        },
+        {
+          "probe": "M10-WP12-P01",
+          "case": "pos_two_groups_shared_instance.same_impl_member_of_both",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "s1=1 s2=1 c1=1 c2=1 errs=0/0/0/0"
+        },
+        {
+          "probe": "M10-WP12-P01",
+          "case": "pos_two_groups_shared_instance.baseline_counts",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "groups=2 impls=1 published=2"
+        },
+        {
+          "probe": "M10-WP12-P01",
+          "case": "neg_group_kills_other.remove_group_with_published_relation_requires_attestation",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 detail=protocol.relation get=0 inst=2"
+        },
+        {
+          "probe": "M10-WP12-P01",
+          "case": "neg_stale_index.revoke_impl_updates_both_groups_without_touching_instances",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "revoke=0 before=1/1 after=0/0 cell=3 inst=2"
+        },
+        {
+          "probe": "M10-WP12-P01",
+          "case": "neg_stale_index.rejoin_impl_restores_membership_once",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "re=0 classify=0 count=1"
+        },
+        {
+          "probe": "M10-WP12-P01",
+          "case": "fault_concurrent_group_exit.group_exit_race_keeps_g2_service",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "spawned=8 removes_ok=1 others_ok=6 (expect 1 / 6)"
+        },
+        {
+          "probe": "M10-WP12-P01",
+          "case": "fault_concurrent_group_exit.g2_and_instances_alive_after_race",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "eval=0 state=1 cell=3"
+        },
+        {
+          "probe": "M10-WP12-P01",
+          "case": "pos_two_groups_shared_instance.exit_g1_keeps_g2_and_instances",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "gone=20 g2=0 member=1 inst=0 cell=3 deps=0 state=2"
+        },
+        {
+          "probe": "M10-WP12-P01",
+          "case": "neg_stale_index.removed_group_has_no_stale_rows",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "classify=20 eval=20 groups=1 detail=protocol.unknown"
+        },
+        {
+          "probe": "M10-WP12-P01",
+          "case": "pos_two_groups_shared_instance.rejoin_g1_member_once_g2_stable",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "rejoin=0 c1=1 c2=1"
+        },
+        {
+          "probe": "M10-WP12-P01",
+          "case": "ctrl_last_user_exit.last_consumer_withdraw_breaks_resolution",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "withdraw=0 resolve=0 state=1"
+        },
+        {
+          "probe": "M10-WP12-P01",
+          "case": "ctrl_last_user_exit.instance_withdraw_retire_requires_attestation",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "withdraw=0 retire=0 state=4"
+        },
+        {
+          "probe": "M10-WP12-P01",
+          "case": "ctrl_last_user_exit.last_user_exit_enables_group_exit_without_destroy",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "remove_g2=0 i1_state=2 cell=3"
+        },
+        {
+          "probe": "M10-WP12-P01",
+          "case": "ctrl_last_user_exit.remove_remaining_group_keeps_instance_and_cell",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "remove=0 inst=2 cell=3"
+        },
+        {
+          "probe": "M10-WP12-P01",
+          "case": "ctrl_last_user_exit.retire_instance_does_not_destroy_cell",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "withdraw=0 retire=0 inst=4 cell=3"
+        },
+        {
+          "probe": "M10-WP12-P01",
+          "case": "ctrl_last_user_exit.explicit_cell_destroy_after_all_users_released",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "transition=0 state=6"
+        },
+        {
+          "probe": "M10-WP12-P01",
+          "case": "fault_concurrent_group_exit.crash_restart_persistence",
+          "status": "blocked",
+          "expected": 1,
+          "checked": 0,
+          "detail": "protocol_system has no durable/restart surface in this slice; group exit across process crash/restart requires WP-17/M6b orchestration (not executed, not passed)"
+        }
+      ],
+      "summary": {
+        "summary": true,
+        "probe": "M10-WP12-P01",
+        "backend": "real-abi",
+        "expected": 27,
+        "checked": 26,
+        "passes": 26,
+        "failures": 0,
+        "blocked": 1,
+        "total_cases": 27
+      },
+      "log": "raw/M10-WP12-P01.log",
+      "probe_sha256": "daf6a99cac033c32cf1c26bbaab0fcdfee7ede54b489444ab30aba5b7742a90b",
+      "exit_code": 2,
+      "timed_out": false,
+      "elapsed_s": 0.01
+    }
+  ],
+  "note": "preflight only: not formal signoff; blocked/failed items are not passes"
+}

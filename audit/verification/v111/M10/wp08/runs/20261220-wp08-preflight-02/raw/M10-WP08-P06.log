@@ -1,0 +1,15 @@
+# command: /var/tmp/lv-mps-m10-wp08-run2/probes/M10-WP08-P06_probe
+# rc=0 timed_out=False start_error=False elapsed=0.00s
+--- stdout ---
+{"probe":"M10-WP08-P06","case":"setup_boot","status":"pass","expected":1,"checked":1,"detail":"err=0 detail=(null)"}
+{"probe":"M10-WP08-P06","case":"setup_cells_auth_definition","status":"pass","expected":1,"checked":1,"detail":"err=0 prov_auth=3 detail=(null)"}
+{"probe":"M10-WP08-P06","case":"legacy_slot_created","status":"pass","expected":1,"checked":1,"detail":"err=0 slot=1 detail=(null)"}
+{"probe":"M10-WP08-P06","case":"legacy_request_nine_stages_complete","status":"pass","expected":1,"checked":1,"detail":"err=LV_OK fail_stage=0 stage=9 detail=(null)"}
+{"probe":"M10-WP08-P06","case":"legacy_attempt_completed_state","status":"pass","expected":1,"checked":1,"detail":"state=3 stages=9"}
+{"probe":"M10-WP08-P06","case":"legacy_gate_tuple_real_observed_auth_and_zero_optional_versions","status":"pass","expected":1,"checked":1,"detail":"ge=LV_OK ce=LV_OK auth=3/3 type=0 disp=0 cver=1/1"}
+{"probe":"M10-WP08-P06","case":"legacy_stored_report_type_disposal_not_applicable_auth_ready","status":"pass","expected":1,"checked":1,"detail":"re=LV_OK all=1 type_state=7 disp_state=7 auth_state=1 obs=3 exp=3"}
+{"probe":"M10-WP08-P06","case":"legacy_entry_slot_bound_and_published","status":"pass","expected":1,"checked":1,"detail":"get_slot=LV_OK state=2 provider_instance=12/12"}
+{"summary":true,"probe":"M10-WP08-P06","backend":"real-abi","expected":8,"checked":8,"passes":8,"failures":0,"blocked":0,"total_cases":8,"count_formula_ok":true,"verdict":"pass"}
+
+--- stderr ---
+

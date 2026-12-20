@@ -1,0 +1,32 @@
+{"probe":"M10-WP10-P05","case":"manifest.api_ok","status":"pass","expected":1,"checked":1,"detail":"rc=0 count=25"}
+{"probe":"M10-WP10-P05","case":"manifest.resource_declared_available_not_required","status":"pass","expected":1,"checked":1,"detail":"id=kplug.resource hash=1ea651551f59ba70 ver=1 flags=0x2 artifact=kplug_resource.so symbol=lvmps_ownership_ops_v1"}
+{"probe":"M10-WP10-P05","case":"manifest.resource_entry_present","status":"pass","expected":1,"checked":1,"detail":"found=1"}
+{"probe":"M10-WP10-P05","case":"kplug.loader_load_active_identity","status":"pass","expected":1,"checked":1,"detail":"rc=0 load=8 state=1 ver=1 kind=0"}
+{"probe":"M10-WP10-P05","case":"kplug.loaded_snapshot_matches_manifest","status":"pass","expected":1,"checked":1,"detail":"id=23 state=1 flags=0x0 matches=1 ver=1/1"}
+{"probe":"M10-WP10-P05","case":"kplug.loaded_snapshot_lists_load_id","status":"pass","expected":1,"checked":1,"detail":"found=1 count=8 rc=0 detail=NULL"}
+{"probe":"M10-WP10-P05","case":"kplug.resolve_ops_symbol","status":"pass","expected":1,"checked":1,"detail":"rc=0 p=0x7521a7a50230"}
+{"probe":"M10-WP10-P05","case":"kplug.ops_table_valid_and_complete","status":"pass","expected":1,"checked":1,"detail":"ops=0x64baef6363b0 api=1 size=144"}
+{"probe":"M10-WP10-P05","case":"kplug.resolve_unknown_symbol_rejected","status":"pass","expected":1,"checked":1,"detail":"rc=20 reason=0 detail=NULL"}
+{"probe":"M10-WP10-P05","case":"kplug.two_service_instances_same_key_independent","status":"pass","expected":1,"checked":1,"detail":"rc1=0 rc2=0 r1owner=7524905585049158940 r2owner=6297525470883660061"}
+{"probe":"M10-WP10-P05","case":"kplug.closing_one_instance_leaves_other_intact","status":"pass","expected":1,"checked":1,"detail":"get=0"}
+{"probe":"M10-WP10-P05","case":"kplug.unload_ok","status":"pass","expected":1,"checked":1,"detail":"rc=0 detail=NULL"}
+{"probe":"M10-WP10-P05","case":"kplug.unload_record_state_unloaded","status":"pass","expected":1,"checked":1,"detail":"state=4"}
+{"probe":"M10-WP10-P05","case":"kplug.resolve_after_unload_not_ready","status":"pass","expected":1,"checked":1,"detail":"rc=30"}
+{"probe":"M10-WP10-P05","case":"kplug.reload_new_active_load_id","status":"pass","expected":1,"checked":1,"detail":"rc=0 load1=8 load2=9 state=1"}
+{"probe":"M10-WP10-P05","case":"kplug.reload_ops_usable","status":"pass","expected":1,"checked":1,"detail":"rc=0"}
+{"probe":"M10-WP10-P05","case":"kplug.reload_service_acquire","status":"pass","expected":1,"checked":1,"detail":"rc=0"}
+{"probe":"M10-WP10-P05","case":"kplug.second_unload_ok","status":"pass","expected":1,"checked":1,"detail":"rc=0"}
+{"probe":"M10-WP10-P05","case":"kplug.direct_desc_exports","status":"pass","expected":1,"checked":1,"detail":"desc=0x7521a7a52e00 sym=0x7521a7a50230"}
+{"probe":"M10-WP10-P05","case":"kplug.ops_symbol_null_before_init","status":"pass","expected":1,"checked":1,"detail":"before init"}
+{"probe":"M10-WP10-P05","case":"kplug.init_missing_gate_not_ready","status":"pass","expected":1,"checked":1,"detail":"rc=30 state=(nil)"}
+{"probe":"M10-WP10-P05","case":"kplug.missing_gate_no_ops_exported","status":"pass","expected":1,"checked":1,"detail":"ops after failed init=(nil)"}
+{"probe":"M10-WP10-P05","case":"kplug.init_missing_cells_not_ready","status":"pass","expected":1,"checked":1,"detail":"rc=30 state=(nil)"}
+{"probe":"M10-WP10-P05","case":"kplug.missing_dep_no_ops_exported","status":"pass","expected":1,"checked":1,"detail":"ops after failed init=(nil)"}
+{"probe":"M10-WP10-P05","case":"kplug.init_missing_faults_not_ready","status":"pass","expected":1,"checked":1,"detail":"rc=30 state=(nil)"}
+{"probe":"M10-WP10-P05","case":"kplug.missing_dep_no_ops_exported","status":"pass","expected":1,"checked":1,"detail":"ops after failed init=(nil)"}
+{"probe":"M10-WP10-P05","case":"kplug.init_missing_arena_not_ready","status":"pass","expected":1,"checked":1,"detail":"rc=30 state=(nil)"}
+{"probe":"M10-WP10-P05","case":"kplug.missing_dep_no_ops_exported","status":"pass","expected":1,"checked":1,"detail":"ops after failed init=(nil)"}
+{"probe":"M10-WP10-P05","case":"kplug.direct_init_valid_env_ok","status":"pass","expected":1,"checked":1,"detail":"rc=0"}
+{"probe":"M10-WP10-P05","case":"kplug.direct_init_ops_open_acquire","status":"pass","expected":1,"checked":1,"detail":"rc=0"}
+{"probe":"M10-WP10-P05","case":"kplug.direct_fini_ok_ops_cleared","status":"pass","expected":1,"checked":1,"detail":"rc=0 ops=(nil)"}
+{"summary":true,"probe":"M10-WP10-P05","backend":"real-abi","expected":31,"checked":31,"passes":31,"failures":0,"blocked":0,"total_cases":31}

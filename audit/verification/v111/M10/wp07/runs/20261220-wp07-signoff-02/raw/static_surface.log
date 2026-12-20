@@ -1,0 +1,33 @@
+# cmd: python3 /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp07/scripts/static_surface.py /var/tmp/lv-mps-m10-wp07-final6-02/lib/v111/kplug /var/tmp/lv-mps-m10-wp07-final6-02/fixtures /mnt/c/Users/xingg/Desktop/lv-MPS
+# rc=0 timed_out=False start_error=False elapsed=0.65
+--- stdout ---
+{"probe": "M10-WP07-STATIC", "case": "static.kplug_dir_exactly_23_manifest_artifacts", "status": "pass", "detail": "actual_so=23 missing=[] extra=[]"}
+{"probe": "M10-WP07-STATIC", "case": "static.scheduler_verify_hooks_artifacts_absent", "status": "pass", "detail": "declaration-only artifacts must not exist in product kplug dir"}
+{"probe": "M10-WP07-STATIC", "case": "static.fixture_dir_exact_six_independent_fixtures", "status": "pass", "detail": "actual=['kplug_decider_cic.so', 'kplug_effects.so', 'kplug_effects_decider.so', 'kplug_store.so', 'kplug_unlisted_probe.so', 'kplug_verify_hooks.so']"}
+{"probe": "M10-WP07-STATIC", "case": "static.kplug_artifact.exported_lvmps_symbols_exact", "status": "pass", "detail": "defined=['lvmps_artifact_ops_v1', 'lvmps_kernel_plugin_v1'] missing=[] extra=[]"}
+{"probe": "M10-WP07-STATIC", "case": "static.kplug_bridge.exported_lvmps_symbols_exact", "status": "pass", "detail": "defined=['lvmps_bridge_c_identity_v1', 'lvmps_bridge_v1', 'lvmps_kernel_plugin_v1'] missing=[] extra=[]"}
+{"probe": "M10-WP07-STATIC", "case": "static.kplug_bridge_python.exported_lvmps_symbols_exact", "status": "pass", "detail": "defined=['lvmps_bridge_python_service_v1', 'lvmps_bridge_v1', 'lvmps_kernel_plugin_v1'] missing=[] extra=[]"}
+{"probe": "M10-WP07-STATIC", "case": "static.kplug_diag.exported_lvmps_symbols_exact", "status": "pass", "detail": "defined=['lvmps_kernel_plugin_v1'] missing=[] extra=[]"}
+{"probe": "M10-WP07-STATIC", "case": "static.kplug_effects.exported_lvmps_symbols_exact", "status": "pass", "detail": "defined=['lvmps_effect_ops_v1', 'lvmps_kernel_plugin_v1', 'lvmps_revocation_ops_v1'] missing=[] extra=[]"}
+{"probe": "M10-WP07-STATIC", "case": "static.kplug_faults.exported_lvmps_symbols_exact", "status": "pass", "detail": "defined=['lvmps_faults_ops_v1', 'lvmps_kernel_plugin_v1'] missing=[] extra=[]"}
+{"probe": "M10-WP07-STATIC", "case": "static.kplug_outbox.exported_lvmps_symbols_exact", "status": "pass", "detail": "defined=['lvmps_kernel_plugin_v1', 'lvmps_outbox_ops_v1'] missing=[] extra=[]"}
+{"probe": "M10-WP07-STATIC", "case": "static.kplug_recovery.exported_lvmps_symbols_exact", "status": "pass", "detail": "defined=['lvmps_kernel_plugin_v1', 'lvmps_recovery_ops_v1'] missing=[] extra=[]"}
+{"probe": "M10-WP07-STATIC", "case": "static.kplug_store.exported_lvmps_symbols_exact", "status": "pass", "detail": "defined=['lvmps_kernel_plugin_v1', 'lvmps_store_ops_v1'] missing=[] extra=[]"}
+{"probe": "M10-WP07-STATIC", "case": "static.kplug_base_checkers.old_required_symbols_present", "status": "pass", "detail": "missing=[] defined_count=2"}
+{"probe": "M10-WP07-STATIC", "case": "static.kplug_base_types.old_required_symbols_present", "status": "pass", "detail": "missing=[] defined_count=2"}
+{"probe": "M10-WP07-STATIC", "case": "static.kplug_boot_update.old_required_symbols_present", "status": "pass", "detail": "missing=[] defined_count=2"}
+{"probe": "M10-WP07-STATIC", "case": "static.kplug_constraint.old_required_symbols_present", "status": "pass", "detail": "missing=[] defined_count=2"}
+{"probe": "M10-WP07-STATIC", "case": "static.kplug_control.old_required_symbols_present", "status": "pass", "detail": "missing=[] defined_count=2"}
+{"probe": "M10-WP07-STATIC", "case": "static.kplug_decider_cic.old_required_symbols_present", "status": "pass", "detail": "missing=[] defined_count=3"}
+{"probe": "M10-WP07-STATIC", "case": "static.kplug_deps.old_required_symbols_present", "status": "pass", "detail": "missing=[] defined_count=2"}
+{"probe": "M10-WP07-STATIC", "case": "static.kplug_kernel_auth.old_required_symbols_present", "status": "pass", "detail": "missing=[] defined_count=4"}
+{"probe": "M10-WP07-STATIC", "case": "static.kplug_lifecycle.old_required_symbols_present", "status": "pass", "detail": "missing=[] defined_count=3"}
+{"probe": "M10-WP07-STATIC", "case": "static.kplug_meta_loader.old_required_symbols_present", "status": "pass", "detail": "missing=[] defined_count=5"}
+{"probe": "M10-WP07-STATIC", "case": "static.kplug_protocol_system.old_required_symbols_present", "status": "pass", "detail": "missing=[] defined_count=2"}
+{"probe": "M10-WP07-STATIC", "case": "static.kplug_resource.old_required_symbols_present", "status": "pass", "detail": "missing=[] defined_count=2"}
+{"probe": "M10-WP07-STATIC", "case": "static.kplug_slots_handover.old_required_symbols_present", "status": "pass", "detail": "missing=[] defined_count=3"}
+{"probe": "M10-WP07-STATIC", "case": "static.kplug_type_system.old_required_symbols_present", "status": "pass", "detail": "missing=[] defined_count=3"}
+{"summary": true, "probe": "M10-WP07-STATIC", "expected": 26, "checked": 26, "passes": 26, "failures": 0, "blocked": 0, "count_formula_ok": true}
+
+--- stderr ---
+

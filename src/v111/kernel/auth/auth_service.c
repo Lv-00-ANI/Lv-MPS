@@ -26,7 +26,9 @@
 
 #include "../../internal/auth/auth_internal.h"
 #include "../../internal/auth/auth_model_internal.h"
+#include "../../internal/assembly/assembly_lookup.h"
 #include "../../internal/cell/cell_internal.h"
+#include "../../internal/protocol/service_registry.h"
 
 #define LVMPS_AUTH_COMPONENT "lvmps.kernel.auth"
 #define LVMPS_AUTH_MAX_BINDINGS 256u
@@ -78,6 +80,8 @@ struct auth_service_state {
     _Atomic uint64_t denies;
     _Atomic uint64_t undecidable;
     lv_cell_core *cells;
+    const lv_arena *arena;
+    lv_gate *gate;
     auth_hook_token *hook_token;
     uint64_t next_auth_version;
     auth_binding_slot slots[LVMPS_AUTH_MAX_BINDINGS];
@@ -695,6 +699,129 @@ lv_err lvmps_auth_service_provider_unavailable(void *state,
                                                  provider_version, diag);
 }
 
+/* ---------------------------------------- assembly lookup / observation */
+
+const lv_kernel_auth_ops *lvmps_auth_service_ops_for(const lv_arena *arena,
+                                                     lv_cell_core *cells,
+                                                     lv_gate *gate) {
+    return (const lv_kernel_auth_ops *)lvmps_host_service_lookup(
+        (uint32_t)LV_HOST_SVC_AUTH, arena, cells, gate);
+}
+
+static lv_err auth_obs_fail(lv_diag *diag, lv_err err, lv_reason reason,
+                            const char *loc, const char *detail) {
+    return auth_fail(diag, err, reason, loc, detail);
+}
+
+lv_err lvmps_auth_service_observe_actor(void *auth_state,
+                                         const lv_cell_id *actor,
+                                         lvmps_auth_actor_observation *out,
+                                         lv_diag *diag) {
+    auth_service_state *st = as_state(auth_state);
+    lv_diag rd;
+    auth_snapshot snap;
+    bool ok;
+    lv_err err;
+
+    if (diag != NULL) {
+        lvmps_diag_clear(diag);
+    }
+    if (out != NULL) {
+        memset(out, 0, sizeof(*out));
+        out->struct_size = (uint32_t)sizeof(*out);
+    }
+    if (st == NULL || actor == NULL || out == NULL ||
+        !lvmps_cell_id_valid(*actor)) {
+        return auth_obs_fail(diag, LV_E_INTERNAL, LV_REASON_INTERNAL,
+                             "auth.observe.args", LVMPS_AUTH_DETAIL_ARGS);
+    }
+    if (atomic_load_explicit(&st->active, memory_order_acquire) == 0u ||
+        st->model_state == NULL || st->model_ops == NULL) {
+        return auth_obs_fail(diag, LV_E_NOT_READY, LV_REASON_NOT_READY,
+                             "auth.observe.inactive",
+                             "kernel_auth service is not active");
+    }
+    /* M4: an installed local binding B is authoritative over an M1 snapshot.
+     * The backing AuthBinding is re-resolved so missing/corrupt/expired/
+     * revoked/provider-unavailable are reported with the auth mapping. */
+    if (lvmps_auth_model_has_b(st->model_state, actor)) {
+        lv_auth_local_binding lb;
+        lv_binding_record rec;
+        memset(&lb, 0, sizeof(lb));
+        lb.struct_size = (uint32_t)sizeof(lb);
+        lvmps_diag_clear(&rd);
+        err = st->model_ops->task_get_binding(st->model_ops->ctx, actor, &lb,
+                                               &rd);
+        if (err != LV_OK) {
+            if (diag != NULL) {
+                *diag = rd;
+            }
+            return err;
+        }
+        memset(&rec, 0, sizeof(rec));
+        lvmps_diag_clear(&rd);
+        err = lvmps_auth_model_resolve_actor(st->model_state, actor, &rec,
+                                              NULL, NULL, &rd);
+        if (err != LV_OK) {
+            if (diag != NULL) {
+                *diag = rd;
+            }
+            return err;
+        }
+        out->source = (uint32_t)LVMPS_AUTH_ACTOR_SOURCE_M4_BINDING;
+        out->binding_kind = rec.u.auth.auth_kind;
+        out->flags = 0u;
+        out->auth_version = lb.auth_version;
+        out->binding_gen = lb.binding_gen;
+        out->task_gen = lb.task_gen;
+        out->observed_generation = rec.record_generation;
+        out->content_hash = rec.content_hash;
+        if (diag != NULL) {
+            lvmps_diag_clear(diag);
+        }
+        return LV_OK;
+    }
+    /* M1 explicit snapshot (installed kernel-default task binding). */
+    ok = auth_lookup(st, actor, &snap);
+    if (!ok) {
+        return auth_obs_fail(diag, LV_E_INTERNAL, LV_REASON_INTERNAL,
+                             "auth.observe.snapshot",
+                             "binding snapshot could not be read");
+    }
+    if (snap.found) {
+        out->source = (uint32_t)LVMPS_AUTH_ACTOR_SOURCE_M1_BINDING;
+        out->binding_kind = snap.kind;
+        out->flags = snap.flags;
+        out->auth_version = snap.auth_version;
+        out->binding_gen = snap.binding_gen;
+        out->task_gen = snap.task_gen;
+        out->observed_generation = 0u;
+        out->content_hash = 0u;
+        if (diag != NULL) {
+            lvmps_diag_clear(diag);
+        }
+        return LV_OK;
+    }
+    /* Distinguish a present-but-bad domain AuthBinding from genuine absence. */
+    memset(&rd, 0, sizeof(rd));
+    {
+        lv_binding_record rec;
+        memset(&rec, 0, sizeof(rec));
+        err = lvmps_auth_model_resolve_actor(st->model_state, actor, &rec,
+                                              NULL, NULL, &rd);
+        if (err != LV_OK) {
+            if (diag != NULL) {
+                *diag = rd;
+            }
+            return err;
+        }
+    }
+    /* A live AuthBinding without an installed local binding B cannot
+     * authorize the gate AUTH hook: fail closed as missing authorization. */
+    return auth_obs_fail(diag, LV_E_NOT_READY, LV_REASON_AUTH_MISSING,
+                         "auth.observe.missing",
+                         "no installed authorization snapshot for actor");
+}
 /* -------------------------------------------------------------- lifetime */
 
 lv_err lvmps_auth_service_create(const lv_kernel_plugin_env *env,
@@ -742,6 +869,8 @@ lv_err lvmps_auth_service_create(const lv_kernel_plugin_env *env,
     st->ops.unbind = auth_op_unbind;
     st->ops.stats = auth_op_stats;
     st->cells = env->cells;
+    st->arena = env->arena;
+    st->gate = env->gate;
     st->hook_token = token;
     auth_reset_slots_locked(st);
 
@@ -773,6 +902,15 @@ lv_err lvmps_auth_service_create(const lv_kernel_plugin_env *env,
         free(st);
         return err;
     }
+    err = lvmps_host_service_register((uint32_t)LV_HOST_SVC_AUTH, &st->ops,
+                                      st->arena, st->cells, st->gate);
+    if (err != LV_OK) {
+        (void)lvmps_auth_model_destroy(st->model_state);
+        (void)pthread_mutex_destroy(&st->lock);
+        /* The gate hook token must stay allocated with a NULL state. */
+        free(st);
+        return err;
+    }
     atomic_store_explicit(&token->state, st, memory_order_release);
     atomic_store_explicit(&st->active, 1u, memory_order_release);
     *out_state = st;
@@ -792,6 +930,7 @@ lv_err lvmps_auth_service_destroy(void *state) {
         return LV_E_INTERNAL;
     }
     atomic_store_explicit(&st->active, 0u, memory_order_release);
+    lvmps_host_service_unregister((uint32_t)LV_HOST_SVC_AUTH, &st->ops);
     auth_reset_slots_locked(st);
     atomic_store_explicit(&st->binding_count, 0u, memory_order_relaxed);
     st->cells = NULL;

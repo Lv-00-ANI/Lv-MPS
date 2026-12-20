@@ -1,6 +1,7 @@
 /* lv-MPS v1.11: type system service (kernel material kplug.type_system).
  *
- * Implements include/lvmps/kernel/type.h (API version 2) on top of the M1
+ * Implements include/lvmps/kernel/type.h (API version 3; M2 ops preserved)
+ * on top of the M1
  * frozen type contract in include/lvmps/type.h plus the additive M2
  * declarations (ownership extension, canonical snapshots, compiled check
  * views, TypePin). M1 registration/root/CIC semantics are unchanged; M2
@@ -17,6 +18,7 @@
  * service.
  */
 #include "internal/type/type_state.h"
+#include "internal/type/type_service_lookup.h"
 
 #include <pthread.h>
 #include <stdatomic.h>
@@ -1354,8 +1356,16 @@ static void ts_build_binding(const ts_checker_slot *cs, uint32_t origin,
                          : 0u;
 }
 
+/* derived_mode: called through register_derived_type (duplicate conflict is
+ * E_TYPE_MISMATCH/VERSION_MISMATCH). inherit_checker: the bound checker is
+ * the parent's registered USER checker rather than one bound to this new
+ * type identity; the caller passes its registry slot index, which is
+ * re-verified under the lock. The governed checks below are otherwise the
+ * exact register_type path. */
 static lv_err ts_register_type(ts_state *state, const lv_type_registration *reg,
-                               lv_type_record *out, lv_diag *diag)
+                               lv_type_record *out, lv_diag *diag,
+                               int derived_mode, int inherit_checker,
+                               uint32_t inherited_checker_index)
 {
     const lv_base_type_entry *base_cat = NULL;
     const lvmps_base_root_entry *base_root = NULL;
@@ -1642,16 +1652,35 @@ static lv_err ts_register_type(ts_state *state, const lv_type_registration *reg,
         return ts_fail(diag, LV_E_TYPE_MISMATCH, LV_REASON_MISSING_COVERAGE,
                        0u, "bound checker is not registered", __LINE__);
     }
-    if (cs->rec.checker_id_hash != reg->checker.checker_id_hash ||
-        cs->type_id != reg->type_id ||
-        cs->type_version != reg->type_version ||
-        cs->rooted == 0u) {
+    if (inherit_checker != 0) {
+        if (cs->rec.checker_id_hash != reg->checker.checker_id_hash ||
+            inherited_checker_index >= (uint32_t)TS_MAX_CHECKERS ||
+            cs != &state->checkers[inherited_checker_index]) {
+            atomic_fetch_add(&state->rejected_types, 1u);
+            pthread_mutex_unlock(&state->lock);
+            return ts_fail(diag, LV_E_TYPE_MISMATCH, LV_REASON_TYPE_MISMATCH,
+                           0u, "inherited checker binding does not match the "
+                               "parent", __LINE__);
+        }
+        if (cs->origin != (uint32_t)LV_TYPE_ORIGIN_USER ||
+            cs->rooted == 0u) {
+            atomic_fetch_add(&state->rejected_types, 1u);
+            pthread_mutex_unlock(&state->lock);
+            return ts_fail(diag, LV_E_OUT_OF_SCOPE, LV_REASON_OUT_OF_SCOPE,
+                           0u, "user type must bind a user checker", __LINE__);
+        }
+        checker_index = inherited_checker_index;
+        root_type_id = cs->root_type_id;
+        root_type_version = cs->root_type_version;
+    } else if (cs->rec.checker_id_hash != reg->checker.checker_id_hash ||
+               cs->type_id != reg->type_id ||
+               cs->type_version != reg->type_version ||
+               cs->rooted == 0u) {
         atomic_fetch_add(&state->rejected_types, 1u);
         pthread_mutex_unlock(&state->lock);
         return ts_fail(diag, LV_E_TYPE_MISMATCH, LV_REASON_TYPE_MISMATCH, 0u,
                        "checker is not bound to this type version", __LINE__);
-    }
-    if (reg->origin == (uint32_t)LV_TYPE_ORIGIN_BASE_ROOT) {
+    } else if (reg->origin == (uint32_t)LV_TYPE_ORIGIN_BASE_ROOT) {
         if (cs->origin != (uint32_t)LV_TYPE_ORIGIN_BASE_ROOT ||
             (cs->flags & (uint32_t)LV_CHECKER_REF_FLAG_BASE_ROOT) == 0u) {
             atomic_fetch_add(&state->rejected_types, 1u);
@@ -1728,7 +1757,9 @@ static lv_err ts_register_type(ts_state *state, const lv_type_registration *reg,
             }
             atomic_fetch_add(&state->rejected_types, 1u);
             pthread_mutex_unlock(&state->lock);
-            return ts_fail(diag, LV_E_TYPE_MISMATCH, LV_REASON_TYPE_MISMATCH,
+            return ts_fail(diag, LV_E_TYPE_MISMATCH,
+                           derived_mode != 0 ? LV_REASON_VERSION_MISMATCH
+                                             : LV_REASON_TYPE_MISMATCH,
                            0u, "type version already registered with "
                                "different content", __LINE__);
         }
@@ -1982,7 +2013,128 @@ static lv_err ts_op_get_checker(void *ctx, const char *checker_id,
 static lv_err ts_op_register_type(void *ctx, const lv_type_registration *reg,
                                   lv_type_record *out, lv_diag *diag)
 {
-    return ts_register_type((ts_state *)ctx, reg, out, diag);
+    return ts_register_type((ts_state *)ctx, reg, out, diag, 0, 0, UINT32_MAX);
+}
+
+/* M10 C3: governed derived registration. The parent's canonical CIC model
+ * bytes are copied under the registry lock, then the constructed registration
+ * goes through the same governed path as register_type (a new USER type, no
+ * model bytes accepted from the caller, no parent/base mutation). */
+static lv_err ts_op_register_derived_type(
+    void *ctx, const lv_type_derived_registration *reg, lv_type_record *out,
+    lv_diag *diag)
+{
+    ts_state *state = (ts_state *)ctx;
+    ts_type_slot *parent;
+    lv_type_registration treg;
+    lv_checker_ref cref;
+    uint8_t *model_copy = NULL;
+    uint32_t model_len = 0u;
+    uint32_t model_format = 0u;
+    uint32_t model_encoding = 0u;
+    uint64_t model_hash = 0u;
+    uint32_t inherited_index = UINT32_MAX;
+    int inherited = 0;
+    lv_err err;
+
+    if (!ts_state_active(state)) {
+        return ts_fail(diag, LV_E_NOT_READY, LV_REASON_NOT_READY, 0u,
+                       "type system is not initialized", __LINE__);
+    }
+    if (reg == NULL || reg->struct_size != (uint32_t)sizeof(*reg) ||
+        reg->flags != 0u || reg->reserved != 0u || reg->reserved2 != 0u) {
+        atomic_fetch_add(&state->rejected_types, 1u);
+        return ts_fail(diag, LV_E_INTERNAL, LV_REASON_INTERNAL, 0u,
+                       "invalid derived type registration arguments",
+                       __LINE__);
+    }
+    if (reg->type_id == 0u || reg->type_version == 0u ||
+        reg->handle_type_tag == 0u) {
+        atomic_fetch_add(&state->rejected_types, 1u);
+        return ts_fail(diag, LV_E_INTERNAL, LV_REASON_INTERNAL, 0u,
+                       "type id/version/tag must be non-zero", __LINE__);
+    }
+    if (reg->inherit_checker != 0u && reg->inherit_checker != 1u) {
+        atomic_fetch_add(&state->rejected_types, 1u);
+        return ts_fail(diag, LV_E_INTERNAL, LV_REASON_INTERNAL, 0u,
+                       "inherit_checker must be 0 or 1", __LINE__);
+    }
+    if (reg->evidence.len > 0u && reg->evidence.data == NULL) {
+        atomic_fetch_add(&state->rejected_types, 1u);
+        return ts_fail(diag, LV_E_INTERNAL, LV_REASON_INTERNAL, 0u,
+                       "derived registration evidence is malformed",
+                       __LINE__);
+    }
+
+    memset(&cref, 0, sizeof(cref));
+    if (pthread_mutex_lock(&state->lock) != 0) {
+        return ts_fail(diag, LV_E_INTERNAL, LV_REASON_INTERNAL, 0u,
+                       "type system lock failed", __LINE__);
+    }
+    parent = ts_find_type_locked(state, reg->parent_type_id,
+                                 reg->parent_type_version);
+    if (parent == NULL) {
+        atomic_fetch_add(&state->rejected_types, 1u);
+        pthread_mutex_unlock(&state->lock);
+        return ts_fail(diag, LV_E_OUT_OF_SCOPE, LV_REASON_MISSING_COVERAGE,
+                       0u, "derived parent type is not registered",
+                       __LINE__);
+    }
+    if (parent->model_len == 0u || parent->model_bytes == NULL) {
+        atomic_fetch_add(&state->rejected_types, 1u);
+        pthread_mutex_unlock(&state->lock);
+        return ts_fail(diag, LV_E_TYPE_MISMATCH, LV_REASON_MISSING_COVERAGE,
+                       0u, "derived parent type has no canonical CIC model",
+                       __LINE__);
+    }
+    model_len = parent->model_len;
+    model_format = parent->rec.model.format;
+    model_encoding = parent->rec.model.encoding_version;
+    model_hash = parent->rec.model.content_hash;
+    model_copy = (uint8_t *)malloc((size_t)model_len);
+    if (model_copy == NULL) {
+        atomic_fetch_add(&state->rejected_types, 1u);
+        pthread_mutex_unlock(&state->lock);
+        return ts_fail(diag, LV_E_ARENA_FULL, LV_REASON_CAPACITY, 0u,
+                       "derived CIC model storage allocation failed",
+                       __LINE__);
+    }
+    memcpy(model_copy, parent->model_bytes, (size_t)model_len);
+    if (reg->inherit_checker != 0u) {
+        inherited = 1;
+        inherited_index = parent->checker_index;
+        cref.checker_id = parent->binding.checker_id;
+        cref.checker_id_hash = parent->binding.checker_id_hash;
+        cref.checker_version = parent->binding.checker_version;
+        cref.flags = parent->binding.flags;
+    } else {
+        cref = reg->checker;
+    }
+    pthread_mutex_unlock(&state->lock);
+
+    memset(&treg, 0, sizeof(treg));
+    treg.struct_size = (uint32_t)sizeof(treg);
+    treg.origin = (uint32_t)LV_TYPE_ORIGIN_USER;
+    treg.flags = 0u;
+    treg.handle_type_tag = reg->handle_type_tag;
+    treg.type_id = reg->type_id;
+    treg.type_version = reg->type_version;
+    treg.type_id_name = reg->type_id_name;
+    treg.model.format = model_format;
+    treg.model.encoding_version = model_encoding;
+    treg.model.bytes = model_copy;
+    treg.model.len = (size_t)model_len;
+    treg.model.content_hash = model_hash;
+    treg.scope = reg->scope;
+    treg.checker = cref;
+    treg.composition = reg->composition;
+    treg.ownership = reg->ownership;
+    treg.reserved = 0u;
+    treg.reserved2 = 0u;
+    err = ts_register_type(state, &treg, out, diag, 1, inherited,
+                           inherited_index);
+    free(model_copy);
+    return err;
 }
 
 static lv_err ts_op_get_type(void *ctx, uint64_t type_id, uint64_t type_version,
@@ -2294,6 +2446,55 @@ static lv_err ts_op_verify_type_pin(void *ctx, const lv_type_pin *pin,
     return LV_OK;
 }
 
+/* ------------------------------------------- internal instance lookup */
+
+/* Active type-system instances, keyed by the real (CellCore, gate) pair the
+ * plugin was started on. Used by the assembly default stage-8 verifier; not
+ * part of the public ABI. Lookup never returns an inactive/partial instance. */
+static pthread_mutex_t ts_service_lock = PTHREAD_MUTEX_INITIALIZER;
+static ts_state *ts_service_head = NULL;
+
+lv_err lvmps_type_service_lookup(const lv_cell_core *cells,
+                                 const lv_gate *gate,
+                                 const lv_type_system_ops **out_ops,
+                                 lv_diag *diag)
+{
+    ts_state *s;
+    ts_state *found = NULL;
+    uint32_t matches = 0u;
+
+    if (out_ops != NULL) {
+        *out_ops = NULL;
+    }
+    if (cells == NULL || gate == NULL || out_ops == NULL) {
+        return ts_fail(diag, LV_E_INTERNAL, LV_REASON_INTERNAL, 0u,
+                       "invalid type service lookup arguments", __LINE__);
+    }
+    if (pthread_mutex_lock(&ts_service_lock) != 0) {
+        return ts_fail(diag, LV_E_INTERNAL, LV_REASON_INTERNAL, 0u,
+                       "type service lookup lock failed", __LINE__);
+    }
+    for (s = ts_service_head; s != NULL; s = s->service_next) {
+        if (s->service_cells == cells && s->gate == gate &&
+            ts_state_active(s)) {
+            found = s;
+            matches += 1u;
+        }
+    }
+    if (matches == 1u && found != NULL && found->ops.ctx == (void *)found &&
+        found->ops.api_version >= LVMPS_TYPE_SYSTEM_API_VERSION_M2) {
+        *out_ops = &found->ops;
+        pthread_mutex_unlock(&ts_service_lock);
+        ts_diag(diag, LV_OK, LV_REASON_NONE, 0u, NULL, 0u);
+        return LV_OK;
+    }
+    pthread_mutex_unlock(&ts_service_lock);
+    return ts_fail(diag, LV_E_NOT_READY, LV_REASON_NOT_READY, 0u,
+                   matches > 1u ? "multiple type service instances match"
+                                : "type service instance is not registered",
+                   __LINE__);
+}
+
 /* ------------------------------------------------------- plugin lifecycle */
 
 lv_err lvmps_type_plugin_init(const lv_kernel_plugin_env *env,
@@ -2327,6 +2528,7 @@ lv_err lvmps_type_plugin_init(const lv_kernel_plugin_env *env,
     }
     state->judge = env->judge;
     state->gate = env->gate;
+    state->service_cells = env->cells;
     state->ops.api_version = LVMPS_TYPE_SYSTEM_API_VERSION;
     state->ops.struct_size = (uint32_t)sizeof(lv_type_system_ops);
     state->ops.ctx = state;
@@ -2347,6 +2549,8 @@ lv_err lvmps_type_plugin_init(const lv_kernel_plugin_env *env,
     state->ops.invalidate_check_views = ts_op_invalidate_check_views;
     state->ops.revalidate_check_views = ts_op_revalidate_check_views;
     state->ops.check_view_stats = ts_op_check_view_stats;
+    state->ops.register_derived_type = ts_op_register_derived_type;
+    state->ops.compare_snapshot = ts_compare_snapshot;
     state->retire_ops.api_version = LVMPS_RETIRE_API_VERSION;
     state->retire_ops.struct_size = (uint32_t)sizeof(lv_type_retire_ops);
     state->retire_ops.ctx = state;
@@ -2374,6 +2578,14 @@ lv_err lvmps_type_plugin_init(const lv_kernel_plugin_env *env,
         return err;
     }
     atomic_store_explicit(&state->active, 1u, memory_order_release);
+    if (pthread_mutex_lock(&ts_service_lock) != 0) {
+        atomic_store_explicit(&state->active, 0u, memory_order_release);
+        return ts_fail(&hdiag, LV_E_INTERNAL, LV_REASON_INTERNAL, 0u,
+                       "type service lookup lock failed", __LINE__);
+    }
+    state->service_next = ts_service_head;
+    ts_service_head = state;
+    pthread_mutex_unlock(&ts_service_lock);
     *out_state = state;
     *out_ops = &state->ops;
     return LV_OK;
@@ -2388,6 +2600,16 @@ lv_err lvmps_type_plugin_fini(void *state)
         return LV_OK;
     }
     atomic_store_explicit(&s->active, 0u, memory_order_release);
+    if (pthread_mutex_lock(&ts_service_lock) == 0) {
+        ts_state **link = &ts_service_head;
+        while (*link != NULL && *link != s) {
+            link = &(*link)->service_next;
+        }
+        if (*link == s) {
+            *link = s->service_next;
+        }
+        pthread_mutex_unlock(&ts_service_lock);
+    }
     for (i = 0u; i < (uint32_t)TS_MAX_TYPES; ++i) {
         ts_type_slot_free_model(&s->types[i]);
     }

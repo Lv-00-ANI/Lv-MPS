@@ -15,6 +15,7 @@ int main(void)
     lv_update_a2_item unwanted[3]; lv_update_a2_contract weak; lv_update_a2_request a2r;
     uint64_t h = 0u;
     if (!m6cu_env_init(&e, "a2self")) return 2;
+    if (!m6cu_a1_prepare(&e)) return 2;
     if (!m6cu_open_update(&e)) return 2;
     m6cu_make_image(&e, &img, 0u, M6CU_NEW_IMAGE_COMMIT);
     m6cu_make_plan(&e, &plan, entries, 0u);
@@ -35,9 +36,7 @@ int main(void)
     memset(&a0r, 0, sizeof(a0r)); a0r.struct_size = (uint32_t)sizeof(a0r);
     a0r.flags = LV_UPDATE_CHECK_FLAG_VERIFY_ARTIFACTS; a0r.attempt_id = att.attempt_id;
     if (lvmps_update_service_ops_v1()->check_a0(e.upd, &a0r, &ck, &d) != LV_OK) return 2;
-    memset(&a1r, 0, sizeof(a1r)); a1r.struct_size = (uint32_t)sizeof(a1r);
-    a1r.attempt_id = att.attempt_id; a1r.budget_steps = 4096u;
-    a1r.budget_bytes = 65536u; a1r.budget_depth = 8u; a1r.staging_path = e.staging_dir;
+    m6cu_a1_fill_request(&e, att.attempt_id, 4096u, 65536u, 8u, &a1r);
     if (lvmps_update_service_ops_v1()->check_a1(e.upd, &a1r, &ck, &d) != LV_OK) return 2;
     m6cu_make_product(&e, &prod, &img, 0u, pitems);
     memcpy(unwanted, e.contract.items, sizeof(unwanted));

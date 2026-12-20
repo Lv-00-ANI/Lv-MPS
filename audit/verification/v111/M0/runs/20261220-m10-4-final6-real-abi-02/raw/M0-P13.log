@@ -1,0 +1,15 @@
+# command: LVMPS_V111_FIXTURE_DIR=/var/tmp/lv-mps-m10-4-m0-final6-02/real/build/v111/tests/fixtures /var/tmp/lv-mps-m10-4-m0-final6-02/real/M0-P13_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.00s
+--- stdout ---
+{"probe":"M0-P13","case":"F1_emit_read_find_fields","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"create=LV_OK emit=LV_OK count=LV_OK n=1 get=LV_OK find=LV_OK id=1 ev_len=4 digest_ok=1"}
+{"probe":"M0-P13","case":"F2_reserved_slots_critical","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"n1=LV_OK n2=LV_OK n3=E_ARENA_FULL full_reason=LV_OK critical=LV_OK count=3 n4=E_ARENA_FULL c2=E_ARENA_FULL crit_flags=0x1"}
+{"probe":"M0-P13","case":"F3_full_reject_no_overwrite_or_delete","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"full_emit=E_ARENA_FULL reason=FAULT_LOG_FULL count=2 unchanged=1/1"}
+{"probe":"M0-P13","case":"F4_evidence_bounds_and_invalid","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"e256=LV_OK e257=E_INTERNAL count_after_257=1 empty=LV_OK stored_len=256"}
+{"probe":"M0-P13","case":"F5_invalid_records_no_append","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"phase=E_INTERNAL mode=E_INTERNAL subject=E_INTERNAL flags=E_INTERNAL disp=E_INTERNAL ev=E_INTERNAL null=E_INTERNAL/E_INTERNAL count=0"}
+{"probe":"M0-P13","case":"F6_invalid_create_config","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"cap0=E_INTERNAL reserved_eq=E_INTERNAL reserved_gt=E_INTERNAL null=E_INTERNAL/E_INTERNAL/E_INTERNAL ok=LV_OK"}
+{"probe":"M0-P13","case":"F7_two_logs_independent","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"counts=1/1 ev=one/two"}
+{"probe":"M0-P13","case":"F8_order_and_lookup_errors","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"order_ids_ok=1 last_id=5 get_oob=E_OUT_OF_SCOPE find_missing=E_STALE_HANDLE null=E_INTERNAL/E_INTERNAL"}
+{"probe":"M0-P13","summary":true,"backend":"real-abi-contract","mutation":null,"expected":8,"checked":8,"passes":8,"failures":0,"blocked":0,"harness_errors":0,"count_formula_ok":true,"verdict":"pass"}
+
+--- stderr ---
+

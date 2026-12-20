@@ -4,7 +4,7 @@
 |---|---|
 | 验证代理 | m8-verifier（独立于 m8-isolation / m8-perf 实现 lane） |
 | 论域 | 真实 OS 隔离准入与实际强制（/proc 独立事实、helper 实测）、不可信不可绕过、热路径逐操作成本独立观测（分配/锁/时钟/系统调用/延迟）、N/10N 元域增量、slow/strict-hot、可观测性零分配/可关闭/有界、静态可达与预算未声明（U9）诚实边界、真实多进程分离切片 |
-| 状态 | 正式 real-abi signoff 已执行（final4 冻结）：`audit/verification/v111/M8/runs/20261219-m8v-vm1-signoff-02/`；113 checks / 110 pass / 3 fail / 0 blocked；V-M8-01 strict-hot 不成立（lock/clock 逐 op）；MPS-17 不通过（U9），MPS-12/48 不关闭；见 audit/verification/v111/M8/report.md |
+| 状态 | **最新 M10.3 复验 signoff 通过（final6 冻结）**：`audit/verification/v111/M8/runs/20261220-m8v-final6-signoff-01/`；113/113 pass；V-M8-01 按 lead 批准口径关闭（mutex 0/op、alloc 0、syscall 增量 0、clock_gettime 1/admission vDSO；静态 gate 根 forbidden=[]）；MPS-17 仍不通过（U9 预算未声明），MPS-12/48 不关闭；见 report.md §9。历史 final4 run `20261219-m8v-vm1-signoff-02`（110/3 fail）保留 |
 | 写区 | `audit/verification/v111/M8/**`、`tests/v111/independent/m8/**`（不含 m8-perf 自用 `tests/v111/independent/m8/perf/**`） |
 
 ## 交付物

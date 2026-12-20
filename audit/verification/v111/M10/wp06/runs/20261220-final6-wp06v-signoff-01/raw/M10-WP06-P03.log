@@ -1,0 +1,17 @@
+$ /var/tmp/lv-mps-m10-wp06v-signoff-final6/wp06-probes/wp06_p03_hotpath
+{"probe": "M10-WP06-P03", "case": "HP.fx.init", "status": "pass", "expected": 1, "checked": 1, "detail": "fixture"}
+{"probe": "M10-WP06-P03", "case": "HP.gate.plain", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M10-WP06-P03", "case": "HP.gate.observer", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0"}
+{"probe": "M10-WP06-P03", "case": "HP.loop.all_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "both loops completed 128 admit+finish"}
+{"probe": "M10-WP06-P03", "case": "HP.observer.never_called", "status": "pass", "expected": 1, "checked": 1, "detail": "calls=0"}
+{"probe": "M10-WP06-P03", "case": "HP.minimal_log.untouched", "status": "pass", "expected": 1, "checked": 1, "detail": "minimal_count=0"}
+{"probe": "M10-WP06-P03", "case": "HP.stats.observer_gate", "status": "pass", "expected": 1, "checked": 1, "detail": "admitted=128 finished=128 rejected=0 full=0 minfb=0 obsfail=0"}
+{"probe": "M10-WP06-P03", "case": "HP.stats.plain_gate", "status": "pass", "expected": 1, "checked": 1, "detail": "admitted=128 finished=128 rejected=0"}
+{"probe": "M10-WP06-P03", "case": "HP.clock.delta_zero", "status": "pass", "expected": 1, "checked": 1, "detail": "observer_clocks=128 plain_clocks=128"}
+{"probe": "M10-WP06-P03", "case": "HP.lock.delta_zero", "status": "pass", "expected": 1, "checked": 1, "detail": "observer_lock/unlock=0/0 plain=0/0"}
+{"probe": "M10-WP06-P03", "case": "HP.alloc.delta_zero", "status": "pass", "expected": 1, "checked": 1, "detail": "observer_allocs=0 plain_allocs=0"}
+{"probe": "M10-WP06-P03", "case": "HP.arena.delta_zero", "status": "pass", "expected": 1, "checked": 1, "detail": "observer_arena_delta=0 plain_arena_delta=0"}
+{"probe": "M10-WP06-P03", "case": "HP.abs.no_alloc_no_lock_on_success", "status": "pass", "expected": 1, "checked": 1, "detail": "allocs=0 locks=0 unlocks=0 clocks=128 (N=128)"}
+{"probe": "M10-WP06-P03", "summary": true, "backend": "real-abi", "expected": 13, "checked": 13, "passes": 13, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+[runner] exit_code=0

@@ -20,7 +20,10 @@
 #include <lvmps/kernel/slots.h>
 #include <lvmps/protocol.h>
 
+#include <lvmps/kernel/auth.h>
+
 #include "internal/assembly/assembly_internal.h"
+#include "internal/auth/auth_internal.h"
 #include "internal/constraint/constraint_internal.h"
 #include "internal/protocol/protocol_internal.h"
 #include "internal/slots/slots_internal.h"
@@ -56,6 +59,8 @@ typedef struct asm_env {
     lv_gate *gate;
     lv_constraint_ops *cops;
     void *cstate;
+    void *auth_state;
+    lv_kernel_auth_ops *auth_ops;
     lv_slots_service *sstate;
     lv_slots_ops *sops;
     const lv_protocol_system_ops *ps;
@@ -107,6 +112,20 @@ static lv_err add_cell(lv_cell_core *cells, lv_cell_id parent, uint32_t roles,
         return LV_E_INTERNAL;
     }
     return LV_OK;
+}
+
+static lv_err bind_auth(asm_env *e, lv_cell_id cell) {
+    lv_auth_binding_record in;
+    lv_auth_binding_record out;
+    memset(&in, 0, sizeof(in));
+    memset(&out, 0, sizeof(out));
+    in.struct_size = (uint32_t)sizeof(in);
+    in.kind = (uint32_t)LV_AUTH_BINDING_KERNEL_DEFAULT;
+    in.task = cell;
+    in.policy_version = 1u;
+    in.binding_gen = 1u;
+    in.task_gen = 1u;
+    return e->auth_ops->bind(e->auth_ops->ctx, &in, &out, NULL);
 }
 
 static lv_protocol_definition echo_def(lv_protocol_method *m,
@@ -334,6 +353,16 @@ static int setup(asm_env *e) {
     env.plugin_id = "test.assembly";
     env.plugin_id_hash = lvmps_fnv1a64("test.assembly", 13u);
     env.plugin_version = 1u;
+    if (lvmps_auth_service_create(&env, &e->auth_state, &e->auth_ops) !=
+            LV_OK ||
+        bind_auth(e, e->root) != LV_OK ||
+        bind_auth(e, e->prov[0]) != LV_OK ||
+        bind_auth(e, e->prov[1]) != LV_OK ||
+        bind_auth(e, e->prov[2]) != LV_OK ||
+        bind_auth(e, e->other[0]) != LV_OK ||
+        bind_auth(e, e->other[1]) != LV_OK) {
+        return 0;
+    }
     if (lvmps_constraint_service_create(&env, &e->cstate, &e->cops) != LV_OK) {
         return 0;
     }
@@ -797,6 +826,9 @@ static int run_full(asm_env *e, int variant, run_summary *sum) {
         if (stage == 8u) {
             lv_allow_binding b;
             lv_gate_versions gv;
+            lv_auth_binding_record ab;
+            memset(&ab, 0, sizeof(ab));
+            ab.struct_size = (uint32_t)sizeof(ab);
             memset(&b, 0, sizeof(b));
             memset(&gv, 0, sizeof(gv));
             b.struct_size = (uint32_t)sizeof(b);
@@ -807,10 +839,13 @@ static int run_full(asm_env *e, int variant, run_summary *sum) {
                 (void)fprintf(stderr, "FAIL: stage 8 allow view/versions\n");
                 return 0;
             }
-            if (gv.view_epoch != b.view_epoch ||
+            if (e->auth_ops->get_binding(e->auth_ops->ctx, &e->prov[0], &ab,
+                                         NULL) != LV_OK ||
+                ab.auth_version == 0u ||
+                gv.view_epoch != b.view_epoch ||
                 gv.constraint_version != b.constraint_version ||
                 gv.service_gen != 1u || gv.binding_gen != 1u ||
-                gv.task_gen != 1u || gv.auth_version != 0u ||
+                gv.task_gen != 1u || gv.auth_version != ab.auth_version ||
                 gv.type_version != 0u || gv.disposal_version != 0u) {
                 (void)fprintf(stderr,
                               "FAIL: stage 8 gate tuple mismatch: ve=%llu bve=%llu cv=%llu bcv=%llu\n",

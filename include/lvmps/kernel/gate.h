@@ -37,6 +37,40 @@
  *     (in-flight ends) so the Cell can drain, while responsibility for the
  *     unknown effect is retained by the caller/higher layers.
  *
+ * M10 C1 gate-origin full-field faults and explicit minimal fallback
+ * (additive; the M0 admission/ticket/finish semantics above are unchanged):
+ *   - Two gate-origin events produce fault facts: a rejected admission
+ *     (phase BLOCKED, category derived from the cause) and an UNKNOWN
+ *     settlement (phase UNKNOWN, category EFFECT_UNKNOWN). Kernel containment
+ *     is applied before any fact is emitted.
+ *   - When lv_gate_config.fault_observer is non-NULL, the gate delivers the
+ *     complete full-field lv_fault_fact to observer->observe() outside all gate
+ *     locks on these failure paths only (zero extra cost on a successful
+ *     admission/settlement hot path). See kernel/fault.h for the exact
+ *     gate-filled fields and the observer bridge rules.
+ *   - The observer is immutable for the gate lifetime and cannot be removed,
+ *     replaced or suppressed by any user plugin or hook; there is no setter or
+ *     removal API. A NULL observer is legal and means "use the explicit
+ *     minimal fallback".
+ *   - Full-field success: the fact is accepted by the observer; no minimal
+ *     record is written (one event -> one authoritative full-field fact).
+ *   - Observer failure/unavailability: the gate writes an M0 minimal record to
+ *     lv_gate_config.faults with LV_FAULT_FLAG_MINIMAL_PROJECTION and sets
+ *     LV_DIAG_FLAG_FALLBACK_USED on out_diag; stats.fault_minimal_fallbacks++
+ *     and stats.fault_observer_failures++. The original rejection/UNKNOWN
+ *     status and reason are never changed and containment still holds.
+ *   - If the minimal emit also fails (log full) the fact is unrecorded:
+ *     LV_DIAG_FLAG_FAULT_UNRECORDED is set, stats.fault_emit_failures++
+ *     (and stats.fault_minimal_emit_failures++). A missing observer/fault log
+ *     never turns a rejection into success.
+ *   - The gate builds the full fact as a bounded stack value on the failure
+ *     path (no heap allocation, no gate lock across the observer call, no
+ *     unbounded retry); the host/fault service must reserve capacity for
+ *     gate-origin facts. The observer must not re-enter the same gate.
+ *   - No new error code, lv_reason or gate hook kind is introduced. Bad
+ *     observer api_version/struct_size/observe callback fails lvmps_gate_create
+ *     with LV_E_INTERNAL (gate.args).
+ *
  * Error mapping for admission (precise reason in out_diag):
  *   invalid arguments / bad enum / non-zero reserved fields  -> LV_E_INTERNAL
  *   unknown Cell                                              -> LV_E_STALE_HANDLE
@@ -229,6 +263,10 @@ typedef struct lv_gate_config {
     uint32_t max_tickets;      /* >= 1; outstanding + finished tombstones */
     uint32_t required_hook_kinds; /* LV_GATE_REQUIRE_* bitmask */
     uint32_t flags;            /* LV_GATE_FLAG_* */
+    /* M10 C1 (appended; NULL = explicit minimal fallback on every gate-origin
+     * fault). Kernel-level full-field observer; immutable for the gate
+     * lifetime, not replaceable/removable/suppressible by any hook/plugin. */
+    const lv_fault_observer *fault_observer;
 } lv_gate_config;
 
 typedef struct lv_gate_stats {
@@ -240,6 +278,11 @@ typedef struct lv_gate_stats {
     uint64_t fault_emit_failures;
     uint64_t in_flight;
     uint64_t reserved_units;
+    /* M10 C1 (appended) gate-origin fault delivery counters. */
+    uint64_t fault_full_emits;          /* observer accepted the full-field fact */
+    uint64_t fault_minimal_fallbacks;   /* minimal records written with MINIMAL_PROJECTION */
+    uint64_t fault_observer_failures;   /* observer returned non-LV_OK */
+    uint64_t fault_minimal_emit_failures; /* minimal fallback write failed (log full) */
 } lv_gate_stats;
 
 /* Target callback. Invoked outside any gate lock only after admission. The
@@ -250,7 +293,11 @@ typedef lv_err (*lv_gate_target_fn)(void *ctx, const lv_ticket *ticket,
                                     const lv_gate_request *request,
                                     lv_finish_report *report);
 
-/* Create the gate. All referenced objects must outlive the gate. */
+/* Create the gate. All referenced objects must outlive the gate. A non-NULL
+ * fault_observer must have api_version == LVMPS_FAULT_OBSERVER_API_VERSION and
+ * struct_size == sizeof(lv_fault_observer) and a non-NULL observe callback;
+ * otherwise LV_E_INTERNAL (gate.args). The observer pointer may be borrowed
+ * (the observer object must outlive the gate). */
 lv_err lvmps_gate_create(const lv_gate_config *cfg, lv_gate **out);
 
 /* Register a hook. Returns LV_E_NOT_READY if admission has already started;

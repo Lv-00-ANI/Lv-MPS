@@ -1,0 +1,16 @@
+# command: /var/tmp/lv-mps-m10-wp08-final6-run2/probes/M10-WP08-P05_probe
+# rc=0 timed_out=False start_error=False elapsed=0.01s
+--- stdout ---
+{"probe":"M10-WP08-P05","case":"configure_bad_api_version_internal_args","status":"pass","expected":1,"checked":1,"detail":"err=E_INTERNAL reason=INTERNAL detail=assembly.args"}
+{"probe":"M10-WP08-P05","case":"booted_services_usable_for_config_retry","status":"pass","expected":1,"checked":1,"detail":"proto=0x6129bf3a0570 slots=0x6129bf3a0da0"}
+{"probe":"M10-WP08-P05","case":"failed_configure_did_not_partially_configure","status":"pass","expected":1,"checked":1,"detail":"ops usable"}
+{"probe":"M10-WP08-P05","case":"configure_bad_struct_size_internal_args","status":"pass","expected":1,"checked":1,"detail":"err=E_INTERNAL reason=INTERNAL detail=assembly.args"}
+{"probe":"M10-WP08-P05","case":"configure_null_verify_internal_args","status":"pass","expected":1,"checked":1,"detail":"err=E_INTERNAL reason=INTERNAL detail=assembly.args"}
+{"probe":"M10-WP08-P05","case":"verify_admission_before_configure_fails_closed_not_ready","status":"pass","expected":1,"checked":1,"detail":"err=E_NOT_READY reason=NOT_READY detail=assembly.phase"}
+{"probe":"M10-WP08-P05","case":"configure_valid_verifier_after_rejections_ok","status":"pass","expected":1,"checked":1,"detail":"err=LV_OK detail=(null)"}
+{"probe":"M10-WP08-P05","case":"verify_admission_after_valid_configure_uses_verifier","status":"pass","expected":1,"checked":1,"detail":"err=LV_OK all=1 type_state=7 auth_state=1 type_loc=not_applicable.type_pin_absent"}
+{"probe":"M10-WP08-P05","case":"second_configure_rejected_phase","status":"pass","expected":1,"checked":1,"detail":"err=E_NOT_READY reason=NOT_READY detail=assembly.phase"}
+{"summary":true,"probe":"M10-WP08-P05","backend":"real-abi","expected":9,"checked":9,"passes":9,"failures":0,"blocked":0,"total_cases":9,"count_formula_ok":true,"verdict":"pass"}
+
+--- stderr ---
+

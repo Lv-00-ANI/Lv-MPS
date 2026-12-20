@@ -61,9 +61,39 @@ typedef struct fp_handle_slot {
     uint32_t reserved;
 } fp_handle_slot;
 
+/* Lock-free read snapshot of one handle slot (M10.3 hot path). Seq is a
+ * seqlock: odd while the writer updates; all fields are atomic. A reader
+ * validates a full-field token match plus the seq, so require never takes the
+ * table mutex. Writers publish here while holding table->lock. */
+typedef struct fp_handle_read {
+    _Atomic uint32_t seq;
+    _Atomic uint32_t live;
+    _Atomic uint64_t owner_realm;
+    _Atomic uint64_t owner_instance;
+    _Atomic uint64_t owner_generation;
+    _Atomic uint64_t issue_domain;
+    _Atomic uint64_t boot_generation;
+    _Atomic uint64_t pool_epoch;
+    _Atomic uint64_t resource_id;
+    _Atomic uint32_t generation;
+    _Atomic uint32_t type;
+    _Atomic uint32_t mode;
+    _Atomic uint32_t flags;
+    _Atomic uint32_t has_parent;
+    _Atomic uint32_t depth;
+    _Atomic uint64_t p_issue_domain;
+    _Atomic uint64_t p_boot_generation;
+    _Atomic uint64_t p_pool_epoch;
+    _Atomic uint64_t p_resource_id;
+    _Atomic uint32_t p_generation;
+    _Atomic uint32_t p_type;
+    _Atomic uint32_t p_mode;
+    _Atomic uint32_t p_flags;
+} fp_handle_read;
+
 struct lv_handle_table {
     uint64_t magic;
-    pthread_mutex_t lock;
+    atomic_flag lock;
     lv_handle_config cfg;
     uint64_t serial;       /* process-unique table serial (high 32 bits of resource_id) */
     uint64_t next_local_id;/* next per-table issue ordinal, starts at 1 */
@@ -73,6 +103,7 @@ struct lv_handle_table {
     uint32_t reserved;
     uint32_t *buckets;
     fp_handle_slot *slots;
+    fp_handle_read *reads; /* lock-free require snapshots, one per slot */
 };
 
 static _Atomic uint64_t fp_table_serial_counter = 0;
@@ -194,6 +225,87 @@ static void fp_fill_info(const lv_handle_table *table, uint32_t slot_index,
     }
 }
 
+static inline void fp_cpu_relax(void)
+{
+#if defined(__x86_64__) || defined(__i386__)
+    __asm__ __volatile__("pause" ::: "memory");
+#else
+    atomic_signal_fence(memory_order_seq_cst);
+#endif
+}
+
+static int fp_spin_lock(atomic_flag *l)
+{
+    while (atomic_flag_test_and_set_explicit(l, memory_order_acquire)) {
+        fp_cpu_relax();
+    }
+    return 0;
+}
+
+static void fp_spin_unlock(atomic_flag *l)
+{
+    atomic_flag_clear_explicit(l, memory_order_release);
+}
+
+static void fp_read_publish(lv_handle_table *table, uint32_t slot_index)
+{
+    const fp_handle_slot *slot = &table->slots[slot_index];
+    fp_handle_read *r = &table->reads[slot_index];
+    uint32_t s = atomic_load_explicit(&r->seq, memory_order_relaxed);
+
+    atomic_store_explicit(&r->seq, s + 1u, memory_order_relaxed);
+    atomic_thread_fence(memory_order_release);
+    if (slot->live == 0u) {
+        atomic_store_explicit(&r->live, 0u, memory_order_relaxed);
+    } else {
+        atomic_store_explicit(&r->live, 1u, memory_order_relaxed);
+        atomic_store_explicit(&r->owner_realm, slot->owner.realm,
+                              memory_order_relaxed);
+        atomic_store_explicit(&r->owner_instance, slot->owner.instance,
+                              memory_order_relaxed);
+        atomic_store_explicit(&r->owner_generation, slot->owner.generation,
+                              memory_order_relaxed);
+        atomic_store_explicit(&r->issue_domain, slot->token.issuance_domain,
+                              memory_order_relaxed);
+        atomic_store_explicit(&r->boot_generation, slot->token.boot_generation,
+                              memory_order_relaxed);
+        atomic_store_explicit(&r->pool_epoch, slot->token.pool_epoch,
+                              memory_order_relaxed);
+        atomic_store_explicit(&r->resource_id, slot->token.resource_id,
+                              memory_order_relaxed);
+        atomic_store_explicit(&r->generation, slot->token.generation,
+                              memory_order_relaxed);
+        atomic_store_explicit(&r->type, slot->token.type,
+                              memory_order_relaxed);
+        atomic_store_explicit(&r->mode, slot->token.mode,
+                              memory_order_relaxed);
+        atomic_store_explicit(&r->flags, slot->token.flags,
+                              memory_order_relaxed);
+        if (slot->parent_slot != FP_HANDLE_SLOT_NONE) {
+            const lv_handle *p = &table->slots[slot->parent_slot].token;
+            atomic_store_explicit(&r->has_parent, 1u, memory_order_relaxed);
+            atomic_store_explicit(&r->depth, slot->depth, memory_order_relaxed);
+            atomic_store_explicit(&r->p_issue_domain, p->issuance_domain,
+                                  memory_order_relaxed);
+            atomic_store_explicit(&r->p_boot_generation,
+                                  p->boot_generation, memory_order_relaxed);
+            atomic_store_explicit(&r->p_pool_epoch, p->pool_epoch,
+                                  memory_order_relaxed);
+            atomic_store_explicit(&r->p_resource_id, p->resource_id,
+                                  memory_order_relaxed);
+            atomic_store_explicit(&r->p_generation, p->generation,
+                                  memory_order_relaxed);
+            atomic_store_explicit(&r->p_type, p->type, memory_order_relaxed);
+            atomic_store_explicit(&r->p_mode, p->mode, memory_order_relaxed);
+            atomic_store_explicit(&r->p_flags, p->flags, memory_order_relaxed);
+        } else {
+            atomic_store_explicit(&r->has_parent, 0u, memory_order_relaxed);
+            atomic_store_explicit(&r->depth, 0u, memory_order_relaxed);
+        }
+    }
+    atomic_store_explicit(&r->seq, s + 2u, memory_order_release);
+}
+
 static bool fp_spec_valid(const lv_handle_spec *spec)
 {
     if (!lvmps_cell_id_valid(spec->owner)) {
@@ -227,6 +339,7 @@ static void fp_release_slot_locked(lv_handle_table *table, uint32_t slot_index)
     }
     slot->next_free = table->free_head;
     table->free_head = slot_index;
+    fp_read_publish(table, slot_index);
 }
 
 /* Caller holds the lock. Performs all fallible checks before mutating state. */
@@ -275,6 +388,7 @@ static lv_err fp_alloc_slot_locked(lv_handle_table *table,
 
     table->next_local_id++;
     fp_index_insert(table, slot_index, slot->token.resource_id);
+    fp_read_publish(table, slot_index);
     *out_index = slot_index;
     return LV_OK;
 }
@@ -284,6 +398,7 @@ lv_err lvmps_handle_table_create(lv_arena *arena, const lv_handle_config *cfg,
 {
     lv_handle_table *table = NULL;
     fp_handle_slot *slots = NULL;
+    fp_handle_read *reads = NULL;
     uint32_t *buckets = NULL;
     uint64_t serial;
     uint64_t index_cap;
@@ -292,6 +407,7 @@ lv_err lvmps_handle_table_create(lv_arena *arena, const lv_handle_config *cfg,
     size_t mark;
     size_t slots_bytes;
     size_t buckets_bytes;
+    size_t reads_bytes;
     lv_err rc;
 
     if (arena == NULL || cfg == NULL || out == NULL) {
@@ -318,6 +434,7 @@ lv_err lvmps_handle_table_create(lv_arena *arena, const lv_handle_config *cfg,
     }
     slots_bytes = (size_t)cfg->capacity * sizeof(fp_handle_slot);
     buckets_bytes = (size_t)index_cap * sizeof(uint32_t);
+    reads_bytes = (size_t)cfg->capacity * sizeof(fp_handle_read);
 
     serial = atomic_fetch_add_explicit(&fp_table_serial_counter, 1u,
                                        memory_order_relaxed) + 1u;
@@ -345,12 +462,14 @@ lv_err lvmps_handle_table_create(lv_arena *arena, const lv_handle_config *cfg,
     if (rc != LV_OK) {
         goto fail;
     }
-
-    memset(table, 0, sizeof(*table));
-    if (pthread_mutex_init(&table->lock, NULL) != 0) {
-        rc = LV_E_INTERNAL;
+    rc = lvmps_arena_alloc(arena, reads_bytes, _Alignof(fp_handle_read),
+                           (void **)&reads);
+    if (rc != LV_OK) {
         goto fail;
     }
+
+    memset(table, 0, sizeof(*table));
+    atomic_flag_clear(&table->lock);
     table->cfg = *cfg;
     table->cfg.reserved = 0;
     table->serial = serial;
@@ -360,12 +479,16 @@ lv_err lvmps_handle_table_create(lv_arena *arena, const lv_handle_config *cfg,
     table->free_head = 0;
     table->buckets = buckets;
     table->slots = slots;
+    table->reads = reads;
 
     for (i = 0; i < table->index_cap; ++i) {
         buckets[i] = FP_HANDLE_SLOT_NONE;
     }
     memset(slots, 0, slots_bytes);
+    memset(reads, 0, reads_bytes);
     for (i = 0; i < table->capacity; ++i) {
+        atomic_init(&reads[i].seq, 0u);
+        atomic_init(&reads[i].live, 0u);
         slots[i].parent_slot = FP_HANDLE_SLOT_NONE;
         slots[i].last_generation = 0;
         slots[i].live = 0;
@@ -396,9 +519,9 @@ lv_err lvmps_handle_issue(lv_handle_table *table, const lv_handle_spec *spec,
         return LV_E_INTERNAL;
     }
 
-    (void)pthread_mutex_lock(&table->lock);
+    (void)fp_spin_lock(&table->lock);
     if (!fp_table_valid(table)) {
-        (void)pthread_mutex_unlock(&table->lock);
+        (void)fp_spin_unlock(&table->lock);
         return LV_E_INTERNAL;
     }
     rc = fp_alloc_slot_locked(table, spec, LV_HANDLE_FLAG_NONE,
@@ -406,7 +529,7 @@ lv_err lvmps_handle_issue(lv_handle_table *table, const lv_handle_spec *spec,
     if (rc == LV_OK) {
         *out = table->slots[slot_index].token;
     }
-    (void)pthread_mutex_unlock(&table->lock);
+    (void)fp_spin_unlock(&table->lock);
     return rc;
 }
 
@@ -425,23 +548,23 @@ lv_err lvmps_handle_derive(lv_handle_table *table, const lv_handle *parent,
         return LV_E_INTERNAL;
     }
 
-    (void)pthread_mutex_lock(&table->lock);
+    (void)fp_spin_lock(&table->lock);
     if (!fp_table_valid(table)) {
-        (void)pthread_mutex_unlock(&table->lock);
+        (void)fp_spin_unlock(&table->lock);
         return LV_E_INTERNAL;
     }
     parent_index = fp_resolve_locked(table, parent);
     if (parent_index == FP_HANDLE_SLOT_NONE) {
-        (void)pthread_mutex_unlock(&table->lock);
+        (void)fp_spin_unlock(&table->lock);
         return LV_E_STALE_HANDLE;
     }
     if (table->slots[parent_index].token.mode == LV_MODE_RESTRICTED &&
         spec->mode == LV_MODE_UNRESTRICTED) {
-        (void)pthread_mutex_unlock(&table->lock);
+        (void)fp_spin_unlock(&table->lock);
         return LV_E_OUT_OF_SCOPE;
     }
     if (table->slots[parent_index].depth == UINT32_MAX) {
-        (void)pthread_mutex_unlock(&table->lock);
+        (void)fp_spin_unlock(&table->lock);
         return LV_E_ARENA_FULL;
     }
     depth = table->slots[parent_index].depth + 1u;
@@ -450,7 +573,7 @@ lv_err lvmps_handle_derive(lv_handle_table *table, const lv_handle *parent,
     if (rc == LV_OK) {
         *out = table->slots[slot_index].token;
     }
-    (void)pthread_mutex_unlock(&table->lock);
+    (void)fp_spin_unlock(&table->lock);
     return rc;
 }
 
@@ -467,21 +590,156 @@ lv_err lvmps_handle_resolve(lv_handle_table *table, const lv_handle *handle,
         return LV_E_INTERNAL;
     }
 
-    (void)pthread_mutex_lock(&table->lock);
+    (void)fp_spin_lock(&table->lock);
     if (!fp_table_valid(table)) {
-        (void)pthread_mutex_unlock(&table->lock);
+        (void)fp_spin_unlock(&table->lock);
         return LV_E_INTERNAL;
     }
     slot_index = fp_resolve_locked(table, handle);
     if (slot_index == FP_HANDLE_SLOT_NONE) {
-        (void)pthread_mutex_unlock(&table->lock);
+        (void)fp_spin_unlock(&table->lock);
         return LV_E_STALE_HANDLE;
     }
     fp_fill_info(table, slot_index, &info);
-    (void)pthread_mutex_unlock(&table->lock);
+    (void)fp_spin_unlock(&table->lock);
 
     *out = info;
     return LV_OK;
+}
+
+/* Lock-free require: scan the published read snapshots under per-slot',
+ * seqlocks. Full-field token match + seq validation; no table mutex, no heap. */
+static lv_err fp_require_lockfree(lv_handle_table *table, const lv_handle *handle,
+                                  uint32_t expected_type, uint32_t expected_mode,
+                                  const lv_cell_id *actor, lv_obj_info *out_info,
+                                  lv_diag *out_diag)
+{
+    uint32_t outer;
+    for (outer = 0u; outer < 4096u; ++outer) {
+        uint32_t i;
+        bool unstable = false;
+        bool found = false;
+        lv_obj_info info;
+        memset(&info, 0, sizeof(info));
+        for (i = 0u; i < table->capacity; ++i) {
+            fp_handle_read *r = &table->reads[i];
+            uint32_t s1 = atomic_load_explicit(&r->seq, memory_order_acquire);
+            uint32_t s2;
+            uint32_t live;
+            if ((s1 & 1u) != 0u) {
+                unstable = true;
+                break;
+            }
+            live = atomic_load_explicit(&r->live, memory_order_relaxed);
+            if (live == 0u) {
+                atomic_thread_fence(memory_order_acquire);
+                s2 = atomic_load_explicit(&r->seq, memory_order_acquire);
+                if (s1 != s2) {
+                    unstable = true;
+                    break;
+                }
+                continue;
+            }
+            if (atomic_load_explicit(&r->issue_domain, memory_order_relaxed) !=
+                    handle->issuance_domain ||
+                atomic_load_explicit(&r->boot_generation, memory_order_relaxed) !=
+                    handle->boot_generation ||
+                atomic_load_explicit(&r->pool_epoch, memory_order_relaxed) !=
+                    handle->pool_epoch ||
+                atomic_load_explicit(&r->resource_id, memory_order_relaxed) !=
+                    handle->resource_id ||
+                atomic_load_explicit(&r->generation, memory_order_relaxed) !=
+                    handle->generation ||
+                atomic_load_explicit(&r->type, memory_order_relaxed) !=
+                    handle->type ||
+                atomic_load_explicit(&r->mode, memory_order_relaxed) !=
+                    handle->mode ||
+                atomic_load_explicit(&r->flags, memory_order_relaxed) !=
+                    handle->flags) {
+                atomic_thread_fence(memory_order_acquire);
+                s2 = atomic_load_explicit(&r->seq, memory_order_acquire);
+                if (s1 != s2) {
+                    unstable = true;
+                    break;
+                }
+                continue;
+            }
+            info.owner.realm =
+                atomic_load_explicit(&r->owner_realm, memory_order_relaxed);
+            info.owner.instance =
+                atomic_load_explicit(&r->owner_instance, memory_order_relaxed);
+            info.owner.generation =
+                atomic_load_explicit(&r->owner_generation, memory_order_relaxed);
+            info.resource_id =
+                atomic_load_explicit(&r->resource_id, memory_order_relaxed);
+            info.generation =
+                atomic_load_explicit(&r->generation, memory_order_relaxed);
+            info.type = atomic_load_explicit(&r->type, memory_order_relaxed);
+            info.mode = atomic_load_explicit(&r->mode, memory_order_relaxed);
+            info.flags = atomic_load_explicit(&r->flags, memory_order_relaxed);
+            info.has_parent = atomic_load_explicit(&r->has_parent,
+                                                   memory_order_relaxed) != 0u;
+            info.depth = atomic_load_explicit(&r->depth, memory_order_relaxed);
+            if (info.has_parent) {
+                info.parent.issuance_domain = atomic_load_explicit(
+                    &r->p_issue_domain, memory_order_relaxed);
+                info.parent.boot_generation = atomic_load_explicit(
+                    &r->p_boot_generation, memory_order_relaxed);
+                info.parent.pool_epoch =
+                    atomic_load_explicit(&r->p_pool_epoch, memory_order_relaxed);
+                info.parent.resource_id = atomic_load_explicit(
+                    &r->p_resource_id, memory_order_relaxed);
+                info.parent.generation = atomic_load_explicit(
+                    &r->p_generation, memory_order_relaxed);
+                info.parent.type =
+                    atomic_load_explicit(&r->p_type, memory_order_relaxed);
+                info.parent.mode =
+                    atomic_load_explicit(&r->p_mode, memory_order_relaxed);
+                info.parent.flags =
+                    atomic_load_explicit(&r->p_flags, memory_order_relaxed);
+            }
+            atomic_thread_fence(memory_order_acquire);
+            s2 = atomic_load_explicit(&r->seq, memory_order_acquire);
+            if (s1 != s2) {
+                unstable = true;
+                break;
+            }
+            found = true;
+            break;
+        }
+        if (unstable) {
+            fp_cpu_relax();
+            continue;
+        }
+        if (!found) {
+            fp_diag_fail(out_diag, LV_E_STALE_HANDLE, LV_REASON_HANDLE_STALE,
+                         FP_COMPONENT_HANDLE, "handle token is stale or invalid");
+            return LV_E_STALE_HANDLE;
+        }
+        if (expected_type != 0u && info.type != expected_type) {
+            fp_diag_fail(out_diag, LV_E_TYPE_MISMATCH, LV_REASON_TYPE_MISMATCH,
+                         FP_COMPONENT_HANDLE,
+                         "handle type tag does not match expected type");
+            return LV_E_TYPE_MISMATCH;
+        }
+        if (expected_mode != LVMPS_MODE_ANY && info.mode != expected_mode) {
+            fp_diag_fail(out_diag, LV_E_OUT_OF_SCOPE, LV_REASON_MODE_VIOLATION,
+                         FP_COMPONENT_HANDLE,
+                         "handle mode does not match expected mode");
+            return LV_E_OUT_OF_SCOPE;
+        }
+        if (actor != NULL && !fp_cell_id_equal(*actor, info.owner)) {
+            fp_diag_fail(out_diag, LV_E_OWNER_MISMATCH, LV_REASON_OWNER_MISMATCH,
+                         FP_COMPONENT_HANDLE, "actor is not the handle owner");
+            return LV_E_OWNER_MISMATCH;
+        }
+        *out_info = info;
+        return LV_OK;
+    }
+    fp_diag_fail(out_diag, LV_E_INTERNAL, LV_REASON_INTERNAL,
+                 FP_COMPONENT_HANDLE,
+                 "handle table read did not stabilize");
+    return LV_E_INTERNAL;
 }
 
 lv_err lvmps_handle_require(lv_handle_table *table, const lv_handle *handle,
@@ -489,12 +747,6 @@ lv_err lvmps_handle_require(lv_handle_table *table, const lv_handle *handle,
                             const lv_cell_id *actor, lv_obj_info *out_info,
                             lv_diag *out_diag)
 {
-    uint32_t slot_index;
-    lv_obj_info info;
-    lv_err rc = LV_OK;
-    lv_reason reason = LV_REASON_NONE;
-    const char *detail = NULL;
-
     if (out_diag != NULL) {
         lvmps_diag_clear(out_diag);
     }
@@ -516,45 +768,8 @@ lv_err lvmps_handle_require(lv_handle_table *table, const lv_handle *handle,
         return LV_E_INTERNAL;
     }
 
-    memset(&info, 0, sizeof(info));
-    (void)pthread_mutex_lock(&table->lock);
-    if (!fp_table_valid(table)) {
-        (void)pthread_mutex_unlock(&table->lock);
-        fp_diag_fail(out_diag, LV_E_INTERNAL, LV_REASON_INTERNAL,
-                     FP_COMPONENT_HANDLE, "corrupt or uninitialized handle table");
-        return LV_E_INTERNAL;
-    }
-    slot_index = fp_resolve_locked(table, handle);
-    if (slot_index == FP_HANDLE_SLOT_NONE) {
-        rc = LV_E_STALE_HANDLE;
-        reason = LV_REASON_HANDLE_STALE;
-        detail = "handle token is stale or invalid";
-    } else if (expected_type != 0 &&
-               table->slots[slot_index].token.type != expected_type) {
-        rc = LV_E_TYPE_MISMATCH;
-        reason = LV_REASON_TYPE_MISMATCH;
-        detail = "handle type tag does not match expected type";
-    } else if (expected_mode != LVMPS_MODE_ANY &&
-               table->slots[slot_index].token.mode != expected_mode) {
-        rc = LV_E_OUT_OF_SCOPE;
-        reason = LV_REASON_MODE_VIOLATION;
-        detail = "handle mode does not match expected mode";
-    } else if (actor != NULL &&
-               !fp_cell_id_equal(*actor, table->slots[slot_index].owner)) {
-        rc = LV_E_OWNER_MISMATCH;
-        reason = LV_REASON_OWNER_MISMATCH;
-        detail = "actor is not the handle owner";
-    } else {
-        fp_fill_info(table, slot_index, &info);
-    }
-    (void)pthread_mutex_unlock(&table->lock);
-
-    if (rc != LV_OK) {
-        fp_diag_fail(out_diag, rc, reason, FP_COMPONENT_HANDLE, detail);
-        return rc;
-    }
-    *out_info = info;
-    return LV_OK;
+    return fp_require_lockfree(table, handle, expected_type, expected_mode,
+                               actor, out_info, out_diag);
 }
 
 lv_err lvmps_handle_retire(lv_handle_table *table, const lv_handle *handle)
@@ -570,14 +785,14 @@ lv_err lvmps_handle_retire(lv_handle_table *table, const lv_handle *handle)
         return LV_E_INTERNAL;
     }
 
-    (void)pthread_mutex_lock(&table->lock);
+    (void)fp_spin_lock(&table->lock);
     if (!fp_table_valid(table)) {
-        (void)pthread_mutex_unlock(&table->lock);
+        (void)fp_spin_unlock(&table->lock);
         return LV_E_INTERNAL;
     }
     target_index = fp_resolve_locked(table, handle);
     if (target_index == FP_HANDLE_SLOT_NONE) {
-        (void)pthread_mutex_unlock(&table->lock);
+        (void)fp_spin_unlock(&table->lock);
         return LV_E_STALE_HANDLE;
     }
     target_depth = table->slots[target_index].depth;
@@ -610,6 +825,6 @@ lv_err lvmps_handle_retire(lv_handle_table *table, const lv_handle *handle)
     }
     fp_release_slot_locked(table, target_index);
 
-    (void)pthread_mutex_unlock(&table->lock);
+    (void)fp_spin_unlock(&table->lock);
     return LV_OK;
 }

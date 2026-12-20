@@ -1,0 +1,16 @@
+# cmd: make -s -j8 BUILD=/var/tmp/lv-mps-m10-wp09-pre3/lib v111-build v111-cic v111-plugins
+# rc=2 timed_out=False start_error=False elapsed=185.07
+--- stdout ---
+[lock] waiting: held by pid 113097 owner=root started=1797729134 cmd=make --no-print-directory LV_MPS_INTERNAL=1 _v111_negative
+[lock] waiting: held by pid 113097 owner=root started=1797729134 cmd=make --no-print-directory LV_MPS_INTERNAL=1 _v111_negative
+[lock] waiting: held by pid 113097 owner=root started=1797729134 cmd=make --no-print-directory LV_MPS_INTERNAL=1 _v111_negative
+
+--- stderr ---
+[lock] timeout after 180s
+[lock] timeout after 180s
+make: *** [Makefile:463: v111-build] Error 1
+make: *** Waiting for unfinished jobs....
+make: *** [Makefile:469: v111-plugins] Error 1
+[lock] timeout after 180s
+make: *** [Makefile:466: v111-cic] Error 1
+

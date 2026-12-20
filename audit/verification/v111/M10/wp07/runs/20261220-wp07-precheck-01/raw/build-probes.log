@@ -1,0 +1,17 @@
+# cmd: bash /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp07/scripts/build_probes.sh /mnt/c/Users/xingg/Desktop/lv-MPS /var/tmp/lv-mps-m10-wp07-precheck01/lib/v111 /var/tmp/lv-mps-m10-wp07-precheck01/probes /var/tmp/lv-mps-m10-wp07-precheck01/fixtures
+# rc=0 timed_out=False start_error=False elapsed=6.93
+--- stdout ---
+==== wp07_p01_manifest
+==== wp07_p02_snapshot
+==== wp07_p03_newwrappers
+==== wp07_p04_oldwrappers
+==== fixture kplug_unlisted_probe.so (variant 1)
+==== fixture kplug_verify_hooks.so (variant 2)
+==== fixture kplug_effects.so (variant 3)
+==== fixture kplug_decider_cic.so (variant 4)
+==== fixture kplug_effects_decider.so (variant 5)
+==== fixture kplug_store.so (variant 6)
+built probes=4 fixtures=6
+
+--- stderr ---
+

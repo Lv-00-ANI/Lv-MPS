@@ -21,6 +21,53 @@ typedef struct conc_arg {
     int errors;
 } conc_arg;
 
+/* Export into a malloc'd buffer using the documented size-query protocol.
+ * Under concurrent registrations the registry can legitimately grow between
+ * the first size query and the copy call: export_snapshot then returns
+ * LV_E_ARENA_FULL with out.len set to the new required size (type.h contract),
+ * so the caller must grow and retry a bounded number of times. Each attempt
+ * is a fresh, consistent snapshot; persistent errors and a missing/oversized
+ * required length are returned unchanged (no assertion is retried/relaxed). */
+static lv_err adv_export_retry(m1ty_env *e, uint8_t **out_buf,
+                               size_t *out_len)
+{
+    lv_bytes_out out;
+    uint32_t attempt;
+
+    memset(&out, 0, sizeof(out));
+    for (attempt = 0u; attempt < 32u; ++attempt) {
+        lv_err err =
+            e->ts->export_snapshot(e->ts->ctx, &out, NULL, &e->diag);
+        if (err == LV_E_ARENA_FULL) {
+            uint8_t *nb;
+            if (out.len == 0u ||
+                out.len > (size_t)LVMPS_TYPE_SNAPSHOT_MAX_BYTES) {
+                free(out.buf);
+                return err;
+            }
+            nb = (uint8_t *)malloc(out.len);
+            if (nb == NULL) {
+                free(out.buf);
+                return LV_E_ARENA_FULL;
+            }
+            free(out.buf);
+            out.buf = nb;
+            out.cap = out.len;
+            out.len = 0u;
+            continue;
+        }
+        if (err != LV_OK) {
+            free(out.buf);
+            return err;
+        }
+        *out_buf = out.buf;
+        *out_len = out.len;
+        return LV_OK;
+    }
+    free(out.buf);
+    return LV_E_ARENA_FULL;
+}
+
 static lv_err conc_check(void *ctx, const lv_checker_query *q, lv_verdict *out)
 {
     (void)ctx;
@@ -270,7 +317,7 @@ after_case:
             for (i = 0u; i < 60u; ++i) {
                 uint8_t *b = NULL;
                 size_t bl = 0u;
-                lv_err ee = m2ty_export(&e3, &b, &bl, NULL);
+                lv_err ee = adv_export_retry(&e3, &b, &bl);
                 if (ee != LV_OK || !m2ty_verify_container(b, bl)) {
                     all_valid = 0;
                 } else {

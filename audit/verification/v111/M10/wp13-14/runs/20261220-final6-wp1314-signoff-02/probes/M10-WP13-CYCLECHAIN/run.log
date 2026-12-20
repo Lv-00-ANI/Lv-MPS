@@ -1,0 +1,13 @@
+# cmd: /var/tmp/lv-mps-m10-wp1314-final6/probes/M10-WP13-CYCLECHAIN
+# rc=0 timed_out=False elapsed=0.01
+--- stdout ---
+{"probe": "M10-WP13-CYCLECHAIN", "case": "boot_initial_group_committed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK "}
+{"probe": "M10-WP13-CYCLECHAIN", "case": "unit_ops_loaded_configured", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK "}
+{"probe": "M10-WP13-CYCLECHAIN", "case": "cycle63_63_units_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "made=63/63 err=LV_OK "}
+{"probe": "M10-WP13-CYCLECHAIN", "case": "cycle63_64_ids_len64_not_truncated_closed_dfs_order", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE detail=unit.cycle len=64 trunc=0 c0=cy63.00 c62=cy63.62 c63=cy63.00 cycles=1"}
+{"probe": "M10-WP13-CYCLECHAIN", "case": "cycle64_64_units_registered_total_127", "status": "pass", "expected": 1, "checked": 1, "detail": "made=64/64 err=LV_OK "}
+{"probe": "M10-WP13-CYCLECHAIN", "case": "cycle64_65_ids_len64_truncated1_prefix_c00_to_c63", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE detail=unit.cycle len=64 trunc=1 c0=cy64.00 c63=cy64.63 cycles=1 failed=cy64.63"}
+{"probe": "M10-WP13-CYCLECHAIN", "summary": true, "backend": "real-abi", "expected": 6, "checked": 6, "passes": 6, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

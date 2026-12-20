@@ -783,9 +783,11 @@ int main(void)
               "idempotent begin wrong");
         bq.canonical_input = blob(e.impact, 4u, 1u);
         err = lvmps_effect_ops_v1()->begin_operation(e.fx, &bq, &br2, &d);
-        check("begin same op different content -> record_conflict",
-              err == LV_E_TYPE_MISMATCH && d.detail != NULL &&
-                  strcmp(d.detail, "effect.record_conflict") == 0 && br2.contribution_id == 0u,
+        check("begin same op different content -> E_TYPE_MISMATCH/TYPE_MISMATCH/record_conflict",
+              err == LV_E_TYPE_MISMATCH &&
+                  d.reason == LV_REASON_TYPE_MISMATCH && d.detail != NULL &&
+                  strcmp(d.detail, "effect.record_conflict") == 0 &&
+                  br2.contribution_id == 0u,
               "conflict begin wrong");
     }
     {

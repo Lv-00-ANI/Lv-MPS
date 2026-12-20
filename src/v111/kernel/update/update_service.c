@@ -10,6 +10,15 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* Serializes the store's borrowed binding-read path across update service
+ * instances that may share one store handle (same-process dual writers).
+ * The supplied real store backend keeps per-handle borrowed binding buffers
+ * and its get_binding() does not take the store's own lock, so concurrent
+ * get_binding() calls on one handle race that buffer list (TSan: store_bindings
+ * binding_bufs_clear). This is a cold control path (commit/authority checks),
+ * never the gate fast path; git CAS and commit logic still run concurrently. */
+static pthread_mutex_t upd_binding_read_lock = PTHREAD_MUTEX_INITIALIZER;
+
 lv_err upd_clock(lv_update *u, lv_mono_time *out)
 {
     if (u == NULL || out == NULL) return LV_E_INTERNAL;
@@ -437,8 +446,20 @@ lv_err upd_check_kernel_auth_current(lv_update *u,
         return upd_diag_fail(diag, LV_E_NOT_READY, LV_REASON_AUTH_MISSING, LVMPS_UPDATE_DETAIL_OLD_KERNEL_AUTH_MISSING);
     }
     memset(&st, 0, sizeof(st)); memset(&rec, 0, sizeof(rec)); lvmps_diag_clear(&ld);
-    err = u->store->get_binding(u->store_handle, (uint32_t)LV_BINDING_KIND_AUTH_BINDING,
-                                &captured->key, NULL, &now, &st, &rec, &ld);
+    {
+        lv_binding_state st_snap;
+        uint64_t rec_hash_snap, rec_gen_snap;
+        memset(&st_snap, 0, sizeof(st_snap));
+        rec_hash_snap = 0u; rec_gen_snap = 0u;
+        (void)pthread_mutex_lock(&upd_binding_read_lock);
+        err = u->store->get_binding(u->store_handle, (uint32_t)LV_BINDING_KIND_AUTH_BINDING,
+                                    &captured->key, NULL, &now, &st, &rec, &ld);
+        /* Snapshot the scalar fields actually used before releasing the lock:
+         * the store's borrowed record storage may be reused by another read. */
+        st_snap = st; rec_hash_snap = rec.content_hash; rec_gen_snap = rec.record_generation;
+        (void)pthread_mutex_unlock(&upd_binding_read_lock);
+        st = st_snap; rec.content_hash = rec_hash_snap; rec.record_generation = rec_gen_snap;
+    }
     if (err == LV_OK) {
         if (st != (uint32_t)LV_BINDING_STATE_ACTIVE) {
             return upd_diag_fail(diag, LV_E_NOT_READY, LV_REASON_AUTH_MISSING, LVMPS_UPDATE_DETAIL_OLD_KERNEL_AUTH_MISSING);

@@ -1,0 +1,16 @@
+# command: LVMPS_V111_FIXTURE_DIR=/var/tmp/lv-mps-m10-4-m0-final6-02/real/build/v111/tests/fixtures /var/tmp/lv-mps-m10-4-m0-final6-02/real/probes/probes/arena_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.00s
+--- stdout ---
+{"probe":"M0-P01","case":"A1_create_used_capacity","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"create rc=OK used=0 capacity=256"}
+{"probe":"M0-P01","case":"A2_alloc_alignment","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"all alignments honored"}
+{"probe":"M0-P01","case":"A3_exact_fill_then_fail","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"fill rc=OK used=256; extra rc=ECAPACITY q=(nil) used_after=256"}
+{"probe":"M0-P01","case":"A4_over_capacity_no_fallback","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"cap=128 used=64 alloc(129)=ECAPACITY alloc(huge)=ECAPACITY intact=1"}
+{"probe":"M0-P01","case":"A5_zero_length_safe","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"alloc(0)=OK p=0x59a9348669c0 used=0 followup=OK"}
+{"probe":"M0-P01","case":"A6_reset_reuse","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"fill=OK reset=OK used_after_reset=0 refill=OK used=256"}
+{"probe":"M0-P01","case":"A7_invalid_arguments","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"null_out=EINVAL align0=EINVAL align3=EINVAL null_arena=EINVAL used=0"}
+{"probe":"M0-P01","case":"A8_multi_instance_isolation","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"a used=256 b used=32 f1=OK f2=OK"}
+{"probe":"M0-P01","case":"A9_no_overlap_stable","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"rc=OK/OK/OK b0=0x59a934867280 b1=0x59a9348672c0 b2=0x59a934867300 used=192"}
+{"probe":"M0-P01","summary":true,"backend":"real-abi","mutation":null,"expected":9,"checked":9,"passes":9,"failures":0,"blocked":0,"harness_errors":0,"count_formula_ok":true,"verdict":"pass"}
+
+--- stderr ---
+

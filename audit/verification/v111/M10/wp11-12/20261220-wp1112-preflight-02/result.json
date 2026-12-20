@@ -1,0 +1,79 @@
+{
+  "run_id": "20261220-wp1112-preflight-02",
+  "mode": "preflight",
+  "overall": "blocked_build_failed",
+  "env": {
+    "run_id": "20261220-wp1112-preflight-02",
+    "mode": "preflight",
+    "started_utc": "2026-12-20T00:09:42.438286+00:00",
+    "host": "localhost",
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "python": "3.10.12 (main, Dec  2 2026, 15:13:05) [GCC 11.4.0]",
+    "git_head": "4963737ba9fff1c252fcb73857815bbb903683f6",
+    "dirty": false,
+    "git_status_lines": [],
+    "build_root": "/var/tmp/lv-mps-m10-wp1112-preflight",
+    "uname": [
+      "Linux localhost 6.18.33.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun 18 21:54:43 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux"
+    ],
+    "gcc": [
+      "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0"
+    ],
+    "make": [
+      "GNU Make 4.3"
+    ],
+    "py_ldflags": [
+      "-L/usr/lib/python3.10/config-3.10-x86_64-linux-gnu -L/usr/lib/x86_64-linux-gnu -lpython3.10 -lcrypt -ldl  -lm -lm "
+    ],
+    "header_sha256": {
+      "cell.h": "201a4e393de47a471a8c3c7a8ff9cbb7e9c845630e314a262b0dff4c992569d2",
+      "protocol.h": "9d26953c4b8d6d74eeef6bc75f62c650ef73ac154b9936ed20d43f95017f8f9f",
+      "lifecycle.h": "63d4f8fd6fbe5d351cd96217c1ff7a4593853b6c5b28f7fdfb44f5c860ab49c1",
+      "effect.h": "ed6bfd99907bdf06d4501ee4d0e9d1920210fa45d05598d02d6f381e918f7ed8",
+      "auth.h": "b27dfaf6ad61ec026af5f82e76bd8ad7d65269c8c6eabd09bbc0e1caf10dc9d4",
+      "deps.h": "fcaad6ee7271a9b8a2ca77d9fdb6269a31bcd45b9789969c43ddff3f340546a1",
+      "gate.h": "bc1cd207d0228deed3d1059f7d78c13ce18c3d31e1977db8535407546fd89a87",
+      "update.h": "33a42338043d3cbb81a98fc224ec4394edbe9b9f880511f0935b91bcbe8f1b7c",
+      "assembly.h": "e615a93fce9b542114914c6473691533b9f1a34aef9176031b5dba704048ab68",
+      "initial.h": "6159a2e10d0aa126b688fd13a5fb4bf4b2dbfd13233c38e4c26d02755f5b9f11",
+      "ownership.h": "619d1aa34c27d2a34644896bd78a45c1be1daa7fc53aaef65157d2dca8e81908"
+    },
+    "build_log": "raw/build-v111.log",
+    "build_rc": 2,
+    "lib_sha256": null,
+    "libcic_sha256": null,
+    "kplug_sha256": {
+      "kplug_protocol_system.so": null,
+      "kplug_lifecycle.so": null,
+      "kplug_deps.so": null,
+      "kplug_meta_loader.so": null,
+      "kplug_type_system.so": null
+    },
+    "finished_utc": "2026-12-20T00:12:47.848439+00:00"
+  },
+  "probes": [
+    {
+      "id": "M10-WP11-P01",
+      "name": "MPS-28 unified execution domain and composable roles",
+      "mps": "MPS-28",
+      "source": "probes/m10_mps28_probe.c",
+      "source_sha256": "f8d7ebbebd822e0fdb031d5eaa2c28d1edac99c5650d96f4c89132216bfd1e13",
+      "status": "blocked_build_failed",
+      "cases": [],
+      "summary": null,
+      "detail": "v111 build failed rc=2; see raw/build-v111.log"
+    },
+    {
+      "id": "M10-WP12-P01",
+      "name": "MPS-22 module group does not hold member lifecycle",
+      "mps": "MPS-22",
+      "source": "probes/m10_mps22_probe.c",
+      "source_sha256": "503e0329f1ee1544f5c57a44e72885c79387b991be1ad71a060bf0f64fc486ac",
+      "status": "blocked_build_failed",
+      "cases": [],
+      "summary": null,
+      "detail": "v111 build failed rc=2; see raw/build-v111.log"
+    }
+  ],
+  "note": "preflight only: not formal signoff; blocked/failed items are not passes"
+}

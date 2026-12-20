@@ -80,9 +80,12 @@
  * observation. Observation never changes a verdict or state; a slow observer
  * is a deployment responsibility.
  *
- * ABI: LVMPS_LIFECYCLE_API_VERSION=1; struct_size must equal the current size;
- * reserved fields must be 0. configure() must succeed first. Error mapping:
- *   bad args/struct_size/flags/reserved/zero ids   -> E_INTERNAL (lifecycle.args)
+ * ABI: LVMPS_LIFECYCLE_API_VERSION=1; struct_size must equal the current size
+ * (except lv_task_spec, which also accepts LVMPS_TASK_SPEC_V1_SIZE for callers
+ * built before the trailing roles field was appended); reserved fields must be
+ * 0. configure() must succeed first. Error mapping:
+ *   bad args/struct_size/flags/reserved/zero ids/
+ *     unknown role bits                            -> E_INTERNAL (lifecycle.args)
  *   unknown Cell                                   -> E_STALE_HANDLE (lifecycle.unknown)
  *   parent/state/phase violation (parent not
  *     READY/RUNNING, task not a task Cell, stop on
@@ -263,7 +266,26 @@ enum {
  * view_id/view_version identify the compiled allow view (M1 constraint); 0
  * means the caller installs it before work. task_set_id is the authorization/
  * task-set reference (non-zero); creating a task never inherits the parent's
- * authorization. */
+ * authorization.
+ *
+ * roles (appended, M10 WP-11): role bits requested for the task Cell, drawn
+ * from the valid LVMPS_ROLE_* subset (bits outside LVMPS_ROLE_MASK are
+ * rejected before any Cell or task slot is created). Zero means the default:
+ * the task Cell carries LVMPS_ROLE_TASK only. Non-zero roles are additive and
+ * the result always includes LVMPS_ROLE_TASK (an explicit request cannot drop
+ * it), so a task may also be a protocol instance, protocol system, etc. and
+ * satisfy those roles' structural preconditions (for example
+ * protocol_system.create_instance requires the PROTOCOL_INSTANCE bit).
+ *
+ * Roles are structural/observational bits only: they never grant permission,
+ * authorization, quota or lifecycle authority, and they do not replace the
+ * gate, mode checks, parent ownership, independent task authorization or the
+ * independent effect/stop boundaries (D13 17.1/17.4, MPS-28). Every governed
+ * operation still passes the gate with its own binding. Roles are fixed at
+ * Cell creation; a role change is a new Cell identity, never an in-place
+ * mutation of this Cell. Callers built against the pre-roles header set
+ * struct_size = LVMPS_TASK_SPEC_V1_SIZE; the implementation accepts it and
+ * treats roles as 0 (default LVMPS_ROLE_TASK) without reading the field. */
 typedef struct lv_task_spec {
     uint32_t struct_size;
     uint32_t flags; /* LV_TASK_FLAG_* */
@@ -292,7 +314,14 @@ typedef struct lv_task_spec {
     const char *goal;
     const char *completion_criteria;
     lv_evidence completion_evidence;
+    uint32_t roles; /* LVMPS_ROLE_* subset; 0 = default LVMPS_ROLE_TASK */
 } lv_task_spec;
+
+/* Pre-roles lv_task_spec size (the layout before the trailing roles field was
+ * appended). It equals offsetof(lv_task_spec, roles) on this ABI; the
+ * implementation accepts this legacy size and the exact current
+ * sizeof(lv_task_spec). */
+#define LVMPS_TASK_SPEC_V1_SIZE ((uint32_t)offsetof(lv_task_spec, roles))
 
 typedef struct lv_task_info {
     uint32_t struct_size;

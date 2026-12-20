@@ -14,6 +14,9 @@
  * ASCII-only by contract.
  */
 #include "internal/assembly/assembly_internal.h"
+#include "internal/assembly/assembly_lookup.h"
+#include "internal/assembly/assembly_verify_internal.h"
+#include "internal/cell/gate_internal.h"
 #include "internal/constraint/constraint_internal.h"
 #include "internal/protocol/protocol_internal.h"
 
@@ -275,6 +278,10 @@ typedef struct asm_rec {
     asm_adm_led *adm_led;
     uint32_t bound_count;
     asm_bound *bound;
+    /* M10 C2: stored stage-8 verification reports (retained for the assembly
+     * record lifetime, including after failure/abort/rollback). */
+    lv_assembly_verify_report vreports[ASM_ADM_MAX];
+    uint32_t vreport_present[ASM_ADM_MAX];
 } asm_rec;
 
 typedef struct asm_state {
@@ -303,6 +310,12 @@ typedef struct asm_state {
     uint64_t stat_entry_enables;
     uint64_t stat_admission_installs;
     uint64_t stat_capacity_rejects;
+    /* M10 C2: optional explicit verifier (borrowed ctx) or the default
+     * real-service verifier environment. */
+    lv_assembly_verifier verifier;
+    uint32_t has_verifier;
+    uint32_t reserved_v;
+    lvmps_assembly_verify_env venv;
 } asm_state;
 
 /* --------------------------------------------------------------- diagnostics */
@@ -719,6 +732,8 @@ static void asm_build_def(const asm_def *d, lv_protocol_definition *out,
     uint32_t i;
 
     memset(out, 0, sizeof(*out));
+    memset(methods, 0, sizeof(*methods) * LVMPS_PROTOCOL_METHOD_MAX);
+    memset(caps, 0, sizeof(*caps) * LVMPS_PROTOCOL_CAPABILITY_MAX);
     out->struct_size = (uint32_t)sizeof(*out);
     out->definition_format = LVMPS_PROTOCOL_DEFINITION_FORMAT_V1;
     out->encoding_version = LVMPS_PROTOCOL_DEFINITION_ENCODING_V1;
@@ -760,6 +775,11 @@ static void asm_build_group(const asm_grp *g, lv_module_group *out,
     uint32_t j;
 
     memset(out, 0, sizeof(*out));
+    memset(reqs, 0, sizeof(*reqs) * LVMPS_MODULE_GROUP_PROTOCOL_MAX);
+    memset(cap_ptrs, 0,
+           sizeof(*cap_ptrs) * LVMPS_MODULE_GROUP_PROTOCOL_MAX);
+    memset(types, 0, sizeof(*types) * LVMPS_MODULE_GROUP_TYPE_MAX);
+    memset(conflicts, 0, sizeof(*conflicts) * LVMPS_MODULE_GROUP_CONFLICT_MAX);
     out->struct_size = (uint32_t)sizeof(*out);
     out->group_id = g->id;
     out->group_version = g->version;
@@ -796,6 +816,9 @@ static void asm_build_impl(const asm_impl *im, lv_protocol_impl_decl *out,
     uint32_t j;
 
     memset(out, 0, sizeof(*out));
+    memset(refs, 0, sizeof(*refs) * LVMPS_PROTOCOL_SYSTEM_MAX_MEMBERS);
+    memset(cap_ptrs, 0,
+           sizeof(*cap_ptrs) * LVMPS_PROTOCOL_SYSTEM_MAX_MEMBERS);
     out->struct_size = (uint32_t)sizeof(*out);
     out->cell = im->cell;
     out->load_id = im->load_id;
@@ -825,11 +848,441 @@ static void asm_build_impl(const asm_impl *im, lv_protocol_impl_decl *out,
  * meta/loading kernel material of the realm: op is freshly admitted by the
  * gate, actor is the assembly parent Cell, control_gen/controller are the
  * realm's current ones. A missing gate fails closed before this is used. */
+/* --------------------------------------------- M10 stage-8 verification */
+
+static void asm_build_admission(const asm_adm *src,
+                                lv_assembly_admission *out) {
+    memset(out, 0, sizeof(*out));
+    out->struct_size = (uint32_t)sizeof(*out);
+    out->cell = src->cell;
+    out->type_pin = src->type_pin;
+    out->view = src->view;
+    out->view.entries = src->view_entries;
+    out->auth_version = src->auth_version;
+    out->binding_gen = src->binding_gen;
+    out->task_gen = src->task_gen;
+    out->disposal_version = src->disposal_version;
+    out->service_gen = src->service_gen;
+    out->mode = src->mode;
+    out->evidence = src->evidence;
+}
+
+static bool asm_admission_args_ok(const lv_assembly_admission *ad) {
+    if (ad == NULL || ad->struct_size != (uint32_t)sizeof(*ad) ||
+        ad->flags != 0u || ad->reserved != 0u ||
+        !lvmps_cell_id_valid(ad->cell)) {
+        return false;
+    }
+    if (ad->view.struct_size != (uint32_t)sizeof(ad->view) ||
+        ad->view.flags != 0u ||
+        ad->view.entry_count > LVMPS_ALLOW_VIEW_MAX_ENTRIES ||
+        (ad->view.entry_count > 0u && ad->view.entries == NULL) ||
+        (ad->view.entry_count > 0u &&
+         ad->view.entry_size != (uint32_t)sizeof(lv_allow_entry))) {
+        return false;
+    }
+    if (ad->type_pin.struct_size != 0u) {
+        if (ad->type_pin.struct_size != (uint32_t)sizeof(ad->type_pin) ||
+            ad->type_pin.format != LVMPS_TYPE_PIN_FORMAT_V1 ||
+            ad->type_pin.reserved != 0u || ad->type_pin.type_id == 0u ||
+            ad->type_pin.type_version == 0u ||
+            ad->type_pin.content_hash == 0u) {
+            return false;
+        }
+    } else if (ad->type_pin.format != 0u || ad->type_pin.type_id != 0u ||
+               ad->type_pin.type_version != 0u ||
+               ad->type_pin.content_hash != 0u ||
+               ad->type_pin.reserved != 0u) {
+        return false;
+    }
+    if (ad->service_gen == 0u || ad->binding_gen == 0u ||
+        ad->task_gen == 0u) {
+        return false;
+    }
+    if (ad->mode != (uint32_t)LV_MODE_RESTRICTED &&
+        ad->mode != (uint32_t)LV_MODE_UNRESTRICTED) {
+        return false;
+    }
+    return true;
+}
+
+static bool asm_same_cell(const lv_cell_id *a, const lv_cell_id *b) {
+    return a != NULL && b != NULL && a->realm == b->realm &&
+           a->instance == b->instance && a->generation == b->generation;
+}
+
+static int asm_vreport_index(const asm_rec *a, const lv_cell_id *cell) {
+    uint32_t i;
+    for (i = 0u; i < a->adm_count && i < ASM_ADM_MAX; ++i) {
+        if (a->vreport_present[i] != 0u &&
+            asm_same_cell(&a->adms[i].cell, cell)) {
+            return (int)i;
+        }
+    }
+    return -1;
+}
+
+static void asm_store_vreport(asm_rec *a, uint32_t idx,
+                              const lv_assembly_verify_report *rep) {
+    if (a == NULL || rep == NULL || idx >= ASM_ADM_MAX) {
+        return;
+    }
+    a->vreports[idx] = *rep;
+    a->vreports[idx].struct_size = (uint32_t)sizeof(a->vreports[idx]);
+    a->vreport_present[idx] = 1u;
+}
+
+static void asm_rep_item_fail(lv_assembly_verify_item *it, uint32_t state,
+                              lv_err status, lv_reason reason,
+                              const char *loc) {
+    it->state = state;
+    it->status = status != LV_OK ? status : LV_E_NOT_READY;
+    it->reason = reason != LV_REASON_NONE ? reason : LV_REASON_NOT_READY;
+    lvmps_diag_clear(&it->diag);
+    it->diag.status = it->status;
+    it->diag.reason = it->reason;
+    it->diag.component = ASM_COMPONENT;
+    it->diag.component_version = ASM_COMPONENT_VERSION;
+    it->diag.detail = LVMPS_DETAIL_ASSEMBLY_BINDING;
+    it->diag.location = loc;
+}
+
+static void asm_rep_mark_constraint_fail(lv_assembly_verify_report *rep,
+                                         lv_err e, lv_reason reason,
+                                         const char *loc) {
+    rep->all_ready = 0u;
+    rep->first_failed_dimension = (uint32_t)LV_ASSEMBLY_VERIFY_CONSTRAINT;
+    rep->first_status = e != LV_OK ? e : LV_E_NOT_READY;
+    rep->first_reason = reason != LV_REASON_NONE ? reason : LV_REASON_NOT_READY;
+    asm_rep_item_fail(&rep->items[4], (uint32_t)LV_ASSEMBLY_VERIFY_UNAVAILABLE,
+                      e, reason, loc);
+    rep->diag = rep->items[4].diag;
+}
+
+/* Normalize and independently validate a verifier report against the
+ * admission and real Cell state. Returns LV_E_INTERNAL only when the report
+ * is structurally invalid (fail closed at stage 8). */
+static lv_err asm_normalize_report(lv_assembly_verify_report *rep,
+                                   const lv_assembly_admission *ad,
+                                   const lv_cell_info *ci) {
+    uint32_t i;
+    bool all = true;
+    uint32_t first_dim = 0u;
+    lv_err first_status = LV_OK;
+    lv_reason first_reason = LV_REASON_NONE;
+
+    if (rep->struct_size != 0u &&
+        rep->struct_size != (uint32_t)sizeof(*rep)) {
+        return LV_E_INTERNAL;
+    }
+    if (rep->flags != 0u) {
+        return LV_E_INTERNAL;
+    }
+    rep->struct_size = (uint32_t)sizeof(*rep);
+    rep->cell = ad->cell;
+    rep->mode = ci->mode;
+    for (i = 0u; i < LVMPS_ASSEMBLY_VERIFY_DIM_COUNT; ++i) {
+        lv_assembly_verify_item *it = &rep->items[i];
+        bool ok;
+        if (it->struct_size != 0u && it->struct_size != (uint32_t)sizeof(*it)) {
+            return LV_E_INTERNAL;
+        }
+        it->struct_size = (uint32_t)sizeof(*it);
+        if (it->dimension == 0u) {
+            it->dimension = i + 1u;
+        }
+        if (it->dimension != i + 1u) {
+            return LV_E_INTERNAL;
+        }
+        if (it->state == (uint32_t)LV_ASSEMBLY_VERIFY_NONE ||
+            it->state > (uint32_t)LV_ASSEMBLY_VERIFY_NOT_APPLICABLE) {
+            return LV_E_INTERNAL;
+        }
+        ok = (it->state == (uint32_t)LV_ASSEMBLY_VERIFY_READY ||
+              it->state == (uint32_t)LV_ASSEMBLY_VERIFY_NOT_APPLICABLE) &&
+             it->status == LV_OK;
+        if (!ok) {
+            if (it->status == LV_OK) {
+                it->status = LV_E_NOT_READY;
+                if (it->dimension == (uint32_t)LV_ASSEMBLY_VERIFY_MODE) {
+                    it->status = LV_E_OUT_OF_SCOPE;
+                } else if (it->state == (uint32_t)LV_ASSEMBLY_VERIFY_UNAVAILABLE &&
+                           it->dimension != (uint32_t)LV_ASSEMBLY_VERIFY_CONSTRAINT) {
+                    it->status = LV_E_UNJUDGED;
+                }
+            }
+            if (it->reason == LV_REASON_NONE) {
+                if (it->dimension == (uint32_t)LV_ASSEMBLY_VERIFY_AUTH) {
+                    it->reason = LV_REASON_AUTH_MISSING;
+                } else if (it->dimension == (uint32_t)LV_ASSEMBLY_VERIFY_DISPOSAL) {
+                    it->reason = LV_REASON_DISPOSAL_UNAVAILABLE;
+                } else if (it->dimension == (uint32_t)LV_ASSEMBLY_VERIFY_MODE) {
+                    it->reason = LV_REASON_MODE_VIOLATION;
+                } else if (it->dimension == (uint32_t)LV_ASSEMBLY_VERIFY_TYPE) {
+                    it->reason = it->state == (uint32_t)LV_ASSEMBLY_VERIFY_UNAVAILABLE
+                                     ? LV_REASON_CHECKER_UNAVAILABLE
+                                     : LV_REASON_MISSING_COVERAGE;
+                } else {
+                    it->reason = LV_REASON_NOT_READY;
+                }
+            }
+        }
+        if (!ok) {
+            all = false;
+            if (first_dim == 0u) {
+                first_dim = it->dimension;
+                first_status = it->status;
+                first_reason = it->reason != LV_REASON_NONE
+                                   ? it->reason
+                                   : LV_REASON_NOT_READY;
+            }
+        }
+    }
+    /* NOT_APPLICABLE is legal only where the admission genuinely does not
+     * require the dimension (TYPE without a declared pin; DISPOSAL with no
+     * declared disposal_version). Legal N/A requires status OK/reason NONE/zero
+     * observations, drops REQUIRED and carries an explicit criterion in
+     * diag.location. Everywhere else N/A is an illegal claim -> fail closed;
+     * a non-OK status on legal N/A is never coerced to OK. */
+    {
+        lv_assembly_verify_item *it = &rep->items[0];
+        if (ad->type_pin.type_id == 0u) {
+            if (it->state == (uint32_t)LV_ASSEMBLY_VERIFY_NOT_APPLICABLE &&
+                it->status == LV_OK && it->reason == LV_REASON_NONE &&
+                it->observed_version == 0u && it->expected_version == 0u) {
+                it->flags &= ~(uint32_t)LV_ASSEMBLY_VERIFY_ITEM_FLAG_REQUIRED;
+                lvmps_diag_clear(&it->diag);
+                it->diag.status = LV_OK;
+                it->diag.reason = LV_REASON_NONE;
+                it->diag.component = ASM_COMPONENT;
+                it->diag.component_version = ASM_COMPONENT_VERSION;
+                it->diag.location = "not_applicable.type_pin_absent";
+            } else if (it->state == (uint32_t)LV_ASSEMBLY_VERIFY_NOT_APPLICABLE) {
+                asm_rep_item_fail(it, (uint32_t)LV_ASSEMBLY_VERIFY_UNDECIDABLE,
+                                  it->status != LV_OK ? it->status : LV_E_INTERNAL,
+                                  it->reason != LV_REASON_NONE ? it->reason
+                                                              : LV_REASON_INTERNAL,
+                                  "verify.type.not_applicable_invalid");
+            } else {
+                asm_rep_item_fail(it, (uint32_t)LV_ASSEMBLY_VERIFY_MISMATCH,
+                                  LV_E_TYPE_MISMATCH, LV_REASON_TYPE_MISMATCH,
+                                  "verify.type.not_applicable_required");
+            }
+        } else if (it->state == (uint32_t)LV_ASSEMBLY_VERIFY_NOT_APPLICABLE) {
+            asm_rep_item_fail(it, (uint32_t)LV_ASSEMBLY_VERIFY_UNDECIDABLE,
+                              LV_E_UNJUDGED, LV_REASON_CHECKER_UNAVAILABLE,
+                              "verify.type.not_applicable_illegal");
+        }
+    }
+    {
+        lv_assembly_verify_item *it = &rep->items[2];
+        if (ad->disposal_version == 0u) {
+            if (it->state == (uint32_t)LV_ASSEMBLY_VERIFY_NOT_APPLICABLE &&
+                it->status == LV_OK && it->reason == LV_REASON_NONE &&
+                it->observed_version == 0u && it->expected_version == 0u) {
+                it->flags &= ~(uint32_t)LV_ASSEMBLY_VERIFY_ITEM_FLAG_REQUIRED;
+                lvmps_diag_clear(&it->diag);
+                it->diag.status = LV_OK;
+                it->diag.reason = LV_REASON_NONE;
+                it->diag.component = ASM_COMPONENT;
+                it->diag.component_version = ASM_COMPONENT_VERSION;
+                it->diag.location = "not_applicable.disposal_undeclared";
+            } else if (it->state == (uint32_t)LV_ASSEMBLY_VERIFY_NOT_APPLICABLE) {
+                asm_rep_item_fail(it, (uint32_t)LV_ASSEMBLY_VERIFY_UNDECIDABLE,
+                                  it->status != LV_OK ? it->status : LV_E_INTERNAL,
+                                  it->reason != LV_REASON_NONE ? it->reason
+                                                              : LV_REASON_INTERNAL,
+                                  "verify.disposal.not_applicable_invalid");
+            } else {
+                asm_rep_item_fail(it, (uint32_t)LV_ASSEMBLY_VERIFY_MISMATCH,
+                                  LV_E_TYPE_MISMATCH, LV_REASON_TYPE_MISMATCH,
+                                  "verify.disposal.not_applicable_required");
+            }
+        } else if (it->state == (uint32_t)LV_ASSEMBLY_VERIFY_NOT_APPLICABLE) {
+            asm_rep_item_fail(it, (uint32_t)LV_ASSEMBLY_VERIFY_UNDECIDABLE,
+                              LV_E_NOT_READY, LV_REASON_DISPOSAL_UNAVAILABLE,
+                              "verify.disposal.not_applicable_illegal");
+        }
+    }
+    if (rep->items[1].state == (uint32_t)LV_ASSEMBLY_VERIFY_NOT_APPLICABLE) {
+        lv_assembly_verify_item *it = &rep->items[1];
+        asm_rep_item_fail(it, (uint32_t)LV_ASSEMBLY_VERIFY_UNDECIDABLE,
+                          it->status != LV_OK ? it->status : LV_E_NOT_READY,
+                          it->reason != LV_REASON_NONE ? it->reason
+                                                      : LV_REASON_AUTH_MISSING,
+                          "verify.auth.not_applicable_illegal");
+    }
+    if (rep->items[3].state == (uint32_t)LV_ASSEMBLY_VERIFY_NOT_APPLICABLE) {
+        lv_assembly_verify_item *it = &rep->items[3];
+        asm_rep_item_fail(it, (uint32_t)LV_ASSEMBLY_VERIFY_UNDECIDABLE,
+                          it->status != LV_OK ? it->status : LV_E_OUT_OF_SCOPE,
+                          it->reason != LV_REASON_NONE ? it->reason
+                                                      : LV_REASON_MODE_VIOLATION,
+                          "verify.mode.not_applicable_illegal");
+    }
+    if (rep->items[4].state == (uint32_t)LV_ASSEMBLY_VERIFY_NOT_APPLICABLE) {
+        lv_assembly_verify_item *it = &rep->items[4];
+        asm_rep_item_fail(it, (uint32_t)LV_ASSEMBLY_VERIFY_UNDECIDABLE,
+                          it->status != LV_OK ? it->status : LV_E_NOT_READY,
+                          it->reason != LV_REASON_NONE ? it->reason
+                                                      : LV_REASON_NOT_READY,
+                          "verify.constraint.not_applicable_illegal");
+    }
+    /* Cross-check observed versions against the admission expectations. */
+    if (rep->items[0].state == (uint32_t)LV_ASSEMBLY_VERIFY_READY) {
+        lv_assembly_verify_item *it = &rep->items[0];
+        it->expected_version = ad->type_pin.type_version;
+        if (it->observed_version == 0u ||
+            it->observed_version != ad->type_pin.type_version) {
+            asm_rep_item_fail(it, (uint32_t)LV_ASSEMBLY_VERIFY_MISMATCH,
+                              LV_E_CONSTRAINT_CHANGED,
+                              LV_REASON_VERSION_MISMATCH,
+                              "verify.type.expected_mismatch");
+        }
+    }
+    if (rep->items[1].state == (uint32_t)LV_ASSEMBLY_VERIFY_READY) {
+        lv_assembly_verify_item *it = &rep->items[1];
+        it->expected_version = ad->auth_version;
+        if (it->observed_version == 0u) {
+            asm_rep_item_fail(it, (uint32_t)LV_ASSEMBLY_VERIFY_UNAVAILABLE,
+                              LV_E_NOT_READY, LV_REASON_AUTH_MISSING,
+                              "verify.auth.observed_zero");
+        } else if (ad->auth_version != 0u &&
+                   it->observed_version != ad->auth_version) {
+            asm_rep_item_fail(it, (uint32_t)LV_ASSEMBLY_VERIFY_MISMATCH,
+                              LV_E_CONSTRAINT_CHANGED,
+                              LV_REASON_VERSION_MISMATCH,
+                              "verify.auth.expected_mismatch");
+        }
+    }
+    if (rep->items[2].state == (uint32_t)LV_ASSEMBLY_VERIFY_READY) {
+        lv_assembly_verify_item *it = &rep->items[2];
+        it->expected_version = ad->disposal_version;
+        if (it->observed_version == 0u ||
+            it->observed_version != ad->disposal_version) {
+            asm_rep_item_fail(it, (uint32_t)LV_ASSEMBLY_VERIFY_MISMATCH,
+                              LV_E_CONSTRAINT_CHANGED,
+                              LV_REASON_VERSION_MISMATCH,
+                              "verify.disposal.expected_mismatch");
+        }
+    }
+    if (ad->mode != ci->mode ||
+        (ad->mode != (uint32_t)LV_MODE_RESTRICTED &&
+         ad->mode != (uint32_t)LV_MODE_UNRESTRICTED)) {
+        asm_rep_item_fail(&rep->items[3],
+                          (uint32_t)LV_ASSEMBLY_VERIFY_MISMATCH,
+                          LV_E_OUT_OF_SCOPE, LV_REASON_MODE_VIOLATION,
+                          "verify.mode.expected_mismatch");
+    } else if (rep->items[3].state == (uint32_t)LV_ASSEMBLY_VERIFY_READY &&
+               ad->mode == (uint32_t)LV_MODE_UNRESTRICTED &&
+               rep->items[3].observed_version == 0u) {
+        asm_rep_item_fail(&rep->items[3],
+                          (uint32_t)LV_ASSEMBLY_VERIFY_UNAVAILABLE,
+                          LV_E_OUT_OF_SCOPE, LV_REASON_MODE_VIOLATION,
+                          "verify.mode.observed_zero");
+    }
+    if (rep->items[4].state == (uint32_t)LV_ASSEMBLY_VERIFY_READY &&
+        rep->items[4].observed_version == 0u) {
+        asm_rep_item_fail(&rep->items[4],
+                          (uint32_t)LV_ASSEMBLY_VERIFY_UNAVAILABLE,
+                          LV_E_NOT_READY, LV_REASON_NOT_READY,
+                          "verify.constraint.observed_zero");
+    }
+    /* Recompute readiness from the authoritative item states. */
+    all = true;
+    first_dim = 0u;
+    first_status = LV_OK;
+    first_reason = LV_REASON_NONE;
+    rep->type_version = 0u;
+    rep->auth_version = 0u;
+    rep->disposal_version = 0u;
+    rep->constraint_version = 0u;
+    for (i = 0u; i < LVMPS_ASSEMBLY_VERIFY_DIM_COUNT; ++i) {
+        lv_assembly_verify_item *it = &rep->items[i];
+        bool ok = (it->state == (uint32_t)LV_ASSEMBLY_VERIFY_READY ||
+                   it->state == (uint32_t)LV_ASSEMBLY_VERIFY_NOT_APPLICABLE) &&
+                  it->status == LV_OK;
+        if (!ok) {
+            all = false;
+            if (first_dim == 0u) {
+                first_dim = it->dimension;
+                first_status = it->status != LV_OK ? it->status : LV_E_NOT_READY;
+                first_reason = it->reason != LV_REASON_NONE
+                                   ? it->reason
+                                   : LV_REASON_NOT_READY;
+            }
+        } else if (it->dimension == (uint32_t)LV_ASSEMBLY_VERIFY_TYPE) {
+            rep->type_version = it->observed_version;
+        } else if (it->dimension == (uint32_t)LV_ASSEMBLY_VERIFY_AUTH) {
+            rep->auth_version = it->observed_version;
+        } else if (it->dimension == (uint32_t)LV_ASSEMBLY_VERIFY_DISPOSAL) {
+            rep->disposal_version = it->observed_version;
+        } else if (it->dimension == (uint32_t)LV_ASSEMBLY_VERIFY_CONSTRAINT) {
+            rep->constraint_version = it->observed_version;
+        }
+    }
+    rep->all_ready = all ? 1u : 0u;
+    rep->first_failed_dimension = first_dim;
+    rep->first_status = first_status;
+    rep->first_reason = first_reason;
+    if (all) {
+        lvmps_diag_clear(&rep->diag);
+    } else if (first_dim >= 1u &&
+               first_dim <= LVMPS_ASSEMBLY_VERIFY_DIM_COUNT) {
+        rep->diag = rep->items[first_dim - 1u].diag;
+    }
+    return LV_OK;
+}
+
+/* Observe the real authorization version and mode for a governance actor. */
+static lv_err asm_observe_actor_auth(asm_state *st, const lv_cell_id *actor,
+                                     uint64_t *out_auth_version,
+                                     uint32_t *out_mode, lv_diag *diag,
+                                     const char *loc) {
+    const lv_kernel_auth_ops *aops;
+    lvmps_auth_actor_observation obs;
+    lv_cell_info ci;
+    lv_diag d;
+    lv_err e;
+
+    if (actor == NULL || out_auth_version == NULL || out_mode == NULL) {
+        return asm_fail(st, diag, LV_E_INTERNAL, LV_REASON_INTERNAL,
+                        LVMPS_DETAIL_ASSEMBLY_ARGS, loc);
+    }
+    memset(&ci, 0, sizeof(ci));
+    e = lvmps_cell_core_get(st->cells, actor, &ci);
+    if (e != LV_OK) {
+        return asm_fail(st, diag, LV_E_STALE_HANDLE, LV_REASON_HANDLE_STALE,
+                        LVMPS_DETAIL_ASSEMBLY_SCOPE, loc);
+    }
+    aops = lvmps_auth_service_ops_for(st->arena, st->cells, st->gate);
+    if (aops == NULL || aops->ctx == NULL) {
+        return asm_fail(st, diag, LV_E_NOT_READY, LV_REASON_AUTH_MISSING,
+                        LVMPS_DETAIL_ASSEMBLY_BINDING, loc);
+    }
+    memset(&obs, 0, sizeof(obs));
+    obs.struct_size = (uint32_t)sizeof(obs);
+    lvmps_diag_clear(&d);
+    e = lvmps_auth_service_observe_actor(aops->ctx, actor, &obs, &d);
+    if (e != LV_OK || obs.auth_version == 0u) {
+        lv_err se = e != LV_OK ? e : LV_E_NOT_READY;
+        lv_reason sr = (e != LV_OK && d.reason != LV_REASON_NONE)
+                           ? d.reason
+                           : LV_REASON_AUTH_MISSING;
+        return asm_fail(st, diag, se, sr, LVMPS_DETAIL_ASSEMBLY_BINDING, loc);
+    }
+    *out_auth_version = obs.auth_version;
+    *out_mode = ci.mode;
+    return LV_OK;
+}
 static lv_err asm_make_gov(asm_state *st, const asm_rec *a,
                            lv_protocol_governance *gov, lv_diag *diag,
                            const char *loc) {
     lv_protocol_system_ops const *ps;
     lv_protocol_domain_record dom;
+    uint64_t auth_version = 0u;
+    uint32_t mode = 0u;
+    lv_err ae;
 
     if (st->gate == NULL) {
         return asm_fail(st, diag, LV_E_NOT_READY, LV_REASON_NOT_READY,
@@ -846,6 +1299,11 @@ static lv_err asm_make_gov(asm_state *st, const asm_rec *a,
         return asm_fail(st, diag, LV_E_NOT_READY, LV_REASON_NOT_READY,
                         LVMPS_DETAIL_ASSEMBLY_RELATION, loc);
     }
+    ae = asm_observe_actor_auth(st, &a->parent, &auth_version, &mode, diag,
+                                loc);
+    if (ae != LV_OK) {
+        return ae;
+    }
     memset(gov, 0, sizeof(*gov));
     gov->struct_size = (uint32_t)sizeof(*gov);
     if (lvmps_gate_op_id(st->gate, &gov->op) != LV_OK) {
@@ -856,8 +1314,8 @@ static lv_err asm_make_gov(asm_state *st, const asm_rec *a,
     gov->actor = a->parent;
     gov->control_gen = dom.control_gen;
     gov->controller = dom.controller;
-    gov->auth_version = 1u;
-    gov->mode = (uint32_t)LV_MODE_RESTRICTED;
+    gov->auth_version = auth_version;
+    gov->mode = mode;
     return LV_OK;
 }
 
@@ -1958,25 +2416,26 @@ static lv_err asm_stage8(asm_state *st, asm_rec *a,
     uint32_t i;
 
     cops = lvmps_constraint_ops_for(st->arena, st->cells, st->gate);
-    if (cops == NULL) {
-        return asm_fail(st, diag, LV_E_NOT_READY, LV_REASON_NOT_READY,
-                        LVMPS_DETAIL_ASSEMBLY_BINDING, loc);
-    }
     rec->items_expected = a->adm_count;
     for (i = 0u; i < a->adm_count; ++i) {
         asm_adm *adm = &a->adms[i];
         lv_cell_info cinfo;
-        lv_allow_view_spec view;
+        lv_assembly_admission ad;
+        lv_assembly_verify_report rep;
         lv_allow_view_info vinfo;
         lv_allow_binding binding;
+        lv_allow_binding old_binding;
         lv_gate_versions old_ver;
         lv_gate_versions new_ver;
         lv_diag sdiag;
         lv_err e;
-        bool had_old = false;
+        bool had_old_binding = false;
+        bool had_old_tuple = false;
         bool installed = false;
-        uint64_t type_version;
+        uint64_t view_id = 0u;
+        uint64_t view_version = 0u;
 
+        memset(&cinfo, 0, sizeof(cinfo));
         if (asm_cell_eq(adm->cell, (lv_cell_id){0u, 0u, 0u}) ||
             lvmps_cell_core_get(st->cells, &adm->cell, &cinfo) != LV_OK ||
             cinfo.state == (uint32_t)LV_CELL_DESTROYED ||
@@ -1990,105 +2449,247 @@ static lv_err asm_stage8(asm_state *st, asm_rec *a,
                             LV_REASON_OUT_OF_SCOPE,
                             LVMPS_DETAIL_ASSEMBLY_SCOPE, loc);
         }
-        if (cinfo.mode != (uint32_t)LV_MODE_RESTRICTED) {
-            return asm_fail(st, diag, LV_E_OUT_OF_SCOPE,
-                            LV_REASON_MODE_VIOLATION,
-                            LVMPS_DETAIL_ASSEMBLY_SCOPE, loc);
-        }
-        if (adm->mode != (uint32_t)LV_MODE_RESTRICTED) {
-            return asm_fail(st, diag, LV_E_OUT_OF_SCOPE,
-                            LV_REASON_MODE_VIOLATION,
-                            LVMPS_DETAIL_ASSEMBLY_SCOPE, loc);
-        }
-        if (adm->type_pin.struct_size != 0u) {
-            if (adm->type_pin.struct_size != (uint32_t)sizeof(adm->type_pin) ||
-                adm->type_pin.format != LVMPS_TYPE_PIN_FORMAT_V1 ||
-                adm->type_pin.reserved != 0u ||
-                (adm->type_pin.type_id == 0u &&
-                 adm->type_pin.type_version != 0u)) {
-                return asm_fail(st, diag, LV_E_INTERNAL,
-                                LV_REASON_INTERNAL,
-                                LVMPS_DETAIL_ASSEMBLY_ARGS, loc);
-            }
-        }
-        if (adm->service_gen == 0u || adm->binding_gen == 0u ||
-            adm->task_gen == 0u) {
+        asm_build_admission(adm, &ad);
+        if (!asm_admission_args_ok(&ad)) {
             return asm_fail(st, diag, LV_E_INTERNAL, LV_REASON_INTERNAL,
                             LVMPS_DETAIL_ASSEMBLY_ARGS, loc);
         }
-        type_version = adm->type_pin.type_id != 0u
-                           ? adm->type_pin.type_version
-                           : 0u;
-        view = adm->view;
-        view.entries = adm->view_entries;
-        memset(&vinfo, 0, sizeof(vinfo));
-        vinfo.struct_size = (uint32_t)sizeof(vinfo);
+        /* Real five-dimension verification (configured verifier or the
+         * kernel default real-service verifier). */
+        memset(&rep, 0, sizeof(rep));
+        lvmps_diag_clear(&sdiag);
+        if (st->has_verifier != 0u) {
+            e = st->verifier.verify(st->verifier.ctx, &ad, &rep, &sdiag);
+        } else {
+            st->venv.pending_valid = 0u;
+            st->venv.pending_view_id = 0u;
+            st->venv.pending_view_version = 0u;
+            st->venv.pending_view_hash = 0u;
+            st->venv.precheck_only = 0u;
+            e = lvmps_assembly_default_verify(&st->venv, &ad, &rep, &sdiag);
+        }
+        if (e != LV_OK) {
+            lv_reason rr = sdiag.reason != LV_REASON_NONE
+                               ? sdiag.reason
+                               : LV_REASON_NOT_READY;
+            lv_err se = e != LV_OK ? e : LV_E_NOT_READY;
+            memset(&rep, 0, sizeof(rep));
+            rep.struct_size = (uint32_t)sizeof(rep);
+            rep.cell = adm->cell;
+            rep.all_ready = 0u;
+            rep.first_status = se;
+            rep.first_reason = rr;
+            rep.diag = sdiag;
+            if (rep.diag.status == LV_OK) {
+                rep.diag.status = se;
+            }
+            if (rep.diag.detail == NULL) {
+                rep.diag.detail = LVMPS_DETAIL_ASSEMBLY_BINDING;
+            }
+            rep.diag.location = loc;
+            asm_store_vreport(a, i, &rep);
+            return asm_fail(st, diag, se, rr,
+                            LVMPS_DETAIL_ASSEMBLY_BINDING, loc);
+        }
+        e = asm_normalize_report(&rep, &ad, &cinfo);
+        if (e != LV_OK) {
+            asm_rep_item_fail(&rep.items[0],
+                              (uint32_t)LV_ASSEMBLY_VERIFY_UNDECIDABLE,
+                              LV_E_INTERNAL, LV_REASON_INTERNAL,
+                              "stage8.report_invalid");
+            asm_store_vreport(a, i, &rep);
+            return asm_fail(st, diag, LV_E_INTERNAL, LV_REASON_INTERNAL,
+                            LVMPS_DETAIL_ASSEMBLY_BINDING, loc);
+        }
+        asm_store_vreport(a, i, &rep);
+        if (rep.all_ready != 1u) {
+            lv_err fs = rep.first_status != LV_OK ? rep.first_status
+                                                  : LV_E_NOT_READY;
+            lv_reason fr = rep.first_reason != LV_REASON_NONE
+                               ? rep.first_reason
+                               : LV_REASON_NOT_READY;
+            return asm_fail(st, diag, fs, fr,
+                            LVMPS_DETAIL_ASSEMBLY_BINDING, loc);
+        }
+        /* Every READY dimension must have a real observed authorization/type/
+         * disposal/constraint version; no synthetic tuple values. */
+        if (rep.auth_version == 0u ||
+            rep.items[1].observed_version == 0u ||
+            rep.items[1].state != (uint32_t)LV_ASSEMBLY_VERIFY_READY) {
+            asm_rep_item_fail(&rep.items[1],
+                              (uint32_t)LV_ASSEMBLY_VERIFY_UNAVAILABLE,
+                              LV_E_NOT_READY, LV_REASON_AUTH_MISSING,
+                              "stage8.auth_version_missing");
+            rep.all_ready = 0u;
+            asm_store_vreport(a, i, &rep);
+            return asm_fail(st, diag, LV_E_NOT_READY, LV_REASON_AUTH_MISSING,
+                            LVMPS_DETAIL_ASSEMBLY_BINDING, loc);
+        }
+        if (cops == NULL || cops->compile == NULL || cops->install == NULL) {
+            asm_rep_mark_constraint_fail(&rep, LV_E_NOT_READY,
+                                         LV_REASON_NOT_READY, loc);
+            asm_store_vreport(a, i, &rep);
+            return asm_fail(st, diag, LV_E_NOT_READY, LV_REASON_NOT_READY,
+                            LVMPS_DETAIL_ASSEMBLY_BINDING, loc);
+        }
+        if (st->has_verifier == 0u && st->venv.pending_valid != 0u) {
+            view_id = st->venv.pending_view_id;
+            view_version = st->venv.pending_view_version;
+            st->venv.pending_valid = 0u;
+        } else {
+            lv_allow_view_spec view = ad.view;
+            memset(&vinfo, 0, sizeof(vinfo));
+            vinfo.struct_size = (uint32_t)sizeof(vinfo);
+            lvmps_diag_clear(&sdiag);
+            e = cops->compile(cops->ctx, &view, &vinfo, &sdiag);
+            if (e != LV_OK) {
+                asm_rep_mark_constraint_fail(
+                    &rep, e,
+                    sdiag.reason != LV_REASON_NONE ? sdiag.reason
+                                                   : LV_REASON_NOT_READY,
+                    loc);
+                asm_store_vreport(a, i, &rep);
+                if (diag != NULL) {
+                    *diag = sdiag;
+                    diag->detail = LVMPS_DETAIL_ASSEMBLY_BINDING;
+                    diag->location = loc;
+                    if (diag->status == LV_OK) {
+                        diag->status = e;
+                    }
+                }
+                return e != LV_OK ? e : LV_E_NOT_READY;
+            }
+            view_id = vinfo.view_id;
+            view_version = vinfo.view_version;
+        }
+        if (view_id == 0u || view_version == 0u) {
+            asm_rep_mark_constraint_fail(&rep, LV_E_NOT_READY,
+                                         LV_REASON_NOT_READY, loc);
+            asm_store_vreport(a, i, &rep);
+            return asm_fail(st, diag, LV_E_NOT_READY, LV_REASON_NOT_READY,
+                            LVMPS_DETAIL_ASSEMBLY_BINDING, loc);
+        }
+        /* Capture the previous view/tuple BEFORE replacing them so reverse
+         * withdrawal restores the previously published version. */
+        memset(&old_binding, 0, sizeof(old_binding));
+        old_binding.struct_size = (uint32_t)sizeof(old_binding);
+        if (cops->get_binding != NULL) {
+            lv_diag bd;
+            lvmps_diag_clear(&bd);
+            if (cops->get_binding(cops->ctx, &adm->cell, &old_binding,
+                                  &bd) == LV_OK &&
+                old_binding.view_id != 0u) {
+                had_old_binding = true;
+            }
+        }
+        memset(&old_ver, 0, sizeof(old_ver));
+        {
+            lv_diag gd;
+            lvmps_diag_clear(&gd);
+            if (lvmps_gate_get_versions(st->gate, &adm->cell, &old_ver,
+                                        &gd) == LV_OK) {
+                had_old_tuple = true;
+            }
+        }
         memset(&binding, 0, sizeof(binding));
         binding.struct_size = (uint32_t)sizeof(binding);
         lvmps_diag_clear(&sdiag);
-        e = cops->compile(cops->ctx, &view, &vinfo, &sdiag);
+        e = cops->install(cops->ctx, &adm->cell, view_id, view_version,
+                          &binding, &sdiag);
         if (e != LV_OK) {
+            asm_rep_mark_constraint_fail(
+                &rep, e,
+                sdiag.reason != LV_REASON_NONE ? sdiag.reason
+                                               : LV_REASON_NOT_READY,
+                loc);
+            asm_store_vreport(a, i, &rep);
             if (diag != NULL) {
                 *diag = sdiag;
                 diag->detail = LVMPS_DETAIL_ASSEMBLY_BINDING;
                 diag->location = loc;
-            }
-            return e;
-        }
-        lvmps_diag_clear(&sdiag);
-        e = cops->install(cops->ctx, &adm->cell, vinfo.view_id,
-                          vinfo.view_version, &binding, &sdiag);
-        if (e != LV_OK) {
-            if (diag != NULL) {
-                *diag = sdiag;
-                diag->detail = LVMPS_DETAIL_ASSEMBLY_BINDING;
-                diag->location = loc;
+                if (diag->status == LV_OK) {
+                    diag->status = e;
+                }
             }
             return e;
         }
         installed = true;
-        lvmps_diag_clear(&sdiag);
-        if (lvmps_gate_get_versions(st->gate, &adm->cell, &old_ver,
-                                    &sdiag) == LV_OK) {
-            lv_allow_binding old_binding;
-            lv_diag bdiag;
-            had_old = true;
-            memset(&old_binding, 0, sizeof(old_binding));
-            old_binding.struct_size = (uint32_t)sizeof(old_binding);
-            lvmps_diag_clear(&bdiag);
-            if (cops->get_binding(cops->ctx, &adm->cell, &old_binding,
-                                  &bdiag) == LV_OK) {
-                a->adm_led[a->adm_led_count].old_view_id =
-                    old_binding.view_id;
-                a->adm_led[a->adm_led_count].old_view_version =
-                    old_binding.view_version;
-            }
-        }
+        /* Record the actually installed constraint observation in the stored
+         * report before the gate tuple is written. */
+        rep.constraint_version = binding.constraint_version;
+        rep.view_epoch = binding.view_epoch;
+        rep.items[4].state = (uint32_t)LV_ASSEMBLY_VERIFY_READY;
+        rep.items[4].status = LV_OK;
+        rep.items[4].reason = LV_REASON_NONE;
+        rep.items[4].observed_version = binding.constraint_version;
+        rep.items[4].observed_generation = binding.view_epoch;
+        rep.items[4].observed_ref_hash = binding.content_hash;
+        lvmps_diag_clear(&rep.items[4].diag);
         memset(&new_ver, 0, sizeof(new_ver));
         new_ver.view_epoch = binding.view_epoch;
         new_ver.service_gen = adm->service_gen;
         new_ver.binding_gen = adm->binding_gen;
         new_ver.task_gen = adm->task_gen;
-        new_ver.type_version = type_version;
-        new_ver.auth_version = adm->auth_version;
+        new_ver.type_version = rep.type_version;
+        new_ver.auth_version = rep.auth_version;
         new_ver.constraint_version = binding.constraint_version;
-        new_ver.disposal_version = adm->disposal_version;
-        lvmps_diag_clear(&sdiag);
-        e = lvmps_gate_set_versions(st->gate, &adm->cell, &new_ver,
-                                    &sdiag);
+        new_ver.disposal_version = rep.disposal_version;
+        if (binding.constraint_version == 0u || binding.view_epoch == 0u ||
+            binding.view_version != view_version) {
+            lvmps_diag_clear(&sdiag);
+            sdiag.status = LV_E_INTERNAL;
+            sdiag.reason = LV_REASON_INTERNAL;
+            sdiag.component = ASM_COMPONENT;
+            sdiag.component_version = ASM_COMPONENT_VERSION;
+            sdiag.detail = LVMPS_DETAIL_ASSEMBLY_BINDING;
+            sdiag.location = loc;
+            e = LV_E_INTERNAL;
+        } else {
+            lvmps_diag_clear(&sdiag);
+            e = lvmps_gate_set_versions(st->gate, &adm->cell, &new_ver,
+                                        &sdiag);
+        }
         if (e != LV_OK) {
             lv_diag ud;
             lvmps_diag_clear(&ud);
             (void)cops->uninstall(cops->ctx, &adm->cell, &ud);
-            if (had_old) {
+            if (had_old_binding) {
+                lv_allow_binding rb;
+                memset(&rb, 0, sizeof(rb));
+                rb.struct_size = (uint32_t)sizeof(rb);
+                lvmps_diag_clear(&ud);
+                if (cops->install(cops->ctx, &adm->cell,
+                                  old_binding.view_id,
+                                  old_binding.view_version, &rb,
+                                  &ud) == LV_OK) {
+                    lv_gate_versions restored = old_ver;
+                    restored.view_epoch = rb.view_epoch;
+                    restored.constraint_version = rb.constraint_version;
+                    lvmps_diag_clear(&ud);
+                    (void)lvmps_gate_set_versions(st->gate, &adm->cell,
+                                                  &restored, &ud);
+                }
+            } else if (had_old_tuple) {
                 lvmps_diag_clear(&ud);
                 (void)lvmps_gate_set_versions(st->gate, &adm->cell,
                                               &old_ver, &ud);
+            } else if (st->gate != NULL) {
+                lvmps_diag_clear(&ud);
+                (void)lvmps_gate_clear_versions(st->gate, &adm->cell, &ud);
             }
+            asm_rep_mark_constraint_fail(
+                &rep, e,
+                sdiag.reason != LV_REASON_NONE ? sdiag.reason
+                                               : LV_REASON_NOT_READY,
+                loc);
+            asm_store_vreport(a, i, &rep);
             if (diag != NULL) {
                 *diag = sdiag;
                 diag->detail = LVMPS_DETAIL_ASSEMBLY_BINDING;
                 diag->location = loc;
+                if (diag->status == LV_OK) {
+                    diag->status = e;
+                }
             }
             return e;
         }
@@ -2096,15 +2697,16 @@ static lv_err asm_stage8(asm_state *st, asm_rec *a,
         a->adm_led[a->adm_led_count].view_id = binding.view_id;
         a->adm_led[a->adm_led_count].view_version = binding.view_version;
         a->adm_led[a->adm_led_count].installed = installed ? 1u : 0u;
-        a->adm_led[a->adm_led_count].had_old = had_old ? 1u : 0u;
+        a->adm_led[a->adm_led_count].had_old = had_old_binding ? 1u : 0u;
         a->adm_led[a->adm_led_count].old_ver = old_ver;
-        if (!had_old) {
-            a->adm_led[a->adm_led_count].old_view_id = 0u;
-            a->adm_led[a->adm_led_count].old_view_version = 0u;
-        }
+        a->adm_led[a->adm_led_count].old_view_id =
+            had_old_binding ? old_binding.view_id : 0u;
+        a->adm_led[a->adm_led_count].old_view_version =
+            had_old_binding ? old_binding.view_version : 0u;
         a->adm_led_count += 1u;
         st->stat_admission_installs += 1u;
         rec->items_executed += 1u;
+        asm_store_vreport(a, i, &rep);
     }
     return LV_OK;
 }
@@ -2197,6 +2799,10 @@ static lv_err asm_stage9(asm_state *st, asm_rec *a,
     uint32_t k;
     uint64_t seen_hash[LVMPS_ASSEMBLY_MAX_ENTRIES];
     uint32_t seen_count = 0u;
+    uint64_t seen_slot[LVMPS_ASSEMBLY_MAX_ENTRIES];
+    uint32_t seen_slot_count = 0u;
+    uint64_t actor_auth_version = 0u;
+    uint32_t actor_mode = 0u;
     lv_err e;
 
     ps = lvmps_protocol_system_ops_for(st->arena, st->cells, st->gate);
@@ -2205,6 +2811,13 @@ static lv_err asm_stage9(asm_state *st, asm_rec *a,
                         LVMPS_DETAIL_ASSEMBLY_BINDING, loc);
     }
     rec->items_expected = a->entry_count;
+    /* The governance actor must still hold a real observed authorization
+     * snapshot before any entry is published. */
+    e = asm_observe_actor_auth(st, &a->parent, &actor_auth_version,
+                               &actor_mode, diag, loc);
+    if (e != LV_OK) {
+        return e;
+    }
     /* Whole-stage preconditions: nothing is published unless every entry is
      * fully ready (no partial visibility). */
     for (i = 0u; i < a->entry_count; ++i) {
@@ -2227,6 +2840,16 @@ static lv_err asm_stage9(asm_state *st, asm_rec *a,
             }
         }
         seen_hash[seen_count++] = en->content_hash;
+        if (en->slot_id != 0u) {
+            for (j = 0u; j < seen_slot_count; ++j) {
+                if (seen_slot[j] == en->slot_id) {
+                    return asm_fail(st, diag, LV_E_TYPE_MISMATCH,
+                                    LV_REASON_TYPE_MISMATCH,
+                                    LVMPS_DETAIL_ASSEMBLY_REQUEST, loc);
+                }
+            }
+            seen_slot[seen_slot_count++] = en->slot_id;
+        }
         if (lvmps_cell_core_get(st->cells, &en->provider, &cinfo) != LV_OK ||
             cinfo.state != (uint32_t)LV_CELL_RUNNING) {
             return asm_fail(st, diag, LV_E_NOT_READY, LV_REASON_NOT_READY,
@@ -2247,6 +2870,14 @@ static lv_err asm_stage9(asm_state *st, asm_rec *a,
         if (!adm_found) {
             return asm_fail(st, diag, LV_E_NOT_READY, LV_REASON_NOT_READY,
                             LVMPS_DETAIL_ASSEMBLY_RELATION, loc);
+        }
+        {
+            int vi = asm_vreport_index(a, &en->provider);
+            if (vi < 0 || a->vreports[vi].all_ready != 1u) {
+                return asm_fail(st, diag, LV_E_NOT_READY,
+                                LV_REASON_NOT_READY,
+                                LVMPS_DETAIL_ASSEMBLY_RELATION, loc);
+            }
         }
         memset(&defrec, 0, sizeof(defrec));
         defrec.struct_size = (uint32_t)sizeof(defrec);
@@ -2336,6 +2967,15 @@ static lv_err asm_stage9(asm_state *st, asm_rec *a,
                                 LV_REASON_NOT_READY,
                                 LVMPS_DETAIL_ASSEMBLY_BINDING, loc);
             }
+        }
+    }
+    /* Every installed admission must also carry a stored all-ready report. */
+    for (i = 0u; i < a->adm_led_count; ++i) {
+        int vi = asm_vreport_index(a, &a->adm_led[i].cell);
+        if (a->adm_led[i].installed == 0u || vi < 0 ||
+            a->vreports[vi].all_ready != 1u) {
+            return asm_fail(st, diag, LV_E_NOT_READY, LV_REASON_NOT_READY,
+                            LVMPS_DETAIL_ASSEMBLY_RELATION, loc);
         }
     }
     /* Execute: publish instances; bind slots where requested. */
@@ -2557,6 +3197,13 @@ static uint64_t asm_rollback(asm_state *st, asm_rec *a,
                                                 &rdiag) != LV_OK) {
                         ue = ue == LV_OK ? LV_E_INTERNAL : ue;
                     }
+                }
+            } else if (st->gate != NULL) {
+                lv_diag cdiag;
+                lvmps_diag_clear(&cdiag);
+                if (lvmps_gate_clear_versions(st->gate, &al->cell,
+                                              &cdiag) != LV_OK) {
+                    ue = ue == LV_OK ? LV_E_INTERNAL : ue;
                 }
             }
             if (ue != LV_OK) {
@@ -2795,7 +3442,7 @@ static lv_err asm_advance(void *ctx, uint64_t assembly_id,
     a->stage_failed = stage;
     st->stat_stage_failures += 1u;
     {
-        uint64_t res = asm_rollback(st, a, stage - 1u);
+        uint64_t res = asm_rollback(st, a, stage);
         st->stat_rollbacks += 1u;
         st->stat_residual_items += res;
         a->state = res != 0u ? (uint32_t)LV_ASSEMBLY_STATE_ISOLATED
@@ -3087,6 +3734,127 @@ static lv_err asm_stats_op(void *ctx, lv_assembly_stats *out, lv_diag *diag) {
     return LV_OK;
 }
 
+/* -------------------------------------- M10 C2 observable verifier ops */
+
+static lv_err asm_verify_admission(void *ctx,
+                                   const lv_assembly_admission *admission,
+                                   lv_assembly_verify_report *out,
+                                   lv_diag *diag) {
+    static const char *loc = "verify_admission";
+    asm_state *st;
+    lv_cell_info ci;
+    lv_diag sd;
+    lv_err e;
+
+    e = asm_lock_ready(ctx, &st, diag, loc);
+    if (e != LV_OK) {
+        return e;
+    }
+    if (admission == NULL || out == NULL ||
+        !asm_admission_args_ok(admission) ||
+        (out->struct_size != 0u &&
+         out->struct_size != (uint32_t)sizeof(*out))) {
+        (void)pthread_mutex_unlock(&st->lock);
+        return asm_fail(st, diag, LV_E_INTERNAL, LV_REASON_INTERNAL,
+                        LVMPS_DETAIL_ASSEMBLY_ARGS, loc);
+    }
+    memset(&ci, 0, sizeof(ci));
+    if (lvmps_cell_core_get(st->cells, &admission->cell, &ci) != LV_OK ||
+        ci.state == (uint32_t)LV_CELL_DESTROYED ||
+        ci.state == (uint32_t)LV_CELL_FAILED) {
+        (void)pthread_mutex_unlock(&st->lock);
+        return asm_fail(st, diag, LV_E_STALE_HANDLE,
+                        LV_REASON_BINDING_STALE,
+                        LVMPS_DETAIL_ASSEMBLY_SCOPE, loc);
+    }
+    memset(out, 0, sizeof(*out));
+    out->struct_size = (uint32_t)sizeof(*out);
+    out->cell = admission->cell;
+    lvmps_diag_clear(&sd);
+    if (st->has_verifier != 0u) {
+        e = st->verifier.verify(st->verifier.ctx, admission, out, &sd);
+    } else {
+        st->venv.pending_valid = 0u;
+        st->venv.pending_view_id = 0u;
+        st->venv.pending_view_version = 0u;
+        st->venv.pending_view_hash = 0u;
+        st->venv.precheck_only = 1u;
+        e = lvmps_assembly_default_verify(&st->venv, admission, out, &sd);
+        st->venv.precheck_only = 0u;
+    }
+    if (e != LV_OK) {
+        (void)pthread_mutex_unlock(&st->lock);
+        if (diag != NULL) {
+            *diag = sd;
+            diag->status = e;
+            if (diag->detail == NULL) {
+                diag->detail = LVMPS_DETAIL_ASSEMBLY_BINDING;
+            }
+            diag->location = loc;
+        }
+        return e;
+    }
+    e = asm_normalize_report(out, admission, &ci);
+    if (e != LV_OK) {
+        (void)pthread_mutex_unlock(&st->lock);
+        return asm_fail(st, diag, LV_E_INTERNAL, LV_REASON_INTERNAL,
+                        LVMPS_DETAIL_ASSEMBLY_BINDING, loc);
+    }
+    (void)pthread_mutex_unlock(&st->lock);
+    if (diag != NULL) {
+        lvmps_diag_clear(diag);
+    }
+    return LV_OK;
+}
+
+static lv_err asm_get_verification(void *ctx, uint64_t assembly_id,
+                                   const lv_cell_id *cell,
+                                   lv_assembly_verify_report *out,
+                                   lv_diag *diag) {
+    static const char *loc = "get_verification";
+    asm_state *st;
+    asm_rec *a = NULL;
+    uint32_t i;
+    int vi;
+    lv_err e;
+
+    e = asm_lock_ready(ctx, &st, diag, loc);
+    if (e != LV_OK) {
+        return e;
+    }
+    if (assembly_id == 0u || cell == NULL || out == NULL ||
+        (out->struct_size != 0u &&
+         out->struct_size != (uint32_t)sizeof(*out))) {
+        (void)pthread_mutex_unlock(&st->lock);
+        return asm_fail(st, diag, LV_E_INTERNAL, LV_REASON_INTERNAL,
+                        LVMPS_DETAIL_ASSEMBLY_ARGS, loc);
+    }
+    for (i = 0u; i < st->max_assemblies; ++i) {
+        if (st->asms[i].used != 0u && st->asms[i].id == assembly_id) {
+            a = &st->asms[i];
+            break;
+        }
+    }
+    if (a == NULL) {
+        (void)pthread_mutex_unlock(&st->lock);
+        return asm_fail(st, diag, LV_E_STALE_HANDLE, LV_REASON_HANDLE_STALE,
+                        LVMPS_DETAIL_ASSEMBLY_UNKNOWN, loc);
+    }
+    vi = asm_vreport_index(a, cell);
+    if (vi < 0) {
+        (void)pthread_mutex_unlock(&st->lock);
+        return asm_fail(st, diag, LV_E_NOT_READY, LV_REASON_NOT_READY,
+                        LVMPS_DETAIL_ASSEMBLY_RELATION, loc);
+    }
+    *out = a->vreports[vi];
+    out->struct_size = (uint32_t)sizeof(*out);
+    (void)pthread_mutex_unlock(&st->lock);
+    if (diag != NULL) {
+        lvmps_diag_clear(diag);
+    }
+    return LV_OK;
+}
+
 static lv_err asm_configure(void *ctx, const lv_assembly_service_config *cfg,
                             lv_diag *diag) {
     static const char *loc = "configure";
@@ -3112,6 +3880,16 @@ static lv_err asm_configure(void *ctx, const lv_assembly_service_config *cfg,
         return asm_fail(st, diag, LV_E_INTERNAL, LV_REASON_INTERNAL,
                         LVMPS_DETAIL_ASSEMBLY_ARGS, loc);
     }
+    if (cfg->verifier != NULL &&
+        (cfg->verifier->api_version !=
+             (uint32_t)LVMPS_ASSEMBLY_VERIFIER_API_VERSION ||
+         cfg->verifier->struct_size !=
+             (uint32_t)sizeof(lv_assembly_verifier) ||
+         cfg->verifier->verify == NULL)) {
+        (void)pthread_mutex_unlock(&st->lock);
+        return asm_fail(st, diag, LV_E_INTERNAL, LV_REASON_INTERNAL,
+                        LVMPS_DETAIL_ASSEMBLY_ARGS, loc);
+    }
     max_asms = cfg->max_assemblies != 0u ? cfg->max_assemblies
                                          : ASM_DEFAULT_MAX_ASSEMBLIES;
     if (max_asms > ASM_MAX_ASSEMBLIES) {
@@ -3129,6 +3907,18 @@ static lv_err asm_configure(void *ctx, const lv_assembly_service_config *cfg,
     st->cells = cfg->cells;
     st->gate = cfg->gate;
     st->faults = cfg->faults;
+    memset(&st->venv, 0, sizeof(st->venv));
+    st->venv.arena = cfg->arena;
+    st->venv.cells = cfg->cells;
+    st->venv.gate = cfg->gate;
+    st->venv.faults = cfg->faults;
+    if (cfg->verifier != NULL) {
+        st->verifier = *cfg->verifier;
+        st->has_verifier = 1u;
+    } else {
+        memset(&st->verifier, 0, sizeof(st->verifier));
+        st->has_verifier = 0u;
+    }
     st->configured = 1u;
     (void)pthread_mutex_unlock(&st->lock);
     if (diag != NULL) {
@@ -3166,6 +3956,8 @@ lv_err lvmps_assembly_create(void **out_state,
     st->ops.get_stage = asm_get_stage;
     st->ops.merge_config = asm_merge_config_op;
     st->ops.stats = asm_stats_op;
+    st->ops.verify_admission = asm_verify_admission;
+    st->ops.get_verification = asm_get_verification;
     *out_state = st;
     *out_ops = &st->ops;
     return LV_OK;

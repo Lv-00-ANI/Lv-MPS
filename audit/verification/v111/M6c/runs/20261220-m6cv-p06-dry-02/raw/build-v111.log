@@ -1,0 +1,50 @@
+# command: make -s -j8 BUILD=/var/tmp/lv-mps-m6cv/lib v111-build v111-cic v111-plugins
+# rc=2 signal=None timed_out=False start_error=False elapsed=8.21s
+--- stdout ---
+[lock] waiting: held by pid unknown owner=unknown started=unknown cmd=unknown
+[lock] waiting: held by pid unknown owner=unknown started=unknown cmd=unknown
+[kplug] built 13 wrapper(s): kplug_base_checkers.so kplug_base_types.so kplug_boot_update.so kplug_constraint.so kplug_control.so kplug_decider_cic.so kplug_deps.so kplug_kernel_auth.so kplug_lifecycle.so kplug_meta_loader.so kplug_protocol_system.so kplug_slots_handover.so kplug_type_system.so
+[examples] built 8: user_plugin_badabi.so user_plugin_checker_demo.so user_plugin_demo.so user_plugin_extra_checker.so user_plugin_hookmismatch.so user_plugin_kernel_claim.so user_plugin_nocall.so c_business.so
+[ok] /var/tmp/lv-mps-m6cv/lib/v111/libcic.a
+[ok] /var/tmp/lv-mps-m6cv/lib/v111/libcic.a
+
+--- stderr ---
+src/v111/fp/handle.c:65:1: error: "/*" within comment [-Werror=comment]
+   65 | /* seqlock: odd while the writer updates; all fields are atomic. A reader
+      |  
+src/v111/fp/handle.c: In function ‘lvmps_handle_table_create’:
+src/v111/fp/handle.c:424:31: error: comparison is always false due to limited range of data type [-Werror=type-limits]
+  424 |     if ((size_t)cfg->capacity > SIZE_MAX / sizeof(fp_handle_read)) {
+      |                               ^
+src/v111/kernel/cell/gate.c: In function ‘gate_find_version_locked’:
+src/v111/kernel/cell/gate.c:253:9: error: initialization of ‘lv_gate_version_node *’ from incompatible pointer type ‘_Atomic lv_gate_version_node *’ [-Werror=incompatible-pointer-types]
+  253 |         atomic_load_explicit(&gate->versions, memory_order_relaxed);
+      |         ^~~~~~~~~~~~~~~~~~~~
+src/v111/kernel/cell/gate.c:260:11: error: assignment to ‘lv_gate_version_node *’ from incompatible pointer type ‘_Atomic struct lv_gate_version_node *’ [-Werror=incompatible-pointer-types]
+  260 |         n = atomic_load_explicit(&n->next, memory_order_relaxed);
+      |           ^
+src/v111/kernel/cell/gate.c: In function ‘gate_lookup_versions’:
+src/v111/kernel/cell/gate.c:309:13: error: initialization of ‘lv_gate_version_node *’ from incompatible pointer type ‘_Atomic lv_gate_version_node *’ [-Werror=incompatible-pointer-types]
+  309 |             atomic_load_explicit(&gate->versions, memory_order_acquire);
+      |             ^~~~~~~~~~~~~~~~~~~~
+src/v111/kernel/cell/gate.c:316:15: error: assignment to ‘lv_gate_version_node *’ from incompatible pointer type ‘_Atomic struct lv_gate_version_node *’ [-Werror=incompatible-pointer-types]
+  316 |             n = atomic_load_explicit(&n->next, memory_order_acquire);
+      |               ^
+src/v111/kernel/cell/gate.c: In function ‘lvmps_gate_set_versions’:
+src/v111/kernel/cell/gate.c:907:14: error: assignment to ‘lv_gate_version_node *’ from incompatible pointer type ‘_Atomic lv_gate_version_node *’ [-Werror=incompatible-pointer-types]
+  907 |         head = atomic_load_explicit(&gate->versions, memory_order_relaxed);
+      |              ^
+src/v111/kernel/cell/gate.c:908:9: error: initialization of ‘_Atomic struct lv_gate_version_node *’ from incompatible pointer type ‘lv_gate_version_node *’ [-Werror=incompatible-pointer-types]
+  908 |         atomic_init(&node->next, head);
+      |         ^~~~~~~~~~~
+src/v111/kernel/cell/gate.c:909:9: error: initialization of ‘_Atomic lv_gate_version_node *’ from incompatible pointer type ‘lv_gate_version_node *’ [-Werror=incompatible-pointer-types]
+  909 |         atomic_store_explicit(&gate->versions, node, memory_order_release);
+      |         ^~~~~~~~~~~~~~~~~~~~~
+cc1: all warnings being treated as errors
+make[1]: *** [Makefile:283: /var/tmp/lv-mps-m6cv/lib/v111/obj/fp/handle.o] Error 1
+make[1]: *** Waiting for unfinished jobs....
+cc1: all warnings being treated as errors
+make[1]: *** [Makefile:282: /var/tmp/lv-mps-m6cv/lib/v111/obj/kernel/cell/gate.o] Error 1
+make: *** [Makefile:463: v111-build] Error 2
+make: *** Waiting for unfinished jobs....
+

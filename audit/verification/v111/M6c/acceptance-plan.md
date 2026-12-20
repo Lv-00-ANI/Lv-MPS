@@ -5,7 +5,7 @@
 | 验证代理 | m6c-verifier（独立于 m6c-update / m6c-host 实现 lane 与 m6c-contract 契约 lane） |
 | 日期 | 2026-12-19 |
 | 论域 | D13 v1.11 M6c 切片：内核更新/自举（A0–A3、A2 旧规则契约、候选规则 commit 前不生效、禁止自证、A3 拒 IDENTICAL/VERSION_ONLY、由实际依赖决定的兼容自举、commit CAS、旧代保留、rollback 新代、retire hold 阻止旧材料 release）；Stage-0 监督（控制代唯一/单调、重启先 fence 旧控制、worker/isolated spawn 拒绝与无静默降级）；跨进程通道（Unix 域套接字、LVMPS-XF 帧、SCM_RIGHTS、共享内存权限/撤销/世代）、远程四态（发送≠执行、UNKNOWN≠零效果）、最小授权证明、控制代交接 6 步、元进程重建 6 步（ALIVE/LOST/UNVERIFIABLE、存活不重跑、pending 不盲重放、takeover list 完整性）；信任/隔离两轴（不验签、实际隔离）。MPS-12/19/31/48/49/51 的 **M6c 切片**，不关闭整项或 G 门。 |
-| 状态 | **正式 real-abi signoff 通过（M6c 切片，VM1 冻结，2026-12-19）**：run `20261219-m6cv-vm1-signoff-02`（官方；`signoff-01` 同判定保留）、全新 BUILD `/var/tmp/lv-mps-m6cv-vm2`；P01–P05/P07/P08 全 pass、P06 显式 blocked（U-REBUILD-FULL）；191/191 checked pass；15/15 SHA 与 lead VM1 冻结一致；tree_hash 96947486546522e5。EU4/MPS-12/MPS-48 记 blocked（含 P06 切片）；不关闭任何 MPS 整项或 G 门。 |
+| 状态 | **正式 real-abi signoff 通过（M6c 切片，M10 final6 冻结，2026-12-20）**：run `20261220-m6cv-final6-signoff-01`、全新 BUILD `/var/tmp/lv-mps-m6cv-p06-signoff`；P01–P08 全 pass（219/219：P01 22、P02 27、P03 v2 56、P04 22、P05 49、P06 23、P07 10、P08 10）、EU1–EU10 全 pass、MPS-12/19/31/48/49/51 的 M6c 切片全 pass；25/25 SHA 与 final6 冻结一致；HEAD 4963737b… clean、tree_hash e3b0c44298fc1c14。不关闭任何 MPS 整项或 G 门；不宣称生产可用/全量完成。 |
 | 权威 | D13 v1.11 §5.3、§10.4/§10.6、§11.2–11.3、§13、§18.2、附录 C MPS-12/19/31/48/49/51；P-013 D4/D5/D6；T5；lead 裁定 D-1–D-13（`audit/implementation/v111-m6c-contract-review.md`）；冻结 4 头 `include/lvmps/kernel/{update,process,host,trust}.h` 及其传递依赖头（store/git/image/artifact/retire/binding/recovery/channel/common 等）。 |
 | 写区 | `audit/verification/v111/M6c/**`、`tests/v111/independent/m6c/**`。不改实现/公共头/Makefile/旧树/external/D13；不提交。 |
 | 实现输入（仅作事实材料，不作 oracle） | `audit/implementation/v111-m6c-contract-report.md`、`v111-m6c-update-report.md`、m6c-host 报告（落盘中）；实现 lane 的单元/负例测试只用于了解 documented 构造入口，不读其预期表、不复用其断言。 |
@@ -86,7 +86,7 @@ python3 tests/v111/independent/m6c/scripts/run_all.py --backend real-abi --build
 
 - **U-A1 候选真实执行**：冻结 `update.h` 的 A1 请求只含 attempt/预算/staging_path，无 loader/CellCore/隔离执行器参数；实现自报 A1 为有界 staged 结构/预算自检。本验证只能验证 A1 的接口契约（预算、顺序、拒绝、无候选规则生效）；"在隔离暂存中真实启动候选并自检" 记为未覆盖/需契约变更，不计 MPS-19 A1 全量满足。
 - **U-UNKNOWN commit**：commit 结果未知路径需故障注入（store sync 失败/git I/O 中途失败）；若公共 ABI 无注入点则不伪造通过，登记未覆盖，可在 P03 以既有失败注入接口（store 环境开关/只读目录）尝试；未实际观察到则不计。
-- **U-REBUILD-FULL**：rebuild_recover 需要真实 `lv_recovery_ops` 与锚点/快照/绑定/待定/探测输入；P06 在恢复入口可构造时覆盖 publish 门（ISOLATED/INCOMPLETE/BLOCKED/pending），否则登记 blocked 并保留为未覆盖，不关闭 MPS-48 全量。
+- **U-REBUILD-FULL（M10 重开后已覆盖，dry run 待签收）**：P06 现用真实 Stage-0 boot 夹具取得真实 type_system + 真实 store snapshot/bindings/registration + 真实 lv_recovery_ops，覆盖 begin→classify→recover→publish→finish 与 BLOCKED/INCOMPLETE 发布门、ALLOW_BLOCKED_AFFECTED、pending 只读不重放、finish 释放旧引用、拒绝路径。**U-REBUILD-ISOLATED**：经 lv_control_step→rebuild_recover 的真实 recovery 不能产生 ISOLATED（control 不传 materials/txns；M6b 已证快照重导出 mismatch 不能仅由公共 ABI 构造），发布门 ISOLATED 分支以公共 lv_recovery_ops 表注入真实形状 report.state=ISOLATED 验证（case 明确标注 injected），不冒称真实 recovery 输出；真实 recovery 的 ISOLATED 语义归 M6b 证据。
 - **U-ISOLATION-OS**：真实 seccomp/cgroup/namespace/uid 降权依赖 WSL 环境能力；P04 验证的是实现实际强制/拒绝的公开可观察结果（无实际强制→REFUSE、无 RUNNING 记录、子进程终止），不证明任意内核上的隔离强度；未实际应用的内核控制不宣称。
 - **U-SIGNATURE**：底层不验签；真实 GitHub Releases、密钥与签名校验（U2/U4）不在本地验证范围；只验证"存在签名引用/锚点不构成已验、lower_layer_signature_verified=0、验签责任显式、需验签缺证据拒绝"。
 - **U-POWER/PERF**：断电耐久（U3）、并发压力/TSan/热路径性能（M8）不在 M6c；探针为单进程确定性黑盒加有限 fork/子进程。

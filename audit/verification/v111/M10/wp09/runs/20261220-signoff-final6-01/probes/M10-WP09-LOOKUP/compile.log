@@ -1,0 +1,6 @@
+# cmd: cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -I/mnt/c/Users/xingg/Desktop/lv-MPS/include -I/mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp09/probes -I/mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m2/probes -I/mnt/c/Users/xingg/Desktop/lv-MPS/src/v111 /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp09/probes/wp09_lookup.c /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp09/probes/wp09_util.c /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m2/probes/m2_fixture.c /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m2/probes/m2_helpers.c /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m2/probes/m2_model.c /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m2/probes/m2_probe_common.c -Wl,--whole-archive /var/tmp/lv-mps-m10-wp09-signoff-run/lib/v111/liblvmps_v111.a /var/tmp/lv-mps-m10-wp09-signoff-run/lib/v111/libcic.a -Wl,--no-whole-archive -rdynamic -pthread -ldl -lm -L/usr/lib/python3.10/config-3.10-x86_64-linux-gnu -L/usr/lib/x86_64-linux-gnu -lpython3.10 -lcrypt -ldl -lm -lm -o /var/tmp/lv-mps-m10-wp09-signoff-run/probes/M10-WP09-LOOKUP
+# rc=0 timed_out=False start_error=False elapsed=4.90
+--- stdout ---
+
+--- stderr ---
+

@@ -16,7 +16,7 @@
 3. **完整故障服务** lvmps_faults_ops_v1 与 lvmps_fault_action_from_disposition 已实现（fault_service.c）：v2 全字段事实（服务赋值 fault_id/boot_generation/时间/报告状态并复制 evidence/detail）；默认动作表纯查询（mode 不放宽表）；append-only 事实与审计（无删除/清空/抑制/改写接口）；报告策略、审计事件、report_status、flush_reports（有界批量、max_retries、持久失败显式 UNRECORDED/FAILED 且 flush 返回 E_NOT_READY/persisted=0）；ingest_minimal 按 fault_id 幂等导入 M0 最小日志，标 MINIMAL_PROJECTION 且缺失字段为 0。
 4. **D-3 落实**：M0 gate 与 lv_fault_log/lvmps_fault_* 未改；M6a 的 effect/dispose 失败路径直接以全字段 emit 记录；M0 最小记录仅经 ingest_minimal 做有损投影并标 MINIMAL_PROJECTION。未添加 M0 fault_log 可选 observer（非必需，未改 M0；若后续需要 gate-origin 全字段证据，须经 lead 批准另行接线）。
 5. **规范编码**：定义并实现 LVMPS_EFFECT_*_CODEC_V1 的规范字节（§4）及 EXF1 容器 / LFF1 故障报告载荷；content_hash 均为 FNV-1a 64（完整性/追溯，不是安全原语）。
-6. **验证**：WSL Ubuntu（GCC 11.4）独立 BUILD /var/tmp/lv-mps-m6a-effects 构建通过；新增 7 个测试（unit 3、negative 2、adversarial 2）共 223 条断言通过；check-ascii 通过。全量 v111-test 结果见 §6。
+6. **验证**：WSL Ubuntu（GCC 11.4）独立 BUILD /var/tmp/lv-mps-m6a-effects 构建通过；新增 7 个测试（unit 3、negative 2、adversarial 2）共 224 条断言通过；check-ascii 通过。全量 v111-test 结果见 §6。
 7. **不宣称**：不关闭 MPS-07/08/15/38/52/53/54 或任何 G 门；未做断电/真实进程崩溃切面、未做真实用户 .so/retire guard 集成、未做 M5 四栏报告联调、未做 outbox 联调（由 M6a.B/verifier 覆盖）；独立验收见 verifier 报告。
 
 ## 1 交付文件
@@ -34,7 +34,7 @@
 | tests/v111/unit/m6a_fault_service_test.c | 故障服务正/负/报告/容量/最小投影（43 checks） |
 | tests/v111/unit/m6a_effect_flow_test.c | 效果端到端流（76 checks） |
 | tests/v111/unit/m6a_disposal_host_test.c | 处置宿主绑定/提供者/守卫/重试/期限/回退/重入（30 checks） |
-| tests/v111/negative/neg_m6a_effect_refusal_test.c | 模板/边界/影子/处置/移交/resolve 精确拒绝（22 checks） |
+| tests/v111/negative/neg_m6a_effect_refusal_test.c | 模板/边界/影子/处置/移交/resolve 精确拒绝（23 checks；含 begin 同 op 异内容 reason 回归） |
 | tests/v111/negative/neg_m6a_fault_emit_test.c | 事实/审计/默认动作参数与容量精确拒绝（32 checks） |
 | tests/v111/adversarial/adv_m6a_effect_concurrency_test.c | 并发 dispose 仅执行一次；并发 apply 仅一个非幂等（3 checks） |
 | tests/v111/adversarial/adv_m6a_fault_capacity_test.c | 并发 emit 唯一 id/审计序列、审计满失败关闭、max_retries=0 不重试（17 checks） |
@@ -99,19 +99,20 @@
 | 2 | 直接编译运行 tests/v111/unit/m6a_fault_service_test.c | 43 passed / 0 failed（ASan 版修正 LFF1 载荷长度后 0 error；含 V-M6a-01 report_status unknown fault 回归） |
 | 3 | tests/v111/unit/m6a_effect_flow_test.c | 76 passed / 0 failed |
 | 4 | tests/v111/unit/m6a_disposal_host_test.c | 30 passed / 0 failed |
-| 5 | tests/v111/negative/neg_m6a_effect_refusal_test.c | 22 passed / 0 failed |
+| 5 | tests/v111/negative/neg_m6a_effect_refusal_test.c | 23 passed / 0 failed |
 | 6 | tests/v111/negative/neg_m6a_fault_emit_test.c | 32 passed / 0 failed（含 report_status unknown fault 回归） |
 | 7 | tests/v111/adversarial/adv_m6a_effect_concurrency_test.c | 3 passed / 0 failed（4 线程并发 dispose：逆调用 1 次；4 线程并发 apply：1 个非幂等） |
 | 8 | tests/v111/adversarial/adv_m6a_fault_capacity_test.c | 17 passed / 0 failed（8 线程×8 emit 唯一 id/审计序列；审计满/事实满失败关闭；max_retries=0 不重试） |
 | 9 | bash scripts/check-ascii.sh | OK ascii: 164 files（当次） |
-| 10 | make BUILD=/var/tmp/lv-mps-m6a-effects <7 个 M6a 测试目标> 并逐个运行 | MAKE_RC=0；7/7 二进制 exit=0：43+76+30+22+32+3+17=223 checks 全通过（V-M6a-01 修复后复跑） |
+| 10 | make BUILD=/var/tmp/lv-mps-m6a-effects <7 个 M6a 测试目标> 并逐个运行 | MAKE_RC=0；7/7 二进制 exit=0：43+76+30+23+32+3+17=224 checks 全通过（V-M6a-01 修复后复跑；F1 后 effect 三测试 76/23/3 复跑） |
 | 11 | make BUILD=/var/tmp/lv-mps-m6a-effects v111-test | 未完成：在 outbox lane 的 adv_m6a_outbox_corrupt_journal.c 编译处失败（见 §6.1），非本 lane；本 lane 7 测试已由 #10 与官方 BUILD 二进制验证 |
 
 ### 6.1 全量 v111-test 结果
 
 - 执行 `make BUILD=/var/tmp/lv-mps-m6a-effects v111-test`（日志 /var/tmp/m6a-v111-test.log）。构建到 tests/v111/adversarial/adv_m6a_outbox_corrupt_journal.c 时因另一 lane（m6a-outbox）测试源告警失败：
   `tests/v111/adversarial/adv_m6a_outbox_corrupt_journal.c:35: error: '%s' directive output may be truncated ... [-Werror=format-truncation=]`（在 m6a_outbox_test_util.h 的 find_outbox_journal 中 snprintf 目标 1024、可能写 1280）。**全量 v111-test 未完成，不计为通过**；已通知 lead 与 m6a-outbox。
-- 该次构建中本 lane 7 个测试均成功编译；逐个运行官方 BUILD 二进制 exit=0（43/76/30/22/32/3/17，223 checks，0 failed）。
+- 该次构建中本 lane 7 个测试均成功编译；逐个运行官方 BUILD 二进制 exit=0（43/76/30/23/32/3/17，224 checks，0 failed）。
+- **F1 契约不一致修复（task-85，lead/m10-wp05-verifier 预检，2026-12-20）**：effect.begin_operation 对同 op 异内容的 `diag.reason` 由 LV_REASON_VERSION_MISMATCH 修正为 LV_REASON_TYPE_MISMATCH，与冻结 effect.h:274 的 `E_TYPE_MISMATCH / TYPE_MISMATCH (effect.record_conflict)` 一致（返回码 E_TYPE_MISMATCH、detail effect.record_conflict 不变）。回归：unit m6a_effect_flow_test 增补 reason==LV_REASON_TYPE_MISMATCH 断言（76/0）；negative neg_m6a_effect_refusal_test 新增同 op 异内容精确断言（E_TYPE_MISMATCH/TYPE_MISMATCH/record_conflict、零 id；23/0）；adv concurrency 3/0。仅改 src/v111/kernel/effect/effect_service.c + tests + 本报告；未改公共头/旧树/D13；未提交。
 - **V-M6a-02 负例协议修正（lead/官方 runner 复跑，2026-12-19）**：
   - neg_m6a_effect_refusal_test.c 首行改为 `/* LVMPS-NEG: reason=OUT_OF_SCOPE exit=1 side_effect=0 */`；主拒绝语义=界内无 shadow 的边界/模板拒绝（实际 diag.reason=LV_REASON_OUT_OF_SCOPE，lv_reason_name=OUT_OF_SCOPE）；全部断言通过后输出唯一一行 `LVMPS-NEG-RESULT exit=1 reason=OUT_OF_SCOPE side_effect=0` 并 return 1；任一断言失败 return 2 且不输出结果行。
   - neg_m6a_fault_emit_test.c 首行改为 `/* LVMPS-NEG: reason=INTERNAL exit=1 side_effect=0 */`；主拒绝语义=畸形事实参数（实际 diag.reason=LV_REASON_INTERNAL，lv_reason_name=INTERNAL）；通过后输出唯一一行 `LVMPS-NEG-RESULT exit=1 reason=INTERNAL side_effect=0` 并 return 1。

@@ -1,0 +1,1767 @@
+{
+  "run_id": "20261220-precheck-real-abi-04",
+  "backend": "real-abi",
+  "mode": "precheck",
+  "evidence_class": "precheck/pre-freeze (not signoff)",
+  "started": "2026-12-20T09:10:28.041719",
+  "tree": {
+    "git_head": "4963737ba9fff1c252fcb73857815bbb903683f6",
+    "git_status_porcelain": [
+      " M audit/implementation/v111-env-baseline-cic-fail.log",
+      " M audit/implementation/v111-m6a-effect-report.md",
+      " M audit/verification/v111/M6c/README.md",
+      " M audit/verification/v111/M6c/acceptance-plan.md",
+      " M audit/verification/v111/M6c/oracle/O2-update.md",
+      " M audit/verification/v111/M6c/report.md",
+      " M include/lvmps/README.md",
+      " M include/lvmps/kernel/assembly.h",
+      " M include/lvmps/kernel/auth.h",
+      " M include/lvmps/kernel/fault.h",
+      " M include/lvmps/kernel/gate.h",
+      " M include/lvmps/kernel/initial.h",
+      " M include/lvmps/kernel/lifecycle.h",
+      " M include/lvmps/kernel/type.h",
+      " M include/lvmps/kernel/unit.h",
+      " M include/lvmps/kernel/update.h",
+      " M scripts/README.md",
+      " M scripts/check-doc.sh",
+      " M src/v111/boot/plugin_loader.c",
+      " M src/v111/fp/handle.c",
+      " M src/v111/internal/auth/auth_model_internal.h",
+      " M src/v111/internal/cell/gate_internal.h",
+      " M src/v111/internal/protocol/service_registry.h",
+      " M src/v111/internal/type/type_state.h",
+      " M src/v111/kernel/assembly/assembly_service.c",
+      " M src/v111/kernel/auth/auth_model_bind.c",
+      " M src/v111/kernel/auth/auth_model_decide.c",
+      " M src/v111/kernel/auth/auth_service.c",
+      " M src/v111/kernel/cell/cell_core.c",
+      " M src/v111/kernel/cell/fault_log.c",
+      " M src/v111/kernel/cell/gate.c",
+      " M src/v111/kernel/disposal/disposal_host.c",
+      " M src/v111/kernel/effect/effect_service.c",
+      " M src/v111/kernel/fault/README.md",
+      " M src/v111/kernel/fault/fault_service.c",
+      " M src/v111/kernel/lifecycle/lifecycle_task.c",
+      " M src/v111/kernel/modes/modes_service.c",
+      " M src/v111/kernel/process/control_steps.c",
+      " M src/v111/kernel/protocol/service_registry.c",
+      " M src/v111/kernel/type/README.md",
+      " M src/v111/kernel/type/type_snapshot.c",
+      " M src/v111/kernel/type/type_system.c",
+      " M src/v111/kernel/unit/unit_service.c",
+      " M src/v111/kernel/update/update_checks.c",
+      " M tests/v111/README.md",
+      " M tests/v111/harness/README.md",
+      " M tests/v111/harness/check-headers.sh",
+      " M tests/v111/harness/contract_check.c",
+      " M tests/v111/independent/config/entrypoints.conf",
+      " M tests/v111/independent/m0/scripts/tree_isolation_probe.py",
+      " M tests/v111/independent/m6c/config/probes.conf",
+      " M tests/v111/independent/m6c/probes/m6cv_fixture.c",
+      " M tests/v111/independent/m6c/probes/m6cv_fixture.h",
+      " M tests/v111/independent/m6c/probes/m6cv_p03_update.c",
+      " M tests/v111/independent/m6c/scripts/build_probe.sh",
+      " M tests/v111/independent/m6c/scripts/compile_check.sh",
+      " M tests/v111/independent/m6c/scripts/run_all.py",
+      " M tests/v111/independent/m6c/scripts/static_surface_probe.py",
+      " M tests/v111/independent/m8/probes/m8v_p03_hotpath.c",
+      " M tests/v111/independent/m8/scripts/static_surface_probe.py",
+      " M tests/v111/negative/neg_m6a_effect_refusal_test.c",
+      " M tests/v111/negative/neg_m6c_update_a1_budget.c",
+      " M tests/v111/negative/neg_m6c_update_a2_contract.c",
+      " M tests/v111/unit/m3_assembly_test.c",
+      " M tests/v111/unit/m3_assembly_test_util.h",
+      " M tests/v111/unit/m6a_effect_flow_test.c",
+      " M tests/v111/unit/m6c_update_test.c",
+      " M tests/v111/unit/m6c_update_test_util.h",
+      "?? audit/implementation/v111-m10-a1-report.md",
+      "?? audit/implementation/v111-m10-assembly-report.md",
+      "?? audit/implementation/v111-m10-auth-unit-gaps-report.md",
+      "?? audit/implementation/v111-m10-contract-report.md",
+      "?? audit/implementation/v111-m10-contract-review.md",
+      "?? audit/implementation/v111-m10-decisions.md",
+      "?? audit/implementation/v111-m10-gap-plan.md",
+      "?? audit/implementation/v111-m10-hotpath-report.md",
+      "?? audit/implementation/v111-m10-integration-report.md",
+      "?? audit/implementation/v111-m10-ownership-report.md",
+      "?? audit/implementation/v111-m10-p06-report.md",
+      "?? audit/implementation/v111-m10-task-roles-report.md",
+      "?? audit/implementation/v111-m10-type-report.md",
+      "?? audit/implementation/v111-m10-wp06-report.md",
+      "?? audit/implementation/v111-m10-wp07-report.md",
+      "?? audit/verification/v111/M0/M10.4-drift-and-pre-signoff.md",
+      "?? audit/verification/v111/M1/M10.4-drift-and-pre-signoff.md",
+      "?? audit/verification/v111/M1/runs/20261220-m10-4-final4-real-abi-01/",
+      "?? audit/verification/v111/M10/",
+      "?? audit/verification/v111/M6c/runs/20261220-m6cv-p06-dry-01/",
+      "?? audit/verification/v111/M6c/runs/20261220-m6cv-p06-dry-02/",
+      "?? audit/verification/v111/M6c/runs/20261220-m6cv-p06-dry-03/",
+      "?? audit/verification/v111/M8/oracle/O4-m10-hotpath-reverification.md",
+      "?? audit/verification/v111/M8/reverify-m10/",
+      "?? include/lvmps/kernel/ownership.h",
+      "?? src/v111/internal/assembly/assembly_lookup.h",
+      "?? src/v111/internal/assembly/assembly_verify_internal.h",
+      "?? src/v111/internal/fault/",
+      "?? src/v111/internal/initial/initial_host_ops.h",
+      "?? src/v111/internal/initial/initial_loader_internal.h",
+      "?? src/v111/internal/ownership/",
+      "?? src/v111/internal/type/type_service_lookup.h",
+      "?? src/v111/internal/update/update_a1_exec.h",
+      "?? src/v111/kernel/assembly/assembly_verify.c",
+      "?? src/v111/kernel/fault/gate_fault_bridge.c",
+      "?? src/v111/kernel/initial/",
+      "?? src/v111/kernel/ownership/",
+      "?? src/v111/kernel/update/update_a1.c",
+      "?? src/v111/kernel/update/update_a1_exec.c",
+      "?? src/v111/plugins/initial/kplug_artifact.c",
+      "?? src/v111/plugins/initial/kplug_bridge.c",
+      "?? src/v111/plugins/initial/kplug_bridge_python.c",
+      "?? src/v111/plugins/initial/kplug_diag.c",
+      "?? src/v111/plugins/initial/kplug_effects.c",
+      "?? src/v111/plugins/initial/kplug_faults.c",
+      "?? src/v111/plugins/initial/kplug_outbox.c",
+      "?? src/v111/plugins/initial/kplug_recovery.c",
+      "?? src/v111/plugins/initial/kplug_resource.c",
+      "?? src/v111/plugins/initial/kplug_store.c",
+      "?? tests/v111/adversarial/adv_m10_a1_fake_pass.c",
+      "?? tests/v111/adversarial/adv_m10_assembly_lying_verifier.c",
+      "?? tests/v111/adversarial/adv_m10_assembly_stage9_atomic.c",
+      "?? tests/v111/adversarial/adv_m10_gate_fault_concurrency.c",
+      "?? tests/v111/adversarial/adv_m10_gate_fault_observer_hostile.c",
+      "?? tests/v111/adversarial/adv_m10_manifest_forged_pass.c",
+      "?? tests/v111/adversarial/adv_m10_ownership_race.c",
+      "?? tests/v111/adversarial/adv_m10_task_roles_no_smuggle.c",
+      "?? tests/v111/adversarial/adv_m10_type_snapshot_diff.c",
+      "?? tests/v111/fixtures/m10_manifest_fixture_optional.c",
+      "?? tests/v111/fixtures/m10_manifest_fixture_unlisted.c",
+      "?? tests/v111/fixtures/m10_manifest_fixture_wrong_kind.c",
+      "?? tests/v111/fixtures/m10_manifest_fixture_wrong_version.c",
+      "?? tests/v111/independent/m10/",
+      "?? tests/v111/independent/m6c/probes/m6cv_bind.c",
+      "?? tests/v111/independent/m6c/probes/m6cv_bind.h",
+      "?? tests/v111/independent/m6c/probes/m6cv_bootfx.c",
+      "?? tests/v111/independent/m6c/probes/m6cv_bootfx.h",
+      "?? tests/v111/independent/m6c/probes/m6cv_candidate_plugin.c",
+      "?? tests/v111/independent/m6c/probes/m6cv_p06_rebuild.c",
+      "?? tests/v111/negative/neg_m10_a1_budget.c",
+      "?? tests/v111/negative/neg_m10_a1_isolation.c",
+      "?? tests/v111/negative/neg_m10_a1_legacy.c",
+      "?? tests/v111/negative/neg_m10_assembly_auth_missing.c",
+      "?? tests/v111/negative/neg_m10_assembly_auth_version.c",
+      "?? tests/v111/negative/neg_m10_assembly_disposal_absent.c",
+      "?? tests/v111/negative/neg_m10_assembly_mode_mismatch.c",
+      "?? tests/v111/negative/neg_m10_assembly_type_mismatch.c",
+      "?? tests/v111/negative/neg_m10_auth_parent_depth.c",
+      "?? tests/v111/negative/neg_m10_gate_fault_invalid_observer.c",
+      "?? tests/v111/negative/neg_m10_kplug_bad_version.c",
+      "?? tests/v111/negative/neg_m10_manifest_duplicate.c",
+      "?? tests/v111/negative/neg_m10_manifest_mismatch.c",
+      "?? tests/v111/negative/neg_m10_manifest_missing.c",
+      "?? tests/v111/negative/neg_m10_manifest_not_active.c",
+      "?? tests/v111/negative/neg_m10_manifest_unlisted.c",
+      "?? tests/v111/negative/neg_m10_observer_bridge_contract.c",
+      "?? tests/v111/negative/neg_m10_ownership_dual_owner.c",
+      "?? tests/v111/negative/neg_m10_ownership_unknown_effect_drain.c",
+      "?? tests/v111/negative/neg_m10_task_roles_protocol_scope.c",
+      "?? tests/v111/negative/neg_m10_task_roles_unknown_bits.c",
+      "?? tests/v111/negative/neg_m10_type_compare_bad_anchor.c",
+      "?? tests/v111/negative/neg_m10_type_derived_duplicate_conflict.c",
+      "?? tests/v111/negative/neg_m10_type_derived_self_member.c",
+      "?? tests/v111/negative/neg_m10_type_derived_unknown_parent.c",
+      "?? tests/v111/negative/neg_m10_unit_cycle_chain.c",
+      "?? tests/v111/perf/results/20261220-m10-hotpath-01/",
+      "?? tests/v111/unit/m10_a1_real_test.c",
+      "?? tests/v111/unit/m10_a1_retain_test.c",
+      "?? tests/v111/unit/m10_a1_test_util.h",
+      "?? tests/v111/unit/m10_a1_unknown_test.c",
+      "?? tests/v111/unit/m10_assembly_disposal_states_test.c",
+      "?? tests/v111/unit/m10_assembly_stage8_test.c",
+      "?? tests/v111/unit/m10_assembly_test_util.h",
+      "?? tests/v111/unit/m10_auth_parent_depth_test.c",
+      "?? tests/v111/unit/m10_gate_fault_hotpath_test.c",
+      "?? tests/v111/unit/m10_gate_fault_test.c",
+      "?? tests/v111/unit/m10_gate_fault_test_util.h",
+      "?? tests/v111/unit/m10_kplug_wrappers_test.c",
+      "?? tests/v111/unit/m10_manifest_test.c",
+      "?? tests/v111/unit/m10_manifest_test_util.h",
+      "?? tests/v111/unit/m10_observer_bridge_test.c",
+      "?? tests/v111/unit/m10_ownership_persist_test.c",
+      "?? tests/v111/unit/m10_ownership_plugin_test.c",
+      "?? tests/v111/unit/m10_ownership_service_test.c",
+      "?? tests/v111/unit/m10_ownership_test_util.h",
+      "?? tests/v111/unit/m10_ownership_type_test.c",
+      "?? tests/v111/unit/m10_task_roles_test.c",
+      "?? tests/v111/unit/m10_task_roles_test_util.h",
+      "?? tests/v111/unit/m10_type_derived_snapshot_test.c",
+      "?? tests/v111/unit/m10_type_service_lookup_test.c",
+      "?? tests/v111/unit/m10_type_test_util.h",
+      "?? tests/v111/unit/m10_unit_cycle_chain_test.c",
+      "?? tests/v111/unit/m6c_process_rebuild_gate_test.c",
+      "?? tests/v111/unit/m8_hotpath_lockfree_test.c",
+      "?? tests/v111/unit/m8_hotpath_stress_test.c"
+    ],
+    "dirty": true
+  },
+  "freeze": null,
+  "artifacts": {
+    "include/lvmps/kernel/type.h": "919533f6381d38fd7b76356f8c41c4193667cef182939607f958da03989b78d9",
+    "include/lvmps/type.h": "318b00a87d6102893e2fd254d2598d57bb944b3544bf638a2f2bebfaf94559a9",
+    "include/lvmps/common.h": "3ce375a37c25b98c9d1d9f4378eece06e28318fbb8133ccd9cae18a0a1ffbe88",
+    "include/lvmps/plugin/checker.h": "47f9404457aa9cce97c2b3347588f1c753c9cf66f839fddd8665596fe6a1f535",
+    "include/lvmps/kernel/judge.h": "6146fef33a08be9e9c87158281713b6418f5e0d408c15e0bd9ea2b7028fa0036",
+    "src/v111/kernel/type/type_system.c": "8560d033e4432f5fb1246e03d40265a834fdaa4c572de62843dac4e9696208b0",
+    "src/v111/kernel/type/type_snapshot.c": "3e005970b405e3283fb6c40cc2fbc8ee29d29825d31a26d3cfb77b9c9bb180f7",
+    "src/v111/internal/type/type_state.h": "02106e8a468653546326b0cf6234fef75c6d7e5c72c7f592390d250199bd9f81",
+    "src/v111/internal/type/type_service_lookup.h": "fa11e49395df0bcf8abb3a9376d3d63b929bb61496df035f7020a0a2cfc00c33",
+    "tests/v111/independent/m2/probes/m2_fixture.c": "f441e9d296167aa6b8b4662c3411bb7908388c6c818e5943b2fb9d4621a64329",
+    "tests/v111/independent/m2/probes/m2_helpers.c": "accb587fc2fda7924c04543ac4d2742e9b7f722a301e5d99d5c2c38c633b619b",
+    "tests/v111/independent/m2/probes/m2_model.c": "441988aaaa0d44d86b7e116e5664cce0802b9517e11575764241ea8a6dcb7356",
+    "tests/v111/independent/m6b/probes/m6b_fixture.c": "35e64a2b7f419cb86b63df7d5c9ae136d9a941c40ea3739eed86aa42fe0ea001",
+    "src/v111/kernel/recovery/recovery_service.c": "2dd2d7cefd410adf5819233e0d2fc706fd016da88421cdc4a326199794e51123",
+    "src/v111/kernel/recovery/recovery_codec.c": "e973ce81ef0d0d5a56b6392fdee1b8e29d05443937ce0ef8fe5f616c9bbb34e0",
+    "built/liblvmps_v111.a": "aeda07991e8c755e3d30deb6943cc384a136142eb0e66a270914598d0f57463d",
+    "built/libcic.a": "360eb27c2f93d434a1879c14b5e085f2c88c43057dbb0387ba2a8bb18806aa83",
+    "kplug/kplug_artifact.so": "448ea3afa6bb511a26b769c68d47e203585878785e11219222d9b4fea1b3302f",
+    "kplug/kplug_base_checkers.so": "560c24b6679e3f094c2c0e6ae095e9b54c3525c85ff47c8832c0a7ada669ba08",
+    "kplug/kplug_base_types.so": "7ca48f46713e4f5037c0f412751b6396c378672f8175f3037941ffee338df32b",
+    "kplug/kplug_boot_update.so": "de0ef508f40f67289b126a1d6891076a4c1ee8c8d91d8d02257320205fc378eb",
+    "kplug/kplug_bridge.so": "d2bd4fb912460de9850dff1cc226687ef86f1b776ba362fe6327c4b7d28e5ad8",
+    "kplug/kplug_bridge_python.so": "62c14889330cb40c3c576781cd5cafaf6ca01f67c7b227cac53b49e442d92230",
+    "kplug/kplug_constraint.so": "aa981cc1d95a4e19b5208c0bafb602344d25ab19930cc7bb0b0535d5776d1720",
+    "kplug/kplug_control.so": "8940828cb9c9d619a10a25dc140c5b9d6645913c5a1c64ac9c542d9c535df7b9",
+    "kplug/kplug_decider_cic.so": "07893aad95f67d7b32809a2a63ddfbbf125116b705131418846150947e15a4ad",
+    "kplug/kplug_deps.so": "3feac04e4d2e905dda41c194ae04caa78ae06603636fda59326a271c233100b1",
+    "kplug/kplug_diag.so": "26acfd2baa3d05f8d22535c8fab3ee3c91097942533528871020f0d49dd88fc9",
+    "kplug/kplug_effects.so": "fb186b2293a49a80bc2558c52cae8729ea467ba1acff144b2087732b9ab1e335",
+    "kplug/kplug_faults.so": "43d6c8dceeee34954e7fd4195b4ed41c52faef9dc7fcb879abcc3fa40b9be1e8",
+    "kplug/kplug_kernel_auth.so": "549d1927c31db1247ec65e06826a3a488aa7b48a35f0ceeb8e76418c51506dcc",
+    "kplug/kplug_lifecycle.so": "f9ee69a361151339e0d807729f05be2788f6da519ce9c2592888a0040246499a",
+    "kplug/kplug_meta_loader.so": "47d72213e5fd1c14318a3f6dec19800032728fdaec5d56038d71c993e14cbc99",
+    "kplug/kplug_outbox.so": "bfa5ce1e0e292cc5165de5397e3b1a23e8c4548459f7c7e9d8559a0cb9274ab0",
+    "kplug/kplug_protocol_system.so": "61b854ed743207e00c41cb6fe7063fbff02fa548e0428b83ac4af03db9db624a",
+    "kplug/kplug_recovery.so": "0d732eb29b77628eb76db474f83bc5f27a87ebd4f89d0e89026245b0de28a4b4",
+    "kplug/kplug_resource.so": "4df7a075b43f7163ff3ad4978f7aea897ec78b59dcdc41f72257489bf46d532c",
+    "kplug/kplug_slots_handover.so": "7483afa9b46cd6758fa69af135b68971652f64efac023eca076e1172b3277fbd",
+    "kplug/kplug_store.so": "cbb9ac074fcac9bf28c128158232d8b2299abc465001925c07643eddf53b127d",
+    "kplug/kplug_type_system.so": "f447207b1d75426a8604d6c97453c8aa0c9734fc6d09cc42958a8c99b90015fe"
+  },
+  "build": {
+    "build_root": "/var/tmp/lv-mps-m10-wp09-pre2",
+    "libbuild": "/var/tmp/lv-mps-m10-wp09-pre2/lib",
+    "lib": "/var/tmp/lv-mps-m10-wp09-pre2/lib/v111/liblvmps_v111.a",
+    "cic": "/var/tmp/lv-mps-m10-wp09-pre2/lib/v111/libcic.a",
+    "kplug": "/var/tmp/lv-mps-m10-wp09-pre2/lib/v111/kplug",
+    "skipped": true,
+    "rc": 0,
+    "timed_out": false,
+    "elapsed": 0.0
+  },
+  "probes": {
+    "M10-WP09-STATIC": {
+      "id": "M10-WP09-STATIC",
+      "name": "independent probe static surface",
+      "fixtureset": "static",
+      "surface": "source scan",
+      "status": "pass",
+      "compile_rc": null,
+      "run_rc": 0,
+      "timed_out": false,
+      "start_error": false,
+      "summary": {
+        "probe": "M10-WP09-STATIC",
+        "summary": true,
+        "backend": "static",
+        "expected": 6,
+        "checked": 6,
+        "passes": 6,
+        "failures": 0,
+        "blocked": 0,
+        "count_formula_ok": true,
+        "verdict": "pass"
+      },
+      "cases": [
+        {
+          "case": "S1_no_implementation_tests_or_expected_tables_in_public_probes",
+          "status": "pass",
+          "detail": "banned=[]"
+        },
+        {
+          "case": "S2_public_probes_include_no_implementation_internal_header",
+          "status": "pass",
+          "detail": "private_includes=[]"
+        },
+        {
+          "case": "S3_lookup_seam_is_explicit_and_only_place_with_internal_include",
+          "status": "pass",
+          "detail": "seam=['probes/wp09_lookup.c']"
+        },
+        {
+          "case": "S4_all_probe_sources_present",
+          "status": "pass",
+          "detail": "missing=[]"
+        },
+        {
+          "case": "S5_runner_does_not_read_implementation_expected_tables",
+          "status": "pass",
+          "detail": "references=[]"
+        },
+        {
+          "case": "S6_runner_compiles_no_implementation_source",
+          "status": "pass",
+          "detail": "implementation_sources=[]"
+        }
+      ],
+      "cases_total": 6,
+      "cases_pass": 6,
+      "cases_fail": 0,
+      "cases_blocked": 0,
+      "failed_cases": [],
+      "raw": "raw/static_surface.log"
+    },
+    "M10-WP09-DERIVED": {
+      "id": "M10-WP09-DERIVED",
+      "name": "C3 derived type registration governance, inheritance, CIC/checker root closure, idempotency, conflict zero-change, capacity",
+      "source": "probes/wp09_derived.c",
+      "fixtureset": "m2",
+      "status": "pass",
+      "surface": "public-ABI (independent M2 fixture/model)",
+      "compile_rc": 0,
+      "binary_sha256": "889436a24b114ec3f33e8dcbcd0034999411f6ae188e0392fe97cd479f047a48",
+      "run_rc": 0,
+      "timed_out": false,
+      "start_error": false,
+      "summary": {
+        "probe": "M10-WP09-DERIVED",
+        "summary": true,
+        "backend": "real-abi",
+        "expected": 59,
+        "checked": 59,
+        "passes": 59,
+        "failures": 0,
+        "blocked": 0,
+        "count_formula_ok": true,
+        "verdict": "pass"
+      },
+      "cases": [
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "fixture_boot_committed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0 detail=(null)"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "api_version_and_new_ops",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "api=3 size=168 new=0x5d6695004ea0/0x5d6694ff96a0"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "base_roots_ready",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "get=0 sealed=1 types=11 checkers=11 model=150 other_base=0x1002"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "checker_C1_registered_bound_to_D1",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0 detail=(null); want err=0 reason=0 detail=(any)"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "derived_D1_explicit_checker_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0 detail=(null); want err=0 reason=0 detail=(any)"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "derived_D1_record_and_stats",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 type=23056 origin=2 status=1 tag=0x5a10 types=11/12 checkers=12/12 model=150/150 hash=9373f61d04db32a0/cd36dd21afa07769"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "derived_D1_view_valid_rooted",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=1 root=0x1001/1 ev_kind=3 ev_ver=2 model_hash=811f84e486d0a648/811f84e486d0a648"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "derived_CIC_evidence_matches_direct_judge",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "judge_err=0 verdict=0 ev_ver=2/2 digest=811f84e486d0a648/811f84e486d0a648/811f84e486d0a648"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "base_parent_unchanged_by_derivation",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 hash=cd36dd21afa07769/cd36dd21afa07769 status=1/1"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "idempotent_repeat_ok_zero_change",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 hash=9373f61d04db32a0/9373f61d04db32a0 "
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "conflict_same_id_version_different_content",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 reason=5 detail=type version already registered with different content; want err=11 reason=5 detail=(any)"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "conflict_zero_change",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": ""
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "derived_D2_inherit_checker_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0 detail=(null); want err=0 reason=0 detail=(any)"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "derived_D2_inherits_checker_closure",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 checker=user.wp09.derived.checker.C1/user.wp09.derived.checker.C1 root=0x1001 closure=f4ac79233c339cca/f4ac79233c339cca count=2/2 depth=1/1"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "parent_D1_unchanged_after_D2",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 hash=9373f61d04db32a0/9373f61d04db32a0 status=1"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "inherit_base_parent_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 reason=1 detail=user type cannot claim a base-root checker; want err=20 reason=1 detail=(any)"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "inherit_base_parent_zero_change",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": ""
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "explicit_parent_checker_reuse_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 reason=26 detail=checker is not bound to this type version; want err=11 reason=26 detail=(any)"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "parent_checker_reuse_zero_change",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": ""
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "unknown_checker_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 reason=2 detail=bound checker is not registered; want err=11 reason=2 detail=(any)"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "unknown_checker_zero_change",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": ""
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "unknown_parent_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 reason=2 detail=derived parent type is not registered; want err=20 reason=2 detail=(any)"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "unknown_parent_zero_change",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": ""
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "unknown_parent_version_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 reason=2 detail=derived parent type is not registered; want err=20 reason=2 detail=(any)"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "self_member_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 reason=1 detail=type cannot reference itself as a member; want err=20 reason=1 detail=(any)"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "self_member_zero_change",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": ""
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "unregistered_member_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 reason=2 detail=composition member type is not registered; want err=20 reason=2 detail=(any)"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "checker_root_not_in_composition_chain_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 reason=26 detail=checker root base type is not in the type composition chain; want err=11 reason=26 detail=(any)"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "bad_chain_zero_change",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": ""
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "base_id_spoof_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 reason=1 detail=user type cannot reuse a base type id; want err=20 reason=1 detail=(any)"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "low_tag_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 reason=1 detail=user type tag must be outside the base range and >= 0x2000; want err=20 reason=1 detail=(any)"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "base_name_spoof_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=20 reason=1 detail=user type cannot use the reserved base name namespace; want err=20 reason=1 detail=(any)"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "tag_collision_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 reason=26 detail=handle_type_tag already belongs to another type id; want err=11 reason=26 detail=(any)"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "spoof_and_tag_collision_zero_change",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": ""
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "argument_validation_E_INTERNAL",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "failed stages: (none)"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "argument_validation_zero_change",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": ""
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "original_cic_decider_resolved",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "orig=0x5d6698ecbaa8"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "judge_unbind_original",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=(null)"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "cic_missing_decider_fail_closed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=21 reason=7 detail=no decider bound for requested judge kind; want err=21 reason=7 detail=(any)"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "cic_missing_decider_zero_change",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "types=13/13 "
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "judge_bind_undecidable_wrapper",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=(null)"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "cic_undecidable_fail_closed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=21 reason=3 detail=CIC model judgement is UNDECIDABLE; want err=21 reason=3 detail=(any)"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "cic_undecidable_zero_change_and_counter",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "types=13/13 und=1/2 "
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "judge_unbind_undecidable_wrapper",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "judge_bind_problem_wrapper",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=(null)"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "cic_problem_fail_closed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 reason=26 detail=CIC model judgement is PROBLEM; want err=11 reason=26 detail=(any)"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "cic_problem_zero_change_and_counter",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "types=13/13 prob=0/1 "
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "judge_unbind_problem_wrapper",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "judge_restore_original_decider",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=(null)"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "derived_D5_succeeds_after_cic_restore",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0 detail=(null); want err=0 reason=0 detail=(any)"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "derived_D5_after_restore_stats",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 types=13/14"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "derived_D1_v2_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0 detail=(null); want err=0 reason=0 detail=(any)"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "new_version_marks_old_superseded_immutable",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 v2.status=1 v1.status=2 hashes=fbbf0d52c0ab3704/9373f61d04db32a0/9373f61d04db32a0"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "old_instance_pin_still_verifies",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "pin err=0 hash=9373f61d04db32a0 status=2"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "old_version_view_not_invalidated_by_new_version",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=1 ver=1 hash=9373f61d04db32a0/9373f61d04db32a0"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "capacity_reached_via_derived_registration",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "any_ok=1 err=42 reason=27 detail=type registry or model storage is full attempts=113"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "capacity_overflow_failure_zero_change",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "bytes equal"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "capacity_stats_consistent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "type_count=128"
+        },
+        {
+          "probe": "M10-WP09-DERIVED",
+          "case": "idempotent_repeat_ok_when_registry_full",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 "
+        }
+      ],
+      "cases_total": 59,
+      "cases_pass": 59,
+      "cases_fail": 0,
+      "cases_blocked": 0,
+      "failed_cases": []
+    },
+    "M10-WP09-SNAPSHOT": {
+      "id": "M10-WP09-SNAPSHOT",
+      "name": "C3 real second legal registry state, compare_snapshot bytes/structure/user type/multi-diff/truncation/capacity + pure helper oracle",
+      "source": "probes/wp09_snapshot.c",
+      "fixtureset": "m2",
+      "status": "fail",
+      "surface": "public-ABI (independent M2 fixture/model)",
+      "compile_rc": 0,
+      "binary_sha256": "ddca01d318a88681aadf853a460f4cd6ff05c4efbd37231eeb7b1022f0131133",
+      "run_rc": 1,
+      "timed_out": false,
+      "start_error": false,
+      "summary": {
+        "probe": "M10-WP09-SNAPSHOT",
+        "summary": true,
+        "backend": "real-abi",
+        "expected": 43,
+        "checked": 43,
+        "passes": 42,
+        "failures": 1,
+        "blocked": 0,
+        "count_formula_ok": true,
+        "verdict": "fail"
+      },
+      "cases": [
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "fixture_boot_committed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=(null)"
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "real_derived_D1_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=(null)"
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "real_derived_D2_registered_second_state",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=(null)"
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "anchor_and_second_state_headers_legal",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "A:len=17684 gen=0 types=0 checkers=0 hash=0; B:len=18320 gen=0 types=0 checkers=0 hash=0"
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "compare_equal_full_fields",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 eq=1 kind=0 off=0 common=18320 hashes=794ce60fca0469cd/794ce60fca0469cd"
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "compare_is_read_only",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": " types=13/13 checkers=12/12 view_epoch=13/13"
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "second_state_first_diff_is_header_generation_at_24",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 base=1 kind=1 off=24 common=24 eq=0 hdr_snap=8a73a5533c6d2b77/794ce60fca0469cd"
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "compare_accepts_zero_struct_size_and_preserves_it",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 size=0 off=24"
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "crafted_anchor_markers_unique",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "c1=1 off1=17092 c2=1 off2=17728"
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "crafted_payload_single_diff_exact_offset",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 base=1 off=48 want=48 payload_off=0 payload_want=17031"
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "multi_difference_reports_earliest_offset",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 off=0 oracle=48 payload_off=0 payload_want=17033 full_diffs=19"
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "multi_difference_header_wins_earliest_offset",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 off=24 common=24 kind=1"
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "header_generation_change_first_diff_24",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 off=24 hash=f40e2b1d3ca9cb1c/e35279c38d5e1a2a"
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "third_fixture_boot_committed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "detail=(null)"
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "third_real_state_built_same_shape",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=(null)"
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "third_state_header_same_generation_lengths_checkers",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "gen=25/25 types=13/13 checkers=12/12 len=18320/18320 ts=1301/1301 id_count=1 rec=15735 exp=15775"
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "third_state_checker_section_identical",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "checker section length=1237"
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "real_second_state_user_type_first_diff",
+          "status": "fail",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 base=1 off=48 header_off=48 payload_off=17016 payload_want=15775 kind=1 full_diffs=26 payload_diffs=10 anchor_snap=fa78b98fe3091f12/794ce60fca0469cd"
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "real_second_state_symmetric_first_diff",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 off=48 common=48"
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "import_fixture_boot_committed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "detail=(null)"
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "import_fixture_checker_reregistered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=(null)"
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "import_second_legal_state_ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0 detail=(null); want err=0 reason=0 detail=(any)"
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "import_result_counts_and_generation",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "verified=12/12 appended=2 want=2 matched=11/11 status=0 new=2 gen=25/25 snap=25/25"
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "import_reexport_byte_identical_to_B",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "len=0/18320"
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "imported_registry_compares_equal_to_anchor_B",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 eq=1 kind=0 off=0"
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "reimport_is_idempotent_zero_change",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 appended=0 matched=13/13 gen=25/25 "
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "anchor_malformed_cases_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "failed: (none)"
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "anchor_version_fields_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "failed: (none)"
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "anchor_hash_fields_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "failed: (none)"
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "compare_bad_args_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "failed: (none)"
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "all_bad_anchors_left_state_unchanged",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": ""
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "capacity_max_size_anchor_accepted_first_diff_exact",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 off=24 kinds=1/1 hash=caa5d7cf0a12db4c/caa5d7cf0a12db4c"
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "capacity_over_max_anchor_rejected_malformed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 reason=26 detail=snapshot.malformed"
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "capacity_probe_state_unchanged",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": ""
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "export_size_query_arena_full_capacity",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=51 len=18320/18320 reason=27 detail=snapshot.size"
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "export_short_buffer_zero_partial_write",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=51 len=18320 untouched=1"
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "size_query_left_registry_unchanged",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": ""
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "pure_helper_vector_cases_match_oracle",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "failed: (none)"
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "pure_helper_null_args_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "ok=1"
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "pure_helper_large_and_prefix_vectors",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "failed: (none)"
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "pure_helper_differential_sweep_200_pairs",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "all matched"
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "pure_helper_matches_compare_on_real_pair",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 pd off=24 cd off=24 kind=1/1 pd.anchor_snap=0 cd.anchor_snap=8a73a5533c6d2b77"
+        },
+        {
+          "probe": "M10-WP09-SNAPSHOT",
+          "case": "pure_helper_truncated_container_kind_length",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 kind=0 off=18313 want=18313"
+        }
+      ],
+      "cases_total": 43,
+      "cases_pass": 42,
+      "cases_fail": 1,
+      "cases_blocked": 0,
+      "failed_cases": [
+        "real_second_state_user_type_first_diff"
+      ]
+    },
+    "M10-WP09-COMPAT": {
+      "id": "M10-WP09-COMPAT",
+      "name": "old M2 API 3->2 compatibility: constants, frozen ops prefix/append layout, M1/M2 operations still work before/after M10 ops",
+      "source": "probes/wp09_compat.c",
+      "fixtureset": "m2",
+      "status": "pass",
+      "surface": "public-ABI (independent M2 fixture/model)",
+      "compile_rc": 0,
+      "binary_sha256": "303c6f16c8399fa92a6c45f2799a033804e1150092f8836c427f924997ecba9a",
+      "run_rc": 0,
+      "timed_out": false,
+      "start_error": false,
+      "summary": {
+        "probe": "M10-WP09-COMPAT",
+        "summary": true,
+        "backend": "real-abi",
+        "expected": 27,
+        "checked": 27,
+        "passes": 27,
+        "failures": 0,
+        "blocked": 0,
+        "count_formula_ok": true,
+        "verdict": "pass"
+      },
+      "cases": [
+        {
+          "probe": "M10-WP09-COMPAT",
+          "case": "m2_api_constant_preserved_and_api_3",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "api=3 m2=2 symbol=lvmps_type_system_ops_v1"
+        },
+        {
+          "probe": "M10-WP09-COMPAT",
+          "case": "ops_layout_prefix_frozen_and_two_appended",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "base=16 ptr=8 sizeof=168 new=152/160"
+        },
+        {
+          "probe": "M10-WP09-COMPAT",
+          "case": "fixture_boot_committed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=(null)"
+        },
+        {
+          "probe": "M10-WP09-COMPAT",
+          "case": "service_reports_api_3_and_all_ops_wired",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "api=3 size=168"
+        },
+        {
+          "probe": "M10-WP09-COMPAT",
+          "case": "m2_register_checker_and_type_still_work",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0 detail=(null); want err=0 reason=0 detail=(any)"
+        },
+        {
+          "probe": "M10-WP09-COMPAT",
+          "case": "m2_registered_type_record_shape",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "type=31233 ver=1 origin=2 status=1 checker=user.m2v.checker.compat"
+        },
+        {
+          "probe": "M10-WP09-COMPAT",
+          "case": "m2_export_size_query_semantics",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=51 len=17648 reason=27 types=12 checkers=12"
+        },
+        {
+          "probe": "M10-WP09-COMPAT",
+          "case": "m2_export_short_buffer_no_partial_write",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=51 len=17648 untouched=1"
+        },
+        {
+          "probe": "M10-WP09-COMPAT",
+          "case": "m2_export_deterministic_byte_identical",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "len=17648/17648"
+        },
+        {
+          "probe": "M10-WP09-COMPAT",
+          "case": "m2_export_header_matches_info",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "types=12/12 checkers=12/12 gen=24/24"
+        },
+        {
+          "probe": "M10-WP09-COMPAT",
+          "case": "m2_verify_type_pin_ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 hash=ea0b008845777d99/ea0b008845777d99"
+        },
+        {
+          "probe": "M10-WP09-COMPAT",
+          "case": "m2_verify_type_pin_mismatch_rejected",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 reason=26 detail=pin.mismatch; want err=11 reason=26 detail=pin.mismatch"
+        },
+        {
+          "probe": "M10-WP09-COMPAT",
+          "case": "m2_get_current_type_ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 ver=1"
+        },
+        {
+          "probe": "M10-WP09-COMPAT",
+          "case": "m2_compile_check_view_ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=1 view=12"
+        },
+        {
+          "probe": "M10-WP09-COMPAT",
+          "case": "m2_get_check_view_ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=1"
+        },
+        {
+          "probe": "M10-WP09-COMPAT",
+          "case": "m2_invalidate_check_views_ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 matched=1 invalidated=1"
+        },
+        {
+          "probe": "M10-WP09-COMPAT",
+          "case": "m2_invalidated_view_is_stale",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=2"
+        },
+        {
+          "probe": "M10-WP09-COMPAT",
+          "case": "m2_revalidate_check_views_ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 matched=1 recompiled=1 failed=0"
+        },
+        {
+          "probe": "M10-WP09-COMPAT",
+          "case": "m2_revalidated_view_valid_again",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=1"
+        },
+        {
+          "probe": "M10-WP09-COMPAT",
+          "case": "m2_check_view_stats_ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 epoch=14"
+        },
+        {
+          "probe": "M10-WP09-COMPAT",
+          "case": "m2_import_same_snapshot_idempotent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 app=0 matched=12/12 verified=12/12 gen=24/24 "
+        },
+        {
+          "probe": "M10-WP09-COMPAT",
+          "case": "m10_compare_snapshot_equal_on_legacy_state",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 eq=1 kind=0 snap=876a0c595b9df820/876a0c595b9df820"
+        },
+        {
+          "probe": "M10-WP09-COMPAT",
+          "case": "m10_derived_type_succeeds_on_legacy_fixture",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0 detail=(null); want err=0 reason=0 detail=(any)"
+        },
+        {
+          "probe": "M10-WP09-COMPAT",
+          "case": "m2_ops_still_consistent_after_m10_registration",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "len=18250/18250 types=13/12"
+        },
+        {
+          "probe": "M10-WP09-COMPAT",
+          "case": "m2_pin_verifies_m10_derived_type",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0"
+        },
+        {
+          "probe": "M10-WP09-COMPAT",
+          "case": "m2_view_query_works_for_m10_derived_type",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 state=1"
+        },
+        {
+          "probe": "M10-WP09-COMPAT",
+          "case": "m2_import_after_m10_registration_idempotent",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 app=0 matched=13/13 "
+        }
+      ],
+      "cases_total": 27,
+      "cases_pass": 27,
+      "cases_fail": 0,
+      "cases_blocked": 0,
+      "failed_cases": []
+    },
+    "M10-WP09-LOOKUP": {
+      "id": "M10-WP09-LOOKUP",
+      "name": "type service lookup fail-closed: exact active pair, null args, cross-pair mismatch, before-instance, post-fini, surviving peer (internal seam probe)",
+      "source": "probes/wp09_lookup.c",
+      "fixtureset": "m2-seam",
+      "status": "pass",
+      "surface": "public-ABI fixture + documented internal lookup seam",
+      "compile_rc": 0,
+      "binary_sha256": "2644a7b0e34b6d3957abcc4216dd5e03433aeb4ecc10f45742dfce3ad5bca42e",
+      "run_rc": 0,
+      "timed_out": false,
+      "start_error": false,
+      "summary": {
+        "probe": "M10-WP09-LOOKUP",
+        "summary": true,
+        "backend": "real-abi",
+        "expected": 14,
+        "checked": 14,
+        "passes": 14,
+        "failures": 0,
+        "blocked": 0,
+        "count_formula_ok": true,
+        "verdict": "pass"
+      },
+      "cases": [
+        {
+          "probe": "M10-WP09-LOOKUP",
+          "case": "uninitialised_fixture_prepared",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 cells=0x7037da206ce8 gate=0x7037da216be8"
+        },
+        {
+          "probe": "M10-WP09-LOOKUP",
+          "case": "lookup_before_any_instance_fails_closed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 reason=23 ops=(nil) detail=type service instance is not registered"
+        },
+        {
+          "probe": "M10-WP09-LOOKUP",
+          "case": "fixture1_boot_committed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=(null)"
+        },
+        {
+          "probe": "M10-WP09-LOOKUP",
+          "case": "lookup_active_instance_resolves_exact_ops",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 ops=0x7037d8b3b010 want=0x7037d8b3b010 ctx=0x7037d8b3b010/0x7037d8b3b010 api=3"
+        },
+        {
+          "probe": "M10-WP09-LOOKUP",
+          "case": "lookup_is_read_only_and_returns_usable_ops",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0  types=11/11"
+        },
+        {
+          "probe": "M10-WP09-LOOKUP",
+          "case": "lookup_null_arguments_fail_closed_E_INTERNAL",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "failed: (none)"
+        },
+        {
+          "probe": "M10-WP09-LOOKUP",
+          "case": "fixture2_boot_committed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=(null)"
+        },
+        {
+          "probe": "M10-WP09-LOOKUP",
+          "case": "second_instance_resolves_its_own_ops",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 ops=0x7037d730e010 ops1=0x7037d8b3b010 ctx=0x7037d730e010/0x7037d8b3b010"
+        },
+        {
+          "probe": "M10-WP09-LOOKUP",
+          "case": "cross_pair_cells1_gate2_fails_closed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 reason=23 ops=(nil)"
+        },
+        {
+          "probe": "M10-WP09-LOOKUP",
+          "case": "cross_pair_cells2_gate1_fails_closed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 reason=23 ops=(nil)"
+        },
+        {
+          "probe": "M10-WP09-LOOKUP",
+          "case": "type_system_plugin_unloaded_fini_ran",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0 detail=(null); want err=0 reason=0 detail=(any)"
+        },
+        {
+          "probe": "M10-WP09-LOOKUP",
+          "case": "lookup_after_fini_fails_closed_no_stale_ops",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 reason=23 ops=(nil) detail=type service instance is not registered"
+        },
+        {
+          "probe": "M10-WP09-LOOKUP",
+          "case": "surviving_instance_still_resolves_after_peer_fini",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 ops=0x7037d730e010 ops2=0x7037d730e010"
+        },
+        {
+          "probe": "M10-WP09-LOOKUP",
+          "case": "lookup_after_fini_repeat_stays_fail_closed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=30 reason=23 ops=(nil)"
+        }
+      ],
+      "cases_total": 14,
+      "cases_pass": 14,
+      "cases_fail": 0,
+      "cases_blocked": 0,
+      "failed_cases": []
+    },
+    "M10-WP09-RECOVERY": {
+      "id": "M10-WP09-RECOVERY",
+      "name": "M6b compare_snapshot semantics alignment: real recovery anchor A vs registry B first-diff offset equals compare_snapshot/pure helper/oracle",
+      "source": "probes/wp09_recovery_align.c",
+      "fixtureset": "m6b",
+      "status": "pass",
+      "surface": "public-ABI (independent M6b fixture/recovery tools)",
+      "compile_rc": 0,
+      "binary_sha256": "36070537d61b97ff6c1f6e7af4a1d331e632915f290001d8ac5dc9ca0b3b7a22",
+      "run_rc": 0,
+      "timed_out": false,
+      "start_error": false,
+      "summary": {
+        "probe": "M10-WP09-RECOVERY",
+        "summary": true,
+        "backend": "real-abi",
+        "expected": 16,
+        "checked": 16,
+        "passes": 16,
+        "failures": 0,
+        "blocked": 0,
+        "count_formula_ok": true,
+        "verdict": "pass"
+      },
+      "cases": [
+        {
+          "probe": "M10-WP09-RECOVERY",
+          "case": "m6b_fixture_boot_committed",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=(null)"
+        },
+        {
+          "probe": "M10-WP09-RECOVERY",
+          "case": "recovery_checker_C1_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0 detail=(null); want err=0 reason=0 detail=(any)"
+        },
+        {
+          "probe": "M10-WP09-RECOVERY",
+          "case": "recovery_state_A_derived_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0 detail=(null); want err=0 reason=0 detail=(any)"
+        },
+        {
+          "probe": "M10-WP09-RECOVERY",
+          "case": "anchor_A_exported",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "len=0"
+        },
+        {
+          "probe": "M10-WP09-RECOVERY",
+          "case": "recovery_state_B_derived_registered",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 reason=0 detail=(null); want err=0 reason=0 detail=(any)"
+        },
+        {
+          "probe": "M10-WP09-RECOVERY",
+          "case": "state_B_exported",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "len=0"
+        },
+        {
+          "probe": "M10-WP09-RECOVERY",
+          "case": "compare_snapshot_reports_first_diff_for_A_vs_B",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 off=24 oracle=24 ekind=1 prefix=24"
+        },
+        {
+          "probe": "M10-WP09-RECOVERY",
+          "case": "pure_helper_same_first_diff_as_compare",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 pure=24 cmp=24 oracle=24"
+        },
+        {
+          "probe": "M10-WP09-RECOVERY",
+          "case": "m6b_store_anchor_opened",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=(null)"
+        },
+        {
+          "probe": "M10-WP09-RECOVERY",
+          "case": "m6b_store_holds_anchor_A",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=(null) commit=a89a4a22d6f0d7dc39e0e75b63e73dad94dedd16"
+        },
+        {
+          "probe": "M10-WP09-RECOVERY",
+          "case": "recovery_handle_opened",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "detail=(null)"
+        },
+        {
+          "probe": "M10-WP09-RECOVERY",
+          "case": "recovery_isolates_anchor_reexport_divergence",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "run_err=11 state=4 kind=1 off=24 want=24 gen=24/24 hash=ba75a504956e8c0d/ba75a504956e8c0d detail=recovery.snapshot_mismatch"
+        },
+        {
+          "probe": "M10-WP09-RECOVERY",
+          "case": "recovery_snapshot_mismatch_error_named",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=11 reason=26 detail=recovery.snapshot_mismatch want=recovery.snapshot_mismatch"
+        },
+        {
+          "probe": "M10-WP09-RECOVERY",
+          "case": "recovery_did_not_mutate_registry_B",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "re-export ok"
+        },
+        {
+          "probe": "M10-WP09-RECOVERY",
+          "case": "recovery_equal_pair_setup_ok",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "err=0 detail=(null)"
+        },
+        {
+          "probe": "M10-WP09-RECOVERY",
+          "case": "recovery_equal_snapshot_reports_no_first_diff",
+          "status": "pass",
+          "expected": 1,
+          "checked": 1,
+          "detail": "run_err=30 state=3 kind=0 off=0 detail=recovery.auth_binding"
+        }
+      ],
+      "cases_total": 16,
+      "cases_pass": 16,
+      "cases_fail": 0,
+      "cases_blocked": 0,
+      "failed_cases": []
+    }
+  },
+  "uncovered": [
+    "Precheck evidence only until the lead publishes the new frozen 15-item SHA manifest and a signoff run is executed against it.",
+    "MPS-14/42 whole items are not closed by this slice; U3 power-loss/durability is external and not executed.",
+    "CIC approved external version U5 is not established here; the boot-installed current CIC decider is used and independently queried.",
+    "lookup ambiguity (>1 active instance for the exact same (cells,gate) key) is not constructible via public boot; no-match/mismatch/before-instance/post-fini/surviving-peer are covered. M10-WP09-LOOKUP is an internal-seam probe, not public ABI.",
+    "compare_snapshot validates the LVMPS-TS container header/hashes only (not payload semantics); crafted anchors are header-valid, and legal second-state evidence comes from real derived registries + import replay.",
+    "Durable git snapshot repository/segments/anchors and full crash-recovery orchestration are M6b scope; only compare_snapshot <-> real recovery first-diff offset alignment on one anchor/current pair (plus equal control) is evidenced here."
+  ],
+  "verdict": "fail",
+  "finished": "2026-12-20T09:10:55.797398"
+}

@@ -1,0 +1,14 @@
+# command: make -s -j8 -C /mnt/c/Users/xingg/Desktop/lv-MPS BUILD=/var/tmp/lv-mps-m10-4-m0-final6/real/build v111-build v111-cic v111-plugins
+# rc=0 signal=None timed_out=False start_error=False elapsed=123.76s
+--- stdout ---
+[lock] waiting: held by pid 7722 owner=root started=1797731869 cmd=make --no-print-directory LV_MPS_INTERNAL=1 _v111_lib
+[lock] waiting: held by pid 7722 owner=root started=1797731869 cmd=make --no-print-directory LV_MPS_INTERNAL=1 _v111_lib
+[lock] waiting: held by pid 7722 owner=root started=1797731869 cmd=make --no-print-directory LV_MPS_INTERNAL=1 _v111_lib
+[ok] /var/tmp/lv-mps-m10-4-m0-final6/real/build/v111/libcic.a
+[ok] /var/tmp/lv-mps-m10-4-m0-final6/real/build/v111/libcic.a
+[ok] /var/tmp/lv-mps-m10-4-m0-final6/real/build/v111/liblvmps_v111.a
+[kplug] built 23 wrapper(s): kplug_artifact.so kplug_base_checkers.so kplug_base_types.so kplug_boot_update.so kplug_bridge.so kplug_bridge_python.so kplug_constraint.so kplug_control.so kplug_decider_cic.so kplug_deps.so kplug_diag.so kplug_effects.so kplug_faults.so kplug_kernel_auth.so kplug_lifecycle.so kplug_meta_loader.so kplug_outbox.so kplug_protocol_system.so kplug_recovery.so kplug_resource.so kplug_slots_handover.so kplug_store.so kplug_type_system.so
+[examples] built 8: user_plugin_badabi.so user_plugin_checker_demo.so user_plugin_demo.so user_plugin_extra_checker.so user_plugin_hookmismatch.so user_plugin_kernel_claim.so user_plugin_nocall.so c_business.so
+
+--- stderr ---
+

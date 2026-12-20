@@ -1,0 +1,67 @@
+{
+  "run_id": "20261220-precheck-real-abi-01",
+  "backend": "real-abi",
+  "evidence_class": "precheck/pre-freeze (not signoff)",
+  "env": {
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "python": "3.10.12",
+    "kernel": "6.18.33.2-microsoft-standard-WSL2",
+    "datetime": "2026-12-20T07:58:03.331008",
+    "note": "pre-freeze precheck evidence; not formal signoff"
+  },
+  "tree": {
+    "git_head": "4963737ba9fff1c252fcb73857815bbb903683f6",
+    "git_status_porcelain": [],
+    "dirty": false
+  },
+  "build": {
+    "rc": 0,
+    "skipped": false,
+    "lib": "/var/tmp/lv-mps-m10-wp1314/v111/liblvmps_v111.a",
+    "kplug": "/var/tmp/lv-mps-m10-wp1314/v111/kplug"
+  },
+  "artifacts": {
+    "include/lvmps/kernel/auth.h": "1d5c792ce5b0627cfad95931bfe048912f76cc08e6ec80f434d4fd98ffe0df6a",
+    "include/lvmps/kernel/unit.h": "7f09cc10cab2dff1987e51e35a6fa3d9a5dd5bd8db5d14ad515c3d0ec45f5d5a",
+    "include/lvmps/kernel/effect.h": "ed6bfd99907bdf06d4501ee4d0e9d1920210fa45d05598d02d6f381e918f7ed8",
+    "include/lvmps/kernel/gate.h": "bc1cd207d0228deed3d1059f7d78c13ce18c3d31e1977db8535407546fd89a87",
+    "include/lvmps/kernel/slots.h": "e102ec8f624203d949e76ac98ce693289636e1c1b266abf62230adba2061ed5d",
+    "liblvmps_v111.a": "99ea756338c0c93f628f7f098fdf9bc91c6d9ecef4d33cfeb270b93c11f661da"
+  },
+  "probes": {
+    "M10-WP13-AUTH": {
+      "id": "M10-WP13-AUTH",
+      "name": "MPS-20 nested delegation 3 layers, containment, independent beyond parent, non-borrowing, cycle attempt, named depth bound",
+      "source": "probes/wp13_auth_nested.c",
+      "status": "blocked",
+      "compile_rc": 1,
+      "error": "compile failed"
+    },
+    "M10-WP13-UNIT": {
+      "id": "M10-WP13-UNIT",
+      "name": "MPS-21 structural boundary: deep refs 64/65, 16-face mixed units, private-face mutation, root removal, A->B->C->A chain",
+      "source": "probes/wp13_unit_boundary.c",
+      "status": "blocked",
+      "compile_rc": 1,
+      "error": "compile failed"
+    },
+    "M10-WP14-BEHAVIOR": {
+      "id": "M10-WP14-BEHAVIOR",
+      "name": "MPS-24 A/A'/B/C same signature; postcondition/cancel/occupancy observation basis; oracle UNDETERMINED when basis missing",
+      "source": "probes/wp14_behavior_substitutability.c",
+      "status": "blocked",
+      "compile_rc": 1,
+      "error": "compile failed"
+    }
+  },
+  "cases": {},
+  "verdict": "blocked",
+  "uncovered": [
+    "MPS-20/21/24 formal signoff waits for the lead freeze; precheck runs are not signoff.",
+    "MPS-20: reference cycle at authorization layer is structurally impossible via the issued-grant API; the probe asserts a descendant-parent supersede cycle attempt is rejected; structural cycle chain is covered by WP13-UNIT.",
+    "MPS-20 parent-change/expiry fault injection beyond mid-chain revoke is not executed here (WP-17 lifespan/recovery scope).",
+    "MPS-21 internal recursion termination is explicitly unchecked by the public analyzer (LV_UNIT_ANALYSIS_FLAG_INTERNAL_RECURSION_UNCHECKED); only bounded cross-unit depth 64/65 is evidenced; no proof of internal recursion termination is claimed.",
+    "MPS-24 crash-after-success-before-publish is blocked: requires durable store/crash-restart integration (M6b/WP-17); cancel race is a bounded probe-level model only, not a kernel guarantee.",
+    "MPS-24 oracle verdicts are probe-oracle judgments over a fixed common observation basis; they are not a public compatibility API or a proof of behavioural equivalence."
+  ]
+}

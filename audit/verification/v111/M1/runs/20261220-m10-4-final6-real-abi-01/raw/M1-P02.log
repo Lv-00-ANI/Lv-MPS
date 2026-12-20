@@ -1,0 +1,33 @@
+# command: /var/tmp/lv-mps-m10-4-m1-final6/probes/M1-P02_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.01s
+--- stdout ---
+{"probe": "M1-P02", "case": "fixture_start", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M1-P02", "case": "base_catalogue_complete", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK count=11 required=4"}
+{"probe": "M1-P02", "case": "type_system_sealed_with_base_root", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK sealed=1 base_checkers=11 base_types=11"}
+{"probe": "M1-P02", "case": "base_memory_root_resolvable", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK checker=base.checker.memory"}
+{"probe": "M1-P02", "case": "base_required_root_records_valid", "status": "pass", "expected": 1, "checked": 1, "detail": "registered_required=4"}
+{"probe": "M1-P02", "case": "base_id_after_seal_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE"}
+{"probe": "M1-P02", "case": "base_checker_after_seal_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_NOT_READY reason=NOT_READY"}
+{"probe": "M1-P02", "case": "user_pair_registers", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK reason=NONE"}
+{"probe": "M1-P02", "case": "user_type_rooted_at_base", "status": "pass", "expected": 1, "checked": 1, "detail": "resolve_err=LV_OK depth=1 root_type=0x1001 root_checker=base.checker.memory"}
+{"probe": "M1-P02", "case": "user_base_id_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE"}
+{"probe": "M1-P02", "case": "user_base_tag_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE"}
+{"probe": "M1-P02", "case": "user_low_tag_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE"}
+{"probe": "M1-P02", "case": "user_base_name_spoof_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE"}
+{"probe": "M1-P02", "case": "user_base_root_claim_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE"}
+{"probe": "M1-P02", "case": "user_missing_checker_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH reason=MISSING_COVERAGE"}
+{"probe": "M1-P02", "case": "user_checker_type_mismatch_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_TYPE_MISMATCH"}
+{"probe": "M1-P02", "case": "user_incomplete_registration_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "model=E_TYPE_MISMATCH scope=E_TYPE_MISMATCH composition=E_TYPE_MISMATCH ownership=E_TYPE_MISMATCH"}
+{"probe": "M1-P02", "case": "user_self_member_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE"}
+{"probe": "M1-P02", "case": "user_missing_member_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE"}
+{"probe": "M1-P02", "case": "user_checker_unrooted_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE"}
+{"probe": "M1-P02", "case": "user_checker_unknown_dep_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE"}
+{"probe": "M1-P02", "case": "user_checker_self_dep_rejected", "status": "pass", "expected": 1, "checked": 1, "detail": "err=E_OUT_OF_SCOPE"}
+{"probe": "M1-P02", "case": "user_checker_mutual_cycle_unrepresentable", "status": "pass", "expected": 1, "checked": 1, "detail": "A->B=E_OUT_OF_SCOPE B->A=E_OUT_OF_SCOPE"}
+{"probe": "M1-P02", "case": "user_checker_rooted_chain_accepted", "status": "pass", "expected": 1, "checked": 1, "detail": "err=LV_OK"}
+{"probe": "M1-P02", "case": "type_version_immutable_same_content_idempotent", "status": "pass", "expected": 1, "checked": 1, "detail": "same=LV_OK changed=E_TYPE_MISMATCH"}
+{"probe": "M1-P02", "case": "rejected_counters_nonzero", "status": "pass", "expected": 1, "checked": 1, "detail": "rejected_types=15 rejected_checkers=6"}
+{"probe": "M1-P02", "summary": true, "backend": "real-abi", "expected": 26, "checked": 26, "passes": 26, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

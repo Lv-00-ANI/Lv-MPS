@@ -1,0 +1,12 @@
+# make -C /mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp05 BUILD=/var/tmp/lv-mps-m10-wp05/20261220-4963737-wp05-precheck-03/bin V111_BUILD_DIR=/var/tmp/lv-mps-m10-wp05/20261220-4963737-wp05-precheck-03/v111 all
+rc=0 signal=None timed_out=False start_error=False elapsed=2.492
+--- stdout ---
+make: Entering directory '/mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp05'
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -I/mnt/c/Users/xingg/Desktop/lv-MPS/include -Iprobes probes/wp05_diag_probe.c probes/wp05_probe_common.c /var/tmp/lv-mps-m10-wp05/20261220-4963737-wp05-precheck-03/v111/liblvmps_v111.a -pthread -ldl -lm -o /var/tmp/lv-mps-m10-wp05/20261220-4963737-wp05-precheck-03/bin/wp05_diag_probe
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -I/mnt/c/Users/xingg/Desktop/lv-MPS/include -Iprobes probes/wp05_fault_evidence_probe.c probes/wp05_probe_common.c /var/tmp/lv-mps-m10-wp05/20261220-4963737-wp05-precheck-03/v111/liblvmps_v111.a -pthread -ldl -lm -o /var/tmp/lv-mps-m10-wp05/20261220-4963737-wp05-precheck-03/bin/wp05_fault_evidence_probe
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -I/mnt/c/Users/xingg/Desktop/lv-MPS/include -Iprobes probes/wp05_effect_evidence_probe.c probes/wp05_probe_common.c /var/tmp/lv-mps-m10-wp05/20261220-4963737-wp05-precheck-03/v111/liblvmps_v111.a -pthread -ldl -lm -o /var/tmp/lv-mps-m10-wp05/20261220-4963737-wp05-precheck-03/bin/wp05_effect_evidence_probe
+cc -std=c17 -O2 -g -Wall -Wextra -Werror -Wswitch-enum -Wno-unused-parameter -D_POSIX_C_SOURCE=200809L -I/mnt/c/Users/xingg/Desktop/lv-MPS/include -Iprobes probes/wp05_child.c -o /var/tmp/lv-mps-m10-wp05/20261220-4963737-wp05-precheck-03/bin/wp05_child
+make: Leaving directory '/mnt/c/Users/xingg/Desktop/lv-MPS/tests/v111/independent/m10/wp05'
+
+--- stderr ---
+

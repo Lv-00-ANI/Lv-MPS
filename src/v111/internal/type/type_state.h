@@ -12,6 +12,7 @@
 
 #include "internal/type/type_internal.h"
 
+#include <lvmps/kernel/cell.h>
 #include <lvmps/kernel/cic.h>
 #include <lvmps/kernel/gate.h>
 #include <lvmps/kernel/judge.h>
@@ -215,6 +216,10 @@ typedef struct ts_state {
     lv_gate *gate;
     _Atomic uint32_t active;
     _Atomic uint32_t sealed;
+    /* Instance lookup key for the internal type-service resolver (M10 WP-08
+     * default assembly verifier). Guarded by the resolver's global lock. */
+    const lv_cell_core *service_cells;
+    struct ts_state *service_next;
     _Atomic uint64_t generation;
     _Atomic uint64_t rejected_checkers;
     _Atomic uint64_t rejected_types;
@@ -367,5 +372,9 @@ lv_err ts_import_snapshot(void *ctx, lv_bytes_in bytes,
                           const lv_type_snapshot_import *opts,
                           lv_type_snapshot_import_result *result,
                           lv_diag *diag);
+
+/* M10 C3: read-only snapshot comparison against a validated anchor. */
+lv_err ts_compare_snapshot(void *ctx, lv_bytes_in anchor,
+                           lv_type_snapshot_diff *out, lv_diag *diag);
 
 #endif /* LVMPS_INTERNAL_TYPE_STATE_H */

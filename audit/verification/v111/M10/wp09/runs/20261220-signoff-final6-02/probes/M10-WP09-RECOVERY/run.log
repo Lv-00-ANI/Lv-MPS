@@ -1,0 +1,23 @@
+# cmd: /var/tmp/lv-mps-m10-wp09-signoff-run2/probes/M10-WP09-RECOVERY
+# rc=0 timed_out=False start_error=False elapsed=1.52
+--- stdout ---
+{"probe": "M10-WP09-RECOVERY", "case": "m6b_fixture_boot_committed", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail=(null)"}
+{"probe": "M10-WP09-RECOVERY", "case": "recovery_checker_C1_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0 detail=(null); want err=0 reason=0 detail=(any)"}
+{"probe": "M10-WP09-RECOVERY", "case": "recovery_state_A_derived_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0 detail=(null); want err=0 reason=0 detail=(any)"}
+{"probe": "M10-WP09-RECOVERY", "case": "anchor_A_exported", "status": "pass", "expected": 1, "checked": 1, "detail": "len=0"}
+{"probe": "M10-WP09-RECOVERY", "case": "recovery_state_B_derived_registered", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 reason=0 detail=(null); want err=0 reason=0 detail=(any)"}
+{"probe": "M10-WP09-RECOVERY", "case": "state_B_exported", "status": "pass", "expected": 1, "checked": 1, "detail": "len=0"}
+{"probe": "M10-WP09-RECOVERY", "case": "compare_snapshot_reports_first_diff_for_A_vs_B", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 off=24 oracle=24 ekind=1 prefix=24"}
+{"probe": "M10-WP09-RECOVERY", "case": "pure_helper_same_first_diff_as_compare", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 pure=24 cmp=24 oracle=24"}
+{"probe": "M10-WP09-RECOVERY", "case": "m6b_store_anchor_opened", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail=(null)"}
+{"probe": "M10-WP09-RECOVERY", "case": "m6b_store_holds_anchor_A", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail=(null) commit=9c3b6447a3403d91e79133cd88f59581b7ac7296"}
+{"probe": "M10-WP09-RECOVERY", "case": "recovery_handle_opened", "status": "pass", "expected": 1, "checked": 1, "detail": "detail=(null)"}
+{"probe": "M10-WP09-RECOVERY", "case": "recovery_isolates_anchor_reexport_divergence", "status": "pass", "expected": 1, "checked": 1, "detail": "run_err=11 state=4 kind=1 off=24 want=24 gen=24/24 hash=ba75a504956e8c0d/ba75a504956e8c0d detail=recovery.snapshot_mismatch"}
+{"probe": "M10-WP09-RECOVERY", "case": "recovery_snapshot_mismatch_error_named", "status": "pass", "expected": 1, "checked": 1, "detail": "err=11 reason=26 detail=recovery.snapshot_mismatch want=recovery.snapshot_mismatch"}
+{"probe": "M10-WP09-RECOVERY", "case": "recovery_did_not_mutate_registry_B", "status": "pass", "expected": 1, "checked": 1, "detail": "re-export ok"}
+{"probe": "M10-WP09-RECOVERY", "case": "recovery_equal_pair_setup_ok", "status": "pass", "expected": 1, "checked": 1, "detail": "err=0 detail=(null)"}
+{"probe": "M10-WP09-RECOVERY", "case": "recovery_equal_snapshot_reports_no_first_diff", "status": "pass", "expected": 1, "checked": 1, "detail": "run_err=30 state=3 kind=0 off=0 detail=recovery.auth_binding"}
+{"probe": "M10-WP09-RECOVERY", "summary": true, "backend": "real-abi", "expected": 16, "checked": 16, "passes": 16, "failures": 0, "blocked": 0, "count_formula_ok": true, "verdict": "pass"}
+
+--- stderr ---
+

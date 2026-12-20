@@ -1,0 +1,146 @@
+{
+  "run_id": "20261220-4963737ba9ff-real-abi-01",
+  "wp": "WP-05",
+  "task": "task-76",
+  "mps": [
+    "MPS-16"
+  ],
+  "backend": "real-abi",
+  "status_basis": "MPS-16 main-gate independent slice; not a G5/MPS whole-item signoff",
+  "target": {
+    "commit": "4963737ba9fff1c252fcb73857815bbb903683f6",
+    "dirty": false,
+    "tree_hash": "e3b0c44298fc1c14",
+    "status_lines": [],
+    "lib_path": "/var/tmp/lv-mps-m10-wp05/20261220-4963737ba9ff-real-abi-01/v111/liblvmps_v111.a",
+    "lib_sha256": null,
+    "probe_binaries_sha256": {},
+    "build_dir": "/var/tmp/lv-mps-m10-wp05/20261220-4963737ba9ff-real-abi-01"
+  },
+  "environment": {
+    "host": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "uname": "Linux localhost 6.18.33.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun 18 21:54:43 UTC 2026 x86_64",
+    "python": "3.10.12",
+    "gcc": "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0",
+    "make": "GNU Make 4.3",
+    "git": "git version 2.34.1"
+  },
+  "command": "python3 tests/v111/independent/m10/wp05/scripts/run_all.py --backend real-abi",
+  "build": {
+    "ok": false,
+    "compile_ok": false,
+    "build_dir": "/var/tmp/lv-mps-m10-wp05/20261220-4963737ba9ff-real-abi-01",
+    "log": "raw/build-v111.log",
+    "probe_build_log": "raw/build-probes.log"
+  },
+  "probes": [
+    {
+      "id": "wp05-diag",
+      "kind": "probe",
+      "name": "judge/decider diagnostics: missing checker, fail-closed, evidence envelope",
+      "backend": "real-abi",
+      "binary": "wp05_diag_probe",
+      "raw": null,
+      "classification": "cannot_start",
+      "cases": [],
+      "envelope": null,
+      "reasons": [
+        "build_failed"
+      ]
+    },
+    {
+      "id": "wp05-fault",
+      "kind": "probe",
+      "name": "fault facts evidence integrity, duplicates/missing/tamper, report projection, minimal projection, observation invariance",
+      "backend": "real-abi",
+      "binary": "wp05_fault_evidence_probe",
+      "raw": null,
+      "classification": "cannot_start",
+      "cases": [],
+      "envelope": null,
+      "reasons": [
+        "build_failed"
+      ]
+    },
+    {
+      "id": "wp05-effect",
+      "kind": "probe",
+      "name": "effect contribution evidence integrity, idempotent/conflict, observation invariance",
+      "backend": "real-abi",
+      "binary": "wp05_effect_evidence_probe",
+      "raw": null,
+      "classification": "cannot_start",
+      "cases": [],
+      "envelope": null,
+      "reasons": [
+        "build_failed"
+      ]
+    }
+  ],
+  "runner_selftest": {
+    "id": "wp05-runner-selftest",
+    "kind": "runner-selftest",
+    "backend": "real-abi",
+    "classification": "cannot_start",
+    "cases": [],
+    "envelope": null,
+    "reasons": [
+      "child_fixture_missing_or_build_failed"
+    ],
+    "raw": "raw/runner_selftest.log"
+  },
+  "suite": {
+    "probe": "wp05-suite",
+    "expected": 4,
+    "checked": 4,
+    "passes": 0,
+    "failures": 4,
+    "unknowns": 0,
+    "blocked": 0,
+    "warnings": [],
+    "count_formula_ok": true,
+    "count_formula": "checked == passes + failures + unknowns; expected == checked + blocked",
+    "overflow": false,
+    "overflow_fields": [],
+    "summary_mismatch": [],
+    "schema_problems": [],
+    "zero_checked_pass_cases": [],
+    "legal_empty": false,
+    "legal_empty_evidence": null,
+    "reasons": [
+      "failures_present"
+    ],
+    "reported_verdict": null,
+    "verdict": "fail",
+    "exit_code": 1
+  },
+  "evidence_map": {
+    "pos_legal_empty": [],
+    "pos_count_formula": [],
+    "ctrl_expected_positive_checked_zero": [],
+    "neg_empty_pass": [],
+    "neg_overflow": [],
+    "neg_crash_as_reject": [],
+    "fault_checker_missing": []
+  },
+  "controls": {
+    "legal_empty_proven": false,
+    "expected_positive_checked_zero_rejected": false,
+    "crash_timeout_not_negative_pass": false
+  },
+  "evidence_scope": [
+    "Only this run's public-ABI probes and runner self-tests count as WP-05 MPS-16 slice evidence.",
+    "M0 P10/P11 pre-verification is NOT used as MPS-16 evidence; M9 REV1.0 MPS-16 partial is superseded only per lead review.",
+    "Legacy 309 tests, implementation unit/negative/adversarial tests and their expected tables are excluded.",
+    "Run is on the current working tree (may include other lanes' uncommitted changes); formal signoff awaits freeze notice."
+  ],
+  "gaps": [
+    "MPS-16 主门验证侧探针仅在本 WP-05 run 内成立；不关闭 G5，不关闭其他 MPS。",
+    "既有 M0-M9 suite runner（m0v_common.py 等）把 expected==0 一律判 fail，且无 unknowns/overflow 字段；本任务不改旧 runner/旧证据，统一迁移见 runner-integration.md（WP-19 集成）。",
+    "D-3 gate-origin 全字段故障 observer 尚未落地（WP-06/C1）；本 WP 只验证 M0 minimal -> M6a MINIMAL_PROJECTION 有损投影被显式标记。",
+    "断电/介质耐久 U3、真实外部服务 U8 不在本 WP 范围；整项签收受 U1/U10 约束。",
+    "本 run 为当前工作树预检（树含其他 lane 未提交改动）；正式 signoff 须等 lead 冻结通知后在新 run-id 重跑。"
+  ],
+  "started_utc": "2026-12-20T00:07:22Z",
+  "finished_utc": "2026-12-20T00:12:58Z"
+}

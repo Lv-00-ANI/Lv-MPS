@@ -1,0 +1,68 @@
+# cmd: /var/tmp/lv-mps-m10-wp07-final6/probes/wp07_p03_newwrappers
+# rc=0 timed_out=False start_error=False elapsed=0.01
+--- stdout ---
+{"probe":"M10-WP07-P03","case":"effects.direct_dlopen_descriptor_identity","status":"pass","detail":"id=kplug.effects version=1 kind=GENERIC artifact=kplug_effects.so"}
+{"probe":"M10-WP07-P03","case":"effects.direct_symbols_null_before_init","status":"pass","detail":"symbols=lvmps_effect_ops_v1+lvmps_revocation_ops_v1 NULL before init"}
+{"probe":"M10-WP07-P03","case":"effects.direct_init_publishes_valid_ops","status":"pass","detail":""}
+{"probe":"M10-WP07-P03","case":"effects.direct_duplicate_init_rejected_not_ready","status":"pass","detail":""}
+{"probe":"M10-WP07-P03","case":"effects.direct_fini_clears_ops_and_reinit_works","status":"pass","detail":""}
+{"probe":"M10-WP07-P03","case":"outbox.direct_dlopen_descriptor_identity","status":"pass","detail":"id=kplug.outbox version=1 kind=GENERIC artifact=kplug_outbox.so"}
+{"probe":"M10-WP07-P03","case":"outbox.direct_symbols_null_before_init","status":"pass","detail":"symbols=lvmps_outbox_ops_v1 NULL before init"}
+{"probe":"M10-WP07-P03","case":"outbox.direct_init_publishes_valid_ops","status":"pass","detail":""}
+{"probe":"M10-WP07-P03","case":"outbox.direct_duplicate_init_rejected_not_ready","status":"pass","detail":""}
+{"probe":"M10-WP07-P03","case":"outbox.direct_fini_clears_ops_and_reinit_works","status":"pass","detail":""}
+{"probe":"M10-WP07-P03","case":"faults.direct_dlopen_descriptor_identity","status":"pass","detail":"id=kplug.faults version=1 kind=GENERIC artifact=kplug_faults.so"}
+{"probe":"M10-WP07-P03","case":"faults.direct_symbols_null_before_init","status":"pass","detail":"symbols=lvmps_faults_ops_v1 NULL before init"}
+{"probe":"M10-WP07-P03","case":"faults.direct_init_publishes_valid_ops","status":"pass","detail":""}
+{"probe":"M10-WP07-P03","case":"faults.direct_duplicate_init_rejected_not_ready","status":"pass","detail":""}
+{"probe":"M10-WP07-P03","case":"faults.direct_fini_clears_ops_and_reinit_works","status":"pass","detail":""}
+{"probe":"M10-WP07-P03","case":"store.direct_dlopen_descriptor_identity","status":"pass","detail":"id=kplug.store version=1 kind=GENERIC artifact=kplug_store.so"}
+{"probe":"M10-WP07-P03","case":"store.direct_symbols_null_before_init","status":"pass","detail":"symbols=lvmps_store_ops_v1 NULL before init"}
+{"probe":"M10-WP07-P03","case":"store.direct_init_publishes_valid_ops","status":"pass","detail":""}
+{"probe":"M10-WP07-P03","case":"store.direct_duplicate_init_rejected_not_ready","status":"pass","detail":""}
+{"probe":"M10-WP07-P03","case":"store.direct_fini_clears_ops_and_reinit_works","status":"pass","detail":""}
+{"probe":"M10-WP07-P03","case":"recovery.direct_dlopen_descriptor_identity","status":"pass","detail":"id=kplug.recovery version=1 kind=GENERIC artifact=kplug_recovery.so"}
+{"probe":"M10-WP07-P03","case":"recovery.direct_symbols_null_before_init","status":"pass","detail":"symbols=lvmps_recovery_ops_v1 NULL before init"}
+{"probe":"M10-WP07-P03","case":"recovery.direct_init_publishes_valid_ops","status":"pass","detail":""}
+{"probe":"M10-WP07-P03","case":"recovery.direct_duplicate_init_rejected_not_ready","status":"pass","detail":""}
+{"probe":"M10-WP07-P03","case":"recovery.direct_fini_clears_ops_and_reinit_works","status":"pass","detail":""}
+{"probe":"M10-WP07-P03","case":"artifact.direct_dlopen_descriptor_identity","status":"pass","detail":"id=kplug.artifact version=1 kind=GENERIC artifact=kplug_artifact.so"}
+{"probe":"M10-WP07-P03","case":"artifact.direct_symbols_null_before_init","status":"pass","detail":"symbols=lvmps_artifact_ops_v1 NULL before init"}
+{"probe":"M10-WP07-P03","case":"artifact.direct_init_publishes_valid_ops","status":"pass","detail":""}
+{"probe":"M10-WP07-P03","case":"artifact.direct_duplicate_init_rejected_not_ready","status":"pass","detail":""}
+{"probe":"M10-WP07-P03","case":"artifact.direct_fini_clears_ops_and_reinit_works","status":"pass","detail":""}
+{"probe":"M10-WP07-P03","case":"diag.direct_dlopen_descriptor_identity","status":"pass","detail":"id=kplug.diag version=1 kind=GENERIC artifact=kplug_diag.so"}
+{"probe":"M10-WP07-P03","case":"diag.manifest_declares_no_public_ops_symbol","status":"pass","detail":"no public ops symbol by contract (facility-bound init)"}
+{"probe":"M10-WP07-P03","case":"diag.direct_init_publishes_valid_ops","status":"pass","detail":""}
+{"probe":"M10-WP07-P03","case":"diag.direct_duplicate_init_rejected_not_ready","status":"pass","detail":""}
+{"probe":"M10-WP07-P03","case":"diag.direct_fini_clears_ops_and_reinit_works","status":"pass","detail":""}
+{"probe":"M10-WP07-P03","case":"bridge.direct_dlopen_descriptor_identity","status":"pass","detail":"id=kplug.bridge version=1 kind=GENERIC artifact=kplug_bridge.so"}
+{"probe":"M10-WP07-P03","case":"bridge.direct_symbols_null_before_init","status":"pass","detail":"symbols=lvmps_bridge_v1+lvmps_bridge_c_identity_v1 NULL before init"}
+{"probe":"M10-WP07-P03","case":"bridge.direct_init_publishes_valid_ops","status":"pass","detail":"bridge.main_language=2 main_path=2; bridge.c_language=1 c_path=1"}
+{"probe":"M10-WP07-P03","case":"bridge.direct_duplicate_init_rejected_not_ready","status":"pass","detail":""}
+{"probe":"M10-WP07-P03","case":"bridge.direct_fini_clears_ops_and_reinit_works","status":"pass","detail":"bridge.main_language=2 main_path=2; bridge.c_language=1 c_path=1"}
+{"probe":"M10-WP07-P03","case":"bridge_python.direct_dlopen_descriptor_identity","status":"pass","detail":"id=kplug.bridge_python version=1 kind=GENERIC artifact=kplug_bridge_python.so"}
+{"probe":"M10-WP07-P03","case":"bridge_python.direct_symbols_null_before_init","status":"pass","detail":"symbols=lvmps_bridge_v1+lvmps_bridge_python_service_v1 NULL before init"}
+{"probe":"M10-WP07-P03","case":"bridge_python.direct_init_publishes_valid_ops","status":"pass","detail":""}
+{"probe":"M10-WP07-P03","case":"bridge_python.direct_duplicate_init_rejected_not_ready","status":"pass","detail":""}
+{"probe":"M10-WP07-P03","case":"bridge_python.direct_fini_clears_ops_and_reinit_works","status":"pass","detail":""}
+{"probe":"M10-WP07-P03","case":"loader.new9_real_load_all_active","status":"pass","detail":"loaded=9"}
+{"probe":"M10-WP07-P03","case":"loader.new9_snapshot_audit_9_active_matching","status":"pass","detail":"records=9 all ACTIVE/manifest_matches=1/flags=0"}
+{"probe":"M10-WP07-P03","case":"loader.effects.resolve_and_validate_ops","status":"pass","detail":"resolved lvmps_effect_ops_v1+lvmps_revocation_ops_v1 via loader_resolve"}
+{"probe":"M10-WP07-P03","case":"loader.outbox.resolve_and_validate_ops","status":"pass","detail":"resolved lvmps_outbox_ops_v1 via loader_resolve"}
+{"probe":"M10-WP07-P03","case":"loader.faults.resolve_and_validate_ops","status":"pass","detail":"resolved lvmps_faults_ops_v1 via loader_resolve"}
+{"probe":"M10-WP07-P03","case":"loader.store.resolve_and_validate_ops","status":"pass","detail":"resolved lvmps_store_ops_v1 via loader_resolve"}
+{"probe":"M10-WP07-P03","case":"loader.recovery.resolve_and_validate_ops","status":"pass","detail":"resolved lvmps_recovery_ops_v1 via loader_resolve"}
+{"probe":"M10-WP07-P03","case":"loader.artifact.resolve_and_validate_ops","status":"pass","detail":"resolved lvmps_artifact_ops_v1 via loader_resolve"}
+{"probe":"M10-WP07-P03","case":"loader.diag.resolve_and_validate_ops","status":"pass","detail":"no ops symbol; active load record load_id=7"}
+{"probe":"M10-WP07-P03","case":"loader.bridge.resolve_and_validate_ops","status":"pass","detail":"bridge.main_language=2 main_path=2; bridge.c_language=1 c_path=1; resolved lvmps_bridge_v1+lvmps_bridge_c_identity_v1 via loader_resolve"}
+{"probe":"M10-WP07-P03","case":"loader.bridge_python.resolve_and_validate_ops","status":"pass","detail":"resolved lvmps_bridge_v1+lvmps_bridge_python_service_v1 via loader_resolve"}
+{"probe":"M10-WP07-P03","case":"loader.bridge_shared_symbol_no_interposition","status":"pass","detail":"bridge python==bridge_python python=0x5e03aa4002a0 c_identity=0x5e03aa400300 distinct"}
+{"probe":"M10-WP07-P03","case":"loader.bridge_unload_bridge_python_still_serves_shared_symbol","status":"pass","detail":""}
+{"probe":"M10-WP07-P03","case":"loader.bridge_reload_new_load_id_and_ops","status":"pass","detail":"bridge.main_language=2 main_path=2; bridge.c_language=1 c_path=1"}
+{"probe":"M10-WP07-P03","case":"loader.bridge_python_unload_bridge_still_serves_shared_symbol","status":"pass","detail":"bridge.main_language=2 main_path=2; bridge.c_language=1 c_path=1"}
+{"probe":"M10-WP07-P03","case":"loader.new9_unload_remaining_cleanup","status":"pass","detail":""}
+{"summary":true,"probe":"M10-WP07-P03","expected":61,"checked":61,"passes":61,"failures":0,"blocked":0,"count_formula_ok":true}
+
+--- stderr ---
+

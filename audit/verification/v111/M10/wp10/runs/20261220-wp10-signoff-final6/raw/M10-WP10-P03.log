@@ -1,0 +1,32 @@
+{"probe":"M10-WP10-P03","case":"persist.store_open_at2","status":"pass","expected":1,"checked":1,"detail":"rc=0"}
+{"probe":"M10-WP10-P03","case":"persist.ownership_open_with_store","status":"pass","expected":1,"checked":1,"detail":"rc=0 detail=NULL"}
+{"probe":"M10-WP10-P03","case":"persist.acquire_durable","status":"pass","expected":1,"checked":1,"detail":"rc=0"}
+{"probe":"M10-WP10-P03","case":"persist.unknown_obligation_durable","status":"pass","expected":1,"checked":1,"detail":"rc=0"}
+{"probe":"M10-WP10-P03","case":"persist.transfer_begin_durable","status":"pass","expected":1,"checked":1,"detail":"rc=0 tid=1"}
+{"probe":"M10-WP10-P03","case":"persist.store_reopen_after_crash","status":"pass","expected":1,"checked":1,"detail":"rc=0"}
+{"probe":"M10-WP10-P03","case":"persist.replay_open_ok","status":"pass","expected":1,"checked":1,"detail":"rc=0 detail=NULL"}
+{"probe":"M10-WP10-P03","case":"persist.replayed_pending_state_before_confirm","status":"pass","expected":1,"checked":1,"detail":"rc=0 state=2 owner_c1=1 gen=1 pending=1 unknown=1 open=1"}
+{"probe":"M10-WP10-P03","case":"persist.replayed_transfer_pending_receiver","status":"pass","expected":1,"checked":1,"detail":"rc=0 state=1 conf=1"}
+{"probe":"M10-WP10-P03","case":"persist.replayed_obligation_open_unknown","status":"pass","expected":1,"checked":1,"detail":"rc=0 cnt=1 state=1"}
+{"probe":"M10-WP10-P03","case":"persist.confirm_after_restart_effective","status":"pass","expected":1,"checked":1,"detail":"rc=0 state=1 gen=2 unknown=1"}
+{"probe":"M10-WP10-P03","case":"persist.replayed_confirmed_owner_receiver_gen2_unknown_kept","status":"pass","expected":1,"checked":1,"detail":"rc=0 owner_c2=1 gen=2 unknown=1 handed=1"}
+{"probe":"M10-WP10-P03","case":"persist.replayed_write_rights_old_lost_new_holds","status":"pass","expected":1,"checked":1,"detail":"old=12 new=0"}
+{"probe":"M10-WP10-P03","case":"persist.settle_after_restart","status":"pass","expected":1,"checked":1,"detail":"rc=0 state=2"}
+{"probe":"M10-WP10-P03","case":"persist.end_release_durable","status":"pass","expected":1,"checked":1,"detail":"rc=0 state=4 gen=3"}
+{"probe":"M10-WP10-P03","case":"persist.replayed_ended_state_gen3_owner_c2_unknown0","status":"pass","expected":1,"checked":1,"detail":"rc=0 state=4 gen=3 unknown=0 settled=1 flags=0x10"}
+{"probe":"M10-WP10-P03","case":"persist.replayed_ended_write_refused","status":"pass","expected":1,"checked":1,"detail":"rc=12 detail=ownership.not_owner"}
+{"probe":"M10-WP10-P03","case":"persist.record_id_monotonic_after_replay","status":"pass","expected":1,"checked":1,"detail":"rc=0 new=2 old=1"}
+{"probe":"M10-WP10-P03","case":"persist.obligation_id_monotonic_after_replay","status":"pass","expected":1,"checked":1,"detail":"rc=0 new=2 old=1"}
+{"probe":"M10-WP10-P03","case":"persist.transfer_id_monotonic_after_replay","status":"pass","expected":1,"checked":1,"detail":"rc=0 new=2 old=1"}
+{"probe":"M10-WP10-P03","case":"persist.replayed_stats_consistent","status":"pass","expected":1,"checked":1,"detail":"objects=2 held=0 pending=1 ended=1 unknown=0 started=2 confirmed=1"}
+{"probe":"M10-WP10-P03","case":"fault.no_store_at2_rejected","status":"pass","expected":1,"checked":1,"detail":"rc=30 detail=ownership.store"}
+{"probe":"M10-WP10-P03","case":"fault.no_store_at1_rejected","status":"pass","expected":1,"checked":1,"detail":"rc=30"}
+{"probe":"M10-WP10-P03","case":"fault.zero_writer_id_rejected","status":"pass","expected":1,"checked":1,"detail":"rc=30"}
+{"probe":"M10-WP10-P03","case":"fault.at3_unsupported_fail_closed","status":"pass","expected":1,"checked":1,"detail":"rc=30 detail=ownership.store"}
+{"probe":"M10-WP10-P03","case":"fault.write_fail_acquire_fails_named_store","status":"pass","expected":1,"checked":1,"detail":"rc=30 detail=ownership.store"}
+{"probe":"M10-WP10-P03","case":"fault.write_fail_memory_not_committed","status":"pass","expected":1,"checked":1,"detail":"get=10 objects=0"}
+{"probe":"M10-WP10-P03","case":"fault.write_fail_not_replayed_after_restart","status":"pass","expected":1,"checked":1,"detail":"get=10"}
+{"probe":"M10-WP10-P03","case":"fault.unsynced_acquire_not_reported_success","status":"pass","expected":1,"checked":1,"detail":"rc=30 status=30 reason=23 detail=ownership.store"}
+{"probe":"M10-WP10-P03","case":"fault.unsynced_memory_not_committed","status":"pass","expected":1,"checked":1,"detail":"get=10"}
+{"probe":"M10-WP10-P03","case":"fault.unsynced_restart_all_or_nothing","status":"pass","expected":1,"checked":1,"detail":"get=0 visible=1 absent=0 state=1"}
+{"summary":true,"probe":"M10-WP10-P03","backend":"real-abi","expected":31,"checked":31,"passes":31,"failures":0,"blocked":0,"total_cases":31}

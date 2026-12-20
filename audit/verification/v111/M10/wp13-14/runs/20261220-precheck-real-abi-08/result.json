@@ -1,0 +1,1142 @@
+{
+  "run_id": "20261220-precheck-real-abi-08",
+  "backend": "real-abi",
+  "evidence_class": "precheck/pre-freeze (not signoff)",
+  "env": {
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "python": "3.10.12",
+    "kernel": "6.18.33.2-microsoft-standard-WSL2",
+    "datetime": "2026-12-20T08:11:54.903109",
+    "note": "pre-freeze precheck evidence; not formal signoff"
+  },
+  "tree": {
+    "git_head": "4963737ba9fff1c252fcb73857815bbb903683f6",
+    "git_status_porcelain": [],
+    "dirty": false
+  },
+  "build": {
+    "rc": 0,
+    "skipped": true,
+    "lib": "/var/tmp/lv-mps-m10-wp1314/v111/liblvmps_v111.a",
+    "kplug": "/var/tmp/lv-mps-m10-wp1314/v111/kplug"
+  },
+  "artifacts": {
+    "include/lvmps/kernel/auth.h": "b27dfaf6ad61ec026af5f82e76bd8ad7d65269c8c6eabd09bbc0e1caf10dc9d4",
+    "include/lvmps/kernel/unit.h": "7f09cc10cab2dff1987e51e35a6fa3d9a5dd5bd8db5d14ad515c3d0ec45f5d5a",
+    "include/lvmps/kernel/effect.h": "ed6bfd99907bdf06d4501ee4d0e9d1920210fa45d05598d02d6f381e918f7ed8",
+    "include/lvmps/kernel/gate.h": "bc1cd207d0228deed3d1059f7d78c13ce18c3d31e1977db8535407546fd89a87",
+    "include/lvmps/kernel/slots.h": "e102ec8f624203d949e76ac98ce693289636e1c1b266abf62230adba2061ed5d",
+    "liblvmps_v111.a": "a8d142ef6fac2da019a5ddd2d973375bca5b51a8fdd1ae9e402b653c1e9ee203"
+  },
+  "probes": {
+    "M10-WP13-AUTH": {
+      "id": "M10-WP13-AUTH",
+      "name": "MPS-20 nested delegation 3 layers, containment, independent beyond parent, non-borrowing, cycle attempt, named depth bound",
+      "source": "probes/wp13_auth_nested.c",
+      "status": "pass",
+      "compile_rc": 0,
+      "run_rc": 0,
+      "timed_out": false,
+      "summary": {
+        "probe": "M10-WP13-AUTH",
+        "summary": true,
+        "backend": "real-abi",
+        "expected": 47,
+        "checked": 47,
+        "passes": 47,
+        "failures": 0,
+        "blocked": 0,
+        "count_formula_ok": true,
+        "verdict": "pass"
+      },
+      "cases_total": 47,
+      "cases_pass": 47,
+      "cases_fail": 0,
+      "cases_blocked": 0,
+      "failed_cases": []
+    },
+    "M10-WP13-UNIT": {
+      "id": "M10-WP13-UNIT",
+      "name": "MPS-21 structural boundary: deep refs 64/65, 16-face mixed units, private-face mutation, root removal, A->B->C->A chain",
+      "source": "probes/wp13_unit_boundary.c",
+      "status": "pass",
+      "compile_rc": 0,
+      "run_rc": 0,
+      "timed_out": false,
+      "summary": {
+        "probe": "M10-WP13-UNIT",
+        "summary": true,
+        "backend": "real-abi",
+        "expected": 34,
+        "checked": 34,
+        "passes": 34,
+        "failures": 0,
+        "blocked": 0,
+        "count_formula_ok": true,
+        "verdict": "pass"
+      },
+      "cases_total": 34,
+      "cases_pass": 34,
+      "cases_fail": 0,
+      "cases_blocked": 0,
+      "failed_cases": []
+    },
+    "M10-WP13-CYCLECHAIN": {
+      "id": "M10-WP13-CYCLECHAIN",
+      "name": "MPS-21 cycle chain truncation: 63-node (64 ids, not truncated) and 64-node (65 ids -> len=64,truncated=1) closed prefix",
+      "source": "probes/wp13_cycle_chain.c",
+      "status": "pass",
+      "compile_rc": 0,
+      "run_rc": 0,
+      "timed_out": false,
+      "summary": {
+        "probe": "M10-WP13-CYCLECHAIN",
+        "summary": true,
+        "backend": "real-abi",
+        "expected": 6,
+        "checked": 6,
+        "passes": 6,
+        "failures": 0,
+        "blocked": 0,
+        "count_formula_ok": true,
+        "verdict": "pass"
+      },
+      "cases_total": 6,
+      "cases_pass": 6,
+      "cases_fail": 0,
+      "cases_blocked": 0,
+      "failed_cases": []
+    },
+    "M10-WP14-BEHAVIOR": {
+      "id": "M10-WP14-BEHAVIOR",
+      "name": "MPS-24 A/A'/B/C same signature; postcondition/cancel/occupancy observation basis; oracle UNDETERMINED when basis missing",
+      "source": "probes/wp14_behavior_substitutability.c",
+      "status": "blocked",
+      "compile_rc": 0,
+      "run_rc": 2,
+      "timed_out": false,
+      "summary": {
+        "probe": "M10-WP14-BEHAVIOR",
+        "summary": true,
+        "backend": "real-abi",
+        "expected": 36,
+        "checked": 35,
+        "passes": 35,
+        "failures": 0,
+        "blocked": 1,
+        "count_formula_ok": true,
+        "verdict": "blocked"
+      },
+      "cases_total": 36,
+      "cases_pass": 35,
+      "cases_fail": 0,
+      "cases_blocked": 1,
+      "failed_cases": [
+        "fault_crash_after_success_before_publish"
+      ]
+    }
+  },
+  "cases": {
+    "M10-WP13-AUTH": [
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "boot_resolve_ops",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK detail=(null)"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "setup_root1_root2_child_grand_sibling",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK detail=(null)"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "P_installed",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK detail=(null)"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "targets_issued_by_root1",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "layer0_root_grant_delegable_issued",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK detail=(null)"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "layer1_child_delegated_subset_issued",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK src=1 detail=(null)"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "layer2_grandchild_delegated_subset_issued",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK src=1 detail=(null)"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "neg_child_delegation_scope_exceeds_parent_rejected",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE detail=auth.delegation_exceeds"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "neg_grandchild_delegation_ceiling_exceeds_parent_rejected",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE detail=auth.delegation_exceeds"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "neg_grandchild_target_instance_mismatch_rejected",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE detail=auth.delegation_exceeds"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "child_bound_to_delegated_grant",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK detail=(null)"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "grandchild_bound_to_delegated_grant",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK detail=(null)"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "pos_nested_within_three_layers_legal",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK verdict=LEGAL reason=NONE detail=(null)"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "neg_grandchild_units_exceed_inherited_ceiling_not_legal",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK verdict=PROBLEM reason=AUTH_DENIED detail=auth.denied"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "neg_missing_key_not_treated_as_universe",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK verdict=UNDECIDABLE reason=AUTH_MISSING detail=auth.no_coverage"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "independent_grant_for_grandchild_issued_beyond_parent",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK src=2 parent=0 detail=(null)"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "second_independent_grant_from_other_root_issued",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK src=2 detail=(null)"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "pos_independent_exceeds_parent_scope_legal",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK verdict=LEGAL reason=NONE detail=(null)"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "pos_other_root_independent_TT_X_legal",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK verdict=LEGAL reason=NONE"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "neg_parent_cannot_borrow_grandchild_independent_grant",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=E_OUT_OF_SCOPE reason=OWNER_MISMATCH detail=auth.subject_mismatch"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "neg_sibling_cannot_borrow_grandchild_independent_grant",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=E_OUT_OF_SCOPE reason=OWNER_MISMATCH detail=auth.subject_mismatch"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "neg_missing_grant_binding_rejected",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=E_INTERNAL detail=auth.args"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "neg_auth_reference_cycle_supersede_rejected",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=E_OUT_OF_SCOPE reason=OUT_OF_SCOPE detail=auth.parent_not_delegable"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "fault_mid_revoke_child_grant_ok",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK detail=(null)"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "fault_mid_revoke_blocks_delegated_grandchild_A",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK verdict=UNDECIDABLE reason=AUTH_MISSING detail=auth.no_coverage"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "fault_mid_revoke_independent_grandchild_B_still_legal",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK verdict=LEGAL reason=NONE"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "neg_delegation_from_revoked_parent_rejected",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=E_OUT_OF_SCOPE detail=auth.parent_not_delegable"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "parent_change_cells_created",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "parent_change_chain_grants_issued",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK detail=(null)"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "parent_change_before_supersede_delegated_legal",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK verdict=LEGAL detail=(null)"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "parent_change_supersede_mid_chain_grant_to_v2",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK ver1=1 ver2=2 detail=(null)"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "parent_change_old_pinned_descendant_fails_closed",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK verdict=UNDECIDABLE reason=AUTH_MISSING detail=auth.no_coverage"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "parent_change_reissued_descendant_grant_issued",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK detail=(null)"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "parent_change_reissued_descendant_legal_again",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK verdict=LEGAL detail=(null)"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "deep_chain_20_cells_created",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "made=1"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "deep_chain_20_delegated_grants_issued",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "all=1"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "deep_chain_deepest_binding",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK detail=(null)"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "deep_chain_20_bounded_named_depth_rejection",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK verdict=UNDECIDABLE status=E_DEPTH_EXCEEDED reason=DEPTH_EXCEEDED detail=auth.parent_depth"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "empty_ct_grant_issued",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK detail=(null)"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "neg_empty_ct_is_explicit_deny_not_unlimited",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK verdict=PROBLEM reason=AUTH_DENIED"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "boundary_chain_17_cells_created",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "made=1"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "boundary_chain_17_delegated_grants_issued",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "all=1"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "boundary_16_hop_binding",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK detail=(null)"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "boundary_16_parent_delegation_hops_legal",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK verdict=LEGAL reason=NONE detail=(null)"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "boundary_17th_parent_delegation_hop_named_depth_rejected",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK verdict=UNDECIDABLE status=E_DEPTH_EXCEEDED reason=DEPTH_EXCEEDED detail=auth.parent_depth"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "boundary_17_independent_grant_issued",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK detail=(null)"
+      },
+      {
+        "probe": "M10-WP13-AUTH",
+        "case": "boundary_17_independent_source_allows_despite_depth",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK verdict=LEGAL reason=NONE detail=(null)"
+      }
+    ],
+    "M10-WP13-UNIT": [
+      {
+        "probe": "M10-WP13-UNIT",
+        "case": "boot_initial_group_committed",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK "
+      },
+      {
+        "probe": "M10-WP13-UNIT",
+        "case": "unit_ops_loaded_configured",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK "
+      },
+      {
+        "probe": "M10-WP13-UNIT",
+        "case": "a4_H0_registered_atomic_hash_matches_oracle",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK atomic=1 root=0 hash=bd4bf63033adfb1c want=bd4bf63033adfb1c"
+      },
+      {
+        "probe": "M10-WP13-UNIT",
+        "case": "a4_P0_registered_atomic",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK"
+      },
+      {
+        "probe": "M10-WP13-UNIT",
+        "case": "a4_F0_flow_registered_root_unique",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK atomic=0 root=1 orch=1 ref=1"
+      },
+      {
+        "probe": "M10-WP13-UNIT",
+        "case": "a4_H2_add_readonly_ref_registered_atomic",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK atomic=1 root=0 hash=c42a0273d7b2824d v1=bd4bf63033adfb1c"
+      },
+      {
+        "probe": "M10-WP13-UNIT",
+        "case": "a4_F2_orchestrates_H2_order_preserved_registered_flow",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK atomic=0 root=1 orch=1"
+      },
+      {
+        "probe": "M10-WP13-UNIT",
+        "case": "a4_oracle_layers_H2_1_P0_0_F2_2_H1_0",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK rep=LV_OK H2layer=1 H2atomic=1 F2layer=2 F2atomic=0 H1layer=0"
+      },
+      {
+        "probe": "M10-WP13-UNIT",
+        "case": "deep_chain_66_registered",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "ok=1 err=LV_OK "
+      },
+      {
+        "probe": "M10-WP13-UNIT",
+        "case": "deep_chain_layer_0_to_64_matches_oracle_atomic_units",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK rows=65 max_layer=64"
+      },
+      {
+        "probe": "M10-WP13-UNIT",
+        "case": "deep_chain_layer_65_rejected_depth_exceeded",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=E_DEPTH_EXCEEDED reason=DEPTH_EXCEEDED detail=unit.depth"
+      },
+      {
+        "probe": "M10-WP13-UNIT",
+        "case": "multi_face_targets_registered",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK"
+      },
+      {
+        "probe": "M10-WP13-UNIT",
+        "case": "multi_face_16_faces_root_plus_2_aux_registered",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK  faces=16 entries=3 edges=4"
+      },
+      {
+        "probe": "M10-WP13-UNIT",
+        "case": "multi_face_oracle_layer1_nonatomic",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK rep=LV_OK layer=1 atomic=0"
+      },
+      {
+        "probe": "M10-WP13-UNIT",
+        "case": "atomic_16_faces_with_aux_control_registered_still_atomic",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK  atomic=1 root=0 faces=16"
+      },
+      {
+        "probe": "M10-WP13-UNIT",
+        "case": "private_mutation_X_v1_registered",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK "
+      },
+      {
+        "probe": "M10-WP13-UNIT",
+        "case": "reference_to_public_face_v1_accepted",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK rep=LV_OK detail="
+      },
+      {
+        "probe": "M10-WP13-UNIT",
+        "case": "private_mutation_X_v2_registered_immutable_version",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK  h2=aeaa95fae3fdc1ac h1=89ece64793313e7c"
+      },
+      {
+        "probe": "M10-WP13-UNIT",
+        "case": "neg_reference_to_new_private_face_rejected_unit_private_face",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=E_OUT_OF_SCOPE detail=unit.private_face"
+      },
+      {
+        "probe": "M10-WP13-UNIT",
+        "case": "old_reference_to_v1_public_face_still_valid_after_mutation",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK rep=LV_OK"
+      },
+      {
+        "probe": "M10-WP13-UNIT",
+        "case": "reference_to_v2_public_face2_accepted",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK rep=LV_OK detail="
+      },
+      {
+        "probe": "M10-WP13-UNIT",
+        "case": "root_removal_flow_v1_registered",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK "
+      },
+      {
+        "probe": "M10-WP13-UNIT",
+        "case": "neg_flow_root_without_orchestrates_rejected_unit_root_empty",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=E_OUT_OF_SCOPE detail=unit.root_empty"
+      },
+      {
+        "probe": "M10-WP13-UNIT",
+        "case": "neg_root_entry_removed_orchestrates_kept_rejected",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=E_OUT_OF_SCOPE detail=unit.root_missing"
+      },
+      {
+        "probe": "M10-WP13-UNIT",
+        "case": "neg_unbound_orchestration_face_hidden_second_root_rejected",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=E_OUT_OF_SCOPE detail=unit.entry"
+      },
+      {
+        "probe": "M10-WP13-UNIT",
+        "case": "root_removal_conversion_flow_v1_registered",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK "
+      },
+      {
+        "probe": "M10-WP13-UNIT",
+        "case": "root_orchestration_removed_new_version_atomic_registered",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK  atomic=1 root=0 edges=0 entries=1"
+      },
+      {
+        "probe": "M10-WP13-UNIT",
+        "case": "root_removal_old_flow_v1_retained_v2_atomic_layer0",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK v2=yes v2layer=0 v2atomic=1 v1layer=1 v1atomic=0"
+      },
+      {
+        "probe": "M10-WP13-UNIT",
+        "case": "cycle2_units_registered_locally",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK "
+      },
+      {
+        "probe": "M10-WP13-UNIT",
+        "case": "cycle2_A_to_B_to_A_reported_unit_cycle_bounded",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=E_OUT_OF_SCOPE detail=unit.cycle cycles=1 failed=wp13.cy2.b"
+      },
+      {
+        "probe": "M10-WP13-UNIT",
+        "case": "cycle2_concrete_chain_A_B_A_observed",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "len=3 truncated=0 c0=wp13.cy2.a c1=wp13.cy2.b c2=wp13.cy2.a close=1 members=3"
+      },
+      {
+        "probe": "M10-WP13-UNIT",
+        "case": "cycle3_units_registered_locally",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK "
+      },
+      {
+        "probe": "M10-WP13-UNIT",
+        "case": "cycle3_A_to_B_to_C_to_A_reported_unit_cycle_bounded",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=E_OUT_OF_SCOPE detail=unit.cycle cycles=1 failed=wp13.cy3.c"
+      },
+      {
+        "probe": "M10-WP13-UNIT",
+        "case": "cycle3_concrete_chain_A_B_C_A_observed_closed",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "len=4 truncated=0 c0=wp13.cy3.a c1=wp13.cy3.b c2=wp13.cy3.c c3=wp13.cy3.a close=1 members=4"
+      }
+    ],
+    "M10-WP13-CYCLECHAIN": [
+      {
+        "probe": "M10-WP13-CYCLECHAIN",
+        "case": "boot_initial_group_committed",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK "
+      },
+      {
+        "probe": "M10-WP13-CYCLECHAIN",
+        "case": "unit_ops_loaded_configured",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK "
+      },
+      {
+        "probe": "M10-WP13-CYCLECHAIN",
+        "case": "cycle63_63_units_registered",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "made=63/63 err=LV_OK "
+      },
+      {
+        "probe": "M10-WP13-CYCLECHAIN",
+        "case": "cycle63_64_ids_len64_not_truncated_closed_dfs_order",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=E_OUT_OF_SCOPE detail=unit.cycle len=64 trunc=0 c0=cy63.00 c62=cy63.62 c63=cy63.00 cycles=1"
+      },
+      {
+        "probe": "M10-WP13-CYCLECHAIN",
+        "case": "cycle64_64_units_registered_total_127",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "made=64/64 err=LV_OK "
+      },
+      {
+        "probe": "M10-WP13-CYCLECHAIN",
+        "case": "cycle64_65_ids_len64_truncated1_prefix_c00_to_c63",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=E_OUT_OF_SCOPE detail=unit.cycle len=64 trunc=1 c0=cy64.00 c63=cy64.63 cycles=1 failed=cy64.63"
+      }
+    ],
+    "M10-WP14-BEHAVIOR": [
+      {
+        "probe": "M10-WP14-BEHAVIOR",
+        "case": "boot_initial_group_committed",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK "
+      },
+      {
+        "probe": "M10-WP14-BEHAVIOR",
+        "case": "slot_ops_loaded_configured",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK "
+      },
+      {
+        "probe": "M10-WP14-BEHAVIOR",
+        "case": "occupancy_gate_created_no_required_hooks",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK"
+      },
+      {
+        "probe": "M10-WP14-BEHAVIOR",
+        "case": "cells_and_target_created",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK "
+      },
+      {
+        "probe": "M10-WP14-BEHAVIOR",
+        "case": "gate_versions_installed_for_actor",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK "
+      },
+      {
+        "probe": "M10-WP14-BEHAVIOR",
+        "case": "gate_admit_reserves_units_and_inflight_in_gate_and_cell",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK gate=1/3 cell=1/3"
+      },
+      {
+        "probe": "M10-WP14-BEHAVIOR",
+        "case": "gate_finish_not_performed_returns_all_occupancy",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK gate=0/0 cell=0/0"
+      },
+      {
+        "probe": "M10-WP14-BEHAVIOR",
+        "case": "slot_created",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK"
+      },
+      {
+        "probe": "M10-WP14-BEHAVIOR",
+        "case": "type_layer_binding_A_ok",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err="
+      },
+      {
+        "probe": "M10-WP14-BEHAVIOR",
+        "case": "A_publish_postcondition_published",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK published=1 queued=0 occ=0"
+      },
+      {
+        "probe": "M10-WP14-BEHAVIOR",
+        "case": "A_cancel_returns_occupancy",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK lease_after=0 gate_res=0 cell_res=0 occ=0 leaked=0"
+      },
+      {
+        "probe": "M10-WP14-BEHAVIOR",
+        "case": "type_layer_binding_Aprime_same_hashes_ok",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err="
+      },
+      {
+        "probe": "M10-WP14-BEHAVIOR",
+        "case": "Aprime_publish_postcondition_published",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK published=1 queued=0 occ=0"
+      },
+      {
+        "probe": "M10-WP14-BEHAVIOR",
+        "case": "Aprime_cancel_returns_occupancy",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK lease_after=0 gate_res=0 cell_res=0 occ=0 leaked=0"
+      },
+      {
+        "probe": "M10-WP14-BEHAVIOR",
+        "case": "type_layer_binding_B_same_hashes_ok",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err="
+      },
+      {
+        "probe": "M10-WP14-BEHAVIOR",
+        "case": "B_publish_postcondition_not_published_enqueue_only",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK published=0 queued=1 occ=0"
+      },
+      {
+        "probe": "M10-WP14-BEHAVIOR",
+        "case": "B_cancel_returns_occupancy",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK lease_after=0 gate_res=0 cell_res=0 occ=1 leaked=0"
+      },
+      {
+        "probe": "M10-WP14-BEHAVIOR",
+        "case": "type_layer_binding_C_same_hashes_ok",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err="
+      },
+      {
+        "probe": "M10-WP14-BEHAVIOR",
+        "case": "C_publish_postcondition_published",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK published=1 queued=0 occ=1"
+      },
+      {
+        "probe": "M10-WP14-BEHAVIOR",
+        "case": "C_cancel_leaves_occupancy_leaked_detected",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "err=LV_OK lease_after=1 gate_res=0 cell_res=0 occ=1 leaked=1"
+      },
+      {
+        "probe": "M10-WP14-BEHAVIOR",
+        "case": "type_layer_identical_signature_protocol_for_A_Aprime_B_C",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "sig=1111 hashes=a14a14a14a14a141/a14a14a14a14a141 iface=b24b24b24b24b242/b24b24b24b24b242"
+      },
+      {
+        "probe": "M10-WP14-BEHAVIOR",
+        "case": "oracle_A_reference_compatible",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "verdict=1"
+      },
+      {
+        "probe": "M10-WP14-BEHAVIOR",
+        "case": "pos_behavior_compatible_A_prime",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "verdict=1"
+      },
+      {
+        "probe": "M10-WP14-BEHAVIOR",
+        "case": "neg_enqueue_as_publish_B_oracle_incompatible",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "verdict=2 published=0"
+      },
+      {
+        "probe": "M10-WP14-BEHAVIOR",
+        "case": "neg_permanent_occupancy_C_oracle_incompatible",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "verdict=2"
+      },
+      {
+        "probe": "M10-WP14-BEHAVIOR",
+        "case": "type_layer_pass_alone_not_behavior_verdict_B",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "same_signature=1 oracle=2"
+      },
+      {
+        "probe": "M10-WP14-BEHAVIOR",
+        "case": "A_and_Aprime_observations_identical_postcondition_cancel_occupancy",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "pub=1/1 cancel_ret=1/1 leaked=0/0"
+      },
+      {
+        "probe": "M10-WP14-BEHAVIOR",
+        "case": "oracle_missing_postcondition_basis_undetermined",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "v=0"
+      },
+      {
+        "probe": "M10-WP14-BEHAVIOR",
+        "case": "oracle_missing_occupancy_basis_undetermined",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "v=0"
+      },
+      {
+        "probe": "M10-WP14-BEHAVIOR",
+        "case": "oracle_no_common_basis_null_undetermined",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "null basis => UNDETERMINED"
+      },
+      {
+        "probe": "M10-WP14-BEHAVIOR",
+        "case": "real_consumer_A_publishes_observed",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "bind=1 err=LV_OK pub=1"
+      },
+      {
+        "probe": "M10-WP14-BEHAVIOR",
+        "case": "real_consumer_replacement_A_to_Aprime_same_observation_compatible",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "bind=1 pub=1/1 gen=5->6"
+      },
+      {
+        "probe": "M10-WP14-BEHAVIOR",
+        "case": "neg_consumer_diff_after_replacement_Aprime_to_B_detected",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "bind=1 published Aprime=1 B=0 queued=1"
+      },
+      {
+        "probe": "M10-WP14-BEHAVIOR",
+        "case": "neg_consumer_cancel_C_occupancy_leak_observed_through_slot",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "bind=1 lease_after=1 leaked=1"
+      },
+      {
+        "probe": "M10-WP14-BEHAVIOR",
+        "case": "cancel_race_bounded_Aprime_outcome_consistent_no_double_claim",
+        "status": "pass",
+        "expected": 1,
+        "checked": 1,
+        "detail": "iterations=200 consistent=1 (probe-level model; no kernel race claim)"
+      },
+      {
+        "probe": "M10-WP14-BEHAVIOR",
+        "case": "fault_crash_after_success_before_publish",
+        "status": "blocked",
+        "expected": 1,
+        "checked": 0,
+        "detail": "requires durable store + crash/restart recovery integration (M6b); uncovered by WP-14, deferred to WP-17"
+      }
+    ]
+  },
+  "verdict": "blocked",
+  "uncovered": [
+    "MPS-20/21/24 formal signoff waits for the lead freeze; precheck runs are not signoff.",
+    "MPS-20: reference cycle at authorization layer is structurally impossible via the issued-grant API; the probe asserts a descendant-parent supersede cycle attempt is rejected; structural cycle chain is covered by WP13-UNIT.",
+    "MPS-20 parent-change/expiry fault injection beyond mid-chain revoke is not executed here (WP-17 lifespan/recovery scope).",
+    "MPS-21 internal recursion termination is explicitly unchecked by the public analyzer (LV_UNIT_ANALYSIS_FLAG_INTERNAL_RECURSION_UNCHECKED); only bounded cross-unit depth 64/65 is evidenced; no proof of internal recursion termination is claimed.",
+    "MPS-24 crash-after-success-before-publish is blocked: requires durable store/crash-restart integration (M6b/WP-17); cancel race is a bounded probe-level model only, not a kernel guarantee.",
+    "MPS-24 oracle verdicts are probe-oracle judgments over a fixed common observation basis; they are not a public compatibility API or a proof of behavioural equivalence."
+  ]
+}

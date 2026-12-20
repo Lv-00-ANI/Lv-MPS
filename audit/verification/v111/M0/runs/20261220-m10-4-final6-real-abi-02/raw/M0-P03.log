@@ -1,0 +1,19 @@
+# command: LVMPS_V111_FIXTURE_DIR=/var/tmp/lv-mps-m10-4-m0-final6-02/real/build/v111/tests/fixtures /var/tmp/lv-mps-m10-4-m0-final6-02/real/probes/probes/gate_probe
+# rc=0 signal=None timed_out=False start_error=False elapsed=0.00s
+--- stdout ---
+{"probe":"M0-P03","case":"G1_allow_once","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"begin=OK commit=OK callbacks=1 inflight_mid=1 settle=OK inflight=0 avail=2 file=1"}
+{"probe":"M0-P03","case":"G2_deny_zero_callback","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"begin=EDENIED commit=ESTALE callbacks=0 inflight=0 file=0"}
+{"probe":"M0-P03","case":"G3_unknown_distinct_zero","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"begin=EUNJUDGED callbacks=0 inflight=0"}
+{"probe":"M0-P03","case":"G4_decider_unavailable_fail_closed","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"begin=EDENIED commit=ESTALE callbacks=0 inflight=0"}
+{"probe":"M0-P03","case":"G5_quota_exhaustion","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"begin1=OK begin2=ECAPACITY reserved=2 available=0 commit=OK callbacks=1 settle=OK"}
+{"probe":"M0-P03","case":"G6_check_and_reserve_atomic","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"wins=1 rcs=OK/ECAPACITY reserved=1/1 barrier_arrived=2 timeouts=0"}
+{"probe":"M0-P03","case":"G7_no_lock_during_callback","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"commit=OK helper_ok=1 helper_rc=OK timed_out=0 inflight=0"}
+{"probe":"M0-P03","case":"G8_ticket_single_use","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"commit1=OK commit2=ESTALE abort_after_commit=ESTALE settle1=OK settle2=ESTALE abort_then_commit=ESTALE callbacks=1 inflight=0"}
+{"probe":"M0-P03","case":"G9_settle_conservation","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"conservation ok"}
+{"probe":"M0-P03","case":"G10_reject_before_effect","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"deny begin=EDENIED effect=1 file=1; allow begin=OK callbacks=1 file=1"}
+{"probe":"M0-P03","case":"G11_fault_fact_linkage","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"deny=EDENIED unknown=EUNJUDGED counts=1:1 2:2 allow:2 kind=denied phase=pre-effect effective=0"}
+{"probe":"M0-P03","case":"G12_fault_full_fail_closed","status":"pass","expected":1,"checked":1,"mutation":null,"detail":"begin=EFULL callbacks=0 unrecorded=1 fault_count=2->2 file=0"}
+{"probe":"M0-P03","summary":true,"backend":"real-abi","mutation":null,"expected":12,"checked":12,"passes":12,"failures":0,"blocked":0,"harness_errors":0,"count_formula_ok":true,"verdict":"pass"}
+
+--- stderr ---
+
